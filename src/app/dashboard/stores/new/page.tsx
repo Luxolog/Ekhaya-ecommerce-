@@ -8,8 +8,6 @@ export default async function NewStorePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  await supabase.rpc("process_my_trial_expiry");
-
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
