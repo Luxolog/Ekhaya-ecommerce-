@@ -10,7 +10,7 @@ export async function saveShippingSettings(storeId:string,formData:FormData){
   supabase.from("stores").select("id,owner_user_id,settings").eq("id",storeId).maybeSingle(),
   supabase.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
  ]);
- if(!store|| (store.owner_user_id!==user.id && !["owner","admin"].includes(membership?.role??"")))throw new Error("You do not have permission to manage this store.");
+ if(!store||(store.owner_user_id!==user.id && !["owner","admin","manager"].includes(membership?.role??"")))throw new Error("You do not have permission to manage this store.");
  const enabled=formData.get("enabled")==="on";
  const method=String(formData.get("method")??"flat_rate");
  const fee=Number(formData.get("fee"));
