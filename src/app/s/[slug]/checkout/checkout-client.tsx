@@ -21,7 +21,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [postalCode,setPostalCode]=useState("");
  const [country,setCountry]=useState("South Africa");
  const [note,setNote]=useState("");
- const [error,setError]=useState("");\n const [paymentNotice,setPaymentNotice]=useState("");
+ const [error,setError]=useState("");
+ const [paymentNotice,setPaymentNotice]=useState("");
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
