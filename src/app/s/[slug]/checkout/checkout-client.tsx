@@ -13,6 +13,12 @@ export default function CheckoutClient({storeSlug,currency}:{storeSlug:string;cu
  const [lastName,setLastName]=useState("");
  const [email,setEmail]=useState("");
  const [phone,setPhone]=useState("");
+ const [addressLine1,setAddressLine1]=useState("");
+ const [addressLine2,setAddressLine2]=useState("");
+ const [city,setCity]=useState("");
+ const [province,setProvince]=useState("");
+ const [postalCode,setPostalCode]=useState("");
+ const [country,setCountry]=useState("South Africa");
  const [note,setNote]=useState("");
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
@@ -31,7 +37,8 @@ export default function CheckoutClient({storeSlug,currency}:{storeSlug:string;cu
     p_store_slug:storeSlug,
     p_customer:{first_name:firstName,last_name:lastName,email,phone},
     p_items:items.map(item=>({product_id:item.productId,quantity:item.quantity})),
-    p_customer_note:note||null
+    p_customer_note:note||null,
+    p_shipping_address:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
    });
    if(rpcError)throw rpcError;
    const order=data?.[0];
@@ -42,7 +49,7 @@ export default function CheckoutClient({storeSlug,currency}:{storeSlug:string;cu
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
- if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Payment has not been collected. The store will contact you with the next steps. Your order is recorded as unpaid.</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
+ if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Payment has not been collected. The store will confirm the delivery fee and payment arrangements before dispatch. Your order is recorded as unpaid.</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
  if(!items.length)return <div className="public-store-empty">Your shopping bag is empty.<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
@@ -52,7 +59,15 @@ export default function CheckoutClient({storeSlug,currency}:{storeSlug:string;cu
    <label className="field-wide">Phone number (optional)<input type="tel" maxLength={40} value={phone} onChange={e=>setPhone(e.target.value)}/></label>
    <label className="field-wide">Order note (optional)<textarea rows={3} maxLength={1000} value={note} onChange={e=>setNote(e.target.value)} placeholder="Any details the store should know?"/></label>
   </div></section>
-  <div className="checkout-payment-note"><strong>Payment is not collected at checkout.</strong><p>This store is not yet connected to an approved payment gateway. Your order will be recorded as unpaid and the merchant can contact you to arrange the next step.</p></div>
+  <section className="product-form-section"><h2>Delivery address</h2><div className="product-form-grid">
+   <label className="field-wide">Street address<input required maxLength={160} autoComplete="address-line1" value={addressLine1} onChange={e=>setAddressLine1(e.target.value)}/></label>
+   <label className="field-wide">Apartment, unit or complex (optional)<input maxLength={120} autoComplete="address-line2" value={addressLine2} onChange={e=>setAddressLine2(e.target.value)}/></label>
+   <label>City / town<input required maxLength={80} autoComplete="address-level2" value={city} onChange={e=>setCity(e.target.value)}/></label>
+   <label>Province<input required maxLength={80} autoComplete="address-level1" value={province} onChange={e=>setProvince(e.target.value)}/></label>
+   <label>Postal code<input required maxLength={16} autoComplete="postal-code" value={postalCode} onChange={e=>setPostalCode(e.target.value)}/></label>
+   <label>Country<input required maxLength={80} autoComplete="country-name" value={country} onChange={e=>setCountry(e.target.value)}/></label>
+  </div></section>
+  <div className="checkout-payment-note"><<strong>Payment is not collected at checkout.</strong><p>Online payment and automatic delivery pricing are not yet enabled. The merchant will confirm the delivery fee and payment arrangements before dispatch.</p></div>
   {error&&<div className="form-error" role="alert">{error}</div>}
   <button className="public-store-button" disabled={busy}>{busy?"Placing order…": "Place order · "+formatStorePrice(total,currency)}</button>
  </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}<div className="checkout-summary-total"><span>Total</span><strong>{formatStorePrice(total,currency)}</strong></div></aside></div>;
