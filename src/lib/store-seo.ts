@@ -33,6 +33,5 @@ export function productJsonLd(input: { name: string; description?: string | null
   return { "@context": "https://schema.org", "@type": "Product", name: input.name,
     description: input.description || input.name, url: input.url,
     ...(input.image ? { image: [input.image] } : {}),
-    offers: { "@type": "Offer", priceCurrency: input.currency || "ZAR", price: Number(input.price).toFixed(2),
-      availability: "https://schema.org/InStock", url: input.url } };
+    offers: { "@type": "Offer", priceCurrency: input.currency || "ZAR", price: Number(input.price).toFixed(2), url: input.url } };
 }
