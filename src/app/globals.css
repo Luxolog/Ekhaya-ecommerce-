@@ -408,3 +408,5 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .public-checkout-form .public-store-button:disabled { opacity:.6; cursor:wait; }
 .public-checkout-error { color:#a12626; background:#fff0f0; border-radius:8px; padding:12px; }
 @media(max-width:600px) { .public-checkout-two { grid-template-columns:1fr; } }
+
+.dashboard-header-actions{display:flex;align-items:center;gap:22px}.dashboard-header-actions .text-link{color:#d8edf9;text-decoration:none;font-size:13px;font-weight:700}.dashboard-header-actions .text-link:hover{color:#00a8e8}@media(max-width:560px){.dashboard-header-actions{gap:12px}.dashboard-header-actions .text-link{font-size:11px}}
