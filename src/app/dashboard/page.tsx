@@ -8,7 +8,7 @@ export default async function DashboardPage() {
   const user = userData.user;
   if (!user) redirect("/login");
 
-  const [{ data: profile }, { data: stores }, { data: subscription }] = await Promise.all([
+  await supabase.rpc("process_my_trial_expiry");\n\n  const [{ data: profile }, { data: stores }, { data: subscription }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.from("stores").select("id,name,slug,status,created_at").eq("owner_user_id", user.id).order("created_at", { ascending: false }),
     supabase.from("store_subscriptions").select("plan_code,status,current_period_end,plan:plans(name)").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
