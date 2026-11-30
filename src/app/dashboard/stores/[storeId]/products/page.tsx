@@ -12,14 +12,13 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
   if (!store) notFound();
 
   const [{ data: products }, { data: subscription }, { data: ownedStores }] = await Promise.all([
-    supabase.from("products").select("id,name,slug,price,status,product_type,inventory_quantity,track_inventory,sku,created_at").eq("store_id", storeId).order("created_at", { ascending: false }),
-    supabase.from("store_subscriptions").select("plan_code").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("products").select("id,name,slug,price,status,product_type,inventory_quantity,track_inventory,sku,created_at,metadata").eq("store_id", storeId).order("created_at", { ascending: false }),
+    supabase.from("store_subscriptions").select("plan_code,status,current_period_end").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("stores").select("id").eq("owner_user_id", store.owner_user_id),
   ]);
 
-  const { data: plan } = subscription
-    ? await supabase.from("plans").select("max_products,max_product_images,max_digital_products").eq("code", subscription.plan_code).maybeSingle()
-    : { data: null };
+  const effectivePlanCode = subscription?.plan_code ?? "free";
+  const { data: plan } = await supabase.from("plans").select("name,max_products,max_product_images,max_digital_products").eq("code", effectivePlanCode).maybeSingle();
 
   const productIds = (products ?? []).map((product) => product.id);
   const { data: images } = productIds.length
@@ -41,6 +40,9 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
       ])
     : [{ count: 0 }, { count: 0 }];
   const storeProductCount = products?.length ?? 0;
+  const lockedProducts = (products ?? []).filter((product) => product.metadata?.plan_locked === true);
+  const availableProductSlots = Math.max(0, (plan?.max_products ?? 5) - (accountProductCount ?? 0));
+  const planName = plan?.name ?? "Free";
 
   return (
     <main className="dashboard-shell">
@@ -59,19 +61,39 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
           <article><span>ACCOUNT PRODUCTS</span><strong>{accountProductCount ?? 0}{plan ? <small> / {plan.max_products}</small> : null}</strong></article>
           <article><span>DIGITAL PRODUCTS</span><strong>{accountDigitalCount ?? 0}{plan ? <small> / {plan.max_digital_products}</small> : null}</strong></article>
         </div>
+        <div className="catalogue-plan-panel">
+          <div>
+            <span className="eyebrow">YOUR CURRENT PLAN</span>
+            <strong>{planName}</strong>
+            <p>{availableProductSlots > 0 ? `You can add ${availableProductSlots} more product${availableProductSlots === 1 ? "" : "s"} on this plan.` : "You have reached your product allowance on this plan."}</p>
+          </div>
+          <Link className="button button-outline" href="/#pricing">Compare plans <span>→</span></Link>
+        </div>
+        {lockedProducts.length > 0 ? (
+          <div className="product-lock-notice" role="status">
+            <div><strong>{lockedProducts.length} product{lockedProducts.length === 1 ? " is" : "s are"} protected on your current plan</strong><p>These products are safely kept in your catalogue, but cannot be edited or have their images changed until you upgrade. Your product information has not been deleted.</p></div>
+            <Link className="text-link" href="/#pricing">View upgrade options →</Link>
+          </div>
+        ) : null}
         {products?.length ? (
           <div className="product-list">
             {products.map((product) => {
               const image = imageByProduct.get(product.id);
-              return (
-                <Link className="product-row" href={`/dashboard/stores/${storeId}/products/${product.id}/edit`} key={product.id}>
+              const isLocked = product.metadata?.plan_locked === true;
+              const productContent = (
+                <>
                   <div className="product-row-image" style={image ? { backgroundImage: `url("${image}")` } : undefined}>{image ? null : <span>◇</span>}</div>
                   <div className="product-row-main"><strong>{product.name}</strong><small>{product.sku || product.slug} · {product.product_type}</small></div>
                   <div className="product-row-stock">{product.track_inventory ? `${product.inventory_quantity} in stock` : "Inventory not tracked"}</div>
                   <div className="product-row-price">R {Number(product.price).toFixed(2)}</div>
-                  <span className={`status-pill status-${product.status}`}>{product.status}</span>
-                  <span className="product-row-arrow">→</span>
-                </Link>
+                  {isLocked ? <span className="product-locked-pill">Upgrade to edit</span> : <span className={`status-pill status-${product.status}`}>{product.status}</span>}
+                  <span className="product-row-arrow">{isLocked ? "🔒" : "→"}</span>
+                </>
+              );
+              return isLocked ? (
+                <div className="product-row product-row-locked" key={product.id} aria-label={`${product.name}, locked by current plan`}>{productContent}</div>
+              ) : (
+                <Link className="product-row" href={`/dashboard/stores/${storeId}/products/${product.id}/edit`} key={product.id}>{productContent}</Link>
               );
             })}
           </div>
