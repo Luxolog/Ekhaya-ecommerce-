@@ -37,7 +37,7 @@ export default function Home() {
     <main>
       <header className="site-header">
         <a className="brand" href="/" aria-label="Ekhaya Hub home">
-          <span className="brand-mark">E</span>
+          <img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" />
           <span>ekhaya<span className="brand-light"> hub</span></span>
         </a>
         <nav className="nav-links" aria-label="Main navigation">
@@ -125,7 +125,7 @@ export default function Home() {
 
       <section className="closing-cta"><div><div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Let's get your business<br /><em>out into the world.</em></h2></div><a className="button button-light" href="#pricing">Find your plan <span>↗</span></a></section>
 
-      <footer className="site-footer"><a className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> hub</span></span></a><span>© {new Date().getFullYear()} Ekhaya Hub. Build. Grow. Thrive.</span><a href="mailto:hello@ekhaya.co.za">Contact us ↗</a></footer>
+      <footer className="site-footer"><a className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></a><span>© {new Date().getFullYear()} Ekhaya Hub. Build. Grow. Thrive.</span><a href="mailto:hello@ekhaya.co.za">Contact us ↗</a></footer>
     </main>
   );
 }
