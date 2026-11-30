@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       .select("id").single();
     if (insertError || !billing) throw insertError || new Error("Could not create billing record.");
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://hub.ekhayatech.co.za";
+    const appUrl = new URL(request.url).origin;
     const initialized = await paystackRequest<{
       authorization_url: string; access_code: string; reference: string;
     }>("/transaction/initialize", {
