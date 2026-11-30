@@ -55,7 +55,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  // The current database checkout RPC captures the address but does not yet
  // calculate configured flat-rate or quoted delivery charges. Block payment
  // rather than accepting an order at an undercharged total.
- const shippingNeedsServerCalculation=shipping.enabled&&(shipping.method==="quote"||(shipping.method==="flat_rate"&&Number(shipping.fee||0)>0));
+ const shippingNeedsServerCalculation=shipping.enabled&&shipping.method==="quote";
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setError("");
   if(!items.length){setError("Your shopping bag is empty.");return;}
@@ -123,7 +123,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    <label>Postal code<input required maxLength={16} autoComplete="postal-code" value={postalCode} onChange={e=>setPostalCode(e.target.value)}/></label>
    <label>Country<input required maxLength={80} autoComplete="country-name" value={country} onChange={e=>setCountry(e.target.value)}/></label>
   </div></section>
-  {shippingNeedsServerCalculation&&<div className="form-error" role="status">Online checkout is paused for this delivery option. The delivery fee must first be included in the server-calculated order total. No payment will be taken. Please contact the store to confirm delivery.</div>}
+  {shippingNeedsServerCalculation&&<div className="form-error" role="status">This store confirms delivery fees individually. Please contact the merchant for a delivery quote before placing an online order. No payment will be taken.</div>}
   <div className="checkout-payment-note"><strong>Secure payment with PayFast.</strong><p>You will be redirected to PayFast to complete your payment. {shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store's current delivery settings.":"The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} PayFast will confirm your payment securely before the order is marked as paid.</p></div>
   {error&&<div className="form-error" role="alert">{error}</div>}
   <button className="public-store-button" disabled={busy||shippingNeedsServerCalculation}>{busy?"Placing order…": "Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
