@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     const fields: Record<string,string> = {
       merchant_id: credentials.merchant_id,
       merchant_key: credentials.merchant_key,
-      return_url: `${origin}/s/${store.slug}/checkout?payment=return&ref=${tx.id}`,
+      return_url: `${origin}/s/${store.slug}/checkout?payment=return&ref=${encodeURIComponent(String(tx.provider_payload.merchant_payment_id))}`,
       cancel_url: `${origin}/s/${store.slug}/checkout?payment=cancelled`,
       notify_url: `${origin}/api/payments/payfast/itn`,
       name_first: buyerFirst,
