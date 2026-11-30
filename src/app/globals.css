@@ -74,8 +74,8 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .pricing-section{padding-top:105px;padding-bottom:110px}
 .pricing-heading{text-align:center}.pricing-heading .eyebrow{justify-content:center}
 .pricing-heading h2{margin:15px 0 10px}.pricing-heading>p{font-size:12px;color:var(--muted)}
-.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:45px;align-items:stretch}
-.price-card{position:relative;background:#fff;border:1px solid var(--line);padding:29px 27px 30px;border-radius:7px}
+.pricing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-top:45px;align-items:stretch}
+.price-card{position:relative;background:#fff;border:1px solid var(--line);padding:25px 20px 27px;border-radius:7px;min-width:0}
 .price-featured{border:1px solid #6e8a70;box-shadow:0 15px 40px #29483212}
 .popular-label{position:absolute;top:0;right:0;background:var(--green);color:white;padding:7px 12px;font-size:7px;letter-spacing:1px}
 .plan-name{font-family:'Playfair Display',serif;font-size:22px}.plan-description{font-size:10px;color:var(--muted);margin:6px 0 20px}
@@ -356,3 +356,6 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .product-row-locked:hover{background:#fafafa}
 .product-locked-pill{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;background:#f5edda;color:#795f2c;border-radius:3px;font-size:8px;font-weight:700;white-space:nowrap}
 @media(max-width:760px){.catalogue-plan-panel,.product-lock-notice{align-items:flex-start;flex-direction:column}.catalogue-plan-panel .button{width:100%}.product-lock-notice .text-link{white-space:normal}}
+
+/* Four-plan pricing layout */
+@media(max-width:1050px){.pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
