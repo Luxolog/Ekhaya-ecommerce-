@@ -13,9 +13,10 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
   if (!store) notFound();
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  const { data: plan } = subscription
-    ? await supabase.from("plans").select("max_products,max_product_images,max_digital_products").eq("code", subscription.plan_code).maybeSingle()
-    : { data: null };
+  const { data: plan } = await supabase.from("plans")
+    .select("max_products,max_product_images,max_digital_products")
+    .eq("code", subscription?.plan_code ?? "free")
+    .maybeSingle();
 
   const { data: ownedStores } = await supabase.from("stores").select("id").eq("owner_user_id", store.owner_user_id);
   const ownedStoreIds = (ownedStores ?? []).map((item) => item.id);
@@ -39,7 +40,7 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
         {plan ? (
           <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} />
         ) : (
-          <div className="empty-state"><h3>An active plan is required.</h3><p>Choose a subscription before adding products.</p><Link className="button button-primary" href="/#pricing">View plans →</Link></div>
+          <div className="empty-state"><h3>Plan details are temporarily unavailable.</h3><p>Please refresh this page. Your existing products remain safe.</p><Link className="button button-outline" href={`/dashboard/stores/${storeId}/products`}>Back to products →</Link></div>
         )}
       </section>
     </main>
