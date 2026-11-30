@@ -25,13 +25,34 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - name: Validate requested commit
+      - name: Validate inputs
+        env:
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+          REQUEST_ID: ${{ inputs.approval_request_id }}
         shell: bash
         run: |
-          [[ "${{ inputs.commit_sha }}" =~ ^[0-9a-f]{40}$ ]] || { echo "A full commit SHA is required"; exit 1; }
+          [[ "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "A full commit SHA is required"; exit 1; }
+          [[ "$REQUEST_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "A valid approval request ID is required"; exit 1; }
+
+      - name: Checkout approved commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Ensure commit belongs to main history
+        env:
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+        shell: bash
+        run: |
+          git fetch origin main --no-tags
+          git merge-base --is-ancestor "$COMMIT_SHA" origin/main || {
+            echo "Refusing to deploy a commit that is not reachable from main."
+            exit 1
+          }
 
       - name: Claim exact OTP approval (single use)
-        id: approval
         env:
           EXECUTOR_URL: ${{ vars.HUB_EXECUTOR_URL }}
           EXECUTOR_TOKEN: ${{ secrets.RELEASE_EXECUTOR_TOKEN }}
@@ -48,12 +69,6 @@ jobs:
             --data "$(jq -n --arg id "$REQUEST_ID" --arg commit "$COMMIT_SHA" '{requestId:$id, project:"ekhaya-hub", commit:$commit}')")
           echo "$response" | jq -e --arg sha "$COMMIT_SHA" '.claimed == true and .commit == $sha and .environment == "production"'
 
-      - name: Checkout approved commit
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.commit_sha }}
-          persist-credentials: false
-
       - name: Deploy exact approved source to Vercel production
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -65,6 +80,4 @@ jobs:
           test -n "$VERCEL_ORG_ID" || { echo "VERCEL_ORG_ID is not configured"; exit 1; }
           test -n "$VERCEL_PROJECT_ID" || { echo "VERCEL_PROJECT_ID is not configured"; exit 1; }
           npm install --global vercel@latest
-          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-          vercel build --prod --token="$VERCEL_TOKEN"
-          vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
+          vercel deploy --prod --yes --token="$VERCEL_TOKEN"
