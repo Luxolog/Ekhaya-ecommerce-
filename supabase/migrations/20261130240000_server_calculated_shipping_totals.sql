@@ -260,7 +260,14 @@ grant execute on function public.get_storefront_shipping_settings() to anon, aut
 -- The invoker view reads only the function's explicitly-approved output columns.
 create or replace view public.storefront_shipping_settings
 with (security_invoker = true) as
-select *
+select
+  store_id,
+  enabled,
+  method,
+  fee::numeric(12,2) as fee,
+  free_threshold::numeric(12,2) as free_threshold,
+  delivery_name,
+  notes
 from public.get_storefront_shipping_settings();
 
 grant select on public.storefront_shipping_settings to anon, authenticated;
