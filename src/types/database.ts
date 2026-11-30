@@ -307,6 +307,11 @@ export type Database = {
           subtotal: number
           tax_total: number
           updated_at: string
+          courier_name: string | null
+          tracking_number: string | null
+          tracking_url: string | null
+          dispatched_at: string | null
+          delivered_at: string | null
         }
         Insert: {
           billing_address?: Json | null
@@ -328,6 +333,11 @@ export type Database = {
           subtotal?: number
           tax_total?: number
           updated_at?: string
+          courier_name?: string | null
+          tracking_number?: string | null
+          tracking_url?: string | null
+          dispatched_at?: string | null
+          delivered_at?: string | null
         }
         Update: {
           billing_address?: Json | null
@@ -1090,6 +1100,24 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      },
+      update_store_order_fulfillment: {
+        Args: {
+          p_order_id: string
+          p_status: string
+          p_courier_name?: string | null
+          p_tracking_number?: string | null
+          p_tracking_url?: string | null
+        }
+        Returns: {
+          order_id: string
+          status: string
+          courier_name: string | null
+          tracking_number: string | null
+          tracking_url: string | null
+          dispatched_at: string | null
+          delivered_at: string | null
+        }[]
       },
       place_storefront_order: {
         Args: {
