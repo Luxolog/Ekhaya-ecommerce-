@@ -9,7 +9,7 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const [{ data: profile }, { data: stores }, { data: subscription }] = await Promise.all([
-    supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
+    supabase.from("profiles").select("full_name,platform_role").eq("id", user.id).maybeSingle(),
     supabase.from("stores").select("id,name,slug,status,created_at").eq("owner_user_id", user.id).order("created_at", { ascending: false }),
     supabase.from("store_subscriptions").select("plan_code,status,current_period_end").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
@@ -18,7 +18,10 @@ export default async function DashboardPage() {
     <main className="dashboard-shell">
       <header className="dashboard-header">
         <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
-        <form action="/auth/signout" method="post"><button className="signout-button">Sign out ↗</button></form>
+        <div className="dashboard-header-actions">
+          {profile?.platform_role === "admin" && <Link className="text-link" href="/dashboard/admin">Platform admin ↗</Link>}
+          <form action="/auth/signout" method="post"><button className="signout-button">Sign out ↗</button></form>
+        </div>
       </header>
       <section className="dashboard-content">
         <div className="eyebrow">YOUR BUSINESS WORKSPACE</div>
