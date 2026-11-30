@@ -12,8 +12,7 @@ Add these environment secrets:
 
 Add these environment variables:
 - `SUPABASE_URL`: `https://rlylfwvxxdxzmicxjbiy.supabase.co`
-- `VERCEL_ORG_ID`: `team_qv75Y71xEv7r4xjPQ2NohHtQ`
-- `VERCEL_PROJECT_ID`: `prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs`
+- `VERCEL_SCOPE`: `luxolog`
 
 Do not put these secrets in ordinary repository secrets or source code. Restrict who can edit workflows and environment configuration.
 
