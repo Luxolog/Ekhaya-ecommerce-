@@ -1085,6 +1085,7 @@ export type Database = {
           p_customer: Json
           p_items: Json
           p_customer_note?: string | null
+          p_shipping_address?: Json | null
         }
         Returns: {
           order_id: string
