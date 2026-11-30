@@ -9,7 +9,7 @@ function ipv4ToInt(ip: string): number | null {
   if (parts.length !== 4) return null;
   let value = 0;
   for (const part of parts) {
-    if (!/^\\d{1,3}$/.test(part) || Number(part) > 255) return null;
+    if (!/^\d{1,3}$/.test(part) || Number(part) > 255) return null;
     value = (value * 256 + Number(part)) >>> 0;
   }
   return value >>> 0;
@@ -57,7 +57,8 @@ export async function POST(request: Request) {
     const { data: tx } = await admin.from("payment_transactions").select("id,store_id,order_id,amount,status,provider_payload").eq("provider","payfast").eq("provider_payload->>merchant_payment_id",data.m_payment_id).maybeSingle();
     if (!tx || !tx.order_id) return new NextResponse("Unknown payment reference", { status: 404 });
     const { data: secret } = await admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id",tx.store_id).eq("provider","payfast").maybeSingle();
-    if (!secret) return new NextResponse("Merchant credentials unavailable", { status: 400 });\n    if (!validPayFastSource(request, secret.environment === "sandbox")) return new NextResponse("Untrusted notification source", { status: 403 });
+    if (!secret) return new NextResponse("Merchant credentials unavailable", { status: 400 });
+    if (!validPayFastSource(request, secret.environment === "sandbox")) return new NextResponse("Untrusted notification source", { status: 403 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id:string; passphrase:string };
     if (data.merchant_id !== credentials.merchant_id) return new NextResponse("Merchant mismatch", { status: 400 });
     const unsigned = [...params.entries()].filter(([key]) => key !== "signature").map(([key,value]) => `${key}=${encode(value)}`).join("&");
