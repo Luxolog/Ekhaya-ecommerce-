@@ -8,7 +8,7 @@ export default async function CollectionPage({params}:{params:Promise<{slug:stri
  const {data:store}=await supabase.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();
  if(!store || !store.id) notFound();
  const {data:collection}=await supabase.from("storefront_collections").select("*").eq("store_id",store.id).eq("slug",collectionSlug).maybeSingle();
- if(!collection) notFound();
+ if(!collection || !collection.id) notFound();
  const {data:links}=await supabase.from("storefront_collection_products").select("product_id,position").eq("collection_id",collection.id).order("position");
  const ids=(links??[]).map((item)=>item.product_id);
  const {data:products}=ids.length?await supabase.from("storefront_products").select("*").in("id",ids):{data:[]};
