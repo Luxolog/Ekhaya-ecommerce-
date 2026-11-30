@@ -68,6 +68,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    if(rpcError)throw rpcError;
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
+   // Payment initiation remains PayFast-only until a complete merchant Paystack
+   // flow and webhook verifier are implemented. Never imply Paystack is active.
    const paymentResponse = await fetch("/api/payments/payfast/start", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
