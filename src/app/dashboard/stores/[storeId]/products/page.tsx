@@ -40,7 +40,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
       ])
     : [{ count: 0 }, { count: 0 }];
   const storeProductCount = products?.length ?? 0;
-  const lockedProducts = (products ?? []).filter((product) => product.metadata?.plan_locked === true);
+  const lockedProducts = (products ?? []).filter((product) => (typeof product.metadata === "object" && product.metadata !== null && !Array.isArray(product.metadata) && product.metadata.plan_locked === true));
   const availableProductSlots = Math.max(0, (plan?.max_products ?? 5) - (accountProductCount ?? 0));
   const planName = plan?.name ?? "Free";
 
@@ -79,7 +79,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
           <div className="product-list">
             {products.map((product) => {
               const image = imageByProduct.get(product.id);
-              const isLocked = product.metadata?.plan_locked === true;
+              const isLocked = (typeof product.metadata === "object" && product.metadata !== null && !Array.isArray(product.metadata) && product.metadata.plan_locked === true);
               const productContent = (
                 <>
                   <div className="product-row-image" style={image ? { backgroundImage: `url("${image}")` } : undefined}>{image ? null : <span>◇</span>}</div>
