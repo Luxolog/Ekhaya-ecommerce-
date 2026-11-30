@@ -50,6 +50,13 @@ export type Database = {
             foreignKeyName: "audit_logs_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_logs_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
             referencedRelation: "stores"
             referencedColumns: ["id"]
           },
@@ -80,10 +87,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "collection_products_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_collections"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "collection_products_product_id_fkey"
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_products"
             referencedColumns: ["id"]
           },
         ]
@@ -123,6 +144,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "collections_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "collections_store_id_fkey"
             columns: ["store_id"]
@@ -177,6 +205,92 @@ export type Database = {
             foreignKeyName: "customers_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customers_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          created_at: string
+          currency: string
+          customer_snapshot: Json
+          discount_total: number
+          grand_total: number
+          id: string
+          invoice_number: number
+          issued_at: string
+          line_items_snapshot: Json
+          order_id: string
+          seller_snapshot: Json
+          shipping_total: number
+          status: string
+          store_id: string
+          subtotal: number
+          tax_total: number
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          customer_snapshot?: Json
+          discount_total?: number
+          grand_total: number
+          id?: string
+          invoice_number?: never
+          issued_at?: string
+          line_items_snapshot?: Json
+          order_id: string
+          seller_snapshot?: Json
+          shipping_total?: number
+          status?: string
+          store_id: string
+          subtotal: number
+          tax_total?: number
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          customer_snapshot?: Json
+          discount_total?: number
+          grand_total?: number
+          id?: string
+          invoice_number?: never
+          issued_at?: string
+          line_items_snapshot?: Json
+          order_id?: string
+          seller_snapshot?: Json
+          shipping_total?: number
+          status?: string
+          store_id?: string
+          subtotal?: number
+          tax_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
             referencedRelation: "stores"
             referencedColumns: ["id"]
           },
@@ -187,9 +301,11 @@ export type Database = {
           attempts: number
           channel: string
           created_at: string
+          dedupe_key: string | null
           id: string
           last_error: string | null
           payload: Json
+          provider_message_id: string | null
           recipient: string
           scheduled_for: string
           sent_at: string | null
@@ -201,9 +317,11 @@ export type Database = {
           attempts?: number
           channel: string
           created_at?: string
+          dedupe_key?: string | null
           id?: string
           last_error?: string | null
           payload?: Json
+          provider_message_id?: string | null
           recipient: string
           scheduled_for?: string
           sent_at?: string | null
@@ -215,9 +333,11 @@ export type Database = {
           attempts?: number
           channel?: string
           created_at?: string
+          dedupe_key?: string | null
           id?: string
           last_error?: string | null
           payload?: Json
+          provider_message_id?: string | null
           recipient?: string
           scheduled_for?: string
           sent_at?: string | null
@@ -226,6 +346,13 @@ export type Database = {
           template_key?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "notification_queue_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "notification_queue_store_id_fkey"
             columns: ["store_id"]
@@ -282,6 +409,68 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      order_status_history: {
+        Row: {
+          actor_user_id: string | null
+          created_at: string
+          id: string
+          new_status: string
+          note: string | null
+          order_id: string
+          previous_status: string | null
+          store_id: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          created_at?: string
+          id?: string
+          new_status: string
+          note?: string | null
+          order_id: string
+          previous_status?: string | null
+          store_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          created_at?: string
+          id?: string
+          new_status?: string
+          note?: string | null
+          order_id?: string
+          previous_status?: string | null
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_status_history_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_status_history_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_status_history_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
             referencedColumns: ["id"]
           },
         ]
@@ -362,6 +551,13 @@ export type Database = {
             foreignKeyName: "orders_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
             referencedRelation: "stores"
             referencedColumns: ["id"]
           },
@@ -408,6 +604,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "payment_provider_connections_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payment_provider_connections_store_id_fkey"
             columns: ["store_id"]
@@ -469,6 +672,13 @@ export type Database = {
             foreignKeyName: "payment_transactions_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_transactions_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
             referencedRelation: "stores"
             referencedColumns: ["id"]
           },
@@ -479,7 +689,6 @@ export type Database = {
           advanced_analytics: boolean
           advanced_marketing: boolean
           advanced_theme_customization: boolean
-          theme_access: string[]
           code: string
           created_at: string
           custom_domain: boolean
@@ -495,13 +704,13 @@ export type Database = {
           name: string
           notifications: Json
           professional_email: boolean
+          theme_access: string[]
           updated_at: string
         }
         Insert: {
           advanced_analytics?: boolean
           advanced_marketing?: boolean
           advanced_theme_customization?: boolean
-          theme_access?: string[]
           code: string
           created_at?: string
           custom_domain?: boolean
@@ -517,13 +726,13 @@ export type Database = {
           name: string
           notifications?: Json
           professional_email?: boolean
+          theme_access?: string[]
           updated_at?: string
         }
         Update: {
           advanced_analytics?: boolean
           advanced_marketing?: boolean
           advanced_theme_customization?: boolean
-          theme_access?: string[]
           code?: string
           created_at?: string
           custom_domain?: boolean
@@ -539,6 +748,7 @@ export type Database = {
           name?: string
           notifications?: Json
           professional_email?: boolean
+          theme_access?: string[]
           updated_at?: string
         }
         Relationships: []
@@ -578,6 +788,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "products"
             referencedColumns: ["id", "store_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_store_fk"
+            columns: ["product_id", "store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_products"
+            referencedColumns: ["id", "store_id"]
+          },
+          {
+            foreignKeyName: "product_images_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "product_images_store_id_fkey"
@@ -666,6 +890,13 @@ export type Database = {
             foreignKeyName: "products_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
             referencedRelation: "stores"
             referencedColumns: ["id"]
           },
@@ -740,6 +971,13 @@ export type Database = {
             foreignKeyName: "store_domains_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_domains_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
             referencedRelation: "stores"
             referencedColumns: ["id"]
           },
@@ -784,6 +1022,13 @@ export type Database = {
             foreignKeyName: "store_email_provisioning_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: true
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_email_provisioning_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: true
             referencedRelation: "stores"
             referencedColumns: ["id"]
           },
@@ -815,6 +1060,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "store_members_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "store_members_store_id_fkey"
             columns: ["store_id"]
@@ -913,6 +1165,13 @@ export type Database = {
             foreignKeyName: "store_usage_monthly_store_id_fkey"
             columns: ["store_id"]
             isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_usage_monthly_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
             referencedRelation: "stores"
             referencedColumns: ["id"]
           },
@@ -932,8 +1191,8 @@ export type Database = {
           settings: Json
           slug: string
           status: string
-          storefront_theme_id: string
           storefront_appearance: Json
+          storefront_theme_id: string
           support_email: string | null
           support_phone: string | null
           timezone: string
@@ -952,8 +1211,8 @@ export type Database = {
           settings?: Json
           slug: string
           status?: string
-          storefront_theme_id?: string
           storefront_appearance?: Json
+          storefront_theme_id?: string
           support_email?: string | null
           support_phone?: string | null
           timezone?: string
@@ -972,8 +1231,8 @@ export type Database = {
           settings?: Json
           slug?: string
           status?: string
-          storefront_theme_id?: string
           storefront_appearance?: Json
+          storefront_theme_id?: string
           support_email?: string | null
           support_phone?: string | null
           timezone?: string
@@ -983,64 +1242,176 @@ export type Database = {
       }
     }
     Views: {
-      storefront_stores: {
+      storefront_collection_products: {
         Row: {
-          id: string
-          name: string
-          slug: string
-          description: string | null
-          logo_url: string | null
-          favicon_url: string | null
-          currency: string
-          country_code: string
-          storefront_theme_id: string
-          storefront_appearance: Json
+          collection_id: string | null
+          position: number | null
+          product_id: string | null
         }
-        Relationships: []
-      }
-      storefront_products: {
-        Row: {
-          id: string
-          store_id: string
-          name: string
-          slug: string
-          description: string | null
-          product_type: string
-          price: number
-          compare_at_price: number | null
-          category: string | null
-          is_taxable: boolean
-          weight_grams: number | null
-        }
-        Relationships: []
-      }
-      storefront_product_images: {
-        Row: {
-          id: string
-          product_id: string
-          store_id: string
-          storage_path: string
-          alt_text: string | null
-          position: number
-        }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "collection_products_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_products_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collection_products_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       storefront_collections: {
         Row: {
-          id: string
-          store_id: string
-          name: string
-          slug: string
           description: string | null
-          position: number
+          id: string | null
+          name: string | null
+          position: number | null
+          slug: string | null
+          store_id: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "collections_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collections_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
       }
-      storefront_collection_products: {
+      storefront_product_images: {
         Row: {
-          collection_id: string
-          product_id: string
-          position: number
+          alt_text: string | null
+          id: string | null
+          position: number | null
+          product_id: string | null
+          storage_path: string | null
+          store_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_product_store_fk"
+            columns: ["product_id", "store_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id", "store_id"]
+          },
+          {
+            foreignKeyName: "product_images_product_store_fk"
+            columns: ["product_id", "store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_products"
+            referencedColumns: ["id", "store_id"]
+          },
+          {
+            foreignKeyName: "product_images_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storefront_products: {
+        Row: {
+          category: string | null
+          compare_at_price: number | null
+          description: string | null
+          id: string | null
+          is_taxable: boolean | null
+          name: string | null
+          price: number | null
+          product_type: string | null
+          slug: string | null
+          store_id: string | null
+          weight_grams: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "storefront_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "products_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storefront_stores: {
+        Row: {
+          country_code: string | null
+          currency: string | null
+          description: string | null
+          favicon_url: string | null
+          id: string | null
+          logo_url: string | null
+          name: string | null
+          slug: string | null
+          storefront_appearance: Json | null
+          storefront_theme_id: string | null
+        }
+        Insert: {
+          country_code?: string | null
+          currency?: string | null
+          description?: string | null
+          favicon_url?: string | null
+          id?: string | null
+          logo_url?: string | null
+          name?: string | null
+          slug?: string | null
+          storefront_appearance?: Json | null
+          storefront_theme_id?: string | null
+        }
+        Update: {
+          country_code?: string | null
+          currency?: string | null
+          description?: string | null
+          favicon_url?: string | null
+          id?: string | null
+          logo_url?: string | null
+          name?: string | null
+          slug?: string | null
+          storefront_appearance?: Json | null
+          storefront_theme_id?: string | null
         }
         Relationships: []
       }
@@ -1065,8 +1436,8 @@ export type Database = {
           settings: Json
           slug: string
           status: string
-          storefront_theme_id: string
           storefront_appearance: Json
+          storefront_theme_id: string
           support_email: string | null
           support_phone: string | null
           timezone: string
