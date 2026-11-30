@@ -1,0 +1,9 @@
+"use client";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+const statuses=["pending","processing","fulfilled","completed","cancelled"];
+export default function OrderStatusControl({orderId,storeId,initialStatus}:{orderId:string;storeId:string;initialStatus:string}){
+ const [status,setStatus]=useState(initialStatus);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+ async function update(next:string){setBusy(true);setError("");const supabase=createClient();const {error}=await supabase.from("orders").update({status:next}).eq("id",orderId).eq("store_id",storeId);if(error)setError(error.message);else setStatus(next);setBusy(false);}
+ return <div className="order-status-control"><select aria-label="Order status" value={status} disabled={busy} onChange={e=>update(e.target.value)}>{statuses.map(s=><option key={s} value={s}>{s.replace("_"," ")}</option>)}</select>{error&&<small role="alert">{error}</small>}</div>;
+}
