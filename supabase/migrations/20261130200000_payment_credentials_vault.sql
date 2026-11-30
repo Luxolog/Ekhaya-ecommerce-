@@ -1,0 +1,1 @@
+-- Encrypted merchant payment credentials are stored separately from public provider configuration.
