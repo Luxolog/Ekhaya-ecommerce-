@@ -1036,6 +1036,18 @@ export type Database = {
         }
         Relationships: []
       }
+      storefront_shipping_settings: {
+        Row: {
+          store_id: string
+          enabled: boolean
+          method: string
+          fee: number
+          free_threshold: number | null
+          delivery_name: string
+          notes: string
+        }
+        Relationships: []
+      }
       storefront_collection_products: {
         Row: {
           collection_id: string
@@ -1090,6 +1102,8 @@ export type Database = {
         Returns: {
           order_id: string
           order_number: number
+          subtotal: number
+          shipping_total: number
           grand_total: number
         }[]
       }
