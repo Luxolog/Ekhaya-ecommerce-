@@ -214,7 +214,7 @@ revoke all on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb
 grant execute on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) to anon, authenticated;
 
 -- This view exposes only the delivery fields required by checkout, never stores.settings.
-create or replace view public.storefront_shipping_settings as
+create or replace view public.storefront_shipping_settings\nwith (security_invoker = true) as
 select
   s.id as store_id,
   coalesce((s.settings #>> '{shipping,enabled}')::boolean, false) as enabled,
