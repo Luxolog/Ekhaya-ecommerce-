@@ -1,30 +1,36 @@
 # Ekhaya Hub production release executor
 
-This workflow is deliberately manual and is not enabled until the reviewed PR is merged and the GitHub environment is configured.
+The production release workflow is manual. It does not run on pushes and is not active until this PR is merged and the GitHub Environment is configured.
 
 ## Required GitHub configuration
 
-Create a GitHub Environment named `production` and configure required reviewers (the owner/authorised approver). Add these environment secrets:
-- `VERCEL_TOKEN`: a dedicated Vercel token with access only to the Ekhaya Hub project/team where possible.
-- `RELEASE_EXECUTOR_TOKEN`: a long random secret matching the Vercel server environment variable of the same name.
+Create a GitHub Environment named `production` and configure required reviewers (the owner/authorised approver).
+
+Add these environment secrets:
+- `VERCEL_TOKEN`: a dedicated Vercel token with access to the Ekhaya Hub project/team.
+- `SUPABASE_SERVICE_ROLE_KEY`: the Supabase service-role/secret key for the Ekhaya Hub project. Store it only as a protected environment secret.
 
 Add these environment variables:
-- `HUB_EXECUTOR_URL`: `https://hub.ekhayatech.co.za`
+- `SUPABASE_URL`: `https://rlylfwvxxdxzmicxjbiy.supabase.co`
 - `VERCEL_ORG_ID`: `team_qv75Y71xEv7r4xjPQ2NohHtQ`
-- `VERCEL_PROJECT_ID`: `prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs`.
+- `VERCEL_PROJECT_ID`: `prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs`
 
-Also add `RELEASE_EXECUTOR_TOKEN` to the Vercel project as a server-only Production environment variable. Never expose it with a NEXT_PUBLIC_ prefix.
+Do not put these secrets in ordinary repository secrets or source code. Restrict who can edit workflows and environment configuration.
 
 ## Release sequence
 
 1. The authorised user requests an OTP for project `ekhaya-hub`, production, and the full 40-character commit SHA.
 2. The OTP is emailed to the fixed approver address and verified in the Hub.
 3. The owner manually starts **Approved production release** from the `main` branch, supplying the exact request ID and same full SHA.
-4. The executor endpoint atomically claims the approval. The database changes it from `approved` to `consumed`; a second attempt, expired code, wrong project or wrong SHA is rejected.
-5. GitHub checks out that exact SHA and deploys it to Vercel Production.
+4. The workflow checks that the commit is reachable from `main`, then calls the Supabase RPC directly using the protected service-role secret. The database atomically changes the approval from `approved` to `consumed` only if project, production environment, and full commit SHA all match.
+5. GitHub checks out that exact SHA, links to the fixed Vercel project, builds it, and deploys the prebuilt output to Vercel Production.
 
-The GitHub Environment approval is an additional independent release hold. Do not add a Vercel token or executor token as ordinary repository secrets. Do not enable automatic production deploys, deploy hooks or an alternate release workflow. Review all Vercel project integrations and access tokens before declaring bypass protection complete.
+The GitHub Environment approval is an independent release hold. The claim is consumed before the Vercel build starts. If the build fails, issue a fresh OTP approval for a new release attempt.
 
-## Important limitation
+## Important limitations
 
-A successful claim is consumed before the Vercel build starts. If the build fails, issue a fresh OTP approval for a new release attempt. This avoids replaying the same approval.
+- The workflow is manual and does not deploy automatically on pushes.
+- This remains an open draft PR and is not deployed.
+- Vercel Hobby does not provide native Deployment Policies.
+- Branch protection and all alternate deployment routes (Vercel Git integration, deploy hooks, API/CLI credentials and connected integrations) must be reviewed before calling the gate complete.
+- OTP email and end-to-end release tests must pass in a safe non-production test setup before activation.
