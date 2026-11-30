@@ -52,22 +52,23 @@ jobs:
             exit 1
           }
 
-      - name: Claim exact OTP approval (single use)
+      - name: Claim exact OTP approval in Supabase (single use)
         env:
-          EXECUTOR_URL: ${{ vars.HUB_EXECUTOR_URL }}
-          EXECUTOR_TOKEN: ${{ secrets.RELEASE_EXECUTOR_TOKEN }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           REQUEST_ID: ${{ inputs.approval_request_id }}
           COMMIT_SHA: ${{ inputs.commit_sha }}
         shell: bash
         run: |
-          test -n "$EXECUTOR_URL" || { echo "HUB_EXECUTOR_URL is not configured"; exit 1; }
-          test -n "$EXECUTOR_TOKEN" || { echo "RELEASE_EXECUTOR_TOKEN is not configured"; exit 1; }
+          test -n "$SUPABASE_URL" || { echo "SUPABASE_URL is not configured"; exit 1; }
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || { echo "SUPABASE_SERVICE_ROLE_KEY is not configured"; exit 1; }
           response=$(curl --fail-with-body --silent --show-error \
-            -X POST "$EXECUTOR_URL/api/deployments/approval/claim" \
-            -H "Authorization: Bearer $EXECUTOR_TOKEN" \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/claim_deployment_approval" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
             -H "Content-Type: application/json" \
-            --data "$(jq -n --arg id "$REQUEST_ID" --arg commit "$COMMIT_SHA" '{requestId:$id, project:"ekhaya-hub", commit:$commit}')")
-          echo "$response" | jq -e --arg sha "$COMMIT_SHA" '.claimed == true and .commit == $sha and .environment == "production"'
+            --data "$(jq -n --arg id "$REQUEST_ID" --arg commit "$COMMIT_SHA" '{p_request_id:$id, p_project_slug:"ekhaya-hub", p_commit_sha:$commit}')")
+          echo "$response" | jq -e --arg sha "$COMMIT_SHA" '.[0].result == "claimed" and .[0].commit_sha == $sha and .[0].target_environment == "production"'
 
       - name: Deploy exact approved source to Vercel production
         env:
@@ -80,4 +81,7 @@ jobs:
           test -n "$VERCEL_ORG_ID" || { echo "VERCEL_ORG_ID is not configured"; exit 1; }
           test -n "$VERCEL_PROJECT_ID" || { echo "VERCEL_PROJECT_ID is not configured"; exit 1; }
           npm install --global vercel@latest
-          vercel deploy --prod --yes --token="$VERCEL_TOKEN"
+          vercel link --yes --project "$VERCEL_PROJECT_ID" --scope "$VERCEL_ORG_ID" --token="$VERCEL_TOKEN"
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
