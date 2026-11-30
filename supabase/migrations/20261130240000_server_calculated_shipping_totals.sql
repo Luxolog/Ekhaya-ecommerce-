@@ -1,8 +1,6 @@
--- Calculate delivery fees inside the authoritative order-placement transaction.
--- Public storefronts can read only the published store's delivery configuration.
--- Merchant-confirmed quotes remain offline until a separate quote-acceptance flow exists.
-
-drop function if exists public.place_storefront_order(text,jsonb,jsonb,text,jsonb);
+-- Harden the existing server-side shipping calculation.
+-- Flat-rate and free-shipping totals are calculated from private store settings.
+-- Quote and invalid methods fail closed so a caller cannot bypass the checkout UI.
 
 create or replace function public.place_storefront_order(
   p_store_slug text,
@@ -14,9 +12,9 @@ create or replace function public.place_storefront_order(
 returns table(
   order_id uuid,
   order_number bigint,
-  grand_total numeric,
+  subtotal numeric,
   shipping_total numeric,
-  subtotal numeric
+  grand_total numeric
 )
 language plpgsql
 security definer
@@ -30,16 +28,18 @@ declare
   v_subtotal numeric(12,2) := 0;
   v_shipping_total numeric(12,2) := 0;
   v_grand_total numeric(12,2) := 0;
-  v_shipping jsonb;
-  v_shipping_enabled boolean := false;
-  v_shipping_method text := 'free_shipping';
-  v_shipping_fee numeric(12,2) := 0;
-  v_free_threshold numeric(12,2);
   v_item jsonb;
   v_product public.products%rowtype;
   v_quantity integer;
   v_line_total numeric(12,2);
   v_email text;
+  v_shipping jsonb;
+  v_shipping_enabled boolean := false;
+  v_shipping_method text := 'quote';
+  v_shipping_fee numeric(12,2) := 0;
+  v_free_threshold numeric(12,2);
+  v_fee_text text;
+  v_threshold_text text;
 begin
   if jsonb_typeof(p_customer) <> 'object'
      or jsonb_typeof(p_items) <> 'array'
@@ -55,16 +55,16 @@ begin
 
   v_email := lower(trim(coalesce(p_customer->>'email', '')));
   if v_email = '' or length(v_email) > 254
-     or v_email !~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' then
+     or v_email !~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$' then
     raise exception 'Enter a valid email address.';
   end if;
 
-  if p_shipping_address is null
-     or jsonb_typeof(p_shipping_address) <> 'object'
-     or length(trim(coalesce(p_shipping_address->>'address_line1', ''))) < 3
-     or length(trim(coalesce(p_shipping_address->>'city', ''))) < 2
-     or length(trim(coalesce(p_shipping_address->>'postal_code', ''))) < 3
-     or length(trim(coalesce(p_shipping_address->>'country', ''))) < 2 then
+  if p_shipping_address is not null
+     and (jsonb_typeof(p_shipping_address) <> 'object'
+       or length(trim(coalesce(p_shipping_address->>'address_line1', ''))) < 3
+       or length(trim(coalesce(p_shipping_address->>'city', ''))) < 2
+       or length(trim(coalesce(p_shipping_address->>'postal_code', ''))) < 3
+       or length(trim(coalesce(p_shipping_address->>'country', ''))) < 2) then
     raise exception 'Complete the required delivery address fields.';
   end if;
 
@@ -76,27 +76,33 @@ begin
 
   v_shipping := coalesce(v_store.settings->'shipping', '{}'::jsonb);
   v_shipping_enabled := coalesce((v_shipping->>'enabled')::boolean, false);
-  v_shipping_method := coalesce(v_shipping->>'method', 'free_shipping');
+  v_shipping_method := coalesce(nullif(v_shipping->>'method', ''), 'quote');
 
-  if v_shipping_enabled and v_shipping_method = 'quote' then
-    raise exception 'This store requires a delivery quote. Please contact the merchant before placing your order.';
-  end if;
-
-  if v_shipping_enabled and v_shipping_method not in ('flat_rate','free_shipping') then
-    raise exception 'The store delivery configuration is invalid. Please contact the merchant.';
-  end if;
+  v_fee_text := coalesce(v_shipping->>'fee', '');
+  v_threshold_text := coalesce(v_shipping->>'free_threshold', '');
 
   if v_shipping_enabled and v_shipping_method = 'flat_rate' then
-    begin
-      v_shipping_fee := coalesce((v_shipping->>'fee')::numeric, 0);
-      v_free_threshold := nullif(v_shipping->>'free_threshold','')::numeric;
-    exception when invalid_text_representation or numeric_value_out_of_range then
-      raise exception 'The store delivery configuration is invalid. Please contact the merchant.';
-    end;
-    if v_shipping_fee < 0 or v_shipping_fee > 100000
-       or (v_free_threshold is not null and (v_free_threshold < 0 or v_free_threshold > 1000000)) then
-      raise exception 'The store delivery configuration is invalid. Please contact the merchant.';
+    if v_fee_text !~ '^[0-9]+([.][0-9]{1,2})?$' then
+      raise exception 'The store delivery fee is invalid. Please contact the merchant.';
     end if;
+    v_shipping_fee := v_fee_text::numeric(12,2);
+    if v_shipping_fee < 0 or v_shipping_fee > 100000 then
+      raise exception 'The store delivery fee is invalid. Please contact the merchant.';
+    end if;
+
+    if v_threshold_text <> '' then
+      if v_threshold_text !~ '^[0-9]+([.][0-9]{1,2})?$' then
+        raise exception 'The store free-delivery threshold is invalid. Please contact the merchant.';
+      end if;
+      v_free_threshold := v_threshold_text::numeric(12,2);
+      if v_free_threshold < 0 or v_free_threshold > 1000000 then
+        raise exception 'The store free-delivery threshold is invalid. Please contact the merchant.';
+      end if;
+    end if;
+  elsif v_shipping_enabled and v_shipping_method = 'quote' then
+    raise exception 'This store requires a delivery quote. Please contact the merchant before placing your order.';
+  elsif v_shipping_enabled and v_shipping_method not in ('free_shipping') then
+    raise exception 'The store delivery method is invalid. Please contact the merchant.';
   end if;
 
   select id into v_customer_id
@@ -122,11 +128,12 @@ begin
     where id = v_customer_id;
   end if;
 
-  -- Lock and price every product from the database, never from browser values.
+  -- Product prices and stock are read under row locks; browser prices are ignored.
   for v_item in select value from jsonb_array_elements(p_items) loop
     if coalesce(v_item->>'product_id', '') !~* '^[0-9a-f-]{36}$' then
       raise exception 'Invalid product in cart.';
     end if;
+
     begin
       v_quantity := (v_item->>'quantity')::integer;
     exception when invalid_text_representation or numeric_value_out_of_range then
@@ -153,6 +160,10 @@ begin
     if v_free_threshold is null or v_subtotal < v_free_threshold then
       v_shipping_total := v_shipping_fee;
     end if;
+  elsif v_shipping_enabled and v_shipping_method = 'free_shipping' then
+    v_shipping_total := 0;
+  else
+    v_shipping_total := 0;
   end if;
 
   v_grand_total := round(v_subtotal + v_shipping_total, 2);
@@ -195,23 +206,30 @@ begin
     end if;
   end loop;
 
-  return query select v_order_id, v_order_number, v_grand_total, v_shipping_total, v_subtotal;
+  return query select v_order_id, v_order_number, v_subtotal, v_shipping_total, v_grand_total;
 end;
 $$;
 
 revoke all on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) from public, authenticated;
 grant execute on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) to anon, authenticated;
 
--- Expose only the delivery fields required by the public checkout screen.
--- The underlying stores.settings JSON remains private.
+-- This view exposes only the delivery fields required by checkout, never stores.settings.
 create or replace view public.storefront_shipping_settings as
 select
   s.id as store_id,
   coalesce((s.settings #>> '{shipping,enabled}')::boolean, false) as enabled,
-  coalesce(s.settings #>> '{shipping,method}', 'free_shipping') as method,
-  coalesce((s.settings #>> '{shipping,fee}')::numeric, 0) as fee,
-  nullif(s.settings #>> '{shipping,free_threshold}', '')::numeric as free_threshold,
-  coalesce(s.settings #>> '{shipping,delivery_name}', 'Delivery') as delivery_name,
+  coalesce(nullif(s.settings #>> '{shipping,method}', ''), 'quote') as method,
+  case
+    when coalesce(s.settings #>> '{shipping,fee}', '') ~ '^[0-9]+([.][0-9]{1,2})?$'
+      then (s.settings #>> '{shipping,fee}')::numeric(12,2)
+    else 0::numeric(12,2)
+  end as fee,
+  case
+    when coalesce(s.settings #>> '{shipping,free_threshold}', '') ~ '^[0-9]+([.][0-9]{1,2})?$'
+      then (s.settings #>> '{shipping,free_threshold}')::numeric(12,2)
+    else null::numeric(12,2)
+  end as free_threshold,
+  coalesce(nullif(s.settings #>> '{shipping,delivery_name}', ''), 'Delivery') as delivery_name,
   coalesce(s.settings #>> '{shipping,notes}', '') as notes
 from public.stores s
 where s.status = 'published';
