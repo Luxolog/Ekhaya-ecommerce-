@@ -359,3 +359,8 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 
 /* Four-plan pricing layout */
 @media(max-width:1050px){.pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.product-limit-panel{padding:16px 18px;border:1px solid #ead9b7;background:#fffaf0;border-radius:5px}
+.product-limit-panel strong{display:block;font-size:11px;color:#735b2c}
+.product-limit-panel p{font-size:10px;line-height:1.7;color:#806f50;margin:6px 0 9px}
+.product-limit-panel .text-link{color:#735b2c}
