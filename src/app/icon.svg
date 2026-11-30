@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><path d="M18 70 80 18l62 52" fill="none" stroke="#001830" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 66v70h86V66" fill="none" stroke="#001830" stroke-width="13" stroke-linejoin="round"/><path d="M58 83h44v53H58z" fill="#001830"/><path d="M64 89h13v13H64zm19 0h13v13H83zm-19 19h13v13H64zm19 0h13v13H83z" fill="#00A8E8"/><path d="M17 121c21 17 48 16 70 2 17-11 27-27 43-37" fill="none" stroke="#00A8E8" stroke-width="8" stroke-linecap="round"/><path d="M110 85 130 66" fill="none" stroke="#00A8E8" stroke-width="7" stroke-linecap="round"/><circle cx="130" cy="66" r="7" fill="#fff" stroke="#00A8E8" stroke-width="6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <path d="M22 70 80 22l58 48" fill="none" stroke="#001830" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 66v72h24V91h34v47h24V66" fill="none" stroke="#001830" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M63 103h34" fill="none" stroke="#00A8E8" stroke-width="10" stroke-linecap="round"/>
+  <path d="M80 91v47" fill="none" stroke="#00A8E8" stroke-width="8" stroke-linecap="round"/>
+</svg>
