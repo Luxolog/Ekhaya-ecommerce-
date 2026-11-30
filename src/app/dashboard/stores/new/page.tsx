@@ -8,9 +8,11 @@ export default async function NewStorePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  await supabase.rpc("process_my_trial_expiry");
+
   const { data: subscription } = await supabase
     .from("store_subscriptions")
-    .select("plan_code,status")
+    .select("plan_code,status,current_period_end")
     .eq("user_id", user.id)
     .in("status", ["active", "trialing"])
     .order("created_at", { ascending: false })
@@ -27,7 +29,7 @@ export default async function NewStorePage() {
         <div className="eyebrow">STORE SETUP / STEP 01</div>
         <h1>Create your store.</h1>
         <p className="dashboard-lead">Give your online business a name and a store address. You can customise the rest after setup.</p>
-        {subscription ? (
+        {hasUsablePlan ? (
           <NewStoreForm />
         ) : (
           <div className="empty-state">
