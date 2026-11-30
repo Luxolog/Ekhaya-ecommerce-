@@ -408,3 +408,14 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .public-checkout-form .public-store-button:disabled { opacity:.6; cursor:wait; }
 .public-checkout-error { color:#a12626; background:#fff0f0; border-radius:8px; padding:12px; }
 @media(max-width:600px) { .public-checkout-two { grid-template-columns:1fr; } }
+
+/* Ekhaya Hub platform billing */
+.dashboard-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.billing-notice{margin:18px 0;padding:14px 16px;border:1px solid #b9d9c2;background:#eff8f1;color:#245b34;border-radius:6px;font-size:12px}
+.billing-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.billing-plan-card{background:#fff;border:1px solid var(--line);border-radius:7px;padding:22px;display:grid;gap:14px;align-content:start}
+.billing-plan-card .billing-price{font:30px 'Playfair Display',serif;color:var(--ink)}
+.billing-plan-card .billing-price small{font:10px 'DM Sans',sans-serif;color:var(--muted)}
+.billing-plan-card p,.billing-footnote{font-size:11px;line-height:1.7;color:var(--muted)}
+.billing-error{font-size:10px;color:#a12626;margin-top:8px}
+@media(max-width:760px){.billing-plan-grid{grid-template-columns:1fr}.dashboard-actions{width:100%}}
