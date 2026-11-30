@@ -23,7 +23,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   async function verify(id: string) {
     setBusy(true); setMessage("");
     try {
-      const response = await fetch(\`/api/stores/\${storeId}/domains/verify\`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
+      const response = await fetch("/api/stores/" + storeId + "/domains/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "DNS verification could not be completed.");
       setDomains(domains.map(d => d.id === id ? { ...d, verification_status: "verified" } : d));
