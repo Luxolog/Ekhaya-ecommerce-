@@ -46,6 +46,26 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    if(rpcError)throw rpcError;
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
+   const paymentResponse = await fetch("/api/payments/payfast/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ orderId: order.order_id })
+   });
+   const payment = await paymentResponse.json();
+   if (paymentResponse.ok && payment.action && payment.fields) {
+    localStorage.removeItem(key);
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = payment.action;
+    for (const [name, value] of Object.entries(payment.fields as Record<string,string>)) {
+     const input = document.createElement("input");
+     input.type = "hidden"; input.name = name; input.value = value;
+     form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    form.submit();
+    return;
+   }
    localStorage.removeItem(key);
    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
   }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
