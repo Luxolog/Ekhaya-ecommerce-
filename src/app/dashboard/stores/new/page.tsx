@@ -17,7 +17,7 @@ export default async function NewStorePage() {
       <section className="dashboard-content narrow-content">
         <div className="eyebrow">STORE SETUP / STEP 01</div>
         <h1>Create your store.</h1>
-        <p className="dashboard-lead">Start with your free store or use your 14-day Business trial. You can customise the rest after setup.</p>
+        <p className="dashboard-lead">Start with the free plan, create your storefront, then add products and customise your design. You can connect a custom domain on an eligible plan.</p>
         <NewStoreForm />
       </section>
     </main>
