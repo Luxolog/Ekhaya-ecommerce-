@@ -35,6 +35,19 @@ A 14-day Business trial is the planned default for new merchants. At expiry, an 
 11. Merchant dashboard, analytics and team access.
 12. Platform administration, merchant approvals, support tools, audit log and configurable plan limits.
 
+## Email delivery and merchant SMTP (required)
+
+- Ekhaya Technologies platform/service notifications must continue using the organisation's existing, already-connected business email accounts and current mail provider configuration. Do not create replacement mailboxes, introduce new sender addresses, or change existing corporate notification recipients as part of Hub development.
+- Platform-owned messages (account verification, platform security, subscription/billing notices, support and operational alerts) remain under Ekhaya Technologies' existing email configuration. Keep these messages distinct from store-specific merchant notifications.
+- Each Hub merchant must be able to configure their own SMTP service for their own verified sending domain. Store settings must support SMTP host, port, encryption mode (TLS/STARTTLS), username, password/app password, sender name, sender email and reply-to address.
+- SMTP credentials are secrets: never store them in the public `stores.settings` JSON, expose them to browser code, return them in settings reads, write them to logs, or include them in client-side errors. Store them in a dedicated tenant-scoped server-only credential store encrypted with an application-managed encryption key. Require the key to be configured before accepting SMTP credentials.
+- Verify store ownership/authorised membership server-side for every read, write, test and send operation. Enforce tenant isolation and audit configuration changes. Mask saved secrets in the dashboard; allow replacement or removal, never retrieval of the existing password.
+- Provide a test-connection / test-email flow and verify the sender domain's DNS authentication (SPF and DKIM; DMARC guidance) before enabling merchant-branded delivery. Show clear states such as Not configured, Verification required, Test failed and Active.
+- Order/customer emails must use the merchant's SMTP only after that merchant configuration is verified and activated. Until then, keep notifications queued/retryable and clearly report that merchant email delivery is not configured; do not silently send merchant-branded messages through Ekhaya's corporate sender.
+- Customer-facing messages must use the merchant's sender identity and the correct store domain where available. Platform-owned notices must never be sent using a merchant's SMTP.
+- The notification queue must support idempotency, bounded retries, delivery status, failure reason safe for display, and timestamps. Never mark a message delivered merely because it was queued or accepted for processing.
+- Do not advertise SMTP delivery as operational until the encrypted credential store, DNS verification, connection test, sending worker, retries and end-to-end delivery tests are implemented.
+
 ## Security and tenancy
 - Dedicated Supabase project and database for this platform; do not share production databases or secrets with other Ekhaya apps.
 - Every tenant-owned row must include a tenant/store relationship and be protected by Supabase Row Level Security.
