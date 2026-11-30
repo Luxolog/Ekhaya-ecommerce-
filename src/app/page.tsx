@@ -36,9 +36,9 @@ export default function Home() {
   return (
     <main>
       <header className="site-header">
-        <a className="brand" href="/" aria-label="Ekhaya Ecommerce home">
-          <span className="brand-mark">E</span>
-          <span>ekhaya<span className="brand-light"> ecommerce</span></span>
+        <a className="brand" href="/" aria-label="Ekhaya Hub home">
+          <img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" />
+          <span>ekhaya<span className="brand-light"> hub</span></span>
         </a>
         <nav className="nav-links" aria-label="Main navigation">
           <a href="#features">Features</a>
@@ -52,7 +52,7 @@ export default function Home() {
         <div className="hero-copy">
           <div className="eyebrow"><span className="eyebrow-dot" /> MADE FOR BUSINESSES READY TO GROW</div>
           <h1>Your business.<br /><em>Your store.</em><br />Your next chapter.</h1>
-          <p className="hero-description">Everything you need to take your business online. Create your store, manage your sales and build a brand customers remember.</p>
+          <p className="hero-description">Build, manage and grow your business with one connected platform. Create your store, manage your sales and build a brand customers remember.</p>
           <div className="hero-actions">
             <a className="button button-primary" href="#pricing">Explore plans <span>→</span></a>
             <a className="text-link" href="#features">Discover the platform <span>↓</span></a>
@@ -125,7 +125,7 @@ export default function Home() {
 
       <section className="closing-cta"><div><div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Let's get your business<br /><em>out into the world.</em></h2></div><a className="button button-light" href="#pricing">Find your plan <span>↗</span></a></section>
 
-      <footer className="site-footer"><a className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></a><span>© {new Date().getFullYear()} Ekhaya Ecommerce. Built for local business.</span><a href="mailto:hello@ekhaya.co.za">Contact us ↗</a></footer>
+      <footer className="site-footer"><a className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></a><span>© {new Date().getFullYear()} Ekhaya Hub. Build. Grow. Thrive.</span><a href="mailto:hello@ekhaya.co.za">Contact us ↗</a></footer>
     </main>
   );
 }

@@ -3,8 +3,9 @@ import "./globals.css";
 import "./industry-themes.css";
 
 export const metadata: Metadata = {
-  title: "Ekhaya Ecommerce | Your business. Your store.",
-  description: "Launch and grow your online store with Ekhaya Ecommerce.",
+  title: "Ekhaya Hub | Your business deserves a home.",
+  description: "Build, manage and grow your business with Ekhaya Hub.",
+  icons: { icon: "/icon.svg" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

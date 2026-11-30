@@ -38,11 +38,11 @@ export default function SignupPage() {
   return (
     <main className="auth-shell">
       <section className="auth-panel">
-        <Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></Link>
+        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
         <div className="auth-content">
           <div className="eyebrow">START YOUR NEXT CHAPTER</div>
           <h1>Let's build<br /><em>your business.</em></h1>
-          <p>Create your Ekhaya account. We'll help you get your online store ready.</p>
+          <p>Create your Ekhaya Hub account. We'll help you get your online store ready.</p>
           {success ? (
             <div className="success-panel"><strong>Check your inbox.</strong><p>We've sent a confirmation link to {email}. Verify your email address to continue.</p><Link href="/login">Back to sign in →</Link></div>
           ) : (
@@ -57,7 +57,7 @@ export default function SignupPage() {
           )}
           <div className="auth-switch">Already have an account? <Link href="/login">Sign in</Link></div>
         </div>
-        <div className="auth-foot">© {new Date().getFullYear()} Ekhaya Ecommerce</div>
+        <div className="auth-foot">© {new Date().getFullYear()} Ekhaya Hub</div>
       </section>
       <aside className="auth-aside"><div className="aside-orbit" /><div className="aside-copy"><div className="eyebrow">MADE FOR LOCAL BUSINESS</div><h2>Your idea.<br /><em>Your own store.</em></h2><p>Start with the essentials. Grow at a pace that works for you.</p></div><div className="aside-mark">E</div></aside>
     </main>

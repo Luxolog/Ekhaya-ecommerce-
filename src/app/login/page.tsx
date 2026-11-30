@@ -32,7 +32,7 @@ export default function LoginPage() {
   return (
     <main className="auth-shell">
       <section className="auth-panel">
-        <Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></Link>
+        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
         <div className="auth-content">
           <div className="eyebrow">WELCOME BACK</div>
           <h1>Good to see<br /><em>you again.</em></h1>
@@ -45,7 +45,7 @@ export default function LoginPage() {
           </form>
           <div className="auth-switch">New to Ekhaya? <Link href="/signup">Create your account</Link></div>
         </div>
-        <div className="auth-foot">© {new Date().getFullYear()} Ekhaya Ecommerce</div>
+        <div className="auth-foot">© {new Date().getFullYear()} Ekhaya Hub</div>
       </section>
       <aside className="auth-aside"><div className="aside-orbit" /><div className="aside-copy"><div className="eyebrow">YOUR BUSINESS, ALL IN ONE PLACE</div><h2>Make room for<br /><em>what's next.</em></h2><p>Your products, customers and orders. Connected in one simple workspace.</p></div><div className="aside-mark">E</div></aside>
     </main>
