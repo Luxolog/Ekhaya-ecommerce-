@@ -340,3 +340,19 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .publish-store-control [role=alert]{font-size:10px;color:#a73535;max-width:420px}
 .store-publish-row .field-hint{margin:0}
 @media(max-width:600px){.store-publish-row{align-items:flex-start;flex-direction:column}.store-publish-row .button{width:100%}}
+
+
+/* Merchant plan allowance and protected products */
+.catalogue-plan-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin:0 0 18px;background:#fff;border:1px solid var(--line);border-radius:6px}
+.catalogue-plan-panel>div{display:grid;gap:6px}
+.catalogue-plan-panel>div>strong{font:22px 'Playfair Display',serif}
+.catalogue-plan-panel p{font-size:10px;color:var(--muted);margin:0}
+.catalogue-plan-panel .eyebrow{font-size:8px}
+.product-lock-notice{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:17px 19px;margin:0 0 18px;border:1px solid #ead9b7;background:#fffaf0;border-radius:5px}
+.product-lock-notice strong{font-size:11px;color:#735b2c}
+.product-lock-notice p{font-size:10px;line-height:1.7;color:#806f50;max-width:650px;margin:6px 0 0}
+.product-lock-notice .text-link{white-space:nowrap;color:#735b2c}
+.product-row-locked{opacity:.78;background:#fafafa;cursor:not-allowed}
+.product-row-locked:hover{background:#fafafa}
+.product-locked-pill{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;background:#f5edda;color:#795f2c;border-radius:3px;font-size:8px;font-weight:700;white-space:nowrap}
+@media(max-width:760px){.catalogue-plan-panel,.product-lock-notice{align-items:flex-start;flex-direction:column}.catalogue-plan-panel .button{width:100%}.product-lock-notice .text-link{white-space:normal}}
