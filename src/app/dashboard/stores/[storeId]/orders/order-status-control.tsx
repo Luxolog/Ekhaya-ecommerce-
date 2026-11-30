@@ -4,8 +4,8 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 const allowed: Record<string, string[]> = {
-  pending: ["processing","cancelled"],
-  payment_pending: ["processing","cancelled"],
+  pending: ["cancelled"],
+  payment_pending: ["cancelled"],
   paid: ["processing","cancelled"],
   processing: ["fulfilled","cancelled"],
   fulfilled: ["completed"],
