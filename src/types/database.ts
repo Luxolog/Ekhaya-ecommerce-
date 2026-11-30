@@ -1078,6 +1078,19 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      },
+      place_storefront_order: {
+        Args: {
+          p_store_slug: string
+          p_customer: Json
+          p_items: Json
+          p_customer_note?: string | null
+        }
+        Returns: {
+          order_id: string
+          order_number: number
+          grand_total: number
+        }[]
       }
     }
     Enums: {
