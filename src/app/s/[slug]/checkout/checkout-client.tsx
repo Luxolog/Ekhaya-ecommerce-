@@ -52,9 +52,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
  const shippingFee=shipping.enabled&&shipping.method==="flat_rate"&&!(shipping.free_threshold!==null&&subtotal>=shipping.free_threshold)?Number(shipping.fee||0):0;
  const estimatedTotal=subtotal+shippingFee;
- // The current database checkout RPC captures the address but does not yet
- // calculate configured flat-rate or quoted delivery charges. Block payment
- // rather than accepting an order at an undercharged total.
+ // Flat-rate and free-shipping totals are calculated by the database RPC.
+ // Quote delivery is blocked until a merchant confirms the fee.
  const shippingNeedsServerCalculation=shipping.enabled&&shipping.method==="quote";
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setError("");
@@ -73,9 +72,15 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    if(rpcError)throw rpcError;
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
-   // Never redirect into a gateway when the authoritative order total does not
-   // match the amount the customer was shown. The server-side order RPC must
-   // calculate shipping before payment is enabled.
+   // Stop before payment if current database prices or delivery totals differ
+   // from the estimate displayed from the customer's cart snapshot.
+   const authoritativeTotal=Number(order.grand_total);
+   if(!Number.isFinite(authoritativeTotal)||Math.round(authoritativeTotal*100)!==Math.round(estimatedTotal*100)){
+    localStorage.removeItem(key);
+    setPaymentStartMessage("The store price or delivery total changed while you were checking out. Your order was saved as unpaid. Please contact the store to confirm the correct total before making payment.");
+    setComplete({number:order.order_number,total:authoritativeTotal,shipping:Number(order.shipping_total)});
+    return;
+   }
    // Payment initiation remains PayFast-only until a complete merchant Paystack
    // flow and webhook verifier are implemented. Never imply Paystack is active.
    const paymentResponse = await fetch("/api/payments/payfast/start", {
