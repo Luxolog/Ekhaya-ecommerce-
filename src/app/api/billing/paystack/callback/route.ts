@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const reference = url.searchParams.get("reference") || url.searchParams.get("trxref");
-  const destination = new URL("/dashboard/billing", process.env.NEXT_PUBLIC_APP_URL || "https://hub.ekhayatech.co.za");
+  const destination = new URL("/dashboard/billing", new URL(request.url).origin);
   if (!reference) {
     destination.searchParams.set("payment", "missing_reference");
     return NextResponse.redirect(destination);
