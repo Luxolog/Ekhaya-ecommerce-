@@ -23,6 +23,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [note,setNote]=useState("");
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
+ const [paymentStartMessage,setPaymentStartMessage]=useState("");
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
@@ -88,12 +89,13 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     return;
    }
    localStorage.removeItem(key);
+   setPaymentStartMessage(payment.error || "Your order was saved, but PayFast could not be started. Please contact the store before placing another order.");
    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
   }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
- if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. Your order is recorded as unpaid; payment has not been collected.</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
+ if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order is recorded as unpaid because the payment could not be started."}</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
  if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p></>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
@@ -111,8 +113,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    <label>Postal code<input required maxLength={16} autoComplete="postal-code" value={postalCode} onChange={e=>setPostalCode(e.target.value)}/></label>
    <label>Country<input required maxLength={80} autoComplete="country-name" value={country} onChange={e=>setCountry(e.target.value)}/></label>
   </div></section>
-  <div className="checkout-payment-note"><strong>Payment is not collected at checkout.</strong><p>{shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store's current delivery settings.":"The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} Online payment is not yet enabled.</p></div>
+  <div className="checkout-payment-note"><strong>Secure payment with PayFast.</strong><p>You will be redirected to PayFast to complete your payment. {shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store's current delivery settings.":"The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} PayFast will confirm your payment securely before the order is marked as paid.</p></div>
   {error&&<div className="form-error" role="alert">{error}</div>}
-  <button className="public-store-button" disabled={busy}>{busy?"Placing order…": "Place order · "+formatStorePrice(estimatedTotal,currency)}</button>
+  <button className="public-store-button" disabled={busy}>{busy?"Placing order…": "Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
  </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}<div className="checkout-summary-item"><span>{shipping.delivery_name||"Delivery"}{shipping.enabled&&shipping.method==="quote"?" · fee to be confirmed":shipping.enabled&&shipping.method==="flat_rate"&&shipping.free_threshold!==null&&subtotal>=shipping.free_threshold?" · free":""}</span><strong>{shipping.enabled&&shipping.method==="quote"?"To be confirmed":formatStorePrice(shippingFee,currency)}</strong></div>{shipping.enabled&&shipping.notes&&<p className="public-cart-note">{shipping.notes}</p>}<div className="checkout-summary-total"><span>Estimated total</span><strong>{formatStorePrice(estimatedTotal,currency)}</strong></div></aside></div>;
 }
