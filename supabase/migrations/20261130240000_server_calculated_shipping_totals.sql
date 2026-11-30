@@ -213,26 +213,53 @@ $$;
 revoke all on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) from public, authenticated;
 grant execute on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) to anon, authenticated;
 
--- This view exposes only the delivery fields required by checkout, never stores.settings.
+-- Expose only the public delivery fields through a narrowly-scoped function.
+-- The function runs with its owner's privileges so the invoker view does not
+-- require granting anon access to stores.settings (which contains private data).
+create or replace function public.get_storefront_shipping_settings()
+returns table (
+  store_id uuid,
+  enabled boolean,
+  method text,
+  fee numeric,
+  free_threshold numeric,
+  delivery_name text,
+  notes text
+)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $
+  select
+    s.id as store_id,
+    coalesce((s.settings #>> '{shipping,enabled}')::boolean, false) as enabled,
+    coalesce(nullif(s.settings #>> '{shipping,method}', ''), 'quote') as method,
+    case
+      when coalesce(s.settings #>> '{shipping,fee}', '') ~ '^[0-9]+([.][0-9]{1,2})?
+
+        then (s.settings #>> '{shipping,fee}')::numeric(12,2)
+      else 0::numeric(12,2)
+    end as fee,
+    case
+      when coalesce(s.settings #>> '{shipping,free_threshold}', '') ~ '^[0-9]+([.][0-9]{1,2})?
+
+        then (s.settings #>> '{shipping,free_threshold}')::numeric(12,2)
+      else null::numeric(12,2)
+    end as free_threshold,
+    coalesce(nullif(s.settings #>> '{shipping,delivery_name}', ''), 'Delivery') as delivery_name,
+    coalesce(s.settings #>> '{shipping,notes}', '') as notes
+  from public.stores as s
+  where s.status = 'published';
+$;
+
+revoke all on function public.get_storefront_shipping_settings() from public;
+grant execute on function public.get_storefront_shipping_settings() to anon, authenticated;
+
+-- The invoker view reads only the function's explicitly-approved output columns.
 create or replace view public.storefront_shipping_settings
 with (security_invoker = true) as
-select
-  s.id as store_id,
-  coalesce((s.settings #>> '{shipping,enabled}')::boolean, false) as enabled,
-  coalesce(nullif(s.settings #>> '{shipping,method}', ''), 'quote') as method,
-  case
-    when coalesce(s.settings #>> '{shipping,fee}', '') ~ '^[0-9]+([.][0-9]{1,2})?$'
-      then (s.settings #>> '{shipping,fee}')::numeric(12,2)
-    else 0::numeric(12,2)
-  end as fee,
-  case
-    when coalesce(s.settings #>> '{shipping,free_threshold}', '') ~ '^[0-9]+([.][0-9]{1,2})?$'
-      then (s.settings #>> '{shipping,free_threshold}')::numeric(12,2)
-    else null::numeric(12,2)
-  end as free_threshold,
-  coalesce(nullif(s.settings #>> '{shipping,delivery_name}', ''), 'Delivery') as delivery_name,
-  coalesce(s.settings #>> '{shipping,notes}', '') as notes
-from public.stores s
-where s.status = 'published';
+select *
+from public.get_storefront_shipping_settings();
 
 grant select on public.storefront_shipping_settings to anon, authenticated;
