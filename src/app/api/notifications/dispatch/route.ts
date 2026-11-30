@@ -1,0 +1,90 @@
+import { NextRequest, NextResponse } from "next/server";
+import "server-only";
+import nodemailer from "nodemailer";
+import { timingSafeEqual } from "node:crypto";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { decryptSmtpPassword } from "@/lib/smtp-vault";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+function authorised(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  const supplied = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  if (!secret || !supplied) return false;
+  const a = Buffer.from(secret);
+  const b = Buffer.from(supplied);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+function escapeHtml(value: unknown) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c] ?? c));
+}
+function messageFor(row: any) {
+  const p = row.payload ?? {};
+  const order = String(p.order_number ?? "");
+  const store = String(p.store_name ?? "Your store");
+  const total = `${p.currency ?? "ZAR"} ${Number(p.grand_total ?? 0).toFixed(2)}`;
+  if (row.template_key === "order_received_customer") return {
+    subject: `We received your order #${order} — ${store}`,
+    text: `Thank you for shopping with ${store}. We received order #${order}. Order total: ${total}. Payment status: ${p.payment_status ?? "unpaid"}. The store will contact you with the next steps.`,
+    html: `<p>Thank you for shopping with <strong>${escapeHtml(store)}</strong>.</p><p>We received order <strong>#${escapeHtml(order)}</strong>.</p><p>Order total: <strong>${escapeHtml(total)}</strong></p><p>Payment status: ${escapeHtml(p.payment_status ?? "unpaid")}</p><p>The store will contact you with the next steps.</p>`,
+  };
+  if (row.template_key === "new_order_merchant") return {
+    subject: `New order #${order} — ${store}`,
+    text: `You have received a new order #${order} for ${total}. Customer: ${p.customer_email ?? row.recipient}. Payment status: ${p.payment_status ?? "unpaid"}. Sign in to Ekhaya Hub to manage the order.`,
+    html: `<p>You have received a new order for <strong>${escapeHtml(store)}</strong>.</p><p>Order <strong>#${escapeHtml(order)}</strong> · Total: <strong>${escapeHtml(total)}</strong></p><p>Customer: ${escapeHtml(p.customer_email ?? row.recipient)}</p><p>Payment status: ${escapeHtml(p.payment_status ?? "unpaid")}</p><p>Sign in to Ekhaya Hub to manage the order.</p>`,
+  };
+  throw new Error("Unsupported notification template.");
+}
+
+export async function POST(request: NextRequest) {
+  if (!authorised(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const db = createAdminClient() as any;
+  const { data: queue, error } = await db.from("notification_queue")
+    .select("id,store_id,recipient,channel,template_key,payload,attempts")
+    .eq("status", "queued").eq("channel", "email").lte("scheduled_for", new Date().toISOString())
+    .order("created_at", { ascending: true }).limit(20);
+  if (error) return NextResponse.json({ error: "Could not load notification queue." }, { status: 500 });
+
+  let sent = 0, failed = 0, skipped = 0;
+  for (const item of queue ?? []) {
+    const { data: claimed } = await db.from("notification_queue").update({
+      status: "processing", attempts: item.attempts + 1,
+    }).eq("id", item.id).eq("status", "queued").select("id").maybeSingle();
+    if (!claimed) { skipped++; continue; }
+    try {
+      const { data: config } = await db.from("store_smtp_settings").select("*")
+        .eq("store_id", item.store_id).maybeSingle();
+      if (!config || config.connection_status !== "verified") throw new Error("Store SMTP is not configured and verified.");
+      const password = decryptSmtpPassword(config);
+      const transporter = nodemailer.createTransport({
+        host: config.host, port: config.port, secure: config.secure_mode === "ssl",
+        requireTLS: config.secure_mode === "starttls",
+        auth: { user: config.username, pass: password },
+        connectionTimeout: 12000, greetingTimeout: 12000, socketTimeout: 20000,
+      });
+      const message = messageFor(item);
+      const result = await transporter.sendMail({
+        from: { name: config.from_name, address: config.from_email },
+        to: item.recipient, replyTo: config.reply_to || undefined,
+        subject: message.subject, text: message.text, html: message.html,
+      });
+      await db.from("notification_queue").update({
+        status: "sent", sent_at: new Date().toISOString(),
+        provider_message_id: result.messageId, last_error: null,
+      }).eq("id", item.id);
+      sent++;
+    } catch (err) {
+      const attempts = item.attempts + 1;
+      const terminal = attempts >= 5;
+      const delayMinutes = Math.min(60, 2 ** attempts);
+      await db.from("notification_queue").update({
+        status: terminal ? "failed" : "queued",
+        scheduled_for: terminal ? new Date().toISOString() : new Date(Date.now() + delayMinutes * 60000).toISOString(),
+        last_error: err instanceof Error ? err.message.slice(0, 500) : "Email delivery failed.",
+      }).eq("id", item.id);
+      failed++;
+    }
+  }
+  return NextResponse.json({ processed: sent + failed, sent, failed, skipped });
+}
