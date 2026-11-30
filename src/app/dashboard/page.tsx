@@ -11,7 +11,7 @@ export default async function DashboardPage() {
   const [{ data: profile }, { data: stores }, { data: subscription }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.from("stores").select("id,name,slug,status,created_at").eq("owner_user_id", user.id).order("created_at", { ascending: false }),
-    supabase.from("store_subscriptions").select("plan_code,status,current_period_end,plan:plans(name)").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("store_subscriptions").select("plan_code,status,current_period_end,plan:plans(name)").eq("user_id", user.id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
   const planName = (subscription?.plan as { name?: string } | null)?.name ?? subscription?.plan_code?.toUpperCase() ?? "FREE";
