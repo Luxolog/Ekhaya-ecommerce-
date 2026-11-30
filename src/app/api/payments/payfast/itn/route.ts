@@ -25,8 +25,7 @@ function isInCidr(ip: string, cidr: string): boolean {
 }
 function validPayFastSource(request: Request, sandbox: boolean): boolean {
   if (sandbox) return true;
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = forwarded || "";
+  const ip = request.headers.get("x-real-ip")?.trim() || "";
   const ranges = [
     "197.97.145.144/28",
     "41.74.179.192/27",
