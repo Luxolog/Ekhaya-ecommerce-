@@ -230,29 +230,30 @@ language sql
 stable
 security definer
 set search_path = pg_catalog, public
-as $
+as $function$
   select
     s.id as store_id,
     coalesce((s.settings #>> '{shipping,enabled}')::boolean, false) as enabled,
     coalesce(nullif(s.settings #>> '{shipping,method}', ''), 'quote') as method,
-    case
-      when coalesce(s.settings #>> '{shipping,fee}', '') ~ '^[0-9]+([.][0-9]{1,2})?
-
-        then (s.settings #>> '{shipping,fee}')::numeric(12,2)
-      else 0::numeric(12,2)
-    end as fee,
-    case
-      when coalesce(s.settings #>> '{shipping,free_threshold}', '') ~ '^[0-9]+([.][0-9]{1,2})?
-
-        then (s.settings #>> '{shipping,free_threshold}')::numeric(12,2)
-      else null::numeric(12,2)
-    end as free_threshold,
+    (
+      case
+        when coalesce(s.settings #>> '{shipping,fee}', '') ~ '^[0-9]+([.][0-9]{1,2})?\Z'
+          then (s.settings #>> '{shipping,fee}')::numeric(12,2)
+        else 0::numeric(12,2)
+      end
+    )::numeric(12,2) as fee,
+    (
+      case
+        when coalesce(s.settings #>> '{shipping,free_threshold}', '') ~ '^[0-9]+([.][0-9]{1,2})?\Z'
+          then (s.settings #>> '{shipping,free_threshold}')::numeric(12,2)
+        else null::numeric(12,2)
+      end
+    )::numeric(12,2) as free_threshold,
     coalesce(nullif(s.settings #>> '{shipping,delivery_name}', ''), 'Delivery') as delivery_name,
     coalesce(s.settings #>> '{shipping,notes}', '') as notes
   from public.stores as s
   where s.status = 'published';
-$;
-
+$function$;
 revoke all on function public.get_storefront_shipping_settings() from public;
 grant execute on function public.get_storefront_shipping_settings() to anon, authenticated;
 
