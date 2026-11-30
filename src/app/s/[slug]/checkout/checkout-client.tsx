@@ -1,5 +1,6 @@
 "use client";
 import { useEffect,useState } from "react";
+import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { formatStorePrice } from "@/lib/storefront";
@@ -20,7 +21,7 @@ export default function CheckoutClient({storeSlug,currency}:{storeSlug:string;cu
  const key=`ekhaya-cart:${storeSlug}`;
  useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem(key)||"[]") as CartItem[])}catch{setItems([])}setReady(true)},[key]);
  const total=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
- async function submit(event:React.FormEvent<HTMLFormElement>){
+ async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setError("");
   if(!items.length){setError("Your shopping bag is empty.");return;}
   setBusy(true);
