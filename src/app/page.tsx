@@ -1,34 +1,41 @@
 const plans = [
   {
-    name: "Starter",
-    price: "R50",
-    description: "Get your business online.",
-    features: ["1 online store", "Up to 10 products", "Basic store themes", "Order management", "Essential sales insights"],
-    action: "Start with Starter",
+    name: "Free",
+    price: "R0",
+    description: "Get your business online at no monthly cost.",
+    features: ["1 online store", "Up to 5 products", "3 images per product", "Essential storefront themes", "Ekhaya Hub store address", "Product catalogue and order enquiries"],
+    action: "Start for free",
+  },
+  {
+    name: "Growth",
+    price: "R89",
+    description: "More room to showcase and sell.",
+    features: ["1 online store", "Up to 30 products", "8 images per product", "All standard storefront themes", "Custom domain connection", "Discounts and sales insights"],
+    action: "Choose Growth",
   },
   {
     name: "Business",
-    price: "R100",
-    description: "Build a more recognisable brand.",
-    features: ["1 online store", "Up to 50 products", "Connect your own domain", "1 professional email address", "Customer accounts and notifications"],
+    price: "R149",
+    description: "Build a stronger customer experience.",
+    features: ["1 online store", "Up to 100 products", "10 images per product", "All storefront themes and advanced styling", "Custom domain connection", "Customer accounts and enhanced analytics"],
     action: "Choose Business",
     featured: true,
   },
   {
-    name: "Growth",
+    name: "Scale",
     price: "R199",
-    description: "More room to scale your business.",
-    features: ["Up to 3 online stores", "Up to 500 products", "Connect your own domains", "1 professional email address", "Advanced notifications and marketing"],
-    action: "Choose Growth",
+    description: "Run multiple stores as your business grows.",
+    features: ["Up to 3 online stores", "Up to 500 products across your account", "10 images per product", "All Business features", "Advanced marketing and reporting", "Up to 5 team members"],
+    action: "Choose Scale",
   },
 ];
 
 const capabilities = [
   ["01", "Your own storefront", "A branded online shop with products, collections and a smooth mobile shopping experience."],
-  ["02", "Orders in one place", "Manage incoming orders, fulfilment status, customer details and sales activity."],
-  ["03", "Your payment accounts", "Connect supported payment gateway accounts that belong to your business. Your payments go to you."],
+  ["02", "Orders in one place", "Manage incoming enquiries and orders from one business workspace."],
+  ["03", "Your payment accounts", "Payment gateway checkout will be enabled when a supported provider is approved and configured. Customer payments are intended to settle to your own merchant account."],
   ["04", "Your domain, your brand", "On eligible plans, connect a domain you register and own. Domain registration remains in your name."],
-  ["05", "Business notifications", "Keep customers informed about orders and important store activity through plan-based notification features."],
+  ["05", "Business notifications", "Keep customers informed through notification features as they become available on your plan."],
   ["06", "Built to grow", "Manage products, digital items, bookings and team access within your plan limits."],
 ];
 
@@ -57,7 +64,7 @@ export default function Home() {
             <a className="button button-primary" href="#pricing">Explore plans <span>→</span></a>
             <a className="text-link" href="#features">Discover the platform <span>↓</span></a>
           </div>
-          <div className="hero-note"><span className="note-line" /> Simple monthly plans. No marketplace middleman.</div>
+          <div className="hero-note"><span className="note-line" /> Start free. Upgrade when you're ready.</div>
         </div>
         <div className="hero-visual" aria-label="Illustration of an online store dashboard">
           <div className="visual-orbit orbit-one" />
@@ -102,12 +109,12 @@ export default function Home() {
         <div className="steps">
           <div className="step"><span>01</span><div><h3>Create your account</h3><p>Register your business and verify your email address.</p></div></div>
           <div className="step"><span>02</span><div><h3>Make it yours</h3><p>Add your store name, logo, products and preferred look.</p></div></div>
-          <div className="step"><span>03</span><div><h3>Connect and publish</h3><p>Configure your payment account, choose a plan and launch when ready.</p></div></div>
+          <div className="step"><span>03</span><div><h3>Publish your storefront</h3><p>Start with a free Ekhaya Hub address. Add a custom domain or payment options when available and when your business is ready.</p></div></div>
         </div>
       </section>
 
       <section className="section pricing-section" id="pricing">
-        <div className="pricing-heading"><div className="eyebrow">STRAIGHTFORWARD MONTHLY PRICING</div><h2>A plan for your <em>next step.</em></h2><p>Start with what you need. Upgrade when your business is ready.</p></div>
+        <div className="pricing-heading"><div className="eyebrow">STRAIGHTFORWARD MONTHLY PRICING</div><h2>A plan for your <em>next step.</em></h2><p>Start free. Upgrade when your business is ready. All prices are in South African rand.</p></div>
         <div className="pricing-grid">
           {plans.map((plan) => (
             <article className={`price-card ${plan.featured ? "price-featured" : ""}`} key={plan.name}>
@@ -120,7 +127,7 @@ export default function Home() {
             </article>
           ))}
         </div>
-        <p className="pricing-footnote">Custom domains require a domain registered by the merchant. Domain registration and external email-provider charges may be billed separately. Plan limits and included notification allowances are subject to the final service terms.</p>
+        <p className="pricing-footnote">A 14-day Business trial is planned for new merchants. Payment gateway checkout is not yet available while Ekhaya Technologies awaits provider approval. Merchants can begin setting up their storefront without connecting a gateway. Custom domains require a domain registered by the merchant; domain registration and external email-provider charges may be billed separately. Final feature availability is subject to implementation and service terms.</p>
       </section>
 
       <section className="closing-cta"><div><div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Let's get your business<br /><em>out into the world.</em></h2></div><a className="button button-light" href="#pricing">Find your plan <span>↗</span></a></section>
