@@ -74,9 +74,18 @@ export async function POST(request: Request) {
     const validationText = (await validation.text()).trim();
     if (!validation.ok || validationText !== "VALID") return new NextResponse("PayFast server validation failed", { status: 400 });
     const amount = Number(data.amount_gross);
-    if (data.payment_status !== "COMPLETE" || !Number.isFinite(amount) || Math.abs(amount - Number(tx.amount)) > 0.01) {
-      return new NextResponse("Payment status or amount mismatch", { status: 400 });
+    if (!Number.isFinite(amount) || Math.abs(amount - Number(tx.amount)) > 0.01) {
+      return new NextResponse("Payment amount mismatch", { status: 400 });
     }
+    if (data.payment_status === "FAILED" || data.payment_status === "CANCELLED") {
+      const { data: failed, error: failError } = await admin.rpc("fail_payfast_payment", {
+        p_transaction_id: tx.id,
+        p_provider_payload: data
+      });
+      if (failError || failed !== true) return new NextResponse("Failed payment could not be recorded", { status: 409 });
+      return new NextResponse("OK", { status: 200 });
+    }
+    if (data.payment_status !== "COMPLETE") return new NextResponse("Unsupported payment status", { status: 400 });
     const { data: confirmed, error } = await admin.rpc("confirm_payfast_payment", {
       p_transaction_id: tx.id,
       p_provider_transaction_id: data.pf_payment_id,
