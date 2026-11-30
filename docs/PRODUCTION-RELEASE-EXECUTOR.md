@@ -10,8 +10,8 @@ Create a GitHub Environment named `production` and configure required reviewers 
 
 Add these environment variables:
 - `HUB_EXECUTOR_URL`: `https://hub.ekhayatech.co.za`
-- `VERCEL_ORG_ID`: the Vercel team/org ID.
-- `VERCEL_PROJECT_ID`: the Vercel project ID for `ekhaya-hub`.
+- `VERCEL_ORG_ID`: `team_qv75Y71xEv7r4xjPQ2NohHtQ`
+- `VERCEL_PROJECT_ID`: `prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs`.
 
 Also add `RELEASE_EXECUTOR_TOKEN` to the Vercel project as a server-only Production environment variable. Never expose it with a NEXT_PUBLIC_ prefix.
 
