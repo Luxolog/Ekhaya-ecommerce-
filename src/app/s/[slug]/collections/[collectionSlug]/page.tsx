@@ -6,7 +6,7 @@ import type { PublicImage, PublicProduct } from "@/lib/storefront";
 export default async function CollectionPage({params}:{params:Promise<{slug:string;collectionSlug:string}>}) {
  const {slug,collectionSlug}=await params; const supabase=await createClient();
  const {data:store}=await supabase.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();
- if(!store) notFound();
+ if(!store || !store.id) notFound();
  const {data:collection}=await supabase.from("storefront_collections").select("*").eq("store_id",store.id).eq("slug",collectionSlug).maybeSingle();
  if(!collection) notFound();
  const {data:links}=await supabase.from("storefront_collection_products").select("product_id,position").eq("collection_id",collection.id).order("position");
