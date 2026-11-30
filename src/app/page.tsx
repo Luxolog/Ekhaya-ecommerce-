@@ -3,7 +3,7 @@ const plans = [
     name: "Free",
     price: "R0",
     description: "Get your business online at no monthly cost.",
-    features: ["1 online store", "Up to 5 products", "3 images per product", "Essential storefront themes", "Ekhaya Hub store address", "Product catalogue and order enquiries"],
+    features: ["1 online store", "Up to 5 products", "3 images per product", "Essential storefront themes", "Ekhaya Hub store address", "Branded mobile storefront and product catalogue"],
     action: "Start for free",
   },
   {
@@ -32,7 +32,7 @@ const plans = [
 
 const capabilities = [
   ["01", "Your own storefront", "A branded online shop with products, collections and a smooth mobile shopping experience."],
-  ["02", "Orders in one place", "Manage incoming enquiries and orders from one business workspace."],
+  ["02", "Orders in one place", "Keep your product catalogue and store activity organised in one workspace."],
   ["03", "Your payment accounts", "Payment gateway checkout will be enabled when a supported provider is approved and configured. Customer payments are intended to settle to your own merchant account."],
   ["04", "Your domain, your brand", "On eligible plans, connect a domain you register and own. Domain registration remains in your name."],
   ["05", "Business notifications", "Keep customers informed through notification features as they become available on your plan."],
