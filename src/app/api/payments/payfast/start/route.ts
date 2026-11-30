@@ -23,9 +23,9 @@ export async function POST(request: Request) {
     const { orderId } = await request.json();
     if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
     const admin = createAdminClient();
-    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status").eq("id", orderId).maybeSingle();
+    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,status,grand_total,currency,customer_email,customer_id,payment_status").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-    if (order.payment_status === "paid") return NextResponse.json({ error: "This order has already been paid." }, { status: 409 });
+    if (order.payment_status !== "unpaid" || order.status !== "pending") return NextResponse.json({ error: "This order is not eligible for payment. Contact the store for assistance." }, { status: 409 });
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
       admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
       admin.from("stores").select("slug,name").eq("id", order.store_id).maybeSingle(),
@@ -34,6 +34,7 @@ export async function POST(request: Request) {
     if (!secret || !store) return NextResponse.json({ error: "PayFast has not been configured for this store." }, { status: 409 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id: string; merchant_key: string; passphrase: string };
     if (!credentials.merchant_id || !credentials.merchant_key || !credentials.passphrase) return NextResponse.json({ error: "PayFast credentials are incomplete. Save the merchant ID, merchant key and passphrase." }, { status: 409 });
+    const origin = appUrl();
     const amount = Number(order.grand_total);
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
     const { data: tx, error: txError } = await admin.from("payment_transactions").insert({
@@ -41,7 +42,6 @@ export async function POST(request: Request) {
       provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
     }).select("id,provider_payload").single();
     if (txError || !tx) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
-    const origin = appUrl();
     const buyerFirst = customer?.first_name || "Customer";
     const buyerLast = customer?.last_name || "";
     const fields: Record<string,string> = {
