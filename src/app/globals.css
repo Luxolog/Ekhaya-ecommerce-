@@ -396,3 +396,15 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .status-cancelled,.status-refunded{background:#fbeceb;color:#9a4943}
 @media(max-width:760px){.order-row{grid-template-columns:1fr 1fr;gap:10px}.order-row-state{grid-column:1}.order-status-action{grid-column:2}.order-detail-grid{grid-template-columns:1fr}.invoice-row{grid-template-columns:1fr 100px;gap:10px}.invoice-row>span{justify-self:start}.invoice-paper{padding:24px 18px}.invoice-paper-heading{flex-direction:column}.invoice-number{text-align:left}.invoice-parties{grid-template-columns:1fr}.invoice-lines{font-size:8px}.invoice-lines th,.invoice-lines td{padding:9px 5px}}
 @media print{@page{size:A4;margin:16mm}body,.dashboard-shell{background:#fff!important}.no-print,.dashboard-header{display:none!important}.dashboard-content{max-width:none!important;padding:0!important}.invoice-paper{max-width:none!important;border:0!important;box-shadow:none!important;padding:0!important}.invoice-page{min-height:0!important}.invoice-paper-footer{margin-top:25px}}
+
+
+/* Storefront checkout */
+.public-checkout-form { display:grid; gap:16px; max-width:680px; }
+.public-checkout-form h2 { margin:18px 0 2px; font-size:20px; }
+.public-checkout-form label { display:grid; gap:7px; font-size:14px; font-weight:600; }
+.public-checkout-form input { width:100%; min-height:48px; border:1px solid #d8dee7; border-radius:8px; padding:12px 14px; background:#fff; color:#142033; font:inherit; }
+.public-checkout-two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.public-checkout-form .public-store-button { border:0; cursor:pointer; font:inherit; text-align:center; }
+.public-checkout-form .public-store-button:disabled { opacity:.6; cursor:wait; }
+.public-checkout-error { color:#a12626; background:#fff0f0; border-radius:8px; padding:12px; }
+@media(max-width:600px) { .public-checkout-two { grid-template-columns:1fr; } }
