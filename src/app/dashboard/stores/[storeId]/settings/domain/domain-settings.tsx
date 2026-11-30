@@ -12,8 +12,8 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   const [message, setMessage] = useState("");
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setMessage("");
-    const normalized = domain.trim().toLowerCase().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
-    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) { setMessage("Enter a valid domain name without https:// or a path."); setBusy(false); return; }
+    const normalized = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) { setMessage("Enter a valid domain name without https:// or a path."); setBusy(false); return; }
     const supabase = createClient();
     const { data, error } = await supabase.from("store_domains").insert({ store_id: storeId, domain: normalized }).select("id,domain,verification_token,verification_status,ssl_status,is_primary").single();
     if (error) setMessage(error.code === "23505" ? "This domain is already connected to a store." : error.message);
@@ -23,7 +23,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   async function verify(id: string) {
     setBusy(true); setMessage("");
     try {
-      const response = await fetch(`/api/stores/${storeId}/domains/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
+      const response = await fetch(\`/api/stores/\${storeId}/domains/verify\`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "DNS verification could not be completed.");
       setDomains(domains.map(d => d.id === id ? { ...d, verification_status: "verified" } : d));
