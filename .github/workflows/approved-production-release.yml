@@ -1,0 +1,70 @@
+name: Approved production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      approval_request_id:
+        description: "OTP approval request ID"
+        required: true
+        type: string
+      commit_sha:
+        description: "Full 40-character commit SHA approved by OTP"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ekhaya-hub-production-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Validate requested commit
+        shell: bash
+        run: |
+          [[ "${{ inputs.commit_sha }}" =~ ^[0-9a-f]{40}$ ]] || { echo "A full commit SHA is required"; exit 1; }
+
+      - name: Claim exact OTP approval (single use)
+        id: approval
+        env:
+          EXECUTOR_URL: ${{ vars.HUB_EXECUTOR_URL }}
+          EXECUTOR_TOKEN: ${{ secrets.RELEASE_EXECUTOR_TOKEN }}
+          REQUEST_ID: ${{ inputs.approval_request_id }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+        shell: bash
+        run: |
+          test -n "$EXECUTOR_URL" || { echo "HUB_EXECUTOR_URL is not configured"; exit 1; }
+          test -n "$EXECUTOR_TOKEN" || { echo "RELEASE_EXECUTOR_TOKEN is not configured"; exit 1; }
+          response=$(curl --fail-with-body --silent --show-error \
+            -X POST "$EXECUTOR_URL/api/deployments/approval/claim" \
+            -H "Authorization: Bearer $EXECUTOR_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data "$(jq -n --arg id "$REQUEST_ID" --arg commit "$COMMIT_SHA" '{requestId:$id, project:"ekhaya-hub", commit:$commit}')")
+          echo "$response" | jq -e --arg sha "$COMMIT_SHA" '.claimed == true and .commit == $sha and .environment == "production"'
+
+      - name: Checkout approved commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha }}
+          persist-credentials: false
+
+      - name: Deploy exact approved source to Vercel production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        shell: bash
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "VERCEL_TOKEN is not configured"; exit 1; }
+          test -n "$VERCEL_ORG_ID" || { echo "VERCEL_ORG_ID is not configured"; exit 1; }
+          test -n "$VERCEL_PROJECT_ID" || { echo "VERCEL_PROJECT_ID is not configured"; exit 1; }
+          npm install --global vercel@latest
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
