@@ -19,7 +19,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ st
   ]);
   if (!store || !order) notFound();
   const { data: items } = await supabase.from("order_items").select("*").eq("order_id", orderId);
-  const { data: history } = await supabase.from("order_status_history").select("previous_status,new_status,note,created_at").eq("order_id", orderId).eq("store_id", storeId).order("created_at", { ascending: false });
+  const { data: history } = await (supabase as any).from("order_status_history").select("previous_status,new_status,note,created_at").eq("order_id", orderId).eq("store_id", storeId).order("created_at", { ascending: false });
   const { data: invoice } = await (supabase as any).from("invoices").select("id,invoice_number,status,issued_at").eq("order_id", orderId).maybeSingle();
 
   return <main className="dashboard-shell">
