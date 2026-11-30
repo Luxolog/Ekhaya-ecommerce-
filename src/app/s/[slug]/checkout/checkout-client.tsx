@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem = { productId: string; slug: string; name: string; price: number; quantity: number; imageUrl?: string };
@@ -27,8 +27,9 @@ export default function CheckoutClient({ storeSlug, currency }: { storeSlug: str
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Checkout failed.");
+      if (!result.order?.order_id) throw new Error("Your order was created, but we could not open its confirmation page. Please contact the store.");
       localStorage.removeItem(key);
-      router.push(`/s/${storeSlug}/checkout/confirmation?order=${encodeURIComponent(result.order.order_number)}&total=${encodeURIComponent(result.order.grand_total)}`);
+      router.push(`/s/${storeSlug}/checkout/confirmation?order_id=${encodeURIComponent(result.order.order_id)}`);
     } catch (e) { setError(e instanceof Error ? e.message : "Checkout failed."); setBusy(false); }
   };
   if (!ready) return <p>Loading checkout…</p>;
