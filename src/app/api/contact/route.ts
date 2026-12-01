@@ -6,6 +6,7 @@ export const runtime = "nodejs";
 const allowedOrigins = new Set([
   "https://ekhayatech.co.za",
   "https://www.ekhayatech.co.za",
+  "https://luxolog.github.io",
 ]);
 
 function responseHeaders(origin: string) {
@@ -80,10 +81,12 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const host = process.env.CONTACT_SMTP_HOST;
-  const user = process.env.CONTACT_SMTP_USER;
-  const pass = process.env.CONTACT_SMTP_PASS;
-  const port = Number(process.env.CONTACT_SMTP_PORT || 587);
+  // Reuse the existing Ekhaya Technologies SMTP configuration on this Vercel project.
+  // CONTACT_* overrides remain available if the contact mailbox is separated later.
+  const host = process.env.CONTACT_SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
+  const user = process.env.CONTACT_SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
+  const pass = process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
+  const port = Number(process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
   const from = process.env.CONTACT_FROM_EMAIL || user;
 
   if (!host || !user || !pass || !from || !Number.isInteger(port)) {
