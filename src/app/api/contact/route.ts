@@ -81,17 +81,17 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  // Reuse the existing Ekhaya Technologies SMTP configuration on this Vercel project.
-  // CONTACT_* overrides remain available if the contact mailbox is separated later.
+  // All general website enquiries are sent from and delivered to the hello mailbox.
   const host = process.env.CONTACT_SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
   const user = process.env.CONTACT_SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
   const pass = process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
   const port = Number(process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
-  const from = process.env.CONTACT_FROM_EMAIL || user;
+  const from = process.env.CONTACT_FROM_EMAIL || "hello@ekhayatech.co.za";
+  const to = "hello@ekhayatech.co.za";
 
   if (!host || !user || !pass || !from || !Number.isInteger(port)) {
     return NextResponse.json({
-      error: "The contact email service is not configured yet. Please email support@ekhayatech.co.za directly.",
+      error: "The contact email service is not configured yet. Please email hello@ekhayatech.co.za directly.",
     }, { status: 503, headers: responseHeaders(origin) });
   }
 
@@ -108,8 +108,8 @@ export async function POST(request: NextRequest) {
     });
 
     await transporter.sendMail({
-      from: { name: "Ekhaya Technologies Website", address: from },
-      to: "support@ekhayatech.co.za",
+      from: { name: "Ekhaya Technologies", address: from },
+      to,
       replyTo: email,
       subject: `Website enquiry: ${service} — ${name}`,
       text: [
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true }, { headers: responseHeaders(origin) });
   } catch {
     return NextResponse.json({
-      error: "We could not send your enquiry right now. Please email support@ekhayatech.co.za directly.",
+      error: "We could not send your enquiry right now. Please email hello@ekhayatech.co.za directly.",
     }, { status: 502, headers: responseHeaders(origin) });
   }
 }
