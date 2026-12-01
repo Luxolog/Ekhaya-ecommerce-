@@ -3,6 +3,10 @@ name: Approved production release
 on:
   workflow_dispatch:
     inputs:
+      approval:
+        description: "Type the exact word APPROVE"
+        required: true
+        type: string
       approval_request_id:
         description: "OTP approval request ID"
         required: true
@@ -25,12 +29,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - name: Validate inputs
+      - name: Validate explicit approval and inputs
         env:
+          APPROVAL: ${{ inputs.approval }}
           COMMIT_SHA: ${{ inputs.commit_sha }}
           REQUEST_ID: ${{ inputs.approval_request_id }}
         shell: bash
         run: |
+          [[ "$APPROVAL" == "APPROVE" ]] || { echo "Exact APPROVE confirmation required"; exit 1; }
           [[ "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "A full commit SHA is required"; exit 1; }
           [[ "$REQUEST_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "A valid approval request ID is required"; exit 1; }
 
