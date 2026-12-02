@@ -1,0 +1,124 @@
+-- Platform-level PayFast billing for Ekhaya Hub subscriptions.
+-- This is separate from merchant storefront payment credentials.
+
+alter table public.store_subscriptions
+  drop constraint if exists store_subscriptions_status_check;
+alter table public.store_subscriptions
+  add constraint store_subscriptions_status_check
+  check (status in ('pending','trialing','active','past_due','cancelled','expired'));
+
+-- Merchants must not be able to grant themselves paid access by inserting/updating
+-- their own subscription rows. Trusted server-side payment confirmation owns activation.
+drop policy if exists "Users can create own subscription request" on public.store_subscriptions;
+drop policy if exists "Users can update own subscriptions" on public.store_subscriptions;
+revoke insert, update, delete on public.store_subscriptions from anon, authenticated;
+grant select on public.store_subscriptions to authenticated;
+
+create table if not exists public.platform_subscription_payments (
+  id uuid primary key default gen_random_uuid(),
+  subscription_id uuid not null references public.store_subscriptions(id) on delete restrict,
+  user_id uuid not null references auth.users(id) on delete restrict,
+  provider text not null default 'payfast' check (provider = 'payfast'),
+  merchant_payment_id uuid not null unique default gen_random_uuid(),
+  provider_transaction_id text,
+  amount numeric(10,2) not null check (amount >= 5),
+  currency char(3) not null default 'ZAR' check (currency = 'ZAR'),
+  status text not null default 'pending' check (status in ('pending','succeeded','failed')),
+  provider_payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists platform_subscription_payments_provider_tx_uidx
+  on public.platform_subscription_payments(provider,provider_transaction_id)
+  where provider_transaction_id is not null;
+create index if not exists platform_subscription_payments_user_created_idx
+  on public.platform_subscription_payments(user_id,created_at desc);
+alter table public.platform_subscription_payments enable row level security;
+revoke all on public.platform_subscription_payments from anon, authenticated, public;
+grant all on public.platform_subscription_payments to service_role;
+create trigger set_updated_at_platform_subscription_payments
+  before update on public.platform_subscription_payments
+  for each row execute function public.set_updated_at();
+
+create or replace function public.confirm_platform_subscription_payfast(
+  p_payment_id uuid,
+  p_provider_transaction_id text,
+  p_amount numeric,
+  p_payload jsonb
+) returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_payment public.platform_subscription_payments%rowtype;
+  v_subscription public.store_subscriptions%rowtype;
+begin
+  select * into v_payment
+  from public.platform_subscription_payments
+  where id = p_payment_id and provider = 'payfast'
+  for update;
+  if not found then return false; end if;
+  if v_payment.status = 'succeeded' then
+    return v_payment.provider_transaction_id = p_provider_transaction_id;
+  end if;
+  if v_payment.status <> 'pending'
+     or round(v_payment.amount,2) <> round(p_amount,2)
+     or p_provider_transaction_id is null or length(p_provider_transaction_id) = 0 then
+    return false;
+  end if;
+
+  select * into v_subscription
+  from public.store_subscriptions
+  where id = v_payment.subscription_id and user_id = v_payment.user_id
+  for update;
+  if not found then return false; end if;
+
+  update public.platform_subscription_payments
+  set status = 'succeeded',
+      provider_transaction_id = p_provider_transaction_id,
+      provider_payload = coalesce(provider_payload,'{}'::jsonb) || coalesce(p_payload,'{}'::jsonb),
+      updated_at = now()
+  where id = p_payment_id;
+
+  update public.store_subscriptions
+  set status = 'active',
+      billing_provider = 'payfast',
+      current_period_start = now(),
+      current_period_end = now() + interval '1 month',
+      cancel_at_period_end = false,
+      updated_at = now()
+  where id = v_subscription.id;
+  return true;
+end;
+$$;
+revoke all on function public.confirm_platform_subscription_payfast(uuid,text,numeric,jsonb) from public, anon, authenticated;
+grant execute on function public.confirm_platform_subscription_payfast(uuid,text,numeric,jsonb) to service_role;
+
+create or replace function public.fail_platform_subscription_payfast(
+  p_payment_id uuid,
+  p_payload jsonb
+) returns boolean
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare v_payment public.platform_subscription_payments%rowtype;
+begin
+  select * into v_payment from public.platform_subscription_payments
+  where id = p_payment_id and provider = 'payfast' for update;
+  if not found then return false; end if;
+  if v_payment.status = 'succeeded' then return false; end if;
+  update public.platform_subscription_payments
+  set status = 'failed',
+      provider_payload = coalesce(provider_payload,'{}'::jsonb) || coalesce(p_payload,'{}'::jsonb),
+      updated_at = now()
+  where id = p_payment_id;
+  update public.store_subscriptions
+  set status = 'past_due', updated_at = now()
+  where id = v_payment.subscription_id and status = 'pending';
+  return true;
+end;
+$$;
+revoke all on function public.fail_platform_subscription_payfast(uuid,jsonb) from public, anon, authenticated;
+grant execute on function public.fail_platform_subscription_payfast(uuid,jsonb) to service_role;
