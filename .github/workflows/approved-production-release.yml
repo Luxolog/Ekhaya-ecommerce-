@@ -73,6 +73,14 @@ jobs:
           ACTUAL_VERCEL_PROJECT_ID=$(jq -r '.projectId // empty' .vercel/project.json)
           [[ "$ACTUAL_VERCEL_PROJECT_ID" == "$EXPECTED_VERCEL_PROJECT_ID" ]] || { echo "Vercel project ID mismatch; refusing release."; exit 1; }
 
+      - name: Build exact approved source without deploying
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        shell: bash
+        run: |
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+
       - name: Claim exact OTP approval in Supabase (single use)
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
@@ -91,11 +99,9 @@ jobs:
             --data "$(jq -n --arg id "$REQUEST_ID" --arg commit "$COMMIT_SHA" --arg project_id "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs" '{p_request_id:$id, p_project_slug:"ekhaya-hub", p_vercel_project_id:$project_id, p_commit_sha:$commit}')")
           echo "$response" | jq -e --arg sha "$COMMIT_SHA" '.[0].result == "claimed" and .[0].commit_sha == $sha and .[0].vercel_project_id == "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs" and .[0].target_environment == "production"'
 
-      - name: Deploy exact approved source to Vercel production
+      - name: Deploy only after approval is atomically consumed
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         shell: bash
         run: |
-          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-          vercel build --prod --token="$VERCEL_TOKEN"
           vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
