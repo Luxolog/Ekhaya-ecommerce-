@@ -12,7 +12,7 @@ function sign(fields: Record<string,string>, passphrase: string) {
   return createHash("md5").update(passphrase ? `${body}&passphrase=${encode(passphrase)}` : body).digest("hex");
 }
 function appOrigin() {
-  const value = process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
+  const value = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : process.env.NEXT_PUBLIC_APP_URL || "";
   if (!value) throw new Error("NEXT_PUBLIC_APP_URL is not configured.");
   const url = new URL(value);
   if (url.protocol !== "https:" && url.hostname !== "localhost") throw new Error("HTTPS is required.");
