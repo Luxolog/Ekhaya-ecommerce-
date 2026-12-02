@@ -19,11 +19,13 @@ export async function POST(request: NextRequest) {
   const project = String(body.project ?? "").trim();
   const environment = String(body.environment ?? "").trim();
   const commit = String(body.commit ?? "").trim().toLowerCase();
-  const approval = String(body.approval ?? "").trim();
+  const approval = String(body.approval ?? "");
   if (approval !== "APPROVE") return NextResponse.json({ error: "Type APPROVE to request a production deployment OTP." }, { status: 400 });
   if (!ALLOWED_DEPLOYMENT_PROJECTS.includes(project as typeof ALLOWED_DEPLOYMENT_PROJECTS[number]) || environment !== "production" || !/^[0-9a-f]{40}$/.test(commit)) {
     return NextResponse.json({ error: "Provide an approved project, production environment and exact 40-character commit SHA." }, { status: 400 });
   }
+
+  const projectId = project === "ekhaya-hub" ? "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs" : "prj_3uM8bUcc7EMtirwBU7JjXU0mkT7j";
 
   const db = createAdminClient() as any;
   const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
@@ -35,7 +37,7 @@ export async function POST(request: NextRequest) {
   const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString();
   const { data, error } = await db.from("deployment_approvals").insert({
     created_by: user.id, approver_email: user.email!.toLowerCase(),
-    project_slug: project, target_environment: "production", commit_sha: commit,
+    project_slug: project, vercel_project_id: projectId, target_environment: "production", commit_sha: commit,
     otp_hash: hash, expires_at: expiresAt, attempts: 0,
   }).select("id").single();
   if (error || !data) return NextResponse.json({ error: "Could not create approval request." }, { status: 500 });
