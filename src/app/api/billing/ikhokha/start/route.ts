@@ -38,8 +38,7 @@ export async function POST(request: Request) {
 
     const appId = process.env.IKHOKHA_APP_ID;
     const appSecret = process.env.IKHOKHA_APP_SECRET;
-    const entityId = process.env.IKHOKHA_ENTITY_ID;
-    if (!appId || !appSecret || !entityId) {
+    if (!appId || !appSecret) {
       return NextResponse.json({ error: "Platform iKhokha credentials are not configured yet." }, { status: 503 });
     }
 
@@ -104,7 +103,7 @@ export async function POST(request: Request) {
 
     const origin = appOrigin();
     const payload = {
-      entityID: entityId,
+      entityID: appId,
       externalEntityID: user.id,
       amount: Math.round(amount * 100),
       currency: "ZAR",
