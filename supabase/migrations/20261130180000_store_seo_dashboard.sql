@@ -1,0 +1,2 @@
+-- Store SEO settings are kept in the existing per-store settings JSONB column.
+-- No schema change is required. Public rendering reads only the SEO keys for published stores.
