@@ -39,8 +39,8 @@ declare
 begin
   if p_project_slug not in ('ekhaya-hub', 'ekhaya-commerce-platform')
      or p_commit_sha !~ '^[0-9a-f]{40}$'
-     or (p_project_slug = 'ekhaya-hub' and p_vercel_project_id <> 'prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs')
-     or (p_project_slug = 'ekhaya-commerce-platform' and p_vercel_project_id <> 'prj_3uM8bUcc7EMtirwBU7JjXU0mkT7j') then
+     or (p_project_slug = 'ekhaya-hub' and p_vercel_project_id is distinct from 'prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs')
+     or (p_project_slug = 'ekhaya-commerce-platform' and p_vercel_project_id is distinct from 'prj_3uM8bUcc7EMtirwBU7JjXU0mkT7j') then
     return query select 'mismatch'::text, null::uuid, null::text, null::text, null::text, null::text;
     return;
   end if;
@@ -68,7 +68,7 @@ begin
 
   if v_row.target_environment <> 'production'
      or v_row.project_slug <> p_project_slug
-     or v_row.vercel_project_id <> p_vercel_project_id
+     or v_row.vercel_project_id is distinct from p_vercel_project_id
      or v_row.commit_sha <> p_commit_sha then
     return query select 'mismatch'::text, null::uuid, null::text, null::text, null::text, null::text;
     return;
