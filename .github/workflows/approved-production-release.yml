@@ -52,8 +52,11 @@ jobs:
           COMMIT_SHA: ${{ inputs.commit_sha }}
         shell: bash
         run: |
-          git fetch origin main --no-tags
-          git merge-base --is-ancestor "$COMMIT_SHA" origin/main || {
+          git show-ref --verify --quiet refs/remotes/origin/main || {
+            echo "The main branch reference is unavailable; refusing release."
+            exit 1
+          }
+          git merge-base --is-ancestor "$COMMIT_SHA" refs/remotes/origin/main || {
             echo "Refusing to deploy a commit that is not reachable from main."
             exit 1
           }
