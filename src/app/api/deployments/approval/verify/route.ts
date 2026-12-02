@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   }
   const requestId = String(body.requestId ?? "");
   const code = String(body.code ?? "");
-  if (String(body.approval ?? "").trim() !== "APPROVE") {
+  if (String(body.approval ?? "") !== "APPROVE") {
     return NextResponse.json({ error: "You must enter the exact word APPROVE." }, { status: 400 });
   }
   if (!/^[0-9a-f-]{36}$/i.test(requestId) || !/^\d{6}$/.test(code)) {
