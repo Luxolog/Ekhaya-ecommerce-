@@ -13,13 +13,23 @@ where vercel_project_id is null;
 alter table public.deployment_approvals
   alter column vercel_project_id set not null;
 
-alter table public.deployment_approvals
-  add constraint deployment_approvals_vercel_project_id_check
-  check (
-    (project_slug = 'ekhaya-hub' and vercel_project_id = 'prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs')
-    or
-    (project_slug = 'ekhaya-commerce-platform' and vercel_project_id = 'prj_3uM8bUcc7EMtirwBU7JjXU0mkT7j')
-  );
+do $migration$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'deployment_approvals_vercel_project_id_check'
+      and conrelid = 'public.deployment_approvals'::regclass
+  ) then
+    alter table public.deployment_approvals
+      add constraint deployment_approvals_vercel_project_id_check
+      check (
+        (project_slug = 'ekhaya-hub' and vercel_project_id = 'prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs')
+        or
+        (project_slug = 'ekhaya-commerce-platform' and vercel_project_id = 'prj_3uM8bUcc7EMtirwBU7JjXU0mkT7j')
+      );
+  end if;
+end;
+$migration$;
 
 drop function if exists public.claim_deployment_approval(uuid, text, text);
 
