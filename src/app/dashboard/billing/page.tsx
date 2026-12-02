@@ -9,7 +9,7 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect("/login");
   const [{data:plans},{data:subscription}] = await Promise.all([
-    supabase.from("plans").select("code,name,monthly_price_zar,max_stores,max_products,custom_domain,professional_email").eq("is_active",true).order("monthly_price_zar"),
+    supabase.from("plans").select("code,name,monthly_price_zar,max_stores,max_products,custom_domain,professional_email").eq("is_active",true).gt("monthly_price_zar",0).order("monthly_price_zar"),
     supabase.from("store_subscriptions").select("plan_code,status,current_period_end").eq("user_id",user.id).in("status",["active","trialing","pending","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle()
   ]);
   const active = subscription && ["active","trialing"].includes(subscription.status) ? subscription : null;
