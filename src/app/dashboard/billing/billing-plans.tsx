@@ -24,9 +24,7 @@ export default function BillingPlans({plans,activePlan}:{plans:Plan[];activePlan
       <p><strong style={{fontSize:"2rem"}}>R{Number(plan.monthly_price_zar).toFixed(0)}</strong> / month</p>
       <p>{plan.max_stores} store{plan.max_stores===1?"":"s"} · Up to {plan.max_products} products</p>
       <p>{plan.custom_domain?"Custom domain included":"Ekhaya subdomain"} · {plan.professional_email?"Professional email included":"Email add-on not included"}</p>
-      <button className="button button-primary" disabled={!!loading || !!activePlan}>{loading===plan.code?"Connecting to PayFast…":activePlan?"Already subscribed":"Choose "+plan.name}</button>
-      {!activePlan && <button className="button button-primary" style={{display:"none"}} onClick={()=>checkout(plan.code)} aria-hidden="true">Pay</button>}
-      {!activePlan && <div style={{marginTop:12}}><button className="text-link" onClick={()=>checkout(plan.code)} disabled={!!loading}>{loading===plan.code?"Please wait…":"Continue with PayFast →"}</button></div>}
+      <button className="button button-primary" onClick={()=>checkout(plan.code)} disabled={!!loading || !!activePlan}>{loading===plan.code?"Connecting to PayFast…":activePlan?"Already subscribed":"Continue with PayFast →"}</button>
     </article>)}
     {error && <p className="form-error" role="alert">{error}</p>}
   </div>;
