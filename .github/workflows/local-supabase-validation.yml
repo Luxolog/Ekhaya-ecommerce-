@@ -1,0 +1,76 @@
+name: Local Supabase Migration Validation
+
+on:
+  push:
+    branches:
+      - chore/local-supabase-dev
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "supabase/**"
+      - "src/**"
+      - "package.json"
+      - ".github/workflows/local-supabase-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-supabase-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-database:
+    name: Reset isolated local Supabase database
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start isolated Supabase stack
+        run: supabase start
+
+      - name: Apply every migration to a clean local database
+        run: supabase db reset
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
+
+  application:
+    name: Type check and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local-ci-placeholder-publishable-key
+          SUPABASE_SECRET_KEY: local-ci-placeholder-secret-key
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          MERCHANT_SMTP_ENCRYPTION_KEY: 0000000000000000000000000000000000000000000000000000000000000000
+          CRON_SECRET: local-ci-placeholder-cron-secret
