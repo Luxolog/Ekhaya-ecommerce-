@@ -41,6 +41,10 @@ export async function POST(request: Request) {
     if (!appId || !appSecret) {
       return NextResponse.json({ error: "Platform iKhokha credentials are not configured yet." }, { status: 503 });
     }
+    // Fail closed: do not create a live charge without an explicit approval switch.
+    if (process.env.IKHOKHA_ENVIRONMENT !== "live" || process.env.IKHOKHA_ALLOW_LIVE_PAYMENTS !== "true") {
+      return NextResponse.json({ error: "iKhokha checkout is disabled until an approved test mode or authorised live-payment window is configured." }, { status: 503 });
+    }
 
     const admin = createAdminClient();
     const [{ data: plan, error: planError }, { data: existing }] = await Promise.all([
