@@ -26,13 +26,13 @@ export async function POST(request:Request) {
     if(!data.paylinkID||!data.externalTransactionID||!data.status) return new NextResponse("Missing callback fields",{status:400});
     const admin=createAdminClient();
     const {data:payment,error}=await admin.from("platform_subscription_payments")
-      .select("id,amount,status,provider_payload").eq("provider","ikhokha")
+      .select("id,subscription_id,amount,status,provider_payload").eq("provider","ikhokha")
       .eq("merchant_payment_id",data.externalTransactionID).maybeSingle();
     if(error||!payment) return new NextResponse("Unknown payment reference",{status:404});
     if(data.status==="FAILURE") {
       if(payment.status==="pending") {
         await admin.from("platform_subscription_payments").update({status:"failed",provider_payload:{...((payment.provider_payload||{}) as object),ikhokha_callback:data}}).eq("id",payment.id);
-        await admin.from("store_subscriptions").update({status:"past_due"}).eq("id",(payment as any).subscription_id);
+        await admin.from("store_subscriptions").update({status:"past_due"}).eq("id",payment.subscription_id);
       }
       return new NextResponse("OK",{status:200});
     }
