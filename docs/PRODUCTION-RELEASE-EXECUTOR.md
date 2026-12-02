@@ -10,11 +10,11 @@ OTP messages are sent to both approved inboxes:
 
 Either authorised account may request and verify an OTP. The exact word `APPROVE` is required when requesting and verifying the production approval. The OTP expires after 10 minutes, permits up to five attempts, and is single-use.
 
-The request is bound to the approved Vercel project slug, the production environment and the full 40-character commit SHA. The release workflow consumes that approval once; a different commit, project or environment is rejected.
+The request is bound to the approved Vercel project slug, immutable Vercel project ID, production environment and full 40-character commit SHA. The release workflow consumes that approval once; a different project, environment or commit is rejected.
 
 ## Required GitHub configuration
 
-Create a GitHub Environment named `production` and configure required reviewers (the owner/authorised approver).
+Create a GitHub Environment named `production` and configure the owner/authorised approver as a required reviewer. Ensure the configured reviewer arrangement permits the repository owner to approve their own manually initiated release if the owner is the sole authorised operator.
 
 Add these environment secrets:
 - `VERCEL_TOKEN`: a dedicated Vercel token with access to the Ekhaya Hub project/team.
@@ -28,14 +28,15 @@ Do not put these secrets in ordinary repository secrets or source code. Restrict
 
 ## Release sequence
 
-1. An authorised approver selects project `ekhaya-hub`, production, and the full 40-character commit SHA, then enters `APPROVE` to request an OTP.
+1. An authorised approver requests an OTP for project `ekhaya-hub`, production, and the full 40-character commit SHA, entering the exact word `APPROVE`.
 2. The OTP is emailed to both approved inboxes.
 3. The approver verifies the OTP while entering the exact word `APPROVE`.
 4. The owner manually starts **Approved production release** from the `main` branch, supplying the exact request ID and same full SHA.
-5. The workflow checks that the commit is reachable from `main`, then calls the Supabase RPC directly using the protected service-role secret. The database atomically changes the approval from `approved` to `consumed` only if project, production environment, and full commit SHA all match.
-6. GitHub checks out that exact SHA, links to the fixed Vercel project, builds it, and deploys the prebuilt output to Vercel Production.
+5. The workflow checks that the commit is reachable from `main`, verifies the exact Vercel project ID, and builds the approved source without deploying.
+6. Only after the build succeeds does the workflow call the Supabase RPC. The database atomically changes the approval from `approved` to `consumed` only if project slug, immutable Vercel project ID, production environment, and full commit SHA all match.
+7. The workflow deploys the already-built output to Vercel Production.
 
-The GitHub Environment approval is an independent release hold. The claim is consumed before the Vercel build starts. If the build fails, issue a fresh OTP approval for a new release attempt.
+The GitHub Environment approval is an independent release hold. A failed build occurs before the approval is consumed; once the claim succeeds, a deployment failure requires a fresh OTP approval.
 
 ## Important limitations
 
