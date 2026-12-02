@@ -30,12 +30,14 @@ export async function POST(request: Request) {
     }
 
     const callbackPath = new URL(request.url).pathname;
-    const expected = signPayload(callbackPath + rawBody, secret);
+    const callbackBody = JSON.parse(rawBody) as Record<string, unknown>;
+    delete callbackBody.text;
+    const expected = signPayload(callbackPath + JSON.stringify(callbackBody), secret);
     if (!safeEqual(suppliedSignature, expected)) {
       return new NextResponse("Invalid callback signature", { status: 400 });
     }
 
-    const data = JSON.parse(rawBody) as {
+    const data = callbackBody as {
       paylinkID?: string;
       status?: string;
       externalTransactionID?: string;
