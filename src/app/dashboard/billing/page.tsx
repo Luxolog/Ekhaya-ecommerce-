@@ -17,12 +17,12 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
     <header className="dashboard-header"><Link className="brand" href="/">ekhaya<span className="brand-light"> hub</span></Link><Link className="signout-button" href="/dashboard">← Dashboard</Link></header>
     <section className="dashboard-content">
       <div className="eyebrow">YOUR EKHAYA HUB ACCOUNT</div><h1>Choose your plan.</h1>
-      <p className="dashboard-lead">Start with the plan that fits your business. Secure monthly payments are processed by PayFast.</p>
+      <p className="dashboard-lead">Start with the plan that fits your business. Choose PayFast or iKhokha at checkout. Your subscription is activated only after the provider confirms payment.</p>
       {params.payment==="return" && <div className="success-panel"><strong>Payment submitted.</strong><p>We are waiting for PayFast's verified confirmation. Your plan activates only after the payment notification is validated.</p></div>}
       {params.payment==="cancelled" && <div className="form-error">Checkout was cancelled. No paid access has been activated.</div>}
       {subscription && <div className="success-panel"><strong>Subscription status: {subscription.status}</strong><p>{active ? `Your current plan is ${subscription.plan_code}.` : "Your latest subscription is awaiting payment or needs attention."} {subscription.current_period_end ? `Period ends ${new Date(subscription.current_period_end).toLocaleDateString("en-ZA")}.` : ""}</p></div>}
       <BillingPlans plans={plans??[]} activePlan={active?.plan_code??null}/>
-      <p className="pricing-footnote">Payments are monthly one-off checkouts for now. Automatic recurring debit and renewal will be enabled only after PayFast recurring billing/tokenisation is separately configured. Your plan will not activate from the browser return page; PayFast must confirm it server-to-server.</p>
+      <p className="pricing-footnote">iKhokha checkout currently covers a paid monthly period and manual renewal. Automatic recurring card collection is planned through PayFast recurring billing; iKhokha recurring billing will be enabled only if its API and your merchant account support it. Your plan will not activate from the browser return page; PayFast must confirm it server-to-server.</p>
     </section>
   </main>;
 }
