@@ -41,7 +41,7 @@ jobs:
           [[ "$REQUEST_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "A valid approval request ID is required"; exit 1; }
 
       - name: Checkout approved commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ inputs.commit_sha }}
           fetch-depth: 0
@@ -73,21 +73,24 @@ jobs:
             -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
             -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
             -H "Content-Type: application/json" \
-            --data "$(jq -n --arg id "$REQUEST_ID" --arg commit "$COMMIT_SHA" '{p_request_id:$id, p_project_slug:"ekhaya-hub", p_commit_sha:$commit}')")
-          echo "$response" | jq -e --arg sha "$COMMIT_SHA" '.[0].result == "claimed" and .[0].commit_sha == $sha and .[0].target_environment == "production"'
+            --data "$(jq -n --arg id "$REQUEST_ID" --arg commit "$COMMIT_SHA" --arg project_id "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs" '{p_request_id:$id, p_project_slug:"ekhaya-hub", p_vercel_project_id:$project_id, p_commit_sha:$commit}')")
+          echo "$response" | jq -e --arg sha "$COMMIT_SHA" '.[0].result == "claimed" and .[0].commit_sha == $sha and .[0].vercel_project_id == "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs" and .[0].target_environment == "production"'
 
       - name: Deploy exact approved source to Vercel production
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_SCOPE: ${{ vars.VERCEL_SCOPE }}
           VERCEL_PROJECT_NAME: ekhaya-hub
+          EXPECTED_VERCEL_PROJECT_ID: prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs
         shell: bash
         run: |
           test -n "$VERCEL_TOKEN" || { echo "VERCEL_TOKEN is not configured"; exit 1; }
           test -n "$VERCEL_SCOPE" || { echo "VERCEL_SCOPE is not configured"; exit 1; }
           test -n "$VERCEL_PROJECT_NAME" || { echo "VERCEL_PROJECT_NAME is not configured"; exit 1; }
-          npm install --global vercel@latest
+          npm install --global vercel@41.7.2
           vercel link --yes --project "$VERCEL_PROJECT_NAME" --scope "$VERCEL_SCOPE" --token="$VERCEL_TOKEN"
+          ACTUAL_VERCEL_PROJECT_ID=$(jq -r '.projectId // empty' .vercel/project.json)
+          [[ "$ACTUAL_VERCEL_PROJECT_ID" == "$EXPECTED_VERCEL_PROJECT_ID" ]] || { echo "Vercel project ID mismatch; refusing deployment."; exit 1; }
           vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           vercel build --prod --token="$VERCEL_TOKEN"
           vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
