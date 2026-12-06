@@ -329,6 +329,7 @@ begin
 
     -- Claim the reservation after locking its order. Only the transaction
     -- that changes reserved -> released may restore the inventory quantity.
+    v_claimed_reservation_id := null;
     update public.order_stock_reservations
     set status = 'released', settled_at = now()
     where id = v_reservation.id and status = 'reserved'
