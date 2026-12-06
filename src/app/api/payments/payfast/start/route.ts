@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       merchant_id: credentials.merchant_id,
       merchant_key: credentials.merchant_key,
       return_url: `${origin}/s/${store.slug}/checkout?payment=return&ref=${encodeURIComponent(String(tx.provider_payload.merchant_payment_id))}`,
-      cancel_url: `${origin}/s/${store.slug}/checkout?payment=cancelled`,
+      cancel_url: `${origin}/s/${store.slug}/checkout?payment=cancelled&ref=${encodeURIComponent(String(tx.provider_payload.merchant_payment_id))}`,
       notify_url: `${origin}/api/payments/payfast/itn`,
       name_first: buyerFirst,
       name_last: buyerLast,
