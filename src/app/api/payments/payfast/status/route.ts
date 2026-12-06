@@ -16,13 +16,22 @@ export async function GET(request: Request) {
     const admin = createAdminClient();
     const { data, error } = await admin
       .from("payment_transactions")
-      .select("status,amount,currency")
+      .select("status,amount,currency,created_at")
       .eq("provider", "payfast")
       .eq("provider_payload->>merchant_payment_id", ref)
       .maybeSingle();
 
     if (error || !data) {
       return NextResponse.json({ error: "Payment reference not found." }, { status: 404 });
+    }
+
+    // The random payment reference is a bearer capability. Limit public status
+    // disclosure to the checkout recovery window; older references require
+    // the customer to contact the store rather than exposing transaction data.
+    const createdAt = Date.parse(data.created_at);
+    const referenceMaxAgeMs = 24 * 60 * 60 * 1000;
+    if (!Number.isFinite(createdAt) || Date.now() - createdAt > referenceMaxAgeMs || createdAt > Date.now() + 60_000) {
+      return NextResponse.json({ error: "This payment reference has expired. Please contact the store for assistance." }, { status: 410, headers: { "Cache-Control": "no-store, private" } });
     }
 
     return NextResponse.json({
