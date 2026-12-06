@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     }
     const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,status,grand_total,currency,customer_email,customer_id,payment_status").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-    if (order.payment_status !== "unpaid" || order.status !== "pending") return NextResponse.json({ error: "This order is not eligible for payment. Contact the store for assistance." }, { status: 409 });
+    if (!["unpaid", "failed"].includes(order.payment_status) || order.status !== "pending") return NextResponse.json({ error: "This order is not eligible for payment. Contact the store for assistance." }, { status: 409 });
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
       admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
       admin.from("stores").select("slug,name").eq("id", order.store_id).maybeSingle(),
@@ -55,7 +55,10 @@ export async function POST(request: Request) {
       store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
       provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
     }).select("id,provider_payload").single();
-    if (txError || !tx) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+    if (txError || !tx) {
+      if (txError?.code === "23505") return NextResponse.json({ error: "A payment attempt is already in progress for this order. Please wait for confirmation before trying again." }, { status: 409 });
+      return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+    }
     const buyerFirst = customer?.first_name || "Customer";
     const buyerLast = customer?.last_name || "";
     const fields: Record<string,string> = {
