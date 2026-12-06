@@ -42,11 +42,12 @@ export async function POST(request: Request) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json({ error: "Invalid checkout details." }, { status: 400 });
     }
-    const storeSlug = textField(body.storeSlug, 100).trim();
-    const customer = body.customer as Record<string, unknown> | null;
-    const items = body.items;
-    const shippingAddress = body.shippingAddress as Record<string, unknown> | null;
-    const customerNote = textField(body.customerNote, 1000);
+    const bodyRecord = body as Record<string, unknown>;
+    const storeSlug = textField(bodyRecord.storeSlug, 100).trim();
+    const customer = bodyRecord.customer as Record<string, unknown> | null;
+    const items = bodyRecord.items;
+    const shippingAddress = bodyRecord.shippingAddress as Record<string, unknown> | null;
+    const customerNote = textField(bodyRecord.customerNote, 1000);
 
     if (!/^[a-z0-9-]{1,100}$/i.test(storeSlug) ||
         !customer || typeof customer !== "object" || Array.isArray(customer) ||
