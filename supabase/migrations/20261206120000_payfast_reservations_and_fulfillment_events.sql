@@ -253,6 +253,7 @@ declare
   v_order public.orders%rowtype;
   v_reservation public.order_stock_reservations%rowtype;
   v_released integer := 0;
+  v_claimed_reservation_id uuid;
 begin
   for v_tx in
     select pt.*
@@ -319,7 +320,6 @@ begin
           and pt.status in ('pending','succeeded')
       )
     order by r.expires_at
-    for update of r skip locked
   loop
     select * into v_order
     from public.orders
@@ -327,16 +327,21 @@ begin
     for update;
     if not found or v_order.payment_status = 'paid' then continue; end if;
 
-    update public.products
-    set inventory_quantity = inventory_quantity + v_reservation.quantity,
-        updated_at = now()
-    where id = v_reservation.product_id
-      and store_id = v_reservation.store_id;
-
+    -- Claim the reservation after locking its order. Only the transaction
+    -- that changes reserved -> released may restore the inventory quantity.
     update public.order_stock_reservations
     set status = 'released', settled_at = now()
-    where id = v_reservation.id and status = 'reserved';
-    if found then v_released := v_released + 1; end if;
+    where id = v_reservation.id and status = 'reserved'
+    returning id into v_claimed_reservation_id;
+
+    if v_claimed_reservation_id is not null then
+      update public.products
+      set inventory_quantity = inventory_quantity + v_reservation.quantity,
+          updated_at = now()
+      where id = v_reservation.product_id
+        and store_id = v_reservation.store_id;
+      v_released := v_released + 1;
+    end if;
 
     update public.orders
     set payment_status = 'failed', updated_at = now()
