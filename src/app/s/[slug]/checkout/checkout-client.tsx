@@ -56,8 +56,9 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
       return;
      }
      if(response.ok&&result.status==="failed"){
-      if(saved)setRetryCheckout({...saved,ref});
-      setPaymentNotice("PayFast confirmed that this attempt failed. Your order remains unpaid; you can retry securely.");
+      sessionStorage.removeItem(savedKey);
+      setRetryCheckout(null);
+      setPaymentNotice("PayFast confirmed that this payment attempt failed and the order is closed. Please return to the store and place a new order if you still wish to purchase.");
       return;
      }
     }catch{}
