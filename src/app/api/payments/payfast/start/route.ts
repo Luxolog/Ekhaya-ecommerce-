@@ -4,6 +4,35 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
 
 export const runtime = "nodejs";
+async function readBoundedJson(request: Request, maxBytes = 8 * 1024): Promise<unknown | null> {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") return null;
+  const declaredLength = Number(request.headers.get("content-length") || "0");
+  if (declaredLength > maxBytes || !request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
 function urlEncode(value: string) {
   return encodeURIComponent(value.trim()).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 }
@@ -20,7 +49,11 @@ function appUrl() {
 }
 export async function POST(request: Request) {
   try {
-    const { orderId, checkoutToken } = await request.json();
+    const body = await readBoundedJson(request);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid checkout request." }, { status: 400 });
+    }
+    const { orderId, checkoutToken } = body as Record<string, unknown>;
     if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId) ||
         typeof checkoutToken !== "string" || !/^[0-9a-f]{64}$/.test(checkoutToken)) {
       return NextResponse.json({ error: "Invalid checkout authorisation." }, { status: 400 });
@@ -114,7 +147,7 @@ export async function POST(request: Request) {
     const action = secret.environment === "sandbox" ? "https://sandbox.payfast.co.za/eng/process" : "https://www.payfast.co.za/eng/process";
     return NextResponse.json({ action, fields: { ...fields, signature: signatureValue } });
   } catch (error) {
-    console.error("PayFast start failed", error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to start PayFast payment." }, { status: 500 });
+    console.error("PayFast start failed");
+    return NextResponse.json({ error: "Unable to start PayFast payment. Please try again or contact the store." }, { status: 500 });
   }
 }
