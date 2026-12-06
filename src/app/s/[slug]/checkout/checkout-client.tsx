@@ -2,7 +2,6 @@
 import { useEffect,useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem={productId:string;name:string;price:number;quantity:number};
@@ -61,17 +60,23 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
   if(shippingNeedsServerCalculation){setError("Checkout is temporarily unavailable because this store has a delivery charge that is not yet included in the server-calculated order total. This safety check prevents you from being charged the wrong amount. Please contact the store to confirm delivery.");return;}
   setBusy(true);
   try{
-   const supabase=createClient();
-   const {data,error:rpcError}=await supabase.rpc("place_storefront_order",{
-    p_store_slug:storeSlug,
-    p_customer:{first_name:firstName,last_name:lastName,email,phone},
-    p_items:items.map(item=>({product_id:item.productId,quantity:item.quantity})),
-    p_customer_note:note||null,
-    p_shipping_address:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
+   const orderResponse=await fetch("/api/storefront/orders",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    cache:"no-store",
+    body:JSON.stringify({
+     storeSlug,
+     customer:{first_name:firstName,last_name:lastName,email,phone},
+     items:items.map(item=>({productId:item.productId,quantity:item.quantity})),
+     customerNote:note||null,
+     shippingAddress:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
+    })
    });
-   if(rpcError)throw rpcError;
-   const order=data?.[0];
-   if(!order)throw new Error("We could not confirm your order. Please try again.");
+   const placed=await orderResponse.json();
+   if(!orderResponse.ok)throw new Error(placed.error||"Unable to place your order.");
+   const order=placed.order;
+   const checkoutToken=placed.checkoutToken;
+   if(!order?.order_id||typeof checkoutToken!=="string")throw new Error("We could not confirm your order. Please try again.");
    // Stop before payment if current database prices or delivery totals differ
    // from the estimate displayed from the customer's cart snapshot.
    const authoritativeTotal=Number(order.grand_total);
@@ -86,7 +91,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    const paymentResponse = await fetch("/api/payments/payfast/start", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ orderId: order.order_id })
+    body: JSON.stringify({ orderId: order.order_id, checkoutToken })
    });
    const payment = await paymentResponse.json();
    if (paymentResponse.ok && payment.action && payment.fields) {
