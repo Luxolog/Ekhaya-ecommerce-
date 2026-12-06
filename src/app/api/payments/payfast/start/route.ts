@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     }
     const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,status,grand_total,currency,customer_email,customer_id,payment_status").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-    if (!["unpaid", "failed"].includes(order.payment_status) || order.status !== "pending") return NextResponse.json({ error: "This order is not eligible for payment. Contact the store for assistance." }, { status: 409 });
+    if (order.payment_status !== "unpaid" || order.status !== "pending") return NextResponse.json({ error: "This order is no longer eligible for payment. Please place a new order or contact the store for assistance." }, { status: 409 });
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
       admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
       admin.from("stores").select("slug,name").eq("id", order.store_id).maybeSingle(),
