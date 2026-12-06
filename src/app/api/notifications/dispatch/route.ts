@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
       last_error: "Notification processing lease expired after the retry limit.",
     })
     .eq("status", "processing")
-    .lt("processing_started_at", staleBefore)
+    .or(`processing_started_at.is.null,processing_started_at.lt.${staleBefore}`)
     .gte("attempts", 5);
   if (recoveryError || terminalRecoveryError) {
     return NextResponse.json({ error: "Could not recover abandoned notifications." }, { status: 500 });
