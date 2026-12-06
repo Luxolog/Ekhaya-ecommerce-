@@ -62,6 +62,22 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
  const shippingFee=shipping.enabled&&shipping.method==="flat_rate"&&!(shipping.free_threshold!==null&&subtotal>=shipping.free_threshold)?Number(shipping.fee||0):0;
  const estimatedTotal=subtotal+shippingFee;
+ async function retryPayFast(){
+  if(!retryCheckout||retryBusy)return;
+  setRetryBusy(true);setError("");
+  try{
+   const response=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({orderId:retryCheckout.orderId,checkoutToken:retryCheckout.checkoutToken})});
+   const payment=await response.json();
+   if(!response.ok||!payment.action||!payment.fields)throw new Error(payment.error||"Unable to restart PayFast.");
+   const next={...retryCheckout,ref:String(payment.fields.m_payment_id||"")};
+   sessionStorage.setItem(`ekhaya-payfast-retry:${storeSlug}`,JSON.stringify(next));
+   const form=document.createElement("form");form.method="POST";form.action=payment.action;
+   for(const [name,value] of Object.entries(payment.fields as Record<string,string>)){const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;form.appendChild(input);}
+   document.body.appendChild(form);form.submit();
+  }catch(err){setError(err instanceof Error?err.message:"Unable to restart PayFast.");}
+  finally{setRetryBusy(false);}
+ }
+
  // Flat-rate and free-shipping totals are calculated by the database RPC.
  // Quote delivery is blocked until a merchant confirms the fee.
  const shippingNeedsServerCalculation=shipping.enabled&&shipping.method==="quote";
