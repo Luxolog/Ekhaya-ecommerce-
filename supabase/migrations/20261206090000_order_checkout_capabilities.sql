@@ -9,6 +9,7 @@ create table if not exists public.order_checkout_tokens (
 
 alter table public.order_checkout_tokens enable row level security;
 revoke all on public.order_checkout_tokens from public, anon, authenticated;
+grant select on public.order_checkout_tokens to service_role;
 
 -- The server-side order API uses the service role after validating the public payload.
 grant execute on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) to service_role;
