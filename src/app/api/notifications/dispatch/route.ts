@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       last_error: "Recovered an abandoned notification-processing lease.",
     })
     .eq("status", "processing")
-    .lt("processing_started_at", staleBefore)
+    .or(`processing_started_at.is.null,processing_started_at.lt.${staleBefore}`)
     .lt("attempts", 5);
   const { error: terminalRecoveryError } = await db.from("notification_queue")
     .update({
