@@ -11,9 +11,9 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const storeSlug = textField(body.storeSlug, 100).trim();
-    const customer = body.customer;
+    const customer = body.customer as Record<string, unknown> | null;
     const items = body.items;
-    const shippingAddress = body.shippingAddress;
+    const shippingAddress = body.shippingAddress as Record<string, unknown> | null;
     const customerNote = textField(body.customerNote, 1000);
 
     if (!/^[a-z0-9-]{1,100}$/i.test(storeSlug) ||
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       const row = item as Record<string, unknown>;
       return {
         product_id: textField(row.productId, 36),
-        quantity: Number.isInteger(row.quantity) ? row.quantity : 0
+        quantity: typeof row.quantity === "number" && Number.isInteger(row.quantity) ? row.quantity : 0
       };
     });
     if (safeItems.some(item => !item || !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.quantity < 1 || item.quantity > 99)) {
