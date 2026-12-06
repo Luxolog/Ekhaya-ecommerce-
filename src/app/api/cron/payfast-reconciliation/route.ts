@@ -23,10 +23,12 @@ export async function POST(request: NextRequest) {
     db.rpc("dispatch_paid_order_fulfillment_events", { p_batch_size: 50 }),
   ]);
   if (expiry.error || dispatch.error) {
+    console.error("PayFast reconciliation failed", {
+      reservationFailed: Boolean(expiry.error),
+      dispatchFailed: Boolean(dispatch.error),
+    });
     return NextResponse.json({
       error: "PayFast reconciliation did not complete.",
-      reservation_error: expiry.error?.message ?? null,
-      dispatch_error: dispatch.error?.message ?? null,
     }, { status: 500 });
   }
   return NextResponse.json({
