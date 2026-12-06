@@ -50,6 +50,32 @@ function messageFor(row: any) {
 export async function POST(request: NextRequest) {
   if (!authorised(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const db = createAdminClient() as any;
+  // Recover jobs whose worker died after claiming them. SMTP delivery is
+  // necessarily at-least-once if a process dies after remote acceptance but
+  // before recording the provider response; the lease prevents permanent stalls.
+  const staleBefore = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  const { error: recoveryError } = await db.from("notification_queue")
+    .update({
+      status: "queued",
+      processing_started_at: null,
+      scheduled_for: new Date().toISOString(),
+      last_error: "Recovered an abandoned notification-processing lease.",
+    })
+    .eq("status", "processing")
+    .lt("processing_started_at", staleBefore)
+    .lt("attempts", 5);
+  const { error: terminalRecoveryError } = await db.from("notification_queue")
+    .update({
+      status: "failed",
+      processing_started_at: null,
+      last_error: "Notification processing lease expired after the retry limit.",
+    })
+    .eq("status", "processing")
+    .lt("processing_started_at", staleBefore)
+    .gte("attempts", 5);
+  if (recoveryError || terminalRecoveryError) {
+    return NextResponse.json({ error: "Could not recover abandoned notifications." }, { status: 500 });
+  }
   const { data: queue, error } = await db.from("notification_queue")
     .select("id,store_id,recipient,channel,template_key,payload,attempts")
     .eq("status", "queued").eq("channel", "email").lte("scheduled_for", new Date().toISOString())
@@ -59,7 +85,7 @@ export async function POST(request: NextRequest) {
   let sent = 0, failed = 0, skipped = 0;
   for (const item of queue ?? []) {
     const { data: claimed } = await db.from("notification_queue").update({
-      status: "processing", attempts: item.attempts + 1,
+      status: "processing", processing_started_at: new Date().toISOString(), attempts: item.attempts + 1,
     }).eq("id", item.id).eq("status", "queued").select("id").maybeSingle();
     if (!claimed) { skipped++; continue; }
     try {
@@ -80,7 +106,7 @@ export async function POST(request: NextRequest) {
         subject: message.subject, text: message.text, html: message.html,
       });
       await db.from("notification_queue").update({
-        status: "sent", sent_at: new Date().toISOString(),
+        status: "sent", sent_at: new Date().toISOString(), processing_started_at: null,
         provider_message_id: result.messageId, last_error: null,
       }).eq("id", item.id);
       sent++;
@@ -90,6 +116,7 @@ export async function POST(request: NextRequest) {
       const delayMinutes = Math.min(60, 2 ** attempts);
       await db.from("notification_queue").update({
         status: terminal ? "failed" : "queued",
+        processing_started_at: null,
         scheduled_for: terminal ? new Date().toISOString() : new Date(Date.now() + delayMinutes * 60000).toISOString(),
         last_error: err instanceof Error ? err.message.slice(0, 500) : "Email delivery failed.",
       }).eq("id", item.id);
