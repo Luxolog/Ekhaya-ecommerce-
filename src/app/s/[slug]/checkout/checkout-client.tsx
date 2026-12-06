@@ -115,9 +115,13 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    }
    // Payment initiation remains PayFast-only until a complete merchant Paystack
    // flow and webhook verifier are implemented. Never imply Paystack is active.
+   const retryCapability={orderId:order.order_id,checkoutToken,ref:null as string|null};
+   setRetryCheckout(retryCapability);
+   sessionStorage.setItem(`ekhaya-payfast-retry:${storeSlug}`,JSON.stringify(retryCapability));
    const paymentResponse = await fetch("/api/payments/payfast/start", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    cache: "no-store",
     body: JSON.stringify({ orderId: order.order_id, checkoutToken })
    });
    const payment = await paymentResponse.json();
@@ -137,13 +141,13 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     return;
    }
    localStorage.removeItem(key);
-   setPaymentStartMessage(payment.error || "Your order was saved, but PayFast could not be started. Please contact the store before placing another order.");
+   setPaymentStartMessage(payment.error || "Your order was saved, but PayFast could not be started. You can retry securely without placing another order.");
    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
   }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
- if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order is recorded as unpaid because the payment could not be started."}</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
+ if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order is recorded as unpaid because the payment could not be started."}</p>{retryCheckout&&<button className="public-store-button" disabled={retryBusy} onClick={retryPayFast}>{retryBusy?"Connecting to PayFast…":"Retry payment securely"}</button>}{error&&<div className="form-error" role="alert">{error}</div>}<button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
  if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p>{retryCheckout&&<button className="public-store-button" disabled={retryBusy} onClick={retryPayFast}>{retryBusy?"Connecting to PayFast…":"Retry payment securely"}</button>}{error&&<div className="form-error" role="alert">{error}</div>}</>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
