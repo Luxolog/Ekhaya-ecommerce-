@@ -23,6 +23,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
+ const [retryCheckout,setRetryCheckout]=useState<{orderId:string;checkoutToken:string;ref:string|null}|null>(null);
+ const [retryBusy,setRetryBusy]=useState(false);
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
@@ -30,7 +32,16 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem(key)||"[]") as CartItem[])}catch{setItems([])}setReady(true)},[key]);
  useEffect(()=>{
   const params=new URLSearchParams(window.location.search);
-  if(params.get("payment")!=="return")return;
+  const paymentState=params.get("payment");
+  if(paymentState!=="return"&&paymentState!=="cancelled")return;
+  const savedKey=`ekhaya-payfast-retry:${storeSlug}`;
+  let saved:{orderId:string;checkoutToken:string;ref:string|null}|null=null;
+  try{saved=JSON.parse(sessionStorage.getItem(savedKey)||"null")}catch{}
+  if(paymentState==="cancelled"){
+   if(saved){setRetryCheckout(saved);setPaymentNotice("You cancelled the PayFast payment. Your order is still unpaid; you can safely try again.");}
+   else setPaymentNotice("You cancelled the PayFast payment. No payment confirmation was received.");
+   return;
+  }
   const ref=params.get("ref");
   if(!ref)return;
   let cancelled=false;
@@ -39,8 +50,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     try{
      const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}`,{cache:"no-store"});
      const result=await response.json();
-     if(response.ok&&result.status==="succeeded"){setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");return;}
-     if(response.ok&&result.status==="failed"){setPaymentNotice("The payment was not completed. Please contact the store before trying again.");return;}
+     if(response.ok&&result.status==="succeeded"){sessionStorage.removeItem(savedKey);setRetryCheckout(null);setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");return;}
+     if(response.ok&&result.status==="failed"){if(saved)setRetryCheckout({...saved,ref});setPaymentNotice("The payment was not completed. Your order remains unpaid. You can retry securely.");return;}
     }catch{}
     await new Promise(resolve=>setTimeout(resolve,2000));
    }
@@ -95,6 +106,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    });
    const payment = await paymentResponse.json();
    if (paymentResponse.ok && payment.action && payment.fields) {
+    sessionStorage.setItem(`ekhaya-payfast-retry:${storeSlug}`,JSON.stringify({orderId:order.order_id,checkoutToken,ref:String(payment.fields.m_payment_id||"")}));
     localStorage.removeItem(key);
     const form = document.createElement("form");
     form.method = "POST";
@@ -116,7 +128,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
  if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order is recorded as unpaid because the payment could not be started."}</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
- if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p></>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
+ if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p>{retryCheckout&&<button className="public-store-button" disabled={retryBusy} onClick={retryPayFast}>{retryBusy?"Connecting to PayFast…":"Retry payment securely"}</button>}{error&&<div className="form-error" role="alert">{error}</div>}</>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
    <label>First name<input required maxLength={80} value={firstName} onChange={e=>setFirstName(e.target.value)}/></label>
