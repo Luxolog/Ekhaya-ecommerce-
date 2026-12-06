@@ -5,25 +5,6 @@ import { decryptSmtpPassword } from "@/lib/smtp-vault";
 import { isIPv4InCidr, parseUniquePayFastForm, payFastItnEncode } from "@/lib/payfast-security.mjs";
 
 export const runtime = "nodejs";
-function ipv4ToInt(ip: string): number | null {
-  const parts = ip.split(".");
-  if (parts.length !== 4) return null;
-  let value = 0;
-  for (const part of parts) {
-    if (!/^\d{1,3}$/.test(part) || Number(part) > 255) return null;
-    value = (value * 256 + Number(part)) >>> 0;
-  }
-  return value >>> 0;
-}
-function isInCidr(ip: string, cidr: string): boolean {
-  const [network, bitsText] = cidr.split("/");
-  const address = ipv4ToInt(ip);
-  const base = ipv4ToInt(network);
-  const bits = Number(bitsText);
-  if (address === null || base === null || !Number.isInteger(bits) || bits < 0 || bits > 32) return false;
-  const mask = bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0;
-  return (address & mask) === (base & mask);
-}
 function validPayFastSource(request: Request, sandbox: boolean): boolean {
   if (sandbox) return true;
   const ip = request.headers.get("x-real-ip")?.trim() || "";
@@ -85,7 +66,7 @@ export async function POST(request: Request) {
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id:string; passphrase:string };
     if (data.merchant_id !== credentials.merchant_id) return new NextResponse("Merchant mismatch", { status: 400 });
     const unsigned = [...params.entries()].filter(([key]) => key !== "signature").map(([key,value]) => `${key}=${payFastItnEncode(value)}`).join("&");
-    const expected = createHash("md5").update(credentials.passphrase ? `${unsigned}&passphrase=${encode(credentials.passphrase)}` : unsigned).digest("hex");
+    const expected = createHash("md5").update(credentials.passphrase ? `${unsigned}&passphrase=${payFastItnEncode(credentials.passphrase)}` : unsigned).digest("hex");
     if (!safeEqual(receivedSignature, expected)) return new NextResponse("Invalid ITN signature", { status: 400 });
     const validationHost = secret.environment === "sandbox" ? "sandbox.payfast.co.za" : "www.payfast.co.za";
     const validation = await fetch(`https://${validationHost}/eng/query/validate`, {
