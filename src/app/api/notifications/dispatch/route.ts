@@ -29,6 +29,16 @@ function messageFor(row: any) {
     text: `Thank you for shopping with ${store}. We received order #${order}. Order total: ${total}. Payment status: ${p.payment_status ?? "unpaid"}. The store will contact you with the next steps.`,
     html: `<p>Thank you for shopping with <strong>${escapeHtml(store)}</strong>.</p><p>We received order <strong>#${escapeHtml(order)}</strong>.</p><p>Order total: <strong>${escapeHtml(total)}</strong></p><p>Payment status: ${escapeHtml(p.payment_status ?? "unpaid")}</p><p>The store will contact you with the next steps.</p>`,
   };
+  if (row.template_key === "order_paid_customer") return {
+    subject: `Payment confirmed for order #${order} — ${store}`,
+    text: `Your payment for order #${order} has been confirmed. Order total: ${total}. Thank you for shopping with ${store}.`,
+    html: `<p>Your payment for order <strong>#${escapeHtml(order)}</strong> has been confirmed.</p><p>Order total: <strong>${escapeHtml(total)}</strong></p><p>Thank you for shopping with <strong>${escapeHtml(store)}</strong>.</p>`,
+  };
+  if (row.template_key === "order_paid_merchant") return {
+    subject: `Payment received for order #${order} — ${store}`,
+    text: `Payment has been confirmed for order #${order}. Order total: ${total}. Customer: ${p.customer_email ?? "Not supplied"}. Sign in to Ekhaya Hub to fulfil the order.`,
+    html: `<p>Payment has been confirmed for order <strong>#${escapeHtml(order)}</strong>.</p><p>Order total: <strong>${escapeHtml(total)}</strong></p><p>Customer: ${escapeHtml(p.customer_email ?? "Not supplied")}</p><p>Sign in to Ekhaya Hub to fulfil the order.</p>`,
+  };
   if (row.template_key === "new_order_merchant") return {
     subject: `New order #${order} — ${store}`,
     text: `You have received a new order #${order} for ${total}. Customer: ${p.customer_email ?? row.recipient}. Payment status: ${p.payment_status ?? "unpaid"}. Sign in to Ekhaya Hub to manage the order.`,
