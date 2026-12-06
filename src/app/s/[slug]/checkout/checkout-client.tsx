@@ -37,25 +37,35 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
   const savedKey=`ekhaya-payfast-retry:${storeSlug}`;
   let saved:{orderId:string;checkoutToken:string;ref:string|null}|null=null;
   try{saved=JSON.parse(sessionStorage.getItem(savedKey)||"null")}catch{}
-  if(paymentState==="cancelled"){
-   if(saved){setRetryCheckout(saved);setPaymentNotice("You cancelled the PayFast payment. Your order is still unpaid; you can safely try again.");}
-   else setPaymentNotice("You cancelled the PayFast payment. No payment confirmation was received.");
+  const ref=params.get("ref");
+  if(!ref){
+   setPaymentNotice(paymentState==="cancelled"
+    ?"PayFast returned without a payment reference. Check your order status with the store before trying again."
+    :"We have returned from PayFast, but no payment reference was provided. Please contact the store before paying again.");
    return;
   }
-  const ref=params.get("ref");
-  if(!ref)return;
   let cancelled=false;
   (async()=>{
-   for(let attempt=0;attempt<8&&!cancelled;attempt++){
+   for(let attempt=0;attempt<15&&!cancelled;attempt++){
     try{
      const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}`,{cache:"no-store"});
      const result=await response.json();
-     if(response.ok&&result.status==="succeeded"){sessionStorage.removeItem(savedKey);setRetryCheckout(null);setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");return;}
-     if(response.ok&&result.status==="failed"){if(saved)setRetryCheckout({...saved,ref});setPaymentNotice("The payment was not completed. Your order remains unpaid. You can retry securely.");return;}
+     if(response.ok&&result.status==="succeeded"){
+      sessionStorage.removeItem(savedKey);setRetryCheckout(null);
+      setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");
+      return;
+     }
+     if(response.ok&&result.status==="failed"){
+      if(saved)setRetryCheckout({...saved,ref});
+      setPaymentNotice("PayFast confirmed that this attempt failed. Your order remains unpaid; you can retry securely.");
+      return;
+     }
     }catch{}
     await new Promise(resolve=>setTimeout(resolve,2000));
    }
-   if(!cancelled)setPaymentNotice("We have returned from PayFast, but confirmation is still pending. Please refresh this page shortly; do not pay again yet.");
+   if(!cancelled)setPaymentNotice(paymentState==="cancelled"
+    ?"You returned from PayFast, but its final status has not arrived yet. Do not retry or pay again until the payment status is confirmed. Refresh this page shortly."
+    :"We have returned from PayFast, but confirmation is still pending. Please refresh this page shortly; do not pay again yet.");
   })();
   return()=>{cancelled=true};
  },[]);
