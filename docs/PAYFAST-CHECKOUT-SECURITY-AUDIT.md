@@ -124,3 +124,32 @@ These decisions are the authoritative business rules for implementation and acce
 - ITN form parsing has been hardened with request-size, content-type, field-count, field-length and duplicate-key checks in follow-up code; CI results for the latest head must be confirmed.
 - Inventory is currently decremented in the order-creation transaction. The approved merchant rule is reservation semantics; verify the existing stock model and implement a once-only release/settlement lifecycle before claiming the full reservation workflow is complete.
 - No deployment, PR merge, production migration, hosted production database write, or live payment is authorised by these decisions.
+
+
+## Follow-up implementation — 6 December 2026
+
+The following changes were added after the merchant acceptance decisions:
+
+- PayFast start now selects the persisted order ID, amount, currency and provider payload for an existing pending attempt. Before returning a recovered payment form it compares the persisted order ID, amount (to the cent), currency and saved environment with the current order and merchant configuration. Any mismatch, including a legacy attempt without the environment marker, fails closed with HTTP 409.
+- Definitively failed/cancelled payments release reserved inventory. The PayFast start route no longer permits a new attempt against an order whose payment status is already failed; the customer must place a new order so stock is checked and reserved again.
+- Migration `20261206120000_payfast_reservations_and_fulfillment_events.sql` adds a private reservation ledger. Order-item insertion records tracked, non-backorder stock reservations in the same transaction as order creation and its existing inventory decrement. Verified payment commits those reservation records without another decrement. A terminal failed ITN releases each still-reserved quantity once, under transaction/order/reservation row locks.
+- The same migration adds a private, deduplicated `payment_confirmed` fulfilment outbox event created atomically when an order transitions to paid. A consumer/dispatcher for that event is not yet implemented.
+- Reservation rows carry a 30-minute expiry timestamp, but automatic expiry/release scheduling and the stale-pending-payment reconciliation path are still outstanding. Do not treat the expiry timestamp alone as proof that expired reservations are released.
+
+### Validation status for this follow-up
+
+- Commit `9b9349fc620c6d9a5fff8279e7340378594d8746` adds recovered-attempt consistency checks.
+- Commit `2821db386ff8fe0b6f473f1c343881c152797d87` adds reservation and fulfilment-event database logic.
+- Commit `9e2324749dc34ec2bb69835c83c620d19f259c2c` prevents payment initiation after terminal failure.
+- GitHub Actions run `47624465638` is pending at the time of this update. No passing CI result is claimed for these changes.
+- No sandbox credentials were copied into source, repository history, PR comments or logs. No PayFast sandbox payment or ITN callback has been executed.
+- No deployment, PR merge, hosted database change, production migration or live payment has been performed.
+
+### Remaining acceptance work
+
+1. Run clean local Supabase migration reset and inspect the reservation/fulfilment schema and RPC behaviour.
+2. Add automated tests for reservation creation, contention, commit, release idempotency and payment/release races.
+3. Implement and test reservation expiry/reconciliation for abandoned orders and stale pending payment attempts.
+4. Implement an idempotent consumer for `order_fulfillment_events`.
+5. Run PayFast sandbox initiation, success, failure, cancellation, duplicate and out-of-order ITN acceptance in an explicitly approved isolated publicly reachable environment.
+6. Recheck the latest CI run and perform a complete PR review before any release discussion.
