@@ -50,12 +50,15 @@ export async function POST(request: Request) {
     };
 
     const admin = createAdminClient();
-    const { data, error } = await admin.rpc("place_storefront_order", {
+    const checkoutToken = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(checkoutToken).digest("hex");
+    const { data, error } = await admin.rpc("place_storefront_order_with_checkout_token", {
       p_store_slug: storeSlug,
       p_customer: safeCustomer,
       p_items: safeItems,
       p_customer_note: customerNote || null,
-      p_shipping_address: safeAddress
+      p_shipping_address: safeAddress,
+      p_token_hash: tokenHash
     });
     if (error) {
       return NextResponse.json({ error: error.message || "Unable to place your order." }, { status: 400 });
@@ -63,19 +66,6 @@ export async function POST(request: Request) {
     const order = Array.isArray(data) ? data[0] : null;
     if (!order?.order_id || !order?.order_number) {
       return NextResponse.json({ error: "We could not confirm your order. Please try again." }, { status: 500 });
-    }
-
-    const checkoutToken = randomBytes(32).toString("hex");
-    const tokenHash = createHash("sha256").update(checkoutToken).digest("hex");
-    const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
-    const { error: tokenError } = await admin.from("order_checkout_tokens").insert({
-      order_id: order.order_id,
-      token_hash: tokenHash,
-      expires_at: expiresAt
-    });
-    if (tokenError) {
-      console.error("Could not issue checkout capability", tokenError);
-      return NextResponse.json({ error: "Your order was saved, but secure payment authorisation could not be issued. Please contact the store." }, { status: 503 });
     }
 
     return NextResponse.json({
