@@ -11,7 +11,7 @@
 | # | Milestone | Status | Evidence / outstanding |
 |---|---|---|---|
 | 1 | Repository and implementation audit | PASS WITH FOLLOW-UP FINDINGS | `docs/PAYFAST-MILESTONE-01-AUDIT.md`; latest CI run 47674270090 passed. Findings M1-01 through M1-09 carried forward. |
-| 2 | Payment lifecycle and state-machine hardening | NOT STARTED | Review transitions, ambiguous initiation recovery, terminal state handling and transaction boundaries. |
+| 2 | Payment lifecycle and state-machine hardening | IN PROGRESS — IMPLEMENTED, VALIDATION PENDING | `docs/PAYFAST-MILESTONE-02-LIFECYCLE.md`; added order-state guard/expiry serialization migration and bounded PayFast start request. CI run 47680545139 pending; behavioural tests remain Milestone 5. |
 | 3 | PayFast ITN security audit | NOT STARTED | Review canonicalization, source IP trust, replay/contradictory events and malformed input. |
 | 4 | Inventory reservation and concurrency | NOT STARTED | Review expiry and lock ordering; add concurrency evidence. |
 | 5 | Automated payment and database tests | NOT STARTED | No test runner or dedicated lifecycle suite currently exists. |
