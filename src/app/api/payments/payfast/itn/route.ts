@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
+import { isIPv4InCidr, parseUniquePayFastForm, payFastItnEncode } from "@/lib/payfast-security.mjs";
 
 export const runtime = "nodejs";
 function ipv4ToInt(ip: string): number | null {
@@ -33,10 +34,7 @@ function validPayFastSource(request: Request, sandbox: boolean): boolean {
     "102.216.36.128/28",
     "144.126.193.139/32"
   ];
-  return ranges.some(range => isInCidr(ip, range));
-}
-function encode(value: string) {
-  return encodeURIComponent(value).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  return ranges.some(range => isIPv4InCidr(ip, range));
 }
 async function readBoundedFormBody(request: Request, maxBytes = 16 * 1024): Promise<string | null> {
   const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
@@ -62,18 +60,6 @@ async function readBoundedFormBody(request: Request, maxBytes = 16 * 1024): Prom
   try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return null; }
 }
 
-function parseUniqueForm(raw: string): { params: URLSearchParams; data: Record<string,string> } | null {
-  const params = new URLSearchParams(raw);
-  const data: Record<string,string> = Object.create(null);
-  let count = 0;
-  for (const [key, value] of params.entries()) {
-    count += 1;
-    if (!key || key.length > 100 || value.length > 4096 || Object.prototype.hasOwnProperty.call(data, key)) return null;
-    data[key] = value;
-  }
-  if (count < 1 || count > 40) return null;
-  return { params, data };
-}
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a.toLowerCase());
   const right = Buffer.from(b.toLowerCase());
@@ -83,7 +69,7 @@ export async function POST(request: Request) {
   try {
     const raw = await readBoundedFormBody(request);
     if (raw === null) return new NextResponse("Invalid or oversized ITN request", { status: 400 });
-    const parsed = parseUniqueForm(raw);
+    const parsed = parseUniquePayFastForm(raw);
     if (!parsed) return new NextResponse("Malformed ITN form", { status: 400 });
     const { params, data } = parsed;
     const receivedSignature = data.signature || "";
@@ -98,7 +84,7 @@ export async function POST(request: Request) {
     if (!validPayFastSource(request, secret.environment === "sandbox")) return new NextResponse("Untrusted notification source", { status: 403 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id:string; passphrase:string };
     if (data.merchant_id !== credentials.merchant_id) return new NextResponse("Merchant mismatch", { status: 400 });
-    const unsigned = [...params.entries()].filter(([key]) => key !== "signature").map(([key,value]) => `${key}=${encode(value)}`).join("&");
+    const unsigned = [...params.entries()].filter(([key]) => key !== "signature").map(([key,value]) => `${key}=${payFastItnEncode(value)}`).join("&");
     const expected = createHash("md5").update(credentials.passphrase ? `${unsigned}&passphrase=${encode(credentials.passphrase)}` : unsigned).digest("hex");
     if (!safeEqual(receivedSignature, expected)) return new NextResponse("Invalid ITN signature", { status: 400 });
     const validationHost = secret.environment === "sandbox" ? "sandbox.payfast.co.za" : "www.payfast.co.za";
