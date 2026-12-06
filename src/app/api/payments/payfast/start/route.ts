@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
     // Recover an interrupted initiation by reusing the exact pending attempt and provider reference.
     let { data: tx, error: txError } = await admin.from("payment_transactions")
-      .select("id,provider_payload")
+      .select("id,order_id,amount,currency,provider_payload")
       .eq("order_id", order.id).eq("provider", "payfast").eq("status", "pending")
       .maybeSingle();
     if (txError) return NextResponse.json({ error: "Could not recover the existing payment attempt." }, { status: 500 });
@@ -61,17 +61,36 @@ export async function POST(request: Request) {
       const created = await admin.from("payment_transactions").insert({
         store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
         provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
-      }).select("id,provider_payload").single();
+      }).select("id,order_id,amount,currency,provider_payload").single();
       tx = created.data;
       txError = created.error;
       if (txError?.code === "23505") {
         const recovered = await admin.from("payment_transactions")
-          .select("id,provider_payload").eq("order_id", order.id).eq("provider", "payfast").eq("status", "pending").maybeSingle();
+          .select("id,order_id,amount,currency,provider_payload").eq("order_id", order.id).eq("provider", "payfast").eq("status", "pending").maybeSingle();
         tx = recovered.data;
         txError = recovered.error;
       }
     }
     if (txError || !tx) return NextResponse.json({ error: "Could not start or recover the payment. Please contact the store before retrying." }, { status: 409 });
+
+    // A recovered attempt is reusable only when every immutable payment dimension
+    // still matches the order and the merchant's currently selected environment.
+    // Legacy or inconsistent attempts fail closed and require merchant reconciliation.
+    const persistedAmount = Number(tx.amount);
+    const currentAmount = Number(order.grand_total);
+    const persistedEnvironment = tx.provider_payload?.environment;
+    if (
+      tx.order_id !== order.id ||
+      !Number.isFinite(persistedAmount) ||
+      Math.abs(persistedAmount - currentAmount) > 0.009 ||
+      tx.currency !== order.currency ||
+      persistedEnvironment !== secret.environment
+    ) {
+      return NextResponse.json({
+        error: "The existing payment attempt does not match this order or payment environment. Do not retry; contact the store for reconciliation."
+      }, { status: 409 });
+    }
+
     const merchantPaymentId = tx.provider_payload?.merchant_payment_id;
     if (typeof merchantPaymentId !== "string" || !merchantPaymentId) {
       return NextResponse.json({ error: "The existing payment attempt requires merchant review. Do not start another payment." }, { status: 409 });
