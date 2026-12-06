@@ -4,12 +4,44 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
+async function readBoundedJson(request: Request, maxBytes = 32 * 1024): Promise<unknown | null> {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") return null;
+  const declaredLength = Number(request.headers.get("content-length") || "0");
+  if (declaredLength > maxBytes || !request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
 const textField = (value: unknown, max: number) =>
   typeof value === "string" && value.length <= max ? value : "";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body = await readBoundedJson(request);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid checkout details." }, { status: 400 });
+    }
     const storeSlug = textField(body.storeSlug, 100).trim();
     const customer = body.customer as Record<string, unknown> | null;
     const items = body.items;
@@ -61,7 +93,7 @@ export async function POST(request: Request) {
       p_token_hash: tokenHash
     });
     if (error) {
-      return NextResponse.json({ error: error.message || "Unable to place your order." }, { status: 400 });
+      return NextResponse.json({ error: "Unable to place your order. Check your details and available stock, then try again." }, { status: 400 });
     }
     const order = Array.isArray(data) ? data[0] : null;
     if (!order?.order_id || !order?.order_number) {
@@ -79,7 +111,7 @@ export async function POST(request: Request) {
       checkoutToken
     }, { headers: { "Cache-Control": "no-store, private" } });
   } catch (error) {
-    console.error("Storefront order placement failed", error);
+    console.error("Storefront order placement failed");
     return NextResponse.json({ error: "Unable to place your order. Please try again." }, { status: 500 });
   }
 }
