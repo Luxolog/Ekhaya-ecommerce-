@@ -153,3 +153,33 @@ The following changes were added after the merchant acceptance decisions:
 4. Implement an idempotent consumer for `order_fulfillment_events`.
 5. Run PayFast sandbox initiation, success, failure, cancellation, duplicate and out-of-order ITN acceptance in an explicitly approved isolated publicly reachable environment.
 6. Recheck the latest CI run and perform a complete PR review before any release discussion.
+
+
+## Validation and follow-up review — 6 December 2026
+
+### Verified CI
+
+GitHub Actions run [47626095106](https://github.com/LuxoloG/Ekhaya-ecommerce-/actions/runs/47626095106) completed successfully:
+
+- Isolated Supabase stack startup: passed.
+- Clean `supabase db reset` applying all repository migrations: passed.
+- Application dependency installation: passed.
+- Type check: passed.
+- Production build: passed.
+
+This validates migration application and application compilation/build at the commit associated with that run. It does not constitute PayFast sandbox acceptance or behavioural/concurrency test coverage.
+
+### Follow-up fixes
+
+- Commit `5c071c813fc088bde978a2041eb4c8ad3f258705` adds customer and merchant email rendering for `order_paid_customer` and `order_paid_merchant` in the existing notification dispatcher. Without these templates, the existing worker would reject the newly queued paid-order notification types.
+- Commit `f4e23d2170c3111e02f3761adadd8e24424af4d2` makes the no-payment-attempt expiry path claim the reservation state transition before restoring stock, and aligns lock ordering with the order-first payment lifecycle to prevent duplicate restoration and reduce deadlock risk.
+- Commit `4288ec639981b2c47cd7cc61ad38e56b4d602651` adds a CRON_SECRET-protected endpoint to invoke stale-reservation reconciliation and paid-order fulfilment-event dispatch.
+
+### Remaining validation and operational gates
+
+- The latest follow-up commits require a fresh CI run; no passing result is claimed for them yet.
+- The new reconciliation endpoint exists but has not been scheduled or invoked. A scheduler must call it periodically with the configured CRON_SECRET. Do not create or enable a hosted schedule until the separately approved test/deployment environment exists.
+- The repository currently has no dedicated automated payment lifecycle test suite or test script. Add focused automated coverage for the required retry, ITN, inventory, expiry, concurrency and notification behaviours before release.
+- The notification dispatcher uses each merchant store's verified SMTP configuration, consistent with the existing notification worker. Confirm actual delivery using test SMTP settings in an isolated environment.
+- PayFast sandbox payment and ITN acceptance remain outstanding. Rotate the sandbox secrets exposed in screenshots before use and configure replacements only through the secure merchant credential UI.
+- No preview or production deployment, PR merge, hosted database mutation, production migration or live payment was performed.
