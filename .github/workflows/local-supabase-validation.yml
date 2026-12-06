@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - chore/local-supabase-dev
+      - feature/payfast-checkout-security-validated
   pull_request:
     branches:
       - main
