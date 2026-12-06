@@ -87,3 +87,40 @@ These checks do not prove PayFast sandbox acceptance or runtime behaviour of hos
 **Not ready for production approval.** The current branch has successful static/build and local-migration CI, but sandbox payment scenarios and several lifecycle/security tests remain outstanding.
 
 PR #16 must remain open and unmerged. No deployment or production database operation is authorised by this audit.
+
+
+## Merchant acceptance decisions (approved 6 December 2026)
+
+These decisions are the authoritative business rules for implementation and acceptance testing.
+
+### 1. Interrupted payment retry — reuse the same attempt
+
+- If a customer retries after an interrupted or ambiguous PayFast initiation, recover and reuse the existing pending transaction and its original PayFast payment reference.
+- Do not create a second pending attempt for the same order, and do not generate a different provider reference merely because the browser did not receive the first response.
+- Before regenerating a payment form, verify that the recovered transaction belongs to the same order and matches the current order amount, currency and configured PayFast environment. If any value differs, fail closed and require a safe reconciliation path; do not silently reuse or create another attempt.
+- Recovery must be safe under concurrent requests and idempotent.
+- Acceptance tests must cover a lost initiation response, repeated start requests, concurrent retries, and mismatched amount/currency/environment.
+
+### 2. Fulfilment — only after verified successful payment
+
+- An order must not enter a paid/fulfilment-ready state based only on the browser return URL, a customer screenshot, or an unverified client-side status.
+- Only a valid server-verified PayFast ITN, including signature, merchant, amount and provider validation checks, may transition the order/payment to paid.
+- The paid transition and any paid-order fulfilment event/notification must be idempotent. Duplicate ITNs must not create duplicate fulfilment work.
+- Failed, cancelled, pending or otherwise unverified payments must not trigger fulfilment.
+- Add or verify a distinct paid-order merchant/customer notification or fulfilment event; the existing order-received notification at order creation is not a substitute.
+
+### 3. Inventory — reserve at order creation
+
+- Reserve the required quantity atomically when the order is created, so concurrent orders cannot oversell available stock.
+- A successful payment converts the reservation into a completed sale without deducting the same stock a second time.
+- A terminal failed/cancelled payment or an expired unpaid order must release its reservation exactly once, using an atomic/idempotent operation.
+- A merely pending payment must retain its reservation while the order remains within its configured payment window.
+- Reservation expiry/release must be tied to an explicit order/payment expiry policy and must not release stock for a payment that has already been verified as successful.
+- Acceptance tests must cover concurrent stock contention, insufficient stock, successful payment, terminal failure, expiry, duplicate/out-of-order ITNs, and release-vs-payment race conditions.
+
+## Implementation tracking after merchant decisions
+
+- Same-attempt retry recovery has been added to the PayFast start route in follow-up code; it remains subject to the order amount/currency/environment comparison and sandbox acceptance criteria above.
+- ITN form parsing has been hardened with request-size, content-type, field-count, field-length and duplicate-key checks in follow-up code; CI results for the latest head must be confirmed.
+- Inventory is currently decremented in the order-creation transaction. The approved merchant rule is reservation semantics; verify the existing stock model and implement a once-only release/settlement lifecycle before claiming the full reservation workflow is complete.
+- No deployment, PR merge, production migration, hosted production database write, or live payment is authorised by these decisions.
