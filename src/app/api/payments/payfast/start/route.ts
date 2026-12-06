@@ -20,9 +20,23 @@ function appUrl() {
 }
 export async function POST(request: Request) {
   try {
-    const { orderId } = await request.json();
-    if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
+    const { orderId, checkoutToken } = await request.json();
+    if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId) ||
+        typeof checkoutToken !== "string" || !/^[0-9a-f]{64}$/.test(checkoutToken)) {
+      return NextResponse.json({ error: "Invalid checkout authorisation." }, { status: 400 });
+    }
     const admin = createAdminClient();
+    const tokenHash = createHash("sha256").update(checkoutToken).digest("hex");
+    const { data: checkoutAccess } = await admin
+      .from("order_checkout_tokens")
+      .select("order_id")
+      .eq("order_id", orderId)
+      .eq("token_hash", tokenHash)
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
+    if (!checkoutAccess) {
+      return NextResponse.json({ error: "This checkout session is invalid or has expired. Please return to the store and place your order again." }, { status: 403 });
+    }
     const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,status,grand_total,currency,customer_email,customer_id,payment_status").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     if (order.payment_status !== "unpaid" || order.status !== "pending") return NextResponse.json({ error: "This order is not eligible for payment. Contact the store for assistance." }, { status: 409 });
