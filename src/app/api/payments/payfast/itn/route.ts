@@ -38,6 +38,42 @@ function validPayFastSource(request: Request, sandbox: boolean): boolean {
 function encode(value: string) {
   return encodeURIComponent(value).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 }
+async function readBoundedFormBody(request: Request, maxBytes = 16 * 1024): Promise<string | null> {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/x-www-form-urlencoded") return null;
+  const declaredLength = Number(request.headers.get("content-length") || "0");
+  if (declaredLength > maxBytes) return null;
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return null; }
+}
+
+function parseUniqueForm(raw: string): { params: URLSearchParams; data: Record<string,string> } | null {
+  const params = new URLSearchParams(raw);
+  const data: Record<string,string> = Object.create(null);
+  let count = 0;
+  for (const [key, value] of params.entries()) {
+    count += 1;
+    if (!key || key.length > 100 || value.length > 4096 || Object.prototype.hasOwnProperty.call(data, key)) return null;
+    data[key] = value;
+  }
+  if (count < 1 || count > 40) return null;
+  return { params, data };
+}
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a.toLowerCase());
   const right = Buffer.from(b.toLowerCase());
@@ -45,10 +81,11 @@ function safeEqual(a: string, b: string) {
 }
 export async function POST(request: Request) {
   try {
-    const raw = await request.text();
-    const params = new URLSearchParams(raw);
-    const data: Record<string,string> = {};
-    for (const [key,value] of params.entries()) data[key] = value;
+    const raw = await readBoundedFormBody(request);
+    if (raw === null) return new NextResponse("Invalid or oversized ITN request", { status: 400 });
+    const parsed = parseUniqueForm(raw);
+    if (!parsed) return new NextResponse("Malformed ITN form", { status: 400 });
+    const { params, data } = parsed;
     const receivedSignature = data.signature || "";
     if (!receivedSignature || !data.m_payment_id || !data.pf_payment_id || !data.merchant_id || !data.amount_gross || !data.payment_status) {
       return new NextResponse("Missing ITN fields", { status: 400 });
