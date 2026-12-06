@@ -33,23 +33,36 @@ returns table(
 language plpgsql
 security definer
 set search_path = public, private
-as $$
+as $
+declare
+  v_order record;
 begin
-  if p_token_hash is null or p_token_hash !~ '^[0-9a-f]{64}$' then
+  if p_token_hash is null or p_token_hash !~ '^[0-9a-f]{64}
+
+revoke all on function public.place_storefront_order_with_checkout_token(text,jsonb,jsonb,text,jsonb,text) from public, anon, authenticated;
+grant execute on function public.place_storefront_order_with_checkout_token(text,jsonb,jsonb,text,jsonb,text) to service_role;
+
+-- Prevent simultaneous pending PayFast transactions for the same order.
+-- A failed attempt can be retried; a pending attempt must settle first.
+create unique index if not exists payment_transactions_one_pending_payfast_per_order_uidx
+on public.payment_transactions(order_id)
+where provider = 'payfast' and status = 'pending' and order_id is not null;
+ then
     raise exception 'Invalid checkout authorisation.';
   end if;
 
-  return query
-  select placed.order_id, placed.order_number, placed.subtotal,
-         placed.shipping_total, placed.grand_total
+  select * into v_order
   from public.place_storefront_order(
     p_store_slug, p_customer, p_items, p_customer_note, p_shipping_address
-  ) as placed;
+  );
 
   insert into public.order_checkout_tokens(order_id, token_hash, expires_at)
-  values (order_id, p_token_hash, now() + interval '30 minutes');
+  values (v_order.order_id, p_token_hash, now() + interval '30 minutes');
+
+  return query select v_order.order_id, v_order.order_number,
+                       v_order.subtotal, v_order.shipping_total, v_order.grand_total;
 end;
-$$;
+$;
 
 revoke all on function public.place_storefront_order_with_checkout_token(text,jsonb,jsonb,text,jsonb,text) from public, anon, authenticated;
 grant execute on function public.place_storefront_order_with_checkout_token(text,jsonb,jsonb,text,jsonb,text) to service_role;
