@@ -2,7 +2,12 @@
 -- Flat-rate and free-shipping totals are calculated from private store settings.
 -- Quote and invalid methods fail closed so a caller cannot bypass the checkout UI.
 
-create or replace function public.place_storefront_order(
+-- The existing RPC returns a different OUT-column shape. PostgreSQL cannot
+-- change a table-returning function's row type with CREATE OR REPLACE; drop
+-- this exact overload and recreate it with the authoritative shipping totals.
+drop function if exists public.place_storefront_order(text,jsonb,jsonb,text,jsonb);
+
+create function public.place_storefront_order(
   p_store_slug text,
   p_customer jsonb,
   p_items jsonb,
