@@ -51,26 +51,43 @@ export async function POST(request: Request) {
     const origin = appUrl();
     const amount = Number(order.grand_total);
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
-    const { data: tx, error: txError } = await admin.from("payment_transactions").insert({
-      store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
-      provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
-    }).select("id,provider_payload").single();
-    if (txError || !tx) {
-      if (txError?.code === "23505") return NextResponse.json({ error: "A payment attempt is already in progress for this order. Please wait for confirmation before trying again." }, { status: 409 });
-      return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+    // Recover an interrupted initiation by reusing the exact pending attempt and provider reference.
+    let { data: tx, error: txError } = await admin.from("payment_transactions")
+      .select("id,provider_payload")
+      .eq("order_id", order.id).eq("provider", "payfast").eq("status", "pending")
+      .maybeSingle();
+    if (txError) return NextResponse.json({ error: "Could not recover the existing payment attempt." }, { status: 500 });
+    if (!tx) {
+      const created = await admin.from("payment_transactions").insert({
+        store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
+        provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
+      }).select("id,provider_payload").single();
+      tx = created.data;
+      txError = created.error;
+      if (txError?.code === "23505") {
+        const recovered = await admin.from("payment_transactions")
+          .select("id,provider_payload").eq("order_id", order.id).eq("provider", "payfast").eq("status", "pending").maybeSingle();
+        tx = recovered.data;
+        txError = recovered.error;
+      }
+    }
+    if (txError || !tx) return NextResponse.json({ error: "Could not start or recover the payment. Please contact the store before retrying." }, { status: 409 });
+    const merchantPaymentId = tx.provider_payload?.merchant_payment_id;
+    if (typeof merchantPaymentId !== "string" || !merchantPaymentId) {
+      return NextResponse.json({ error: "The existing payment attempt requires merchant review. Do not start another payment." }, { status: 409 });
     }
     const buyerFirst = customer?.first_name || "Customer";
     const buyerLast = customer?.last_name || "";
     const fields: Record<string,string> = {
       merchant_id: credentials.merchant_id,
       merchant_key: credentials.merchant_key,
-      return_url: `${origin}/s/${store.slug}/checkout?payment=return&ref=${encodeURIComponent(String(tx.provider_payload.merchant_payment_id))}`,
-      cancel_url: `${origin}/s/${store.slug}/checkout?payment=cancelled&ref=${encodeURIComponent(String(tx.provider_payload.merchant_payment_id))}`,
+      return_url: `${origin}/s/${store.slug}/checkout?payment=return&ref=${encodeURIComponent(merchantPaymentId)}`,
+      cancel_url: `${origin}/s/${store.slug}/checkout?payment=cancelled&ref=${encodeURIComponent(merchantPaymentId)}`,
       notify_url: `${origin}/api/payments/payfast/itn`,
       name_first: buyerFirst,
       name_last: buyerLast,
       email_address: order.customer_email,
-      m_payment_id: String(tx.provider_payload.merchant_payment_id),
+      m_payment_id: merchantPaymentId,
       amount: amount.toFixed(2),
       item_name: `Order #${order.order_number} - ${store.name}`
     };
