@@ -236,3 +236,116 @@ $$;
 
 revoke all on function public.fail_payfast_payment(uuid,jsonb) from public, anon, authenticated;
 grant execute on function public.fail_payfast_payment(uuid,jsonb) to service_role;
+
+
+-- Service-role reconciliation for abandoned checkout/payment windows. The
+-- payment transaction is locked before the order, matching the ITN RPC lock
+-- order. Once marked failed, a late success ITN cannot confirm or fulfil it.
+create or replace function public.expire_stale_payfast_reservations(
+  p_cutoff timestamptz default now()
+) returns integer
+language plpgsql
+security definer
+set search_path = public, private
+as $$
+declare
+  v_tx public.payment_transactions%rowtype;
+  v_order public.orders%rowtype;
+  v_reservation public.order_stock_reservations%rowtype;
+  v_released integer := 0;
+begin
+  for v_tx in
+    select pt.*
+    from public.payment_transactions pt
+    join public.orders o on o.id = pt.order_id
+    where pt.provider = 'payfast'
+      and pt.status = 'pending'
+      and pt.created_at <= p_cutoff - interval '30 minutes'
+      and o.payment_status in ('unpaid','pending')
+    order by pt.created_at
+    for update of pt skip locked
+  loop
+    select * into v_order
+    from public.orders
+    where id = v_tx.order_id and store_id = v_tx.store_id
+    for update;
+    if not found or v_order.payment_status = 'paid' then continue; end if;
+
+    update public.payment_transactions
+    set status = 'failed',
+        provider_payload = coalesce(provider_payload,'{}'::jsonb) ||
+          jsonb_build_object('reconciliation_reason','payment_window_expired'),
+        updated_at = now()
+    where id = v_tx.id and status = 'pending';
+
+    if not found then continue; end if;
+
+    for v_reservation in
+      select *
+      from public.order_stock_reservations
+      where order_id = v_order.id and status = 'reserved'
+      for update
+    loop
+      update public.products
+      set inventory_quantity = inventory_quantity + v_reservation.quantity,
+          updated_at = now()
+      where id = v_reservation.product_id
+        and store_id = v_reservation.store_id;
+
+      update public.order_stock_reservations
+      set status = 'released', settled_at = now()
+      where id = v_reservation.id and status = 'reserved';
+      if found then v_released := v_released + 1; end if;
+    end loop;
+
+    update public.orders
+    set payment_status = 'failed', updated_at = now()
+    where id = v_order.id and payment_status <> 'paid';
+  end loop;
+
+  -- Also release reservations for abandoned checkouts where no PayFast attempt
+  -- was ever created. Do not touch orders with a pending or succeeded attempt.
+  for v_reservation in
+    select r.*
+    from public.order_stock_reservations r
+    join public.orders o on o.id = r.order_id
+    where r.status = 'reserved'
+      and r.expires_at <= p_cutoff
+      and o.payment_status in ('unpaid','pending')
+      and not exists (
+        select 1 from public.payment_transactions pt
+        where pt.order_id = r.order_id
+          and pt.provider = 'payfast'
+          and pt.status in ('pending','succeeded')
+      )
+    order by r.expires_at
+    for update of r skip locked
+  loop
+    select * into v_order
+    from public.orders
+    where id = v_reservation.order_id
+    for update;
+    if not found or v_order.payment_status = 'paid' then continue; end if;
+
+    update public.products
+    set inventory_quantity = inventory_quantity + v_reservation.quantity,
+        updated_at = now()
+    where id = v_reservation.product_id
+      and store_id = v_reservation.store_id;
+
+    update public.order_stock_reservations
+    set status = 'released', settled_at = now()
+    where id = v_reservation.id and status = 'reserved';
+    if found then v_released := v_released + 1; end if;
+
+    update public.orders
+    set payment_status = 'failed', updated_at = now()
+    where id = v_order.id and payment_status <> 'paid';
+  end loop;
+
+  return v_released;
+end;
+$$;
+
+revoke all on function public.expire_stale_payfast_reservations(timestamptz) from public, anon, authenticated;
+grant execute on function public.expire_stale_payfast_reservations(timestamptz) to service_role;
