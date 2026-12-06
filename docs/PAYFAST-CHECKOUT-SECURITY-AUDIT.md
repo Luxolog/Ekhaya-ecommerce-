@@ -183,3 +183,13 @@ This validates migration application and application compilation/build at the co
 - The notification dispatcher uses each merchant store's verified SMTP configuration, consistent with the existing notification worker. Confirm actual delivery using test SMTP settings in an isolated environment.
 - PayFast sandbox payment and ITN acceptance remain outstanding. Rotate the sandbox secrets exposed in screenshots before use and configure replacements only through the secure merchant credential UI.
 - No preview or production deployment, PR merge, hosted database mutation, production migration or live payment was performed.
+
+## Follow-up review — reconciliation hardening
+
+After the initial reconciliation implementation, a source review identified two defensive-correctness issues and corrected them on the feature branch:
+
+- The reconciliation endpoint now parses the standard `Bearer <secret>` authorization header correctly. The previous regular expression could fail to strip the bearer prefix.
+- The endpoint no longer returns raw database error messages to the caller. It logs only which reconciliation operation failed and returns a generic server error.
+- The no-payment-attempt expiry loop now resets its `UPDATE ... RETURNING` claim variable before each reservation. This prevents a previous successful iteration's UUID from being mistaken for a new successful claim when a later update returns no row.
+
+These are source-level corrections. The clean local migration reset, TypeScript check and production build must pass again on the resulting latest commit. No dedicated payment lifecycle/concurrency test suite has been added yet, and no reconciliation schedule or sandbox callback has been configured.
