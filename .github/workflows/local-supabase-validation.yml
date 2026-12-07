@@ -49,6 +49,9 @@ jobs:
       - name: Run PayFast lifecycle and fulfilment regression tests
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/payfast_lifecycle.sql
 
+      - name: Run concurrent PayFast ITN lifecycle tests in independent database sessions
+        run: bash supabase/tests/run_payfast_concurrency.sh
+
       - name: Stop local Supabase stack
         if: always() && steps.setup-supabase.outcome == 'success'
         run: supabase stop --no-backup
