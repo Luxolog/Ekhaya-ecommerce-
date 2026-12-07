@@ -43,6 +43,12 @@ jobs:
       - name: Apply every migration to a clean local database
         run: supabase db reset
 
+      - name: Install PostgreSQL client for isolated SQL regression tests
+        run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
+
+      - name: Run PayFast lifecycle and fulfilment regression tests
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/payfast_lifecycle.sql
+
       - name: Stop local Supabase stack
         if: always() && steps.setup-supabase.outcome == 'success'
         run: supabase stop --no-backup
