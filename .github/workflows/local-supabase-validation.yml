@@ -49,6 +49,9 @@ jobs:
       - name: Run PayFast lifecycle and fulfilment regression tests
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/payfast_lifecycle.sql
 
+      - name: Run Free-plan merchant onboarding and quota regression tests
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/free_plan_onboarding.sql
+
       - name: Run concurrent PayFast ITN lifecycle tests in independent database sessions
         run: bash supabase/tests/run_payfast_concurrency.sh
 
