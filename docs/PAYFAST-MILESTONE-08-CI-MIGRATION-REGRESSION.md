@@ -1,24 +1,21 @@
 # PayFast Milestone 8 — CI, Migration and Regression Verification
 
-**Status: IN PROGRESS — PRIOR HEAD PASSED; CURRENT HEAD VALIDATION PENDING**
+**Status: PASS FOR VERIFIED SOURCE HEAD `df34b825997a1c4b83d9dd9b5c679e197546fd0b` — DOCUMENTATION-ONLY FOLLOW-UP COMMITS MAY REQUIRE REVALIDATION**
 
-## Prior verified CI
+## Latest verified CI
 
-Run [47680716749](https://github.com/Luxolog/Ekhaya-ecommerce-/actions/runs/47680716749) passed on `ceb9a06526f5e91e9c859e06c551c513a3a1fb1e`:
-- Clean isolated local Supabase migration reset: passed.
+Run [47701812117](https://github.com/Luxolog/Ekhaya-ecommerce-/actions/runs/47701812117) passed on `df34b825997a1c4b83d9dd9b5c679e197546fd0b`:
+- Clean isolated local Supabase migration reset: passed. The local Supabase stack started, every migration applied to a clean database, and the stack stopped successfully.
 - TypeScript check: passed.
 - Existing unit tests: passed.
 - Next.js production build: passed.
 
-## Changes after that verified head
+## Scope of this evidence
 
-- Added `20261206150000_notification_processing_leases.sql`.
-- Updated the notification dispatcher to recover abandoned processing jobs.
-- Bounded and hardened the public order-placement request handler.
-- Corrected the checkout UI so a terminal failed order is not presented as retryable.
+This run validates the source and migrations at the exact SHA above. It does not establish PayFast lifecycle, API route, database RPC, inventory concurrency, rollback, fulfilment-worker, notification lease recovery, SMTP delivery or browser end-to-end behaviour. Those remain separately tracked as outstanding work under Milestones 4–7.
 
-GitHub Actions runs created during sequential pushes were cancelled by newer pushes. The latest branch commit must complete its own workflow run before the changes above can be considered validated.
+No hosted database migration, production write, Vercel preview/production deployment, PR merge or live payment was performed.
 
 ## Acceptance
 
-**Not passed.** Recheck the workflow for the final branch head and inspect both job results. No hosted database migration, production write, Vercel deployment or live payment was performed.
+**Passed for clean migration, typecheck, current unit tests and production build only.** This is not overall PayFast release approval.
