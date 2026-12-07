@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 DB_URL="${DATABASE_URL:-postgresql://postgres:postgres@127.0.0.1:54322/postgres}"
 TMP_DIR="$(mktemp -d)"
 cleanup() {
-  psql "$DB_URL" -v ON_ERROR_STOP=1 >/dev/null <<'SQL'
+  local status=$?
+  if [[ $status -ne 0 ]]; then
+    echo "Concurrent PayFast test failed (exit $status). Captured session output follows:" >&2
+    for log in "$TMP_DIR"/*.log; do
+      [[ -f "$log" ]] || continue
+      echo "--- $log ---" >&2
+      cat "$log" >&2
+    done
+  fi
+  psql "$DB_URL" -v ON_ERROR_STOP=1 >/dev/null <<'SQL' || echo "WARNING: fixture cleanup failed; disposable CI database will be discarded." >&2
 delete from public.orders where id in (
   'f1000000-0000-4000-8000-000000000011',
   'f1000000-0000-4000-8000-000000000012'
@@ -17,23 +26,36 @@ delete from public.stores where id='f1000000-0000-4000-8000-000000000002';
 delete from auth.users where id='f1000000-0000-4000-8000-000000000001';
 SQL
   rm -rf "$TMP_DIR"
+  return "$status"
 }
 trap cleanup EXIT
 
 psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/payfast_concurrency_setup.sql
 
 # Two independent PostgreSQL sessions confirm the same transaction concurrently.
-psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select public.confirm_payfast_payment('f1000000-0000-4000-8000-000000000021','race-confirm-a',100,'{}'::jsonb)" >"$TMP_DIR/confirm-a.log" &
+psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select public.confirm_payfast_payment('f1000000-0000-4000-8000-000000000021','race-confirm-a',100,'{}'::jsonb)" >"$TMP_DIR/confirm-a.log" 2>&1 &
 PID_A=$!
-psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select public.confirm_payfast_payment('f1000000-0000-4000-8000-000000000021','race-confirm-b',100,'{}'::jsonb)" >"$TMP_DIR/confirm-b.log" &
+psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select public.confirm_payfast_payment('f1000000-0000-4000-8000-000000000021','race-confirm-b',100,'{}'::jsonb)" >"$TMP_DIR/confirm-b.log" 2>&1 &
 PID_B=$!
 wait "$PID_A"
 wait "$PID_B"
 
 # Race a successful confirmation against a terminal failure on a second payment.
-psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select public.confirm_payfast_payment('f1000000-0000-4000-8000-000000000022','race-confirm-vs-fail',100,'{}'::jsonb)" >"$TMP_DIR/race-confirm.log" &
+psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL' >"$TMP_DIR/race-confirm.log" 2>&1 &
+select public.confirm_payfast_payment(
+  'f1000000-0000-4000-8000-000000000022',
+  'race-confirm-vs-fail',
+  100,
+  '{}'::jsonb
+);
+SQL
 PID_C=$!
-psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select public.fail_payfast_payment('f1000000-0000-4000-8000-000000000022','{"test":"concurrent failure"}'::jsonb)" >"$TMP_DIR/race-fail.log" &
+psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL' >"$TMP_DIR/race-fail.log" 2>&1 &
+select public.fail_payfast_payment(
+  'f1000000-0000-4000-8000-000000000022',
+  '{"test":"concurrent failure"}'::jsonb
+);
+SQL
 PID_D=$!
 wait "$PID_C"
 wait "$PID_D"
