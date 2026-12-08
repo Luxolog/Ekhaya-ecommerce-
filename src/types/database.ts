@@ -708,6 +708,63 @@ export type Database = {
         }
         Relationships: []
       }
+      store_enquiries: {
+        Row: {
+          id: string
+          store_id: string
+          customer_id: string | null
+          customer_email: string
+          customer_name: string
+          customer_phone: string | null
+          message: string | null
+          items: Json
+          status: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          store_id: string
+          customer_id?: string | null
+          customer_email: string
+          customer_name: string
+          customer_phone?: string | null
+          message?: string | null
+          items?: Json
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          store_id?: string
+          customer_id?: string | null
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string | null
+          message?: string | null
+          items?: Json
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_enquiries_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_enquiries_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_domains: {
         Row: {
           created_at: string
@@ -1068,6 +1125,17 @@ export type Database = {
       }
     }
     Functions: {
+      submit_storefront_enquiry: {
+        Args: {
+          p_store_slug: string
+          p_customer: Json
+          p_items: Json
+          p_message?: string | null
+        }
+        Returns: {
+          enquiry_id: string
+        }[]
+      }
       create_store_for_current_user: {
         Args: {
           store_description?: string
