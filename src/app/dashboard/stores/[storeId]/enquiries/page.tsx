@@ -22,7 +22,7 @@ export default async function EnquiriesPage({params}:{params:Promise<{storeId:st
    <div className="dashboard-summary"><article><span>ALL ENQUIRIES</span><strong>{rows.length}</strong><small>Latest 100 requests</small></article><article><span>NEW</span><strong>{fresh}</strong><small>Awaiting your response</small></article></div>
    {rows.length ? <div className="orders-list">{rows.map(row=><article className="merchant-order-card" key={row.id}>
     <div className="merchant-order-top"><div><span className="eyebrow">ENQUIRY · {new Date(row.created_at).toLocaleString("en-ZA",{dateStyle:"medium",timeStyle:"short"})}</span><h2>{row.customer_name}</h2><p><a href={"mailto:"+row.customer_email}>{row.customer_email}</a>{row.customer_phone?" · "+row.customer_phone:""}</p></div><strong className="status-pill">{row.status}</strong></div>
-    <div className="merchant-order-items">{(Array.isArray(row.items)?row.items:[]).map((item:{name?:string;quantity?:number;line_total?:number},i:number)=><div key={i}><span>{item.name} × {item.quantity}</span><strong>{Number(item.line_total||0).toFixed(2)}</strong></div>)}</div>
+    <div className="merchant-order-items">{(Array.isArray(row.items)?row.items as Array<{name?:string;quantity?:number;line_total?:number}>:[]).map((item,i)=><div key={i}><span>{item.name} × {item.quantity}</span><strong>{Number(item.line_total||0).toFixed(2)}</strong></div>)}</div>
     {row.message?<p className="merchant-order-note">{row.message}</p>:null}
     <form action="/api/storefront/enquiries/status" method="post" className="enquiry-status-form">
      <input type="hidden" name="storeId" value={storeId}/><input type="hidden" name="enquiryId" value={row.id}/>
