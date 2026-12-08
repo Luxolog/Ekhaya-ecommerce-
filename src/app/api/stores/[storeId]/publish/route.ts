@@ -8,7 +8,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
   if (!user) return NextResponse.json({error:"Please sign in first."},{status:401});
 
   const {data:store,error:storeError} = await supabase.from("stores")
-    .select("id,owner_user_id,status,name,description").eq("id",storeId).maybeSingle();
+    .select("id,owner_user_id,status,name,description,settings").eq("id",storeId).maybeSingle();
   if (storeError || !store) return NextResponse.json({error:"Store not found or access denied."},{status:404});
   if (store.owner_user_id !== user.id) return NextResponse.json({error:"Only the store owner can publish this storefront."},{status:403});
   if (!user.email_confirmed_at) return NextResponse.json({error:"Verify your email address before publishing your store."},{status:403});
@@ -31,6 +31,14 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
       return NextResponse.json({error:"Check your published products. Each needs a name and valid price."},{status:400});
 
     if (!isFree) {
+      const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings)
+        ? store.settings as Record<string, unknown> : {};
+      const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping)
+        ? settings.shipping as Record<string, unknown> : {};
+      const deliveryReady = shipping.enabled === true &&
+        (shipping.method === "free_shipping" || shipping.method === "quote" ||
+          (shipping.method === "flat_rate" && Number.isFinite(Number(shipping.fee)) && Number(shipping.fee) >= 0));
+      if (!deliveryReady) return NextResponse.json({error:"Configure and enable delivery before publishing this paid-plan store."},{status:400});
       const {data:connections,error:paymentError} = await supabase.from("payment_provider_connections")
         .select("status,public_config").eq("store_id",storeId);
       if (paymentError) return NextResponse.json({error:"We could not verify your payment gateway status."},{status:400});

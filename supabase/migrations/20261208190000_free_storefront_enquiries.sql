@@ -25,7 +25,9 @@ create policy "Store managers can update enquiries" on public.store_enquiries
 for update to authenticated using (public.is_store_manager(store_id))
 with check (public.is_store_manager(store_id));
 revoke all on public.store_enquiries from anon, public;
-grant select, update on public.store_enquiries to authenticated;
+revoke update on public.store_enquiries from authenticated;
+grant select on public.store_enquiries to authenticated;
+grant update (status) on public.store_enquiries to authenticated;
 
 create or replace function public.submit_storefront_enquiry(
   p_store_slug text, p_customer jsonb, p_items jsonb, p_message text default null
