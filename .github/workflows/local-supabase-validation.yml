@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - feature/ekhaya-hub-completion
     paths:
       - "supabase/**"
       - "src/**"
@@ -19,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: local-supabase-validation-${{ github.ref }}
+  group: local-supabase-validation-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,31 +31,23 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Supabase CLI
         id: setup-supabase
         uses: supabase/setup-cli@v1
         with:
           version: 2.63.1
-
       - name: Start isolated Supabase stack
         run: supabase start
-
       - name: Apply every migration to a clean local database
         run: supabase db reset
-
       - name: Install PostgreSQL client for isolated SQL regression tests
         run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
-
       - name: Run PayFast lifecycle and fulfilment regression tests
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/payfast_lifecycle.sql
-
       - name: Run Free-plan merchant onboarding and quota regression tests
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/free_plan_onboarding.sql
-
       - name: Run concurrent PayFast ITN lifecycle tests in independent database sessions
         run: bash supabase/tests/run_payfast_concurrency.sh
-
       - name: Stop local Supabase stack
         if: always() && steps.setup-supabase.outcome == 'success'
         run: supabase stop --no-backup
@@ -66,21 +59,16 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-
       - name: Type check
         run: npm run typecheck
-
       - name: Run unit tests
         run: npm test
-
       - name: Build application
         run: npm run build
         env:
