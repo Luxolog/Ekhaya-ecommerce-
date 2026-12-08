@@ -20,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: local-supabase-validation-\${{ github.ref }}
+  group: local-supabase-validation-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
