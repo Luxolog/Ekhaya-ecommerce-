@@ -25,7 +25,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
         {product.description?<p className="public-product-description">{product.description}</p>:null}
         {product.product_type === "service" || product.product_type === "booking" ? <p className="public-product-description">Contact the store for availability and booking details.</p>:null}
         <AddToCartButton storeSlug={slug} product={{id:product.id,slug:product.slug,name:product.name,price:Number(product.price),imageUrl:primaryImage}} />
-        <p className="public-product-category" style={{marginTop:18}}>Secure checkout will be available when this store enables payments.</p>
+        <p className="public-product-category" style={{marginTop:18}}>Add products to your enquiry list and send the store a request. No payment is taken at this stage.</p>
       </div>
     </section>
   </StorefrontShell>;
