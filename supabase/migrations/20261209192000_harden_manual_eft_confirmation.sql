@@ -78,9 +78,9 @@ begin
     )
   );
 
-  update public.order_stock_reservations
+  update public.order_stock_reservations as reservation
   set status = 'committed', settled_at = now()
-  where order_id = v_order.id and status = 'reserved';
+  where reservation.order_id = v_order.id and reservation.status = 'reserved';
 
   update public.orders
   set payment_status = 'paid', status = 'paid', updated_at = now()
