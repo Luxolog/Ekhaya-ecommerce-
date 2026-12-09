@@ -5,7 +5,7 @@ import Link from "next/link";
 import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem={productId:string;slug:string;name:string;price:number;quantity:number;imageUrl?:string};
-export default function CartClient({storeSlug,currency}:{storeSlug:string;currency:string}) {
+export default function CartClient({storeSlug,currency,isFree}:{storeSlug:string;currency:string;isFree:boolean}) {
  const [items,setItems]=useState<CartItem[]>([]);
  const [ready,setReady]=useState(false);
  const [firstName,setFirstName]=useState("");
@@ -45,6 +45,7 @@ export default function CartClient({storeSlug,currency}:{storeSlug:string;curren
   </article>)}</div>
   <div className="public-cart-total"><span>Estimated catalogue total</span><strong>{formatStorePrice(total,currency)}</strong></div>
   <p className="public-cart-note">This is an enquiry only. No payment is taken and stock is not reserved or deducted. The merchant will confirm availability, delivery and final pricing.</p>
+  {isFree ? (
   <section style={{marginTop:28}}>
    <h2>Send your enquiry</h2>
    <div className="store-settings-grid">
@@ -57,6 +58,13 @@ export default function CartClient({storeSlug,currency}:{storeSlug:string;curren
    {error?<p role="alert">{error}</p>:null}
    <button className="public-store-button" type="button" disabled={busy||!firstName.trim()||!email.trim()} onClick={submit}>{busy?"Submitting…":"Submit enquiry →"}</button>
   </section>
+  ) : (
+   <section style={{marginTop:28}}>
+    <h2>Ready to checkout?</h2>
+    <p className="public-cart-note">Your order will be confirmed using the store's current catalogue prices and delivery settings. Payment is completed securely through the store's configured gateway.</p>
+    <Link className="public-store-button" href={"/s/"+storeSlug+"/checkout"}>Proceed to secure checkout →</Link>
+   </section>
+  )}
   <p><Link href={"/s/"+storeSlug}>Continue shopping</Link></p>
  </div>;
 }
