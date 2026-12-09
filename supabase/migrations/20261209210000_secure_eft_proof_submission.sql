@@ -28,7 +28,7 @@ create table if not exists public.eft_proof_tokens (
 );
 alter table public.eft_proof_tokens enable row level security;
 revoke all on public.eft_proof_tokens from public, anon, authenticated;
-grant select, insert, delete on public.eft_proof_tokens to service_role;
+grant select, insert, update, delete on public.eft_proof_tokens to service_role;
 
 alter table public.eft_payment_proofs enable row level security;
 revoke all on public.eft_payment_proofs from public, anon, authenticated;
