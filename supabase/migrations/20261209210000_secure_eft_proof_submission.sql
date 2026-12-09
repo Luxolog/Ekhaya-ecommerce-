@@ -72,8 +72,11 @@ begin
   if v_order.payment_status<>'unpaid' or v_order.status not in ('pending','payment_pending') then
     raise exception 'This order is no longer awaiting an EFT payment.';
   end if;
-  select * into v_proof from public.eft_payment_proofs
-    where order_id=v_order.id and store_id=v_order.store_id for update;
+  select proof.* into v_proof
+    from public.eft_payment_proofs as proof
+    where proof.order_id = v_order.id
+      and proof.store_id = v_order.store_id
+    for update of proof;
   if not found or v_proof.status<>'submitted' then
     raise exception 'A submitted proof of payment must be reviewed before confirming EFT.';
   end if;
