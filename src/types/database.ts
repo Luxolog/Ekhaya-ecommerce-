@@ -1207,6 +1207,10 @@ export type Database = {
           grand_total: number
         }[]
       }
+      confirm_manual_eft_payment: {
+        Args: { p_order_id: string }
+        Returns: { order_id: string; payment_status: string; status: string }[]
+      }
     }
     Enums: {
       [_ in never]: never
