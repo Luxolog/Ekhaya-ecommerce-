@@ -125,7 +125,7 @@ export default async function BillingPage() {
               {history.map((payment) => (
                 <div className="store-row" key={payment.id}>
                   <div><strong>{payment.provider.toUpperCase()} · {money(payment.amount)}</strong><small>{new Date(payment.created_at).toLocaleString("en-ZA")}</small></div>
-                  <span className={\`status-pill status-\${payment.status}\`}>{payment.status}</span>
+                  <span className={`status-pill status-${payment.status}`}>{payment.status}</span>
                 </div>
               ))}
             </div>
