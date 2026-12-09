@@ -296,7 +296,6 @@ begin
   set status = 'succeeded',
       provider_transaction_id = p_provider_transaction_id,
       provider_payload = coalesce(p_payload, '{}'::jsonb),
-      paid_at = coalesce(paid_at, now()),
       updated_at = now()
   where id = v_payment.id and status = 'pending';
   get diagnostics v_updated = row_count;
