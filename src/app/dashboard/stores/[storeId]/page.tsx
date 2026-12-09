@@ -51,6 +51,10 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
        <article><div className="eyebrow">SALES</div><h2>Orders</h2><p>Review checkout orders and fulfilment.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/orders"}>Manage orders →</Link></article>
        <article><div className="eyebrow">YOUR DOMAIN</div><h2>Domain settings</h2><p>{domains?.length?domains.map(d=>d.domain).join(", "):"Connect a domain you already own later."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/domain"}>Connect your domain →</Link></article>
        <article><div className="eyebrow">CHECKOUT</div><h2>Payments</h2><p>{isFree?"Not required for Free-plan enquiries.":"Connect your own supported payment gateway."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/payments"}>Configure payment gateways →</Link></article>
+       <article><div className="eyebrow">CUSTOMERS</div><h2>Customer directory</h2><p>Review customer contact details and recorded marketing consent.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/customers"}>View customers →</Link></article>
+       <article><div className="eyebrow">INVENTORY</div><h2>Stock management</h2><p>Monitor stock levels and products that need replenishment.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/inventory"}>Manage inventory →</Link></article>
+       <article><div className="eyebrow">CATALOGUE</div><h2>Product categories</h2><p>See how products are grouped and find uncategorised items.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/categories"}>View categories →</Link></article>
+       <article><div className="eyebrow">INSIGHTS</div><h2>Store analytics</h2><p>Review paid revenue, average order value and top products.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/analytics"}>View analytics →</Link></article>
       </div>
     </section>
   </main>;
