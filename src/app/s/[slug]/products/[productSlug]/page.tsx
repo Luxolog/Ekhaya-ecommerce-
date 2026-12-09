@@ -9,6 +9,9 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
   if (!store) notFound();
+  const {data:planCode,error:planError}=await supabase.rpc("get_storefront_plan",{p_store_slug:slug});
+  if(planError||!planCode) notFound();
+  const isFree=planCode==="free";
   const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
   if (!product) notFound();
   const { data: images } = await supabase.from("storefront_product_images").select("id,storage_path,alt_text,position").eq("product_id", product.id).order("position");
@@ -24,8 +27,8 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
         <div className="public-detail-price"><strong>{formatStorePrice(Number(product.price),store.currency)}</strong>{product.compare_at_price && product.compare_at_price>product.price?<del>{formatStorePrice(Number(product.compare_at_price),store.currency)}</del>:null}</div>
         {product.description?<p className="public-product-description">{product.description}</p>:null}
         {product.product_type === "service" || product.product_type === "booking" ? <p className="public-product-description">Contact the store for availability and booking details.</p>:null}
-        <AddToCartButton storeSlug={slug} product={{id:product.id,slug:product.slug,name:product.name,price:Number(product.price),imageUrl:primaryImage}} />
-        <p className="public-product-category" style={{marginTop:18}}>Add products to your enquiry list and send the store a request. No payment is taken at this stage.</p>
+        <AddToCartButton storeSlug={slug} product={{id:product.id,slug:product.slug,name:product.name,price:Number(product.price),imageUrl:primaryImage}} isFree={isFree} />
+        <p className="public-product-category" style={{marginTop:18}}>{isFree ? "Add products to your enquiry list and send the store a request. No payment is taken at this stage." : "Add products to your shopping bag and proceed to secure checkout."}</p>
       </div>
     </section>
   </StorefrontShell>;
