@@ -45,6 +45,7 @@ declare
   v_qty integer;
   v_items jsonb := '[]'::jsonb;
   v_enquiry_id uuid;
+  v_plan_code text;
 begin
   if coalesce(length(trim(p_store_slug)),0) not between 1 and 100
     or p_store_slug !~ '^[a-z0-9-]+$'
@@ -63,6 +64,18 @@ begin
   end if;
   select * into v_store from public.stores where slug = p_store_slug and status = 'published' limit 1;
   if not found then raise exception 'This storefront is not available.'; end if;
+
+  -- Eligibility is derived from the store owner's active subscription, never from client input.
+  select ss.plan_code into v_plan_code
+  from public.store_subscriptions ss
+  join public.plans p on p.code = ss.plan_code and p.is_active
+  where ss.user_id = v_store.owner_user_id
+    and ss.status in ('active','trialing')
+  order by ss.created_at desc
+  limit 1;
+  if v_plan_code is distinct from 'free' then
+    raise exception 'This storefront is not eligible for Free-plan enquiries.';
+  end if;
 
   insert into public.customers(store_id,email,first_name,last_name,phone)
   values (v_store.id,v_email,nullif(trim(p_customer->>'first_name'),''),
