@@ -31,7 +31,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,eftSettings}
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const [eftCompleted,setEftCompleted]=useState(false);
  const [eftDetails,setEftDetails]=useState<EftDetails|null>(null);
- const [eftProofAuth,setEftProofAuth]=useState<{orderId:string;checkoutToken:string}|null>(null);
+ const [eftProofAuth,setEftProofAuth]=useState<{orderId:string;proofToken:string}|null>(null);
  const [proofBusy,setProofBusy]=useState(false);
  const [proofMessage,setProofMessage]=useState("");
  const [proofError,setProofError]=useState("");
