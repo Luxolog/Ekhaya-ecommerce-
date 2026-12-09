@@ -1125,6 +1125,10 @@ export type Database = {
       }
     }
     Functions: {
+      get_storefront_plan: {
+        Args: { p_store_slug: string }
+        Returns: string | null
+      }
       submit_storefront_enquiry: {
         Args: {
           p_store_slug: string
