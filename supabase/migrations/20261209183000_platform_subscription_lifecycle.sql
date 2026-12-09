@@ -235,7 +235,6 @@ begin
       billing_provider = 'ikhokha',
       current_period_start = now(),
       current_period_end = now() + interval '1 month',
-      trial_ends_at = null,
       cancel_at_period_end = false,
       updated_at = now()
   where id = v_subscription.id
