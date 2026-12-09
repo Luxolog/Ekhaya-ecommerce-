@@ -178,10 +178,102 @@ begin
     raise exception 'Direct store_enquiries inserts remain available outside the rate-limited RPC.';
   end if;
 
+  -- iKhokha confirmation must atomically replace the previous plan and bind to the database price.
+  declare
+    v_new_subscription uuid;
+    v_payment_id uuid;
+    v_result jsonb;
+  begin
+    insert into public.products(store_id,name,slug,status,price)
+    values(v_store.id,'Paid-only sixth product','paid-only-sixth-product','published',15);
+
+    insert into public.store_subscriptions(user_id,plan_code,status,billing_provider)
+    values(v_owner,'business','pending','ikhokha')
+    returning id into v_new_subscription;
+
+    insert into public.platform_subscription_payments(
+      subscription_id,user_id,provider,amount,currency,status,provider_transaction_id,provider_payload
+    ) values(
+      v_new_subscription,v_owner,'ikhokha',149,'ZAR','pending','ci-paylink-business-1',
+      jsonb_build_object('paylinkID','ci-paylink-business-1')
+    ) returning id into v_payment_id;
+
+    if not public.confirm_platform_subscription_ikhokha(
+      v_payment_id,'ci-paylink-business-1',149,jsonb_build_object('status','SUCCESS')
+    ) then raise exception 'Valid iKhokha payment did not activate the paid plan.'; end if;
+
+    if not public.confirm_platform_subscription_ikhokha(
+      v_payment_id,'ci-paylink-business-1',149,jsonb_build_object('status','SUCCESS')
+    ) then raise exception 'Duplicate iKhokha confirmation was not idempotent.'; end if;
+
+    if (select status from public.store_subscriptions where id=v_new_subscription) <> 'active' then
+      raise exception 'iKhokha confirmation did not activate the target subscription.';
+    end if;
+    if exists(select 1 from public.store_subscriptions where user_id=v_owner and id<>v_new_subscription and status in ('active','trialing')) then
+      raise exception 'iKhokha confirmation left an older plan active.';
+    end if;
+
+    update public.store_subscriptions
+    set current_period_end=now()-interval '1 minute'
+    where id=v_new_subscription;
+
+    v_result := public.process_expired_platform_subscriptions();
+    if (select status from public.store_subscriptions where id=v_new_subscription) <> 'expired' then
+      raise exception 'Expired paid subscription was not processed.';
+    end if;
+    if not exists(select 1 from public.store_subscriptions where user_id=v_owner and plan_code='free' and status='active') then
+      raise exception 'Free subscription was not restored after paid-plan expiry.';
+    end if;
+    if public.get_storefront_plan('free-plan-test-store') <> 'free' then
+      raise exception 'Expired paid plan did not fall back to Free.';
+    end if;
+    if not exists(
+      select 1 from public.products
+      where store_id=v_store.id and slug='paid-only-sixth-product'
+        and status='draft' and coalesce(metadata->>'plan_locked','false')='true'
+    ) then raise exception 'Products above the Free quota were not locked after expiry.'; end if;
+
+    insert into public.store_subscriptions(user_id,plan_code,status,billing_provider)
+    values(v_owner,'growth','pending','ikhokha')
+    returning id into v_new_subscription;
+
+    insert into public.platform_subscription_payments(
+      subscription_id,user_id,provider,amount,currency,status,provider_transaction_id,provider_payload
+    ) values(
+      v_new_subscription,v_owner,'ikhokha',89,'ZAR','pending','ci-paylink-growth-1',
+      jsonb_build_object('paylinkID','ci-paylink-growth-1')
+    ) returning id into v_payment_id;
+
+    if not public.confirm_platform_subscription_ikhokha(
+      v_payment_id,'ci-paylink-growth-1',89,jsonb_build_object('status','SUCCESS')
+    ) then raise exception 'Second iKhokha payment did not reactivate the paid plan.'; end if;
+    if public.get_storefront_plan('free-plan-test-store') <> 'growth' then
+      raise exception 'Paid plan was not restored after a new successful payment.';
+    end if;
+    if not exists(
+      select 1 from public.products
+      where store_id=v_store.id and slug='paid-only-sixth-product'
+        and status='published' and not (metadata ? 'plan_locked')
+    ) then raise exception 'Previously plan-locked products were not restored after upgrade.'; end if;
+
+    insert into public.store_subscriptions(user_id,plan_code,status,billing_provider)
+    values(v_owner,'business','pending','ikhokha')
+    returning id into v_new_subscription;
+    insert into public.platform_subscription_payments(subscription_id,user_id,provider,amount,currency,status)
+    values(v_new_subscription,v_owner,'ikhokha',149,'ZAR','pending')
+    returning id into v_payment_id;
+    if public.confirm_platform_subscription_ikhokha(
+      v_payment_id,'ci-paylink-wrong-amount',100,jsonb_build_object('status','SUCCESS')
+    ) then raise exception 'iKhokha confirmation accepted an amount that did not match the plan.'; end if;
+    if (select status from public.store_subscriptions where id=v_new_subscription) <> 'pending' then
+      raise exception 'Rejected iKhokha amount changed subscription state.';
+    end if;
+  end;
+
   update public.store_subscriptions set plan_code='free'
   where user_id=v_owner and status='active';
 
-  raise notice 'Free-plan onboarding and entitlement regression tests passed.';
+  raise notice 'Free-plan onboarding and subscription lifecycle regression tests passed.';
 end;
 $$;
 

@@ -23,6 +23,7 @@ export const POST = handleSchedule(async () => {
   const results = await Promise.all([
     invokeWorkerTarget(baseUrl, cronSecret, "payfast-reconciliation", "/api/cron/payfast-reconciliation", "GET"),
     invokeWorkerTarget(baseUrl, cronSecret, "notification-dispatch", "/api/notifications/dispatch", "POST"),
+    invokeWorkerTarget(baseUrl, cronSecret, "subscription-expiry", "/api/cron/subscription-expiry", "GET"),
   ]);
   const failed = results.filter((result) => !result.ok);
   if (failed.length) {
