@@ -11,18 +11,23 @@ export async function saveEftSettings(storeId:string,formData:FormData){
  const enabled=formData.get("enabled")==="on";
  const bankName=String(formData.get("bank_name")??"").trim().slice(0,80);
  const accountName=String(formData.get("account_name")??"").trim().slice(0,100);
- const accountNumber=String(formData.get("account_number")??"").replace(/\\s/g,"").slice(0,34);
+ const accountNumber=String(formData.get("account_number")??"").replace(/\s/g,"").slice(0,34);
  const accountType=String(formData.get("account_type")??"").trim().slice(0,40);
- const branchCode=String(formData.get("branch_code")??"").replace(/\\s/g,"").slice(0,12);
+ const branchCode=String(formData.get("branch_code")??"").replace(/\s/g,"").slice(0,12);
  const reference=String(formData.get("reference")??"").trim().slice(0,120);
  const instructions=String(formData.get("instructions")??"").trim().slice(0,500);
  if(enabled&&(!bankName||!accountName||!accountNumber||!accountType))throw new Error("Complete the bank name, account holder, account number and account type before enabling EFT.");
- const {data:store,error:readError}=await supabase.from("stores").select("storefront_appearance").eq("id",storeId).single();
+ const {data:store,error:readError}=await supabase.from("stores").select("storefront_appearance,settings").eq("id",storeId).single();
  if(readError)throw new Error("Could not load store settings.");
  const appearance=store.storefront_appearance&&typeof store.storefront_appearance==="object"&&!Array.isArray(store.storefront_appearance)?store.storefront_appearance as Record<string,unknown>:{};
- const eft={enabled,bank_name:bankName,account_name:accountName,account_number:accountNumber,account_type:accountType,branch_code:branchCode,reference,instructions};
- const {error}=await supabase.from("stores").update({storefront_appearance:{...appearance,eft}}).eq("id",storeId);
+ const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
+ const payment=settings.payment&&typeof settings.payment==="object"&&!Array.isArray(settings.payment)?settings.payment as Record<string,unknown>:{};
+ const eft={bank_name:bankName,account_name:accountName,account_number:accountNumber,account_type:accountType,branch_code:branchCode,reference,instructions};
+ const {error}=await supabase.from("stores").update({
+  storefront_appearance:{...appearance,eft_enabled:enabled},
+  settings:{...settings,payment:{...payment,eft}}
+ }).eq("id",storeId);
  if(error)throw new Error("Could not save EFT details: "+error.message);
- revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
- revalidatePath(`/dashboard/stores/${storeId}`);
+ revalidatePath(\`/dashboard/stores/\${storeId}/settings/payments\`);
+ revalidatePath(\`/dashboard/stores/\${storeId}\`);
 }
