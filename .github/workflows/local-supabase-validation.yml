@@ -5,6 +5,7 @@ on:
     branches:
       - chore/local-supabase-dev
       - feature/payfast-checkout-security-validated
+      - feature/merchant-launch-readiness
   pull_request:
     branches:
       - main
