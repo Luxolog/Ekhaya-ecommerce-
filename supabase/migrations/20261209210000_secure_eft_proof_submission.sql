@@ -86,8 +86,9 @@ begin
   insert into public.payment_transactions(store_id,order_id,provider,amount,currency,status,provider_payload)
   values(v_order.store_id,v_order.id,'manual',v_order.grand_total,v_order.currency,'succeeded',
     jsonb_build_object('method','eft','confirmed_by',auth.uid(),'confirmed_at',now(),'proof_id',v_proof.id));
-  update public.order_stock_reservations set status='committed',settled_at=now()
-    where order_id=v_order.id and status='reserved';
+  update public.order_stock_reservations as reservation
+    set status='committed',settled_at=now()
+    where reservation.order_id=v_order.id and reservation.status='reserved';
   update public.orders set payment_status='paid',status='paid',updated_at=now() where id=v_order.id;
   return query select v_order.id,'paid'::text,'paid'::text;
 end;
