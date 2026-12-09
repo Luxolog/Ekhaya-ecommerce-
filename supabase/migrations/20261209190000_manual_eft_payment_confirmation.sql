@@ -1,7 +1,7 @@
 -- Allow an authorised store manager to reconcile an EFT order after cleared
 -- funds are visible in the merchant's bank account. This is atomic with stock
 -- reservation settlement and the manual payment transaction.
-create or replace function public.confirm_manual_eft_payment(p_order_id uuid)
+create or replace function private.confirm_manual_eft_payment_impl(p_order_id uuid)
 returns table(order_id uuid, payment_status text, status text)
 language plpgsql
 security definer
@@ -73,6 +73,20 @@ begin
   return query
   select v_order.id, 'paid'::text, 'paid'::text;
 end;
+$$;
+
+revoke all on function private.confirm_manual_eft_payment_impl(uuid) from public, anon;
+grant execute on function private.confirm_manual_eft_payment_impl(uuid) to authenticated;
+
+-- Public PostgREST entry point is SECURITY INVOKER. The privileged work stays
+-- in the non-exposed private schema and performs its own auth.uid()/role checks.
+create or replace function public.confirm_manual_eft_payment(p_order_id uuid)
+returns table(order_id uuid, payment_status text, status text)
+language sql
+security invoker
+set search_path = public, private, pg_temp
+as $$
+  select * from private.confirm_manual_eft_payment_impl(p_order_id);
 $$;
 
 revoke all on function public.confirm_manual_eft_payment(uuid) from public, anon;
