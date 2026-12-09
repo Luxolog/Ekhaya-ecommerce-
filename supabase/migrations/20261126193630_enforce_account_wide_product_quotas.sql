@@ -64,3 +64,4 @@ begin
 end;
 $$;
 revoke all on function private.enforce_product_plan_limits() from public, anon, authenticated;
+

@@ -62,3 +62,4 @@ grant select on public.store_subscriptions to authenticated;
 drop policy if exists "Managers can manage payment transactions" on public.payment_transactions;
 revoke insert, update, delete on public.payment_transactions from authenticated;
 grant select on public.payment_transactions to authenticated;
+

@@ -184,3 +184,4 @@ on storage.objects for delete to authenticated
 using (bucket_id = 'product-downloads'
   and (storage.foldername(name))[1] ~* '^[0-9a-f-]{36}$'
   and private.is_store_manager(((storage.foldername(name))[1])::uuid));
+

@@ -15,3 +15,4 @@ grant execute on function public.update_store_smtp_test_status(uuid,text,text) t
 grant execute on function public.get_store_payment_secret(uuid,text) to authenticated;
 grant execute on function public.save_store_payment_secret(uuid,text,text,text,text,text) to authenticated;
 grant execute on function public.update_store_payment_test_status(uuid,text,text,text) to authenticated;
+
