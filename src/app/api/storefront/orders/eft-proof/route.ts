@@ -33,8 +33,31 @@ export async function POST(request:Request){
   const {error:uploadError}=await admin.storage.from("eft-payment-proofs").upload(path,bytes,{contentType:file.type,upsert:false});
   if(uploadError)return NextResponse.json({error:"Could not securely store your proof. Please try again."},{status:500});
   const row={order_id:orderId,store_id:order.store_id,storage_path:path,original_filename:file.name.replace(/[\\/\\\\]/g,"_").slice(0,180)||`eft-proof.${ext}`,mime_type:file.type,file_size:file.size,status:"submitted",rejection_reason:null,submitted_at:new Date().toISOString(),reviewed_at:null,reviewed_by:null,updated_at:new Date().toISOString()};
-  const result=existing?await admin.from("eft_payment_proofs").update(row).eq("id",existing.id):await admin.from("eft_payment_proofs").insert(row);
-  if(result.error){await admin.storage.from("eft-payment-proofs").remove([path]);return NextResponse.json({error:"Could not record your proof. Please try again."},{status:500});}
+  if (existing) {
+    const { data: updated, error: updateError } = await admin
+      .from("eft_payment_proofs")
+      .update(row)
+      .eq("id", existing.id)
+      .eq("status", "rejected")
+      .select("id")
+      .maybeSingle();
+    if (updateError || !updated) {
+      await admin.storage.from("eft-payment-proofs").remove([path]);
+      return NextResponse.json(
+        { error: updateError ? "Could not record your proof. Please try again." : "This proof is no longer awaiting resubmission." },
+        { status: updateError ? 500 : 409 }
+      );
+    }
+  } else {
+    const { error: insertError } = await admin.from("eft_payment_proofs").insert(row);
+    if (insertError) {
+      await admin.storage.from("eft-payment-proofs").remove([path]);
+      return NextResponse.json(
+        { error: insertError.code === "23505" ? "A proof has already been submitted for this order." : "Could not record your proof. Please try again." },
+        { status: insertError.code === "23505" ? 409 : 500 }
+      );
+    }
+  }
   if(existing?.storage_path)await admin.storage.from("eft-payment-proofs").remove([existing.storage_path]);
   return NextResponse.json({ok:true,status:"submitted"},{headers:{"Cache-Control":"no-store, private"}});
  }catch{return NextResponse.json({error:"Unable to submit proof of payment."},{status:500});}
