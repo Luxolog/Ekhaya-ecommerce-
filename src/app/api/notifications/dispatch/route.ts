@@ -33,9 +33,19 @@ type QueryResult<T = unknown> = PromiseLike<{ data: T; error: DbError }> & {
 };
 type NotificationDb = { from(table: string): QueryResult };
 type SmtpSecret = { password_ciphertext: string; password_iv: string; password_auth_tag: string };
-function isSmtpSecret(value: unknown): value is Record<string, unknown> & SmtpSecret {
+type StoreSmtpConfig = SmtpSecret & {
+  connection_status: string; host: string; port: number;
+  secure_mode: string; username: string; from_name: string;
+  from_email: string; reply_to: string | null;
+};
+function isSmtpSecret(value: unknown): value is StoreSmtpConfig {
   return isRecord(value) && typeof value.password_ciphertext === "string" &&
-    typeof value.password_iv === "string" && typeof value.password_auth_tag === "string";
+    typeof value.password_iv === "string" && typeof value.password_auth_tag === "string" &&
+    typeof value.connection_status === "string" && typeof value.host === "string" &&
+    typeof value.port === "number" && typeof value.secure_mode === "string" &&
+    typeof value.username === "string" && typeof value.from_name === "string" &&
+    typeof value.from_email === "string" &&
+    (typeof value.reply_to === "string" || value.reply_to === null);
 }
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
