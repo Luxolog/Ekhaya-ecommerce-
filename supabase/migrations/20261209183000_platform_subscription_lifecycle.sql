@@ -1,3 +1,10 @@
+-- iKhokha is a supported platform subscription provider.
+alter table public.store_subscriptions
+  drop constraint if exists store_subscriptions_billing_provider_check;
+alter table public.store_subscriptions
+  add constraint store_subscriptions_billing_provider_check
+  check (billing_provider = any (array['payfast','paystack','yoco','manual','ikhokha']::text[]));
+
 -- Complete subscription expiry and make iKhokha confirmation atomic and plan-price-bound.
 
 create or replace function private.process_user_subscription_expiry(p_user_id uuid)
