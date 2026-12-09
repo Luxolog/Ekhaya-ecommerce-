@@ -195,6 +195,9 @@ begin
   begin
     insert into public.products(store_id,name,slug,status,price)
     values(v_store.id,'Paid-only sixth product','paid-only-sixth-product','published',15);
+    -- now() is transaction-stable; ensure this row sorts after the five Free-plan products.
+    update public.products set created_at = now() + interval '2 seconds'
+    where store_id=v_store.id and slug='paid-only-sixth-product';
 
     insert into public.store_subscriptions(user_id,plan_code,status,billing_provider)
     values(v_owner,'business','pending','ikhokha')
