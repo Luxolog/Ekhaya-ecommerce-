@@ -6,6 +6,7 @@ declare
   v_owner uuid := 'f1000000-0000-4000-8000-000000000001';
   v_unverified uuid := 'f1000000-0000-4000-8000-000000000002';
   v_store public.stores%rowtype;
+  v_second_store public.stores%rowtype;
   v_count integer;
   v_enquiry_id uuid;
   v_orders_before integer;
@@ -178,6 +179,12 @@ begin
     raise exception 'Direct store_enquiries inserts remain available outside the rate-limited RPC.';
   end if;
 
+  -- Scale permits additional stores; a later downgrade must suspend them without losing their previous status.
+  update public.store_subscriptions set plan_code='scale'
+  where user_id=v_owner and status='active';
+  v_second_store := public.create_store_for_current_user('Scale Plan Second Store','scale-plan-second-store','Created under Scale.');
+  if v_second_store.id is null then raise exception 'Scale plan could not create its additional store.'; end if;
+
   -- iKhokha confirmation must atomically replace the previous plan and bind to the database price.
   declare
     v_new_subscription uuid;
@@ -209,6 +216,11 @@ begin
     if (select status from public.store_subscriptions where id=v_new_subscription) <> 'active' then
       raise exception 'iKhokha confirmation did not activate the target subscription.';
     end if;
+    if not exists(
+      select 1 from public.stores
+      where id=v_second_store.id and status='suspended'
+        and coalesce(settings->>'plan_locked','false')='true'
+    ) then raise exception 'Store above the Business plan limit was not suspended.'; end if;
     if exists(select 1 from public.store_subscriptions where user_id=v_owner and id<>v_new_subscription and status in ('active','trialing')) then
       raise exception 'iKhokha confirmation left an older plan active.';
     end if;
@@ -255,6 +267,27 @@ begin
       where store_id=v_store.id and slug='paid-only-sixth-product'
         and status='published' and not (metadata ? 'plan_locked')
     ) then raise exception 'Previously plan-locked products were not restored after upgrade.'; end if;
+
+    insert into public.store_subscriptions(user_id,plan_code,status,billing_provider)
+    values(v_owner,'scale','pending','ikhokha')
+    returning id into v_new_subscription;
+    insert into public.platform_subscription_payments(
+      subscription_id,user_id,provider,amount,currency,status,provider_transaction_id,provider_payload
+    ) values(
+      v_new_subscription,v_owner,'ikhokha',199,'ZAR','pending','ci-paylink-scale-1',
+      jsonb_build_object('paylinkID','ci-paylink-scale-1')
+    ) returning id into v_payment_id;
+    if not public.confirm_platform_subscription_ikhokha(
+      v_payment_id,'ci-paylink-scale-1',199,jsonb_build_object('status','SUCCESS')
+    ) then raise exception 'Scale plan payment did not activate.'; end if;
+    if public.get_storefront_plan('free-plan-test-store') <> 'scale' then
+      raise exception 'Scale plan was not activated after payment.';
+    end if;
+    if not exists(
+      select 1 from public.stores
+      where id=v_second_store.id and status='draft'
+        and not (settings ? 'plan_locked')
+    ) then raise exception 'Previously suspended store was not restored after Scale upgrade.'; end if;
 
     insert into public.store_subscriptions(user_id,plan_code,status,billing_provider)
     values(v_owner,'business','pending','ikhokha')

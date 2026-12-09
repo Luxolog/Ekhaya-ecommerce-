@@ -16,18 +16,16 @@ as $function$
 declare
   expired_count integer := 0;
   free_created integer := 0;
+  stores_adjusted integer := 0;
   products_adjusted integer := 0;
-  paid_plan_active boolean := false;
-  free_max_products integer := 5;
+  v_plan_code text := 'free';
+  v_max_stores integer := 1;
+  v_max_products integer := 5;
+  v_max_digital_products integer := 0;
 begin
   if p_user_id is null then
     raise exception 'User ID is required' using errcode = '22004';
   end if;
-
-  select p.max_products into free_max_products
-  from public.plans p
-  where p.code = 'free' and p.is_active;
-  if free_max_products is null then free_max_products := 5; end if;
 
   update public.store_subscriptions
   set status = 'expired', updated_at = now()
@@ -38,74 +36,123 @@ begin
     and current_period_end <= now();
   get diagnostics expired_count = row_count;
 
-  select exists (
+  insert into public.store_subscriptions(user_id, plan_code, status, billing_provider, current_period_start)
+  select p_user_id, 'free', 'active', 'manual', now()
+  where not exists (
     select 1
     from public.store_subscriptions ss
     join public.plans p on p.code = ss.plan_code
     where ss.user_id = p_user_id
       and ss.status in ('active', 'trialing')
-      and p.code <> 'free'
       and p.is_active
       and (ss.current_period_end is null or ss.current_period_end > now())
-  ) into paid_plan_active;
+  );
+  get diagnostics free_created = row_count;
 
-  if paid_plan_active then
-    update public.products p
-    set status = coalesce(p.metadata ->> 'plan_locked_previous_status', 'published'),
-        metadata = coalesce(p.metadata, '{}'::jsonb) - 'plan_locked' - 'plan_locked_previous_status',
-        updated_at = now()
+  select p.code, p.max_stores, p.max_products, p.max_digital_products
+  into v_plan_code, v_max_stores, v_max_products, v_max_digital_products
+  from public.store_subscriptions ss
+  join public.plans p on p.code = ss.plan_code
+  where ss.user_id = p_user_id
+    and ss.status in ('active', 'trialing')
+    and p.is_active
+    and (ss.current_period_end is null or ss.current_period_end > now())
+  order by ss.created_at desc
+  limit 1;
+
+  if not found then
+    select p.code, p.max_stores, p.max_products, p.max_digital_products
+    into v_plan_code, v_max_stores, v_max_products, v_max_digital_products
+    from public.plans p
+    where p.code = 'free' and p.is_active;
+  end if;
+
+  if v_max_stores is null or v_max_stores < 0 then v_max_stores := 2147483647; end if;
+  if v_max_products is null or v_max_products < 0 then v_max_products := 2147483647; end if;
+  if v_max_digital_products is null or v_max_digital_products < 0 then v_max_digital_products := 2147483647; end if;
+
+  with ranked_stores as (
+    select s.id,
+           row_number() over (order by s.created_at, s.id) as position
     from public.stores s
-    where s.id = p.store_id
-      and s.owner_user_id = p_user_id
-      and coalesce(p.metadata ->> 'plan_locked', 'false') = 'true';
-    get diagnostics products_adjusted = row_count;
-  elsif expired_count > 0 then
-    with ranked as (
-      select p.id,
-             row_number() over (order by p.created_at, p.id) as position
-      from public.products p
-      join public.stores s on s.id = p.store_id
-      where s.owner_user_id = p_user_id
-        and p.status <> 'archived'
-    )
-    update public.products p
-    set status = case
-          when ranked.position > free_max_products then 'draft'
-          when coalesce(p.metadata ->> 'plan_locked', 'false') = 'true'
-            then coalesce(p.metadata ->> 'plan_locked_previous_status', 'published')
-          else p.status
-        end,
-        metadata = case
-          when ranked.position > free_max_products then
-            coalesce(p.metadata, '{}'::jsonb) ||
+    where s.owner_user_id = p_user_id
+      and s.status <> 'archived'
+  )
+  update public.stores s
+  set status = case
+        when ranked_stores.position > v_max_stores then 'suspended'
+        when coalesce(s.settings ->> 'plan_locked', 'false') = 'true'
+          then coalesce(s.settings ->> 'plan_locked_previous_status', 'draft')
+        else s.status
+      end,
+      settings = case
+        when ranked_stores.position > v_max_stores then
+          coalesce(s.settings, '{}'::jsonb) ||
+          jsonb_build_object(
+            'plan_locked', true,
+            'plan_locked_previous_status',
+            coalesce(s.settings ->> 'plan_locked_previous_status', s.status)
+          )
+        else coalesce(s.settings, '{}'::jsonb) - 'plan_locked' - 'plan_locked_previous_status'
+      end,
+      updated_at = now()
+  from ranked_stores
+  where ranked_stores.id = s.id;
+  get diagnostics stores_adjusted = row_count;
+
+  with product_rank as (
+    select p.id, p.product_type,
+           row_number() over (order by p.created_at, p.id) as product_position
+    from public.products p
+    join public.stores s on s.id = p.store_id
+    where s.owner_user_id = p_user_id
+      and p.status <> 'archived'
+  ),
+  digital_rank as (
+    select p.id,
+           row_number() over (order by p.created_at, p.id) as digital_position
+    from public.products p
+    join public.stores s on s.id = p.store_id
+    where s.owner_user_id = p_user_id
+      and p.product_type = 'digital'
+      and p.status <> 'archived'
+  ),
+  ranked_products as (
+    select pr.id, pr.product_type, pr.product_position, dr.digital_position
+    from product_rank pr
+    left join digital_rank dr on dr.id = pr.id
+  )
+  update public.products p
+  set status = case
+        when ranked_products.product_position > v_max_products
+          or (ranked_products.product_type = 'digital' and coalesce(ranked_products.digital_position, 0) > v_max_digital_products)
+          then 'draft'
+        when coalesce(p.metadata ->> 'plan_locked', 'false') = 'true'
+          then coalesce(p.metadata ->> 'plan_locked_previous_status', 'draft')
+        else p.status
+      end,
+      metadata = case
+        when ranked_products.product_position > v_max_products
+          or (ranked_products.product_type = 'digital' and coalesce(ranked_products.digital_position, 0) > v_max_digital_products)
+          then coalesce(p.metadata, '{}'::jsonb) ||
             jsonb_build_object(
               'plan_locked', true,
               'plan_locked_previous_status',
               coalesce(p.metadata ->> 'plan_locked_previous_status', p.status)
             )
-          else coalesce(p.metadata, '{}'::jsonb) - 'plan_locked' - 'plan_locked_previous_status'
-        end,
-        updated_at = now()
-    from ranked
-    where ranked.id = p.id;
-    get diagnostics products_adjusted = row_count;
-
-    insert into public.store_subscriptions(user_id, plan_code, status, billing_provider, current_period_start)
-    select p_user_id, 'free', 'active', 'manual', now()
-    where not exists (
-      select 1
-      from public.store_subscriptions ss
-      where ss.user_id = p_user_id
-        and ss.status in ('active', 'trialing')
-    );
-    get diagnostics free_created = row_count;
-  end if;
+        else coalesce(p.metadata, '{}'::jsonb) - 'plan_locked' - 'plan_locked_previous_status'
+      end,
+      updated_at = now()
+  from ranked_products
+  where ranked_products.id = p.id;
+  get diagnostics products_adjusted = row_count;
 
   return jsonb_build_object(
     'expired_subscriptions', expired_count,
     'free_subscriptions_created', free_created,
+    'stores_adjusted', stores_adjusted,
     'products_adjusted', products_adjusted,
-    'paid_plan_active', paid_plan_active
+    'active_plan_code', v_plan_code
   );
 end;
 $function$;
