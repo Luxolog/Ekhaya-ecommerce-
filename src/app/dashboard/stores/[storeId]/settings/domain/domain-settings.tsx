@@ -71,9 +71,11 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       </button>
     </article>)}</div>}
     <div className="checkout-payment-note">
-        <strong>Next: route the domain and activate HTTPS.</strong>
-        <p>Ownership verification only proves that you control the domain; it does not change where your website is hosted. For Vercel routing, use the exact DNS targets shown for the Ekhaya Hub project. Common recommendations are an A record for the root domain (@) pointing to 76.76.21.21, or a CNAME for a subdomain pointing to cname.vercel-dns.com.</p>
-        <p>Changing a root-domain A record moves the existing website away from its current host. If you need to keep an existing website online, use a subdomain such as shop.yourdomain.co.za instead. HTTPS becomes active only after the domain is attached to the Vercel project and DNS is routed correctly. Keep email (MX) records unchanged.</p>
+        <strong>Next: attach the domain to Vercel and configure DNS.</strong>
+        <p>Ownership verification confirms that you control the domain. The domain must also be added to the Ekhaya Hub Vercel project before it can route to your store. Open Vercel Project Settings → Domains, add this exact domain, then copy the A or CNAME record values Vercel recommends for it. Use those exact values rather than a generic target.</p>
+        <p><a href="https://vercel.com/luxolog/ekhaya-hub/settings/domains" target="_blank" rel="noreferrer">Open Ekhaya Hub domain settings in Vercel ↗</a></p>
+        <p>Automatic domain attachment from the merchant dashboard is not enabled yet. For now, Ekhaya must attach the domain to the project. Do not change nameservers or delete existing MX/email records. If the root domain already hosts a website, connect a subdomain such as shop.yourdomain.co.za instead.</p>
+        <p>Vercel provisions HTTPS after the domain is attached and its DNS configuration is verified.</p>
       </div>
   </div>;
 }
