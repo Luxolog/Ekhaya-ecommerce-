@@ -184,6 +184,8 @@ begin
   where user_id=v_owner and status='active';
   v_second_store := public.create_store_for_current_user('Scale Plan Second Store','scale-plan-second-store','Created under Scale.');
   if v_second_store.id is null then raise exception 'Scale plan could not create its additional store.'; end if;
+  -- now() is transaction-stable in this regression test; force a later timestamp to test oldest-store retention.
+  update public.stores set created_at = now() + interval '1 second' where id = v_second_store.id;
 
   -- iKhokha confirmation must atomically replace the previous plan and bind to the database price.
   declare
@@ -219,11 +221,6 @@ begin
     if public.get_storefront_plan('free-plan-test-store') <> 'business' then
       raise exception 'Business plan was not selected after iKhokha confirmation.';
     end if;
-    v_result := private.process_user_subscription_expiry(v_owner);
-    raise notice 'Business quota reconciliation: %, second store status: %, settings: %',
-      v_result,
-      (select status from public.stores where id=v_second_store.id),
-      (select settings from public.stores where id=v_second_store.id);
     if not exists(
       select 1 from public.stores
       where id=v_second_store.id and status='suspended'

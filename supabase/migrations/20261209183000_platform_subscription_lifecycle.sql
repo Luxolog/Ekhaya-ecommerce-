@@ -97,7 +97,14 @@ begin
       end,
       updated_at = now()
   from ranked_stores
-  where ranked_stores.id = s.id;
+  where ranked_stores.id = s.id
+    and (
+      (ranked_stores.position > v_max_stores
+        and (s.status <> 'suspended' or coalesce(s.settings ->> 'plan_locked', 'false') <> 'true'))
+      or
+      (ranked_stores.position <= v_max_stores
+        and coalesce(s.settings ->> 'plan_locked', 'false') = 'true')
+    );
   get diagnostics stores_adjusted = row_count;
 
   with product_rank as (
@@ -143,7 +150,20 @@ begin
       updated_at = now()
   from ranked_products
   where ranked_products.id = p.id
-    and p.status <> 'archived';
+    and p.status <> 'archived'
+    and (
+      (
+        (ranked_products.product_position > v_max_products
+          or (ranked_products.product_type = 'digital' and coalesce(ranked_products.digital_position, 0) > v_max_digital_products))
+        and (p.status <> 'draft' or coalesce(p.metadata ->> 'plan_locked', 'false') <> 'true')
+      )
+      or
+      (
+        ranked_products.product_position <= v_max_products
+        and not (ranked_products.product_type = 'digital' and coalesce(ranked_products.digital_position, 0) > v_max_digital_products)
+        and coalesce(p.metadata ->> 'plan_locked', 'false') = 'true'
+      )
+    );
   get diagnostics products_adjusted = row_count;
 
   return jsonb_build_object(
