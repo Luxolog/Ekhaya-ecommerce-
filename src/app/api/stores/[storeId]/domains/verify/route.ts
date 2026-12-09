@@ -10,9 +10,9 @@ async function lookupTxt(host: string): Promise<string[]> {
     const records = await resolver.resolveTxt(host);
     return records.map((chunks) => chunks.join(""));
   } catch {
-    // Bound the primary resolver and fall back to Cloudflare DNS-over-HTTPS.
+    // Bound the primary resolver and fall back to Google's DNS-over-HTTPS endpoint.
     const response = await fetch(
-      "https://cloudflare-dns.com/dns-query?name=" + encodeURIComponent(host) + "&type=TXT",
+      "https://dns.google/resolve?name=" + encodeURIComponent(host) + "&type=TXT",
       { headers: { accept: "application/dns-json" }, cache: "no-store", signal: AbortSignal.timeout(8000) }
     );
     if (!response.ok) throw new Error("DNS lookup service is temporarily unavailable.");
