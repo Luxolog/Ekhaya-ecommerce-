@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   const safeCustomer = {
     first_name: typeof c.first_name === "string" ? c.first_name.slice(0,80).trim() : "",
     last_name: typeof c.last_name === "string" ? c.last_name.slice(0,80).trim() : "",
-    email: typeof c.email === "string" ? c.email.slice(0,254).trim() : "",
+    email: typeof c.email === "string" ? c.email.slice(0,254).trim().toLowerCase() : "",
     phone: typeof c.phone === "string" ? c.phone.slice(0,40).trim() : ""
   };
   const safeItems = items.map(item => {
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     return {product_id:typeof row.productId === "string" ? row.productId : "",
       quantity:typeof row.quantity === "number" && Number.isInteger(row.quantity) ? row.quantity : 0};
   });
-  if (!safeCustomer.first_name || !safeCustomer.email ||
+  if (!safeCustomer.first_name || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(safeCustomer.email) ||
     safeItems.some(item => !item || !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.quantity < 1 || item.quantity > 99))
     return NextResponse.json({error:"Enter your name, a valid email and valid product quantities."},{status:400});
 
@@ -59,7 +59,12 @@ export async function POST(request: Request) {
   const {data,error} = await supabase.rpc("submit_storefront_enquiry",{
     p_store_slug:storeSlug,p_customer:safeCustomer,p_items:safeItems,p_message:message
   });
-  if (error) return NextResponse.json({error:"We could not submit your enquiry. Please check your details and try again."},{status:400});
+  if (error) {
+    if (error.message.includes("Too many enquiries")) {
+      return NextResponse.json({error:"Too many enquiries were submitted from this email address. Please try again in 15 minutes."},{status:429});
+    }
+    return NextResponse.json({error:"We could not submit your enquiry. Please check your details and try again."},{status:400});
+  }
   const row = Array.isArray(data) ? data[0] : null;
   if (!row?.enquiry_id) return NextResponse.json({error:"We could not confirm your enquiry."},{status:500});
   return NextResponse.json({success:true,enquiryId:row.enquiry_id},{headers:{"Cache-Control":"no-store, private"}});
