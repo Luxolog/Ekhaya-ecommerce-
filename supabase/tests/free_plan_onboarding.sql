@@ -50,6 +50,62 @@ begin
     if sqlerrm not like '%store limit has been reached%' then raise; end if;
   end;
 
+  -- Free storefronts may collect enquiries, but cannot create paid orders or checkout tokens.
+  update public.stores set status='published' where id=v_store.id;
+  update public.products set status='published',track_inventory=true,inventory_quantity=7
+  where store_id=v_store.id and slug='free-product-1';
+
+  if public.get_storefront_plan('free-plan-test-store') <> 'free' then
+    raise exception 'Published Free storefront plan lookup returned the wrong plan.';
+  end if;
+
+  begin
+    perform * from public.place_storefront_order_with_checkout_token(
+      'free-plan-test-store',
+      jsonb_build_object('first_name','Test','last_name','Customer','email','buyer@example.invalid'),
+      jsonb_build_array(jsonb_build_object('product_id',(select id from public.products where store_id=v_store.id and slug='free-product-1'),'quantity',1)),
+      null,
+      null,
+      repeat('a',64)
+    );
+    raise exception 'Free plan incorrectly created an online checkout order.';
+  exception when others then
+    if sqlerrm = 'Free plan incorrectly created an online checkout order.' then raise; end if;
+    if sqlerrm not like '%Online checkout is available only on an active paid plan%' then raise; end if;
+  end;
+
+  if exists (select 1 from public.orders where store_id=v_store.id) then
+    raise exception 'Rejected Free checkout left an order behind.';
+  end if;
+  if (select inventory_quantity from public.products where store_id=v_store.id and slug='free-product-1') <> 7 then
+    raise exception 'Rejected Free checkout changed inventory.';
+  end if;
+
+  -- A paid plan is allowed to issue the checkout capability.
+  update public.store_subscriptions set plan_code='growth'
+  where user_id=v_owner and status='active';
+  if public.get_storefront_plan('free-plan-test-store') <> 'growth' then
+    raise exception 'Paid storefront plan lookup returned the wrong plan.';
+  end if;
+  declare
+    v_paid_order uuid;
+  begin
+    select order_id into v_paid_order
+    from public.place_storefront_order_with_checkout_token(
+      'free-plan-test-store',
+      jsonb_build_object('first_name','Test','last_name','Customer','email','buyer@example.invalid'),
+      jsonb_build_array(jsonb_build_object('product_id',(select id from public.products where store_id=v_store.id and slug='free-product-1'),'quantity',1)),
+      null,
+      null,
+      repeat('b',64)
+    );
+    if v_paid_order is null then raise exception 'Paid plan failed to create a checkout order.'; end if;
+    delete from public.orders where id=v_paid_order;
+  end;
+
+  update public.store_subscriptions set plan_code='free'
+  where user_id=v_owner and status='active';
+
   raise notice 'Free-plan onboarding and entitlement regression tests passed.';
 end;
 $$;
