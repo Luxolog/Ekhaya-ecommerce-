@@ -111,3 +111,9 @@ end;
 $$;
 revoke all on function public.submit_storefront_enquiry(text,jsonb,jsonb,text) from public;
 grant execute on function public.submit_storefront_enquiry(text,jsonb,jsonb,text) to anon, authenticated;
+
+-- Customer records contain personal information. Supabase's default PUBLIC
+-- grants can otherwise leave a table-level SELECT privilege on anon; RLS
+-- currently filters rows, but remove the unnecessary privilege as defence in depth.
+revoke all on table public.customers from public, anon;
+grant select, insert, update, delete on table public.customers to authenticated;
