@@ -17,7 +17,7 @@ function authorised(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   if (!authorised(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const db = createAdminClient() as any;
+  const db = createAdminClient() as unknown as { rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: number | null; error: { message: string } | null }> };
   const [expiry, dispatch] = await Promise.all([
     db.rpc("expire_stale_payfast_reservations", { p_cutoff: new Date().toISOString() }),
     db.rpc("dispatch_paid_order_fulfillment_events", { p_batch_size: 50 }),
