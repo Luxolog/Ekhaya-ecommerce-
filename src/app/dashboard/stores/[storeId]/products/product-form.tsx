@@ -302,7 +302,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
 
       {error && <div className="form-error" role="alert">{error}</div>}
       <div className="product-form-actions"><button type="button" className="button button-outline" onClick={() => router.push(`/dashboard/stores/${storeId}/products`)}>Cancel</button><button type="submit" className="button button-primary" disabled={loading || isAtProductLimit || (productType === "digital" && isAtDigitalLimit)}>{loading ? "Saving product…" : isEditing ? "Save changes" : "Save product"} <span>→</span></button></div>
-      {!isEditing && isAtProductLimit && <div className="product-limit-panel" role="status"><strong>You've reached your product allowance.</strong><p>Your {maxProducts}-product allowance is currently full across your account. Your existing catalogue is safe. Upgrade your plan to add more products.</p><Link className="text-link" href="/#pricing">Compare plans and upgrade →</Link></div>}
+      {!isEditing && isAtProductLimit && <div className="product-limit-panel" role="status"><strong>You&apos;ve reached your product allowance.</strong><p>Your {maxProducts}-product allowance is currently full across your account. Your existing catalogue is safe. Upgrade your plan to add more products.</p><Link className="text-link" href="/#pricing">Compare plans and upgrade →</Link></div>}
       {productType === "digital" && isAtDigitalLimit && <div className="product-limit-panel" role="status"><strong>Digital product allowance reached.</strong><p>Your current plan allows {maxDigitalProducts} digital products. Upgrade to add more.</p><Link className="text-link" href="/#pricing">Compare plans and upgrade →</Link></div>}
     </form>
   );
