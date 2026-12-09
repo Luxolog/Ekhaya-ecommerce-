@@ -48,12 +48,12 @@ begin
   -- A retry after a successful EFT confirmation is a successful no-op.
   if v_order.payment_status = 'paid' then
     if exists (
-      select 1 from public.payment_transactions
-      where order_id = v_order.id
-        and store_id = v_order.store_id
-        and provider = 'manual'
-        and status = 'succeeded'
-        and provider_payload ->> 'method' = 'eft'
+      select 1 from public.payment_transactions as payment
+      where payment.order_id = v_order.id
+        and payment.store_id = v_order.store_id
+        and payment.provider = 'manual'
+        and payment.status = 'succeeded'
+        and payment.provider_payload ->> 'method' = 'eft'
     ) then
       return query select v_order.id, 'paid'::text, v_order.status;
       return;
