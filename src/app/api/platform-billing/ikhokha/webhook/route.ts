@@ -70,12 +70,14 @@ export async function POST(request: Request) {
     const verified = await statusResponse.json().catch(() => null) as Record<string, unknown> | null;
     const verifiedAmount = Number(verified?.amount) / 100;
     if (
-      verified?.status !== "PAID" ||
-      String(verified.paylinkID ?? "") !== paylinkId ||
+      String(verified?.paylinkID ?? "") !== paylinkId ||
       !Number.isFinite(verifiedAmount) ||
       Math.abs(verifiedAmount - Number(payment.amount)) > 0.01
     ) {
       return NextResponse.json({ error: "iKhokha payment verification did not match the pending payment." }, { status: 409 });
+    }
+    if (verified?.status !== "PAID") {
+      return NextResponse.json({ error: "iKhokha has not confirmed settlement yet. The callback can be retried." }, { status: 503 });
     }
 
     const { data: confirmed, error: confirmError } = await admin.rpc("confirm_platform_subscription_ikhokha", {

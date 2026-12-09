@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PlanPurchaseButton, SubscriptionCancelButton } from "./billing-actions";
+import { IkoPaymentStatusButton, PlanPurchaseButton, SubscriptionCancelButton } from "./billing-actions";
 
 function money(value: number | string) {
   return new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", maximumFractionDigits: 0 }).format(Number(value));

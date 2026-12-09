@@ -65,3 +65,42 @@ export function SubscriptionCancelButton({ cancelAtPeriodEnd }: { cancelAtPeriod
     </div>
   );
 }
+
+
+export function IkoPaymentStatusButton() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function checkStatus() {
+    setLoading(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/platform-billing/ikhokha/status", { method: "POST" });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || "Unable to check payment status.");
+      if (payload.status === "paid") {
+        setMessage("Payment confirmed. Your plan is now active.");
+        router.refresh();
+      } else if (payload.status === "failed") {
+        setMessage("The payment was not completed. You can start a new payment.");
+        router.refresh();
+      } else {
+        setMessage("Payment is still processing. Check again shortly.");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to check payment status.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="payment-status-check">
+      <button type="button" className="button button-primary" onClick={checkStatus} disabled={loading}>
+        {loading ? "Checking payment…" : "I have paid — check status"}
+      </button>
+      {message ? <p role="status">{message}</p> : null}
+    </div>
+  );
+}
