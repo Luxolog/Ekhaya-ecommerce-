@@ -28,6 +28,6 @@ export async function saveEftSettings(storeId:string,formData:FormData){
   settings:{...settings,payment:{...payment,eft}}
  }).eq("id",storeId);
  if(error)throw new Error("Could not save EFT details: "+error.message);
- revalidatePath(`/dashboard/stores/\${storeId}/settings/payments`);
- revalidatePath(`/dashboard/stores/\${storeId}`);
+ revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
+ revalidatePath(`/dashboard/stores/${storeId}`);
 }
