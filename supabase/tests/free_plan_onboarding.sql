@@ -6,6 +6,9 @@ declare
   v_owner uuid := 'f1000000-0000-4000-8000-000000000001';
   v_store public.stores%rowtype;
   v_count integer;
+  v_enquiry_id uuid;
+  v_orders_before integer;
+  v_payments_before integer;
   i integer;
 begin
   insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -58,6 +61,42 @@ begin
   if public.get_storefront_plan('free-plan-test-store') <> 'free' then
     raise exception 'Published Free storefront plan lookup returned the wrong plan.';
   end if;
+
+  -- A Free customer can submit an enquiry. It must not create an order/payment or alter stock.
+  select count(*) into v_orders_before from public.orders where store_id=v_store.id;
+  select count(*) into v_payments_before from public.payment_transactions where store_id=v_store.id;
+  for i in 1..5 loop
+    select enquiry_id into v_enquiry_id
+    from public.submit_storefront_enquiry(
+      'free-plan-test-store',
+      jsonb_build_object('first_name','Enquiry','last_name','Customer','email','enquiry-buyer@example.invalid','phone','0123456789'),
+      jsonb_build_array(jsonb_build_object('product_id',(select id from public.products where store_id=v_store.id and slug='free-product-1'),'quantity',2)),
+      'Please confirm availability.'
+    );
+    if v_enquiry_id is null then raise exception 'Free storefront enquiry did not return an enquiry ID.'; end if;
+  end loop;
+  if (select count(*) from public.store_enquiries where store_id=v_store.id and customer_email='enquiry-buyer@example.invalid') <> 5 then
+    raise exception 'Free storefront enquiry records were not persisted.';
+  end if;
+  if (select count(*) from public.orders where store_id=v_store.id) <> v_orders_before
+    or (select count(*) from public.payment_transactions where store_id=v_store.id) <> v_payments_before then
+    raise exception 'Free enquiry submission created an order or payment transaction.';
+  end if;
+  if (select inventory_quantity from public.products where store_id=v_store.id and slug='free-product-1') <> 7 then
+    raise exception 'Free enquiry submission changed inventory.';
+  end if;
+  begin
+    perform * from public.submit_storefront_enquiry(
+      'free-plan-test-store',
+      jsonb_build_object('first_name','Enquiry','last_name','Customer','email','enquiry-buyer@example.invalid'),
+      jsonb_build_array(jsonb_build_object('product_id',(select id from public.products where store_id=v_store.id and slug='free-product-1'),'quantity',1)),
+      null
+    );
+    raise exception 'Free enquiry rate limit did not reject the sixth submission.';
+  exception when others then
+    if sqlerrm = 'Free enquiry rate limit did not reject the sixth submission.' then raise; end if;
+    if sqlerrm not like '%Too many enquiries%' then raise; end if;
+  end;
 
   begin
     perform * from public.place_storefront_order_with_checkout_token(
