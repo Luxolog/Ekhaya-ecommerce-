@@ -6,7 +6,8 @@ import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem={productId:string;name:string;price:number;quantity:number};
 type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};
-type EftSettings={enabled:boolean;bank_name:string;account_name:string;account_number:string;account_type:string;branch_code:string;instructions:string};
+type EftSettings={enabled:boolean};
+type EftDetails={bank_name:string;account_name:string;account_number:string;account_type:string;branch_code:string;reference:string;instructions:string};
 export default function CheckoutClient({storeSlug,currency,shipping,eftSettings}:{storeSlug:string;currency:string;shipping:ShippingSettings;eftSettings:EftSettings}){
  const [items,setItems]=useState<CartItem[]>([]);
  const [ready,setReady]=useState(false);
@@ -29,6 +30,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,eftSettings}
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const [eftCompleted,setEftCompleted]=useState(false);
+ const [eftDetails,setEftDetails]=useState<EftDetails|null>(null);
  const router=useRouter();
  const key=`ekhaya-cart:${storeSlug}`;
  useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem(key)||"[]") as CartItem[])}catch{setItems([])}setReady(true)},[key]);
@@ -129,7 +131,12 @@ export default function CheckoutClient({storeSlug,currency,shipping,eftSettings}
    if(eftSettings.enabled){
     localStorage.removeItem(key);
     setEftCompleted(true);
-    setPaymentStartMessage("Your order is recorded as unpaid. Transfer the exact amount and use the order number as your payment reference. The merchant will confirm payment after the funds reflect.");
+    const eftResponse=await fetch("/api/storefront/orders/eft-details",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({orderId:order.order_id,checkoutToken})});
+    const eftResult=await eftResponse.json().catch(()=>({}));
+    if(eftResponse.ok)setEftDetails(eftResult as EftDetails);
+    setPaymentStartMessage(eftResponse.ok
+      ?"Your order is recorded as unpaid. Transfer the exact amount and use the order number as your payment reference. The merchant will confirm payment after the funds reflect."
+      :"Your order is recorded as unpaid. Please contact the store for its bank details and use your order number as the payment reference.");
     setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
     return;
    }
@@ -167,7 +174,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,eftSettings}
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
- if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order is recorded as unpaid because the payment could not be started."}</p>{eftCompleted&&eftSettings.enabled&&<section className="checkout-payment-note"><strong>Pay by bank transfer / EFT</strong><p><b>Bank:</b> {eftSettings.bank_name}</p><p><b>Account holder:</b> {eftSettings.account_name}</p><p><b>Account number:</b> {eftSettings.account_number}</p><p><b>Account type:</b> {eftSettings.account_type}</p>{eftSettings.branch_code&&<p><b>Branch code:</b> {eftSettings.branch_code}</p>}<p><b>Payment reference:</b> Order #{complete.number}</p>{eftSettings.instructions&&<p>{eftSettings.instructions}</p>}<p>Your order will only be processed after the merchant confirms cleared funds.</p></section>}{retryCheckout&&<button className="public-store-button" disabled={retryBusy} onClick={retryPayFast}>{retryBusy?"Connecting to PayFast…":"Retry payment securely"}</button>}{error&&<div className="form-error" role="alert">{error}</div>}<button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
+ if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order is recorded as unpaid because the payment could not be started."}</p>{eftCompleted&&eftSettings.enabled&&eftDetails&&<section className="checkout-payment-note"><strong>Pay by bank transfer / EFT</strong><p><b>Bank:</b> {eftDetails.bank_name}</p><p><b>Account holder:</b> {eftDetails.account_name}</p><p><b>Account number:</b> {eftDetails.account_number}</p><p><b>Account type:</b> {eftDetails.account_type}</p>{eftDetails.branch_code&&<p><b>Branch code:</b> {eftDetails.branch_code}</p>}<p><b>Payment reference:</b> Order #{complete.number}</p><p>{eftDetails.reference}</p>{eftDetails.instructions&&<p>{eftDetails.instructions}</p>}<p>Your order will only be processed after the merchant confirms cleared funds.</p></section>}{retryCheckout&&<button className="public-store-button" disabled={retryBusy} onClick={retryPayFast}>{retryBusy?"Connecting to PayFast…":"Retry payment securely"}</button>}{error&&<div className="form-error" role="alert">{error}</div>}<button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
  if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p>{retryCheckout&&<button className="public-store-button" disabled={retryBusy} onClick={retryPayFast}>{retryBusy?"Connecting to PayFast…":"Retry payment securely"}</button>}{error&&<div className="form-error" role="alert">{error}</div>}</>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
