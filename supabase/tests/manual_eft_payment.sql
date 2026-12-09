@@ -7,6 +7,7 @@ declare
   v_owner uuid := 'e0000000-0000-4000-8000-000000000001';
   v_store uuid := 'e0000000-0000-4000-8000-000000000002';
   v_order uuid := 'e0000000-0000-4000-8000-000000000003';
+  v_order_no_proof uuid := 'e0000000-0000-4000-8000-000000000004';
   v_count integer;
   v_status text;
 begin
@@ -23,6 +24,9 @@ begin
   insert into public.orders (id, store_id, status, payment_status, currency, subtotal, grand_total, customer_email)
   values (v_order, v_store, 'pending', 'unpaid', 'ZAR', 125, 125, 'eft-customer@example.invalid');
 
+  insert into public.orders (id, store_id, status, payment_status, currency, subtotal, grand_total, customer_email)
+  values (v_order_no_proof, v_store, 'pending', 'unpaid', 'ZAR', 75, 75, 'eft-no-proof@example.invalid');
+
   insert into public.eft_payment_proofs (
     order_id, store_id, storage_path, original_filename, mime_type, file_size, status
   ) values (
@@ -32,6 +36,15 @@ begin
 
   perform set_config('request.jwt.claim.sub', v_owner::text, true);
   set local role authenticated;
+
+  begin
+    perform public.confirm_manual_eft_payment(v_order_no_proof);
+    raise exception 'EFT confirmation without proof should have failed.';
+  exception when others then
+    if sqlerrm not like '%submitted proof%' then
+      raise;
+    end if;
+  end;
 
   select status into v_status from public.confirm_manual_eft_payment(v_order);
   if v_status <> 'paid' then
