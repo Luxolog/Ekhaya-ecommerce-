@@ -216,6 +216,14 @@ begin
     if (select status from public.store_subscriptions where id=v_new_subscription) <> 'active' then
       raise exception 'iKhokha confirmation did not activate the target subscription.';
     end if;
+    if public.get_storefront_plan('free-plan-test-store') <> 'business' then
+      raise exception 'Business plan was not selected after iKhokha confirmation.';
+    end if;
+    v_result := private.process_user_subscription_expiry(v_owner);
+    raise notice 'Business quota reconciliation: %, second store status: %, settings: %',
+      v_result,
+      (select status from public.stores where id=v_second_store.id),
+      (select settings from public.stores where id=v_second_store.id);
     if not exists(
       select 1 from public.stores
       where id=v_second_store.id and status='suspended'

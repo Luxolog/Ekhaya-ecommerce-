@@ -106,7 +106,6 @@ begin
     from public.products p
     join public.stores s on s.id = p.store_id
     where s.owner_user_id = p_user_id
-      and p.status <> 'archived'
   ),
   digital_rank as (
     select p.id,
@@ -115,7 +114,6 @@ begin
     join public.stores s on s.id = p.store_id
     where s.owner_user_id = p_user_id
       and p.product_type = 'digital'
-      and p.status <> 'archived'
   ),
   ranked_products as (
     select pr.id, pr.product_type, pr.product_position, dr.digital_position
@@ -144,7 +142,8 @@ begin
       end,
       updated_at = now()
   from ranked_products
-  where ranked_products.id = p.id;
+  where ranked_products.id = p.id
+    and p.status <> 'archived';
   get diagnostics products_adjusted = row_count;
 
   return jsonb_build_object(
@@ -281,7 +280,7 @@ begin
   set status = 'active',
       billing_provider = 'ikhokha',
       current_period_start = now(),
-      current_period_end = now() + interval '1 month',
+      current_period_end = now() + interval '30 days',
       cancel_at_period_end = false,
       updated_at = now()
   where id = v_subscription.id
