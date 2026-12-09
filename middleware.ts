@@ -5,12 +5,17 @@ import { updateSession } from "@/lib/supabase/middleware";
 const RESERVED_PREFIXES = ["/api", "/_next", "/dashboard", "/login", "/signup", "/auth"];
 
 export async function middleware(request: NextRequest) {
-  const hostname = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\\.$/, "");
+  const hostname = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\.$/, "");
   const platformHosts = (process.env.PLATFORM_HOSTNAMES || "hub.ekhayatech.co.za,ekhaya-hub.vercel.app")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   const isPlatformHost = hostname === "localhost" || hostname === "127.0.0.1" ||
     hostname.endsWith(".vercel.app") || platformHosts.includes(hostname);
   const pathname = request.nextUrl.pathname;
+
+  // Public contact requests must bypass session middleware so CORS preflight and POST responses remain intact.
+  if (pathname === "/api/contact" && (request.method === "OPTIONS" || request.method === "POST")) {
+    return NextResponse.next();
+  }
   const isReserved = RESERVED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
 
   if (!isPlatformHost && !isReserved && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {

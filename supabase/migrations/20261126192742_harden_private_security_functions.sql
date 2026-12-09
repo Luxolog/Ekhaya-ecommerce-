@@ -37,3 +37,4 @@ alter function public.create_store_for_current_user(text,text,text) security inv
 revoke all on function public.create_store_for_current_user(text,text,text) from public, anon;
 grant execute on function public.create_store_for_current_user(text,text,text) to authenticated;
 grant insert on public.stores to authenticated;
+

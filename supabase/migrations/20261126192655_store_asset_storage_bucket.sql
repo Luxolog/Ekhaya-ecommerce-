@@ -38,3 +38,4 @@ using (
   and (storage.foldername(name))[1] ~* '^[0-9a-f-]{36}$'
   and public.is_store_manager(((storage.foldername(name))[1])::uuid)
 );
+

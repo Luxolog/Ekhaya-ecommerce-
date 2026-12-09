@@ -8,73 +8,56 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-
   const { data: store } = await supabase.from("stores").select("*").eq("id", storeId).maybeSingle();
-  if (!store) notFound();
+  if (!store || store.owner_user_id !== user.id) notFound();
 
-  const [{ count: productCount }, { count: publishedProductCount }, { count: orderCount }, { data: domains }, { data: paymentConnections }] = await Promise.all([
+  const [{ count: productCount }, { count: publishedProductCount }, { count: orderCount }, { count: enquiryCount }, { data: domains }, { data: paymentConnections }, {data:subscription}] = await Promise.all([
     supabase.from("products").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("products").select("*", { count: "exact", head: true }).eq("store_id", store.id).eq("status", "published"),
     supabase.from("orders").select("*", { count: "exact", head: true }).eq("store_id", store.id),
+    supabase.from("store_enquiries").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("store_domains").select("domain,verification_status,is_primary").eq("store_id", store.id),
     supabase.from("payment_provider_connections").select("provider,status").eq("store_id", store.id),
+    supabase.from("store_subscriptions").select("plan_code").eq("user_id",user.id).in("status",["active","trialing"]).order("created_at",{ascending:false}).limit(1).maybeSingle()
   ]);
-
-  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings)
-    ? store.settings as Record<string, unknown>
-    : {};
-  const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping)
-    ? settings.shipping as Record<string, unknown>
-    : {};
-  const hasVerifiedPayment = (paymentConnections ?? []).some((connection) => connection.status === "verified");
+  const isFree = subscription?.plan_code === "free";
+  const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified");
   const readiness = [
-    { label: "Store details", detail: "Your store has a name and description", done: Boolean(store.name?.trim() && store.description?.trim()) },
-    { label: "Add products", detail: "Add at least one product to your catalogue", done: (productCount ?? 0) > 0 },
-    { label: "Publish a product", detail: "At least one product must be visible to customers", done: (publishedProductCount ?? 0) > 0 },
-    { label: "Connect payments", detail: "Verify a payment gateway before accepting online payments", done: hasVerifiedPayment },
-    { label: "Set delivery", detail: "Choose a delivery method or confirm that you arrange delivery separately", done: shipping.enabled === true || shipping.method === "free_shipping" || shipping.method === "quote" },
+    {label:"Store details",detail:"Your store has a name and description",done:Boolean(store.name?.trim() && store.description?.trim())},
+    {label:"Add products",detail:"Add at least one product to your catalogue",done:(productCount??0)>0},
+    {label:"Publish a product",detail:"At least one product must be visible to customers",done:(publishedProductCount??0)>0},
+    {label:isFree?"Customer enquiries":"Connect payments",detail:isFree?"Customers can request products without online payment":"Verify your live payment gateway",done:isFree||hasLivePayment}
   ];
-  const readyCount = readiness.filter((item) => item.done).length;
-
-  return (
-    <main className="dashboard-shell">
-      <header className="dashboard-header">
-        <Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></Link>
-        <Link className="signout-button" href="/dashboard">← All stores</Link>
-      </header>
-      <section className="dashboard-content">
-        <div className="eyebrow">STORE WORKSPACE / OVERVIEW</div>
-        <h1>{store.name}</h1>
-        <p className="dashboard-lead">Store URL path: <code>/s/{store.slug}</code> · <span className={`status-pill status-${store.status}`}>{store.status}</span></p>
-        <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status}/>{store.status === "published" ? <Link className="text-link" href={`/s/${store.slug}`} target="_blank">View live storefront ↗</Link> : <span className="field-hint">Complete the setup checks below before publishing.</span>}</div>
-        <section className="store-settings-grid" aria-labelledby="readiness-title">
-          <article>
-            <div className="eyebrow">YOUR NEXT STEPS</div>
-            <h2 id="readiness-title">Store readiness · {readyCount}/{readiness.length}</h2>
-            <p>Work through these essentials to prepare your store for customers. A custom domain is optional and can be connected later.</p>
-            <ul className="store-readiness-list">
-              {readiness.map((item) => <li key={item.label}>
-                <strong aria-label={item.done ? "Complete" : "Needs attention"}>{item.done ? "✓" : "○"} {item.label}</strong>
-                <small>{item.detail}</small>
-              </li>)}
-            </ul>
-          </article>
-        </section>
-        <div className="dashboard-summary">
-          <article><span>PRODUCTS</span><strong>{productCount ?? 0}</strong><small>In your catalogue</small></article>
-          <article><span>ORDERS</span><strong>{orderCount ?? 0}</strong><small>Customer orders</small></article>
-          <article><span>STOREFRONT</span><strong>{store.status === "published" ? "Live" : "Draft"}</strong><small>Store visibility</small></article>
-        </div>
-        <div className="store-settings-grid">
-          <article><div className="eyebrow">STOREFRONT</div><h2>Store design</h2><p>Choose a theme, preview your storefront and customise your brand colours.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/design`}>Explore themes →</Link></article>
-          <article><div className="eyebrow">CATALOGUE</div><h2>Products</h2><p>Add products, prices, images and inventory.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/products`}>Manage products →</Link></article>
-          <article><div className="eyebrow">SALES</div><h2>Orders</h2><p>Review customer orders, payment state and fulfilment progress.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/orders`}>Manage orders →</Link></article>
-          <article><div className="eyebrow">YOUR DOMAIN</div><h2>Domain settings</h2><p>{domains?.length ? domains.map((d) => d.domain).join(", ") : "Connect a domain you already own and verify ownership with DNS."}</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/domain`}>Connect your domain →</Link></article>
-          <article><div className="eyebrow">EMAIL</div><h2>Email notifications</h2><p>Connect your own SMTP provider for branded order confirmations and store notifications.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/email`}>Configure store email →</Link></article>
-          <article><div className="eyebrow">CHECKOUT</div><h2>Payments</h2><p>Connect your own supported payment gateway account.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/payments`}>Configure payment gateways →</Link></article>
-          <article><div className="eyebrow">FULFILMENT</div><h2>Delivery & shipping</h2><p>Configure delivery fees, free delivery and customer delivery notes.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/shipping`}>Manage delivery settings →</Link></article>
-        </div>
-      </section>
-    </main>
-  );
+  const readyCount=readiness.filter(item=>item.done).length;
+  return <main className="dashboard-shell">
+    <header className="dashboard-header"><Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></Link><Link className="signout-button" href="/dashboard">← All stores</Link></header>
+    <section className="dashboard-content">
+      <div className="eyebrow">STORE WORKSPACE / OVERVIEW</div><h1>{store.name}</h1>
+      <p className="dashboard-lead">Store URL path: <code>/s/{store.slug}</code> · <span className={"status-pill status-"+store.status}>{store.status}</span> · {isFree?"Free plan":"Paid plan"}</p>
+      <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status}/>{store.status==="published"?<Link className="text-link" href={"/s/"+store.slug} target="_blank">View live storefront ↗</Link>:<span className="field-hint">Complete the setup checks below before publishing.</span>}</div>
+      <section className="store-settings-grid"><article><div className="eyebrow">YOUR NEXT STEPS</div><h2>Store readiness · {readyCount}/{readiness.length}</h2>
+       <ul className="store-readiness-list">{readiness.map(item=><li key={item.label}><strong>{item.done?"✓":"○"} {item.label}</strong><small>{item.detail}</small></li>)}</ul>
+      </article></section>
+      <div className="dashboard-summary">
+       <article><span>PRODUCTS</span><strong>{productCount??0}</strong><small>In your catalogue</small></article>
+       <article><span>ORDERS</span><strong>{orderCount??0}</strong><small>All checkout orders</small></article>
+       <article><span>ENQUIRIES</span><strong>{enquiryCount??0}</strong><small>Customer requests</small></article>
+       <article><span>STOREFRONT</span><strong>{store.status==="published"?"Live":"Draft"}</strong><small>Store visibility</small></article>
+      </div>
+      <div className="store-settings-grid">
+       <article><div className="eyebrow">STOREFRONT</div><h2>Store design</h2><p>Choose a theme and customise your brand.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/design"}>Explore themes →</Link></article>
+       <article><div className="eyebrow">CATALOGUE</div><h2>Products</h2><p>Add products, prices and images.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/products"}>Manage products →</Link></article>
+       <article><div className="eyebrow">CUSTOMER REQUESTS</div><h2>Enquiries</h2><p>Respond to product questions and customer requests.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/enquiries"}>Manage enquiries ({enquiryCount??0}) →</Link></article>
+       <article><div className="eyebrow">SALES</div><h2>Orders</h2><p>Review checkout orders and fulfilment.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/orders"}>Manage orders →</Link></article>
+       <article><div className="eyebrow">YOUR DOMAIN</div><h2>Domain settings</h2><p>{domains?.length?domains.map(d=>d.domain).join(", "):"Connect a domain you already own later."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/domain"}>Connect your domain →</Link></article>
+       <article><div className="eyebrow">CHECKOUT</div><h2>Payments</h2><p>{isFree?"Not required for Free-plan enquiries.":"Connect your own supported payment gateway."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/payments"}>Configure payment gateways →</Link></article>
+       <article><div className="eyebrow">CUSTOMERS</div><h2>Customer directory</h2><p>Review customer contact details and recorded marketing consent.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/customers"}>View customers →</Link></article>
+       <article><div className="eyebrow">INVENTORY</div><h2>Stock management</h2><p>Monitor stock levels and products that need replenishment.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/inventory"}>Manage inventory →</Link></article>
+       <article><div className="eyebrow">CATALOGUE</div><h2>Product categories</h2><p>See how products are grouped and find uncategorised items.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/categories"}>View categories →</Link></article>
+       <article><div className="eyebrow">INSIGHTS</div><h2>Store analytics</h2><p>Review paid revenue, average order value and top products.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/analytics"}>View analytics →</Link></article>
+       <article><div className="eyebrow">DELIVERY</div><h2>Shipping</h2><p>Configure delivery options and the charges customers see at checkout.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/shipping"}>Configure shipping →</Link></article>
+       <article><div className="eyebrow">NOTIFICATIONS</div><h2>Email settings</h2><p>Manage store notifications and use your configured email delivery service.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/email"}>Manage email settings →</Link></article>
+      </div>
+    </section>
+  </main>;
 }

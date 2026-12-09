@@ -40,6 +40,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="auth-form">
             <label>Email address<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@business.co.za" /></label>
             <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" /></label>
+            <div className="auth-forgot"><Link href="/forgot-password">Forgot password?</Link></div>
             {error && <div className="form-error" role="alert">{error}</div>}
             <button className="button button-primary auth-submit" disabled={loading}>{loading ? "Signing in…" : "Sign in"} <span>→</span></button>
           </form>

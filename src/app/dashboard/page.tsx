@@ -34,7 +34,7 @@ export default async function DashboardPage() {
           <article><span>YOUR STORES</span><strong>{stores?.length ?? 0}</strong><small>Stores in your workspace</small></article>
           <article><span>ACCOUNT</span><strong>{user.email_confirmed_at ? "Verified" : "Pending"}</strong><small>{user.email}</small></article>
         </div>
-        <div className="dashboard-section-title"><div><div className="eyebrow">YOUR STOREFRONTS</div><h2>Stores you manage</h2></div><Link className="button button-primary" href="/dashboard/stores/new">Create a store <span>→</span></Link></div>
+        <div className="dashboard-section-title"><div><div className="eyebrow">YOUR STOREFRONTS</div><h2>Stores you manage</h2></div><div style={{display:"flex",alignItems:"center",gap:12}}><Link className="text-link" href="/dashboard/billing">Manage plan →</Link><Link className="text-link" href="/dashboard/account">Account settings →</Link><Link className="button button-primary" href="/dashboard/stores/new">Create a store <span>→</span></Link></div></div>
         {stores?.length ? <div className="store-list">{stores.map((store) => <Link className="store-row" href={`/dashboard/stores/${store.id}`} key={store.id}><div><strong>{store.name}</strong><small>ekhaya store / {store.slug}</small></div><span className={`status-pill status-${store.status}`}>{store.status}</span><span>→</span></Link>)}</div> : <div className="empty-state"><div className="empty-icon">E</div><h3>Your first store starts here.</h3><p>Create your free storefront, add your products and publish when you're ready.</p><Link className="text-link" href="/dashboard/stores/new">Create your store →</Link></div>}
       </section>
     </main>

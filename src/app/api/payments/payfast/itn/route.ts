@@ -2,27 +2,9 @@ import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
+import { isIPv4InCidr, parseUniquePayFastForm, payFastItnEncode } from "@/lib/payfast-security.mjs";
 
 export const runtime = "nodejs";
-function ipv4ToInt(ip: string): number | null {
-  const parts = ip.split(".");
-  if (parts.length !== 4) return null;
-  let value = 0;
-  for (const part of parts) {
-    if (!/^\d{1,3}$/.test(part) || Number(part) > 255) return null;
-    value = (value * 256 + Number(part)) >>> 0;
-  }
-  return value >>> 0;
-}
-function isInCidr(ip: string, cidr: string): boolean {
-  const [network, bitsText] = cidr.split("/");
-  const address = ipv4ToInt(ip);
-  const base = ipv4ToInt(network);
-  const bits = Number(bitsText);
-  if (address === null || base === null || !Number.isInteger(bits) || bits < 0 || bits > 32) return false;
-  const mask = bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0;
-  return (address & mask) === (base & mask);
-}
 function validPayFastSource(request: Request, sandbox: boolean): boolean {
   if (sandbox) return true;
   const ip = request.headers.get("x-real-ip")?.trim() || "";
@@ -33,11 +15,32 @@ function validPayFastSource(request: Request, sandbox: boolean): boolean {
     "102.216.36.128/28",
     "144.126.193.139/32"
   ];
-  return ranges.some(range => isInCidr(ip, range));
+  return ranges.some(range => isIPv4InCidr(ip, range));
 }
-function encode(value: string) {
-  return encodeURIComponent(value).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+async function readBoundedFormBody(request: Request, maxBytes = 16 * 1024): Promise<string | null> {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/x-www-form-urlencoded") return null;
+  const declaredLength = Number(request.headers.get("content-length") || "0");
+  if (declaredLength > maxBytes) return null;
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return null; }
 }
+
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a.toLowerCase());
   const right = Buffer.from(b.toLowerCase());
@@ -45,10 +48,11 @@ function safeEqual(a: string, b: string) {
 }
 export async function POST(request: Request) {
   try {
-    const raw = await request.text();
-    const params = new URLSearchParams(raw);
-    const data: Record<string,string> = {};
-    for (const [key,value] of params.entries()) data[key] = value;
+    const raw = await readBoundedFormBody(request);
+    if (raw === null) return new NextResponse("Invalid or oversized ITN request", { status: 400 });
+    const parsed = parseUniquePayFastForm(raw);
+    if (!parsed) return new NextResponse("Malformed ITN form", { status: 400 });
+    const { params, data } = parsed;
     const receivedSignature = data.signature || "";
     if (!receivedSignature || !data.m_payment_id || !data.pf_payment_id || !data.merchant_id || !data.amount_gross || !data.payment_status) {
       return new NextResponse("Missing ITN fields", { status: 400 });
@@ -61,8 +65,8 @@ export async function POST(request: Request) {
     if (!validPayFastSource(request, secret.environment === "sandbox")) return new NextResponse("Untrusted notification source", { status: 403 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id:string; passphrase:string };
     if (data.merchant_id !== credentials.merchant_id) return new NextResponse("Merchant mismatch", { status: 400 });
-    const unsigned = [...params.entries()].filter(([key]) => key !== "signature").map(([key,value]) => `${key}=${encode(value)}`).join("&");
-    const expected = createHash("md5").update(credentials.passphrase ? `${unsigned}&passphrase=${encode(credentials.passphrase)}` : unsigned).digest("hex");
+    const unsigned = [...params.entries()].filter(([key]) => key !== "signature").map(([key,value]) => `${key}=${payFastItnEncode(value)}`).join("&");
+    const expected = createHash("md5").update(credentials.passphrase ? `${unsigned}&passphrase=${payFastItnEncode(credentials.passphrase)}` : unsigned).digest("hex");
     if (!safeEqual(receivedSignature, expected)) return new NextResponse("Invalid ITN signature", { status: 400 });
     const validationHost = secret.environment === "sandbox" ? "sandbox.payfast.co.za" : "www.payfast.co.za";
     const validation = await fetch(`https://${validationHost}/eng/query/validate`, {

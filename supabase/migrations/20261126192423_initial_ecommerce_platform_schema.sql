@@ -450,3 +450,4 @@ grant select on public.store_usage_monthly to authenticated;
 grant select, insert on public.notification_queue to authenticated;
 grant select on public.audit_logs to authenticated;
 grant select, update on public.profiles to authenticated;
+

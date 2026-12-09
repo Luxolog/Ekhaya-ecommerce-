@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type CartItem={productId:string;slug:string;name:string;price:number;quantity:number;imageUrl?:string};
 type ProductInput={id:string;slug:string;name:string;price:number;imageUrl?:string};
-export default function AddToCartButton({storeSlug,product}:{storeSlug:string;product:ProductInput}) {
+export default function AddToCartButton({storeSlug,product,isFree}:{storeSlug:string;product:ProductInput;isFree:boolean}) {
   const [added,setAdded]=useState(false);
   function add(){
     try {
@@ -18,5 +18,5 @@ export default function AddToCartButton({storeSlug,product}:{storeSlug:string;pr
       window.setTimeout(()=>setAdded(false),1800);
     } catch { setAdded(false); }
   }
-  return <button type="button" className="public-store-button public-add-cart" onClick={add}>{added?"Added to cart ✓":"Add to cart →"}</button>;
+  return <button type="button" className="public-store-button public-add-cart" onClick={add}>{added?(isFree?"Added to enquiry list ✓":"Added to bag ✓"):(isFree?"Add to enquiry list →":"Add to bag →")}</button>;
 }

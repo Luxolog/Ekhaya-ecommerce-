@@ -2,9 +2,9 @@ name: Ekhaya Ecommerce CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/payfast-checkout-security-validated]
   pull_request:
-    branches: [main]
+    branches: [main, feature/ekhaya-hub-completion]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -24,6 +24,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Type check
         run: npm run typecheck
+      - name: Run unit tests
+        run: npm test
       - name: Build application
         run: npm run build
         env:

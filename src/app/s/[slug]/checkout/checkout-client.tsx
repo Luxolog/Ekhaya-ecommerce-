@@ -2,7 +2,6 @@
 import { useEffect,useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem={productId:string;name:string;price:number;quantity:number};
@@ -24,6 +23,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
+ const [retryCheckout,setRetryCheckout]=useState<{orderId:string;checkoutToken:string;ref:string|null}|null>(null);
+ const [retryBusy,setRetryBusy]=useState(false);
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
@@ -31,27 +32,63 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem(key)||"[]") as CartItem[])}catch{setItems([])}setReady(true)},[key]);
  useEffect(()=>{
   const params=new URLSearchParams(window.location.search);
-  if(params.get("payment")!=="return")return;
+  const paymentState=params.get("payment");
+  if(paymentState!=="return"&&paymentState!=="cancelled")return;
+  const savedKey=`ekhaya-payfast-retry:${storeSlug}`;
+  let saved:{orderId:string;checkoutToken:string;ref:string|null}|null=null;
+  try{saved=JSON.parse(sessionStorage.getItem(savedKey)||"null")}catch{}
   const ref=params.get("ref");
-  if(!ref)return;
+  if(!ref){
+   setPaymentNotice(paymentState==="cancelled"
+    ?"PayFast returned without a payment reference. Check your order status with the store before trying again."
+    :"We have returned from PayFast, but no payment reference was provided. Please contact the store before paying again.");
+   return;
+  }
   let cancelled=false;
   (async()=>{
-   for(let attempt=0;attempt<8&&!cancelled;attempt++){
+   for(let attempt=0;attempt<15&&!cancelled;attempt++){
     try{
      const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}`,{cache:"no-store"});
      const result=await response.json();
-     if(response.ok&&result.status==="succeeded"){setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");return;}
-     if(response.ok&&result.status==="failed"){setPaymentNotice("The payment was not completed. Please contact the store before trying again.");return;}
+     if(response.ok&&result.status==="succeeded"){
+      sessionStorage.removeItem(savedKey);setRetryCheckout(null);
+      setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");
+      return;
+     }
+     if(response.ok&&result.status==="failed"){
+      sessionStorage.removeItem(savedKey);
+      setRetryCheckout(null);
+      setPaymentNotice("PayFast confirmed that this payment attempt failed and the order is closed. Please return to the store and place a new order if you still wish to purchase.");
+      return;
+     }
     }catch{}
     await new Promise(resolve=>setTimeout(resolve,2000));
    }
-   if(!cancelled)setPaymentNotice("We have returned from PayFast, but confirmation is still pending. Please refresh this page shortly; do not pay again yet.");
+   if(!cancelled)setPaymentNotice(paymentState==="cancelled"
+    ?"You returned from PayFast, but its final status has not arrived yet. Do not retry or pay again until the payment status is confirmed. Refresh this page shortly."
+    :"We have returned from PayFast, but confirmation is still pending. Please refresh this page shortly; do not pay again yet.");
   })();
   return()=>{cancelled=true};
  },[]);
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
  const shippingFee=shipping.enabled&&shipping.method==="flat_rate"&&!(shipping.free_threshold!==null&&subtotal>=shipping.free_threshold)?Number(shipping.fee||0):0;
  const estimatedTotal=subtotal+shippingFee;
+ async function retryPayFast(){
+  if(!retryCheckout||retryBusy)return;
+  setRetryBusy(true);setError("");
+  try{
+   const response=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({orderId:retryCheckout.orderId,checkoutToken:retryCheckout.checkoutToken})});
+   const payment=await response.json();
+   if(!response.ok||!payment.action||!payment.fields)throw new Error(payment.error||"Unable to restart PayFast.");
+   const next={...retryCheckout,ref:String(payment.fields.m_payment_id||"")};
+   sessionStorage.setItem(`ekhaya-payfast-retry:${storeSlug}`,JSON.stringify(next));
+   const form=document.createElement("form");form.method="POST";form.action=payment.action;
+   for(const [name,value] of Object.entries(payment.fields as Record<string,string>)){const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;form.appendChild(input);}
+   document.body.appendChild(form);form.submit();
+  }catch(err){setError(err instanceof Error?err.message:"Unable to restart PayFast.");}
+  finally{setRetryBusy(false);}
+ }
+
  // Flat-rate and free-shipping totals are calculated by the database RPC.
  // Quote delivery is blocked until a merchant confirms the fee.
  const shippingNeedsServerCalculation=shipping.enabled&&shipping.method==="quote";
@@ -61,17 +98,23 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
   if(shippingNeedsServerCalculation){setError("Checkout is temporarily unavailable because this store has a delivery charge that is not yet included in the server-calculated order total. This safety check prevents you from being charged the wrong amount. Please contact the store to confirm delivery.");return;}
   setBusy(true);
   try{
-   const supabase=createClient();
-   const {data,error:rpcError}=await supabase.rpc("place_storefront_order",{
-    p_store_slug:storeSlug,
-    p_customer:{first_name:firstName,last_name:lastName,email,phone},
-    p_items:items.map(item=>({product_id:item.productId,quantity:item.quantity})),
-    p_customer_note:note||null,
-    p_shipping_address:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
+   const orderResponse=await fetch("/api/storefront/orders",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    cache:"no-store",
+    body:JSON.stringify({
+     storeSlug,
+     customer:{first_name:firstName,last_name:lastName,email,phone},
+     items:items.map(item=>({productId:item.productId,quantity:item.quantity})),
+     customerNote:note||null,
+     shippingAddress:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
+    })
    });
-   if(rpcError)throw rpcError;
-   const order=data?.[0];
-   if(!order)throw new Error("We could not confirm your order. Please try again.");
+   const placed=await orderResponse.json();
+   if(!orderResponse.ok)throw new Error(placed.error||"Unable to place your order.");
+   const order=placed.order;
+   const checkoutToken=placed.checkoutToken;
+   if(!order?.order_id||typeof checkoutToken!=="string")throw new Error("We could not confirm your order. Please try again.");
    // Stop before payment if current database prices or delivery totals differ
    // from the estimate displayed from the customer's cart snapshot.
    const authoritativeTotal=Number(order.grand_total);
@@ -83,13 +126,18 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    }
    // Payment initiation remains PayFast-only until a complete merchant Paystack
    // flow and webhook verifier are implemented. Never imply Paystack is active.
+   const retryCapability={orderId:order.order_id,checkoutToken,ref:null as string|null};
+   setRetryCheckout(retryCapability);
+   sessionStorage.setItem(`ekhaya-payfast-retry:${storeSlug}`,JSON.stringify(retryCapability));
    const paymentResponse = await fetch("/api/payments/payfast/start", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ orderId: order.order_id })
+    cache: "no-store",
+    body: JSON.stringify({ orderId: order.order_id, checkoutToken })
    });
    const payment = await paymentResponse.json();
    if (paymentResponse.ok && payment.action && payment.fields) {
+    sessionStorage.setItem(`ekhaya-payfast-retry:${storeSlug}`,JSON.stringify({orderId:order.order_id,checkoutToken,ref:String(payment.fields.m_payment_id||"")}));
     localStorage.removeItem(key);
     const form = document.createElement("form");
     form.method = "POST";
@@ -104,14 +152,14 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     return;
    }
    localStorage.removeItem(key);
-   setPaymentStartMessage(payment.error || "Your order was saved, but PayFast could not be started. Please contact the store before placing another order.");
+   setPaymentStartMessage(payment.error || "Your order was saved, but PayFast could not be started. You can retry securely without placing another order.");
    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
   }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
- if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order is recorded as unpaid because the payment could not be started."}</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
- if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p></>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
+ if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order is recorded as unpaid because the payment could not be started."}</p>{retryCheckout&&<button className="public-store-button" disabled={retryBusy} onClick={retryPayFast}>{retryBusy?"Connecting to PayFast…":"Retry payment securely"}</button>}{error&&<div className="form-error" role="alert">{error}</div>}<button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
+ if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p>{retryCheckout&&<button className="public-store-button" disabled={retryBusy} onClick={retryPayFast}>{retryBusy?"Connecting to PayFast…":"Retry payment securely"}</button>}{error&&<div className="form-error" role="alert">{error}</div>}</>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
    <label>First name<input required maxLength={80} value={firstName} onChange={e=>setFirstName(e.target.value)}/></label>
