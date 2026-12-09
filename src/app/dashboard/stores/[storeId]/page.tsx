@@ -22,11 +22,13 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
   ]);
   const isFree = subscription?.plan_code === "free";
   const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified");
+  const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance) ? store.storefront_appearance as Record<string, unknown> : {};
+  const eftEnabled = appearance.eft_enabled === true;
   const readiness = [
     {label:"Store details",detail:"Your store has a name and description",done:Boolean(store.name?.trim() && store.description?.trim())},
     {label:"Add products",detail:"Add at least one product to your catalogue",done:(productCount??0)>0},
     {label:"Publish a product",detail:"At least one product must be visible to customers",done:(publishedProductCount??0)>0},
-    {label:isFree?"Customer enquiries":"Connect payments",detail:isFree?"Customers can request products without online payment":"Verify your live payment gateway",done:isFree||hasLivePayment}
+    {label:isFree?"Customer enquiries":"Payment method",detail:isFree?"Customers can request products without online payment":eftEnabled?"Manual EFT payments are enabled":"Connect a gateway or enable manual EFT",done:isFree||hasLivePayment||eftEnabled}
   ];
   const readyCount=readiness.filter(item=>item.done).length;
   return <main className="dashboard-shell">
@@ -51,7 +53,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
        <article><div className="eyebrow">SALES</div><h2>Orders</h2><p>Review checkout orders and fulfilment.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/orders"}>Manage orders →</Link></article>
        <article><div className="eyebrow">STORE INFORMATION</div><h2>Contact details</h2><p>Add the business email, phone, WhatsApp and address customers should see.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/contact"}>Edit contact details →</Link></article>
        <article><div className="eyebrow">YOUR DOMAIN</div><h2>Domain settings</h2><p>{domains?.length?domains.map(d=>d.domain).join(", "):"Connect a domain you already own later."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/domain"}>Connect your domain →</Link></article>
-       <article><div className="eyebrow">CHECKOUT</div><h2>Payments</h2><p>{isFree?"Not required for Free-plan enquiries.":"Connect your own supported payment gateway."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/payments"}>Configure payment gateways →</Link></article>
+       <article><div className="eyebrow">CHECKOUT</div><h2>Payments</h2><p>{isFree?"Not required for Free-plan enquiries.":eftEnabled?"Manual EFT is enabled.":"Connect a payment gateway or enable EFT."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/payments"}>Configure payment gateways →</Link></article>
        <article><div className="eyebrow">CUSTOMERS</div><h2>Customer directory</h2><p>Review customer contact details and recorded marketing consent.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/customers"}>View customers →</Link></article>
        <article><div className="eyebrow">INVENTORY</div><h2>Stock management</h2><p>Monitor stock levels and products that need replenishment.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/inventory"}>Manage inventory →</Link></article>
        <article><div className="eyebrow">CATALOGUE</div><h2>Product categories</h2><p>See how products are grouped and find uncategorised items.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/categories"}>View categories →</Link></article>
