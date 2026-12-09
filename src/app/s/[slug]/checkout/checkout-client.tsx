@@ -6,7 +6,8 @@ import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem={productId:string;name:string;price:number;quantity:number};
 type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};
-export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:string;currency:string;shipping:ShippingSettings}){
+type EftSettings={enabled:boolean;bank_name:string;account_name:string;account_number:string;account_type:string;branch_code:string;instructions:string};
+export default function CheckoutClient({storeSlug,currency,shipping,eftSettings}:{storeSlug:string;currency:string;shipping:ShippingSettings;eftSettings:EftSettings}){
  const [items,setItems]=useState<CartItem[]>([]);
  const [ready,setReady]=useState(false);
  const [firstName,setFirstName]=useState("");
@@ -27,6 +28,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [retryBusy,setRetryBusy]=useState(false);
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
+ const [eftCompleted,setEftCompleted]=useState(false);
  const router=useRouter();
  const key=`ekhaya-cart:${storeSlug}`;
  useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem(key)||"[]") as CartItem[])}catch{setItems([])}setReady(true)},[key]);
@@ -122,6 +124,13 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     localStorage.removeItem(key);
     setPaymentStartMessage("The store price or delivery total changed while you were checking out. Your order was saved as unpaid. Please contact the store to confirm the correct total before making payment.");
     setComplete({number:order.order_number,total:authoritativeTotal,shipping:Number(order.shipping_total)});
+    return;
+   }
+   if(eftSettings.enabled){
+    localStorage.removeItem(key);
+    setEftCompleted(true);
+    setPaymentStartMessage("Your order is recorded as unpaid. Transfer the exact amount and use the order number as your payment reference. The merchant will confirm payment after the funds reflect.");
+    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
     return;
    }
    // Payment initiation remains PayFast-only until a complete merchant Paystack
