@@ -70,6 +70,10 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
         {busy ? "Checking DNS…" : d.verification_status === "verified" || d.verification_status === "active" ? "Ownership verified" : "Verify DNS"}
       </button>
     </article>)}</div>}
-    <div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>After ownership is verified, Ekhaya Hub still needs to route the domain to your storefront and provision HTTPS. Do not change your nameservers or email (MX) records to complete this ownership check.</p></div>
+    <div className="checkout-payment-note">
+        <strong>Next: route the domain and activate HTTPS.</strong>
+        <p>Ownership verification only proves that you control the domain; it does not change where your website is hosted. For Vercel routing, use the exact DNS targets shown for the Ekhaya Hub project. Common recommendations are an A record for the root domain (@) pointing to 76.76.21.21, or a CNAME for a subdomain pointing to cname.vercel-dns.com.</p>
+        <p>Changing a root-domain A record moves the existing website away from its current host. If you need to keep an existing website online, use a subdomain such as shop.yourdomain.co.za instead. HTTPS becomes active only after the domain is attached to the Vercel project and DNS is routed correctly. Keep email (MX) records unchanged.</p>
+      </div>
   </div>;
 }
