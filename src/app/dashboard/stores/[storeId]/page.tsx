@@ -40,7 +40,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
       </article></section>
       <div className="dashboard-summary">
        <article><span>PRODUCTS</span><strong>{productCount??0}</strong><small>In your catalogue</small></article>
-       <article><span>ORDERS</span><strong>{orderCount??0}</strong><small>Paid checkout orders</small></article>
+       <article><span>ORDERS</span><strong>{orderCount??0}</strong><small>All checkout orders</small></article>
        <article><span>ENQUIRIES</span><strong>{enquiryCount??0}</strong><small>Customer requests</small></article>
        <article><span>STOREFRONT</span><strong>{store.status==="published"?"Live":"Draft"}</strong><small>Store visibility</small></article>
       </div>
@@ -55,6 +55,8 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
        <article><div className="eyebrow">INVENTORY</div><h2>Stock management</h2><p>Monitor stock levels and products that need replenishment.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/inventory"}>Manage inventory →</Link></article>
        <article><div className="eyebrow">CATALOGUE</div><h2>Product categories</h2><p>See how products are grouped and find uncategorised items.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/categories"}>View categories →</Link></article>
        <article><div className="eyebrow">INSIGHTS</div><h2>Store analytics</h2><p>Review paid revenue, average order value and top products.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/analytics"}>View analytics →</Link></article>
+       <article><div className="eyebrow">DELIVERY</div><h2>Shipping</h2><p>Configure delivery options and the charges customers see at checkout.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/shipping"}>Configure shipping →</Link></article>
+       <article><div className="eyebrow">NOTIFICATIONS</div><h2>Email settings</h2><p>Manage store notifications and use your configured email delivery service.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/email"}>Manage email settings →</Link></article>
       </div>
     </section>
   </main>;
