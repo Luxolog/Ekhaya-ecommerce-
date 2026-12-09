@@ -23,6 +23,13 @@ begin
   insert into public.orders (id, store_id, status, payment_status, currency, subtotal, grand_total, customer_email)
   values (v_order, v_store, 'pending', 'unpaid', 'ZAR', 125, 125, 'eft-customer@example.invalid');
 
+  insert into public.eft_payment_proofs (
+    order_id, store_id, storage_path, original_filename, mime_type, file_size, status
+  ) values (
+    v_order, v_store, 'eft-ci/' || v_order::text || '/proof.pdf',
+    'proof.pdf', 'application/pdf', 128, 'submitted'
+  );
+
   perform set_config('request.jwt.claim.sub', v_owner::text, true);
   set local role authenticated;
 
