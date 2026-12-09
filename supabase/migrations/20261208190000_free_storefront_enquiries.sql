@@ -20,10 +20,10 @@ create trigger set_updated_at before update on public.store_enquiries
 for each row execute function public.set_updated_at();
 alter table public.store_enquiries enable row level security;
 create policy "Store managers can read enquiries" on public.store_enquiries
-for select to authenticated using (public.is_store_manager(store_id));
+for select to authenticated using (private.is_store_manager(store_id));
 create policy "Store managers can update enquiries" on public.store_enquiries
-for update to authenticated using (public.is_store_manager(store_id))
-with check (public.is_store_manager(store_id));
+for update to authenticated using (private.is_store_manager(store_id))
+with check (private.is_store_manager(store_id));
 revoke all on public.store_enquiries from anon, public;
 revoke update on public.store_enquiries from authenticated;
 grant select on public.store_enquiries to authenticated;
