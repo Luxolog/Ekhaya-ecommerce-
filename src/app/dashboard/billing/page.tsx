@@ -72,6 +72,7 @@ export default async function BillingPage() {
             <strong>Payment pending</strong>
             <p>Finish the iKhokha checkout already started before creating another payment.</p>
             <a className="button button-primary" href={pendingCheckoutUrl}>Continue iKhokha payment →</a>
+            <IkoPaymentStatusButton />
           </div>
         ) : null}
 
