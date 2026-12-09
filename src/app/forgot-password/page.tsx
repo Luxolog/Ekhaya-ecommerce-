@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
             <div className="success-panel"><strong>Check your inbox.</strong><p>If an account exists for {email}, a password reset link has been sent. Check your spam folder too.</p><Link href="/login">Back to sign in →</Link></div>
           ) : (
             <>
-              <p>Enter the email address linked to your Ekhaya Hub account. We'll send you a secure link to choose a new password.</p>
+              <p>Enter the email address linked to your Ekhaya Hub account. We&apos;ll send you a secure link to choose a new password.</p>
               <form onSubmit={handleSubmit} className="auth-form">
                 <label>Email address<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@business.co.za" /></label>
                 {error && <div className="form-error" role="alert">{error}</div>}
@@ -51,7 +51,7 @@ export default function ForgotPasswordPage() {
         </div>
         <div className="auth-foot">© {new Date().getFullYear()} Ekhaya Hub</div>
       </section>
-      <aside className="auth-aside"><div className="aside-orbit" /><div className="aside-copy"><div className="eyebrow">SECURE ACCOUNT RECOVERY</div><h2>A fresh start.<br /><em>On your terms.</em></h2><p>We'll help you get back to managing your business.</p></div><div className="aside-mark">E</div></aside>
+      <aside className="auth-aside"><div className="aside-orbit" /><div className="aside-copy"><div className="eyebrow">SECURE ACCOUNT RECOVERY</div><h2>A fresh start.<br /><em>On your terms.</em></h2><p>We&apos;ll help you get back to managing your business.</p></div><div className="aside-mark">E</div></aside>
     </main>
   );
 }
