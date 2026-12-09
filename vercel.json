@@ -2,5 +2,23 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": false
+  },
+  "functions": {
+    "api/commerce-worker.ts": {
+      "maxDuration": 60,
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "commerce-worker": {
+      "schedule": "*/15 * * * *",
+      "function": "api/commerce-worker.ts",
+      "timezone": "Africa/Johannesburg",
+      "jitter": 15
+    }
   }
 }

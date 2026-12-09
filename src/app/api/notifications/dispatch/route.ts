@@ -4,6 +4,7 @@ import nodemailer from "nodemailer";
 import { timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
+import { resolveNotificationMailer } from "@/lib/notification-mailer.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -91,20 +92,33 @@ export async function POST(request: NextRequest) {
     try {
       const { data: config } = await db.from("store_smtp_settings").select("*")
         .eq("store_id", item.store_id).maybeSingle();
-      if (!config || config.connection_status !== "verified") throw new Error("Store SMTP is not configured and verified.");
-      const password = decryptSmtpPassword(config);
+      let decryptedPassword: string | null = null;
+      if (config?.connection_status === "verified") {
+        try {
+          decryptedPassword = decryptSmtpPassword(config);
+        } catch {
+          console.warn("Store SMTP password could not be decrypted; using the platform mailer fallback.");
+        }
+      }
+      const mailer = resolveNotificationMailer({ storeConfig: config, decryptedPassword, env: process.env });
+      if (!mailer) throw new Error("No verified store SMTP or Ekhaya Technologies platform SMTP is configured.");
       const transporter = nodemailer.createTransport({
-        host: config.host, port: config.port, secure: config.secure_mode === "ssl",
-        requireTLS: config.secure_mode === "starttls",
-        auth: { user: config.username, pass: password },
+        host: mailer.host, port: mailer.port, secure: mailer.secure, requireTLS: mailer.requireTLS,
+        auth: { user: mailer.user, pass: mailer.password },
         connectionTimeout: 12000, greetingTimeout: 12000, socketTimeout: 20000,
       });
+      const { data: storeContact } = await db.from("stores").select("support_email")
+        .eq("id", item.store_id).maybeSingle();
       const message = messageFor(item);
+      const replyToCandidate = mailer.replyTo || (item.template_key.endsWith("_customer")
+        ? storeContact?.support_email : item.payload?.customer_email);
+      const replyTo = typeof replyToCandidate === "string" &&
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyToCandidate)
+        ? replyToCandidate : undefined;
       const result = await transporter.sendMail({
-        from: { name: config.from_name, address: config.from_email },
-        to: item.recipient, replyTo: config.reply_to || undefined,
+        from: mailer.from, to: item.recipient, replyTo,
         subject: message.subject, text: message.text, html: message.html,
-      });
+      }).finally(() => transporter.close());
       await db.from("notification_queue").update({
         status: "sent", sent_at: new Date().toISOString(), processing_started_at: null,
         provider_message_id: result.messageId, last_error: null,

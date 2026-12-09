@@ -5,7 +5,7 @@ import { updateSession } from "@/lib/supabase/middleware";
 const RESERVED_PREFIXES = ["/api", "/_next", "/dashboard", "/login", "/signup", "/auth"];
 
 export async function middleware(request: NextRequest) {
-  const hostname = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\\.$/, "");
+  const hostname = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\.$/, "");
   const platformHosts = (process.env.PLATFORM_HOSTNAMES || "hub.ekhayatech.co.za,ekhaya-hub.vercel.app")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   const isPlatformHost = hostname === "localhost" || hostname === "127.0.0.1" ||
