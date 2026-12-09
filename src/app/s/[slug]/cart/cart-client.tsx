@@ -44,7 +44,7 @@ export default function CartClient({storeSlug,currency,isFree}:{storeSlug:string
    </div><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong>
   </article>)}</div>
   <div className="public-cart-total"><span>Estimated catalogue total</span><strong>{formatStorePrice(total,currency)}</strong></div>
-  <p className="public-cart-note">This is an enquiry only. No payment is taken and stock is not reserved or deducted. The merchant will confirm availability, delivery and final pricing.</p>
+  <p className="public-cart-note">{isFree ? "This is an enquiry only. No payment is taken and stock is not reserved or deducted. The merchant will confirm availability, delivery and final pricing." : "This is your shopping bag. Final product prices and delivery totals are recalculated by the server before payment."}</p>
   {isFree ? (
   <section style={{marginTop:28}}>
    <h2>Send your enquiry</h2>
