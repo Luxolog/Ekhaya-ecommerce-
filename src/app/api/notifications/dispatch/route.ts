@@ -32,6 +32,11 @@ type QueryResult<T = unknown> = PromiseLike<{ data: T; error: DbError }> & {
   maybeSingle(): Promise<{ data: Record<string, unknown> | null; error: DbError }>;
 };
 type NotificationDb = { from(table: string): QueryResult };
+type SmtpSecret = { password_ciphertext: string; password_iv: string; password_auth_tag: string };
+function isSmtpSecret(value: unknown): value is Record<string, unknown> & SmtpSecret {
+  return isRecord(value) && typeof value.password_ciphertext === "string" &&
+    typeof value.password_iv === "string" && typeof value.password_auth_tag === "string";
+}
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -121,7 +126,7 @@ export async function POST(request: NextRequest) {
       const { data: config } = await db.from("store_smtp_settings").select("*")
         .eq("store_id", item.store_id).maybeSingle();
       let decryptedPassword: string | null = null;
-      const smtpConfig = isRecord(config) ? config : null;
+      const smtpConfig = isSmtpSecret(config) ? config : null;
       if (smtpConfig?.connection_status === "verified") {
         try {
           decryptedPassword = decryptSmtpPassword(smtpConfig);
