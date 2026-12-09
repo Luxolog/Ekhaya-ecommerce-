@@ -4,6 +4,7 @@ begin;
 do $$
 declare
   v_owner uuid := 'f1000000-0000-4000-8000-000000000001';
+  v_unverified uuid := 'f1000000-0000-4000-8000-000000000002';
   v_store public.stores%rowtype;
   v_count integer;
   v_enquiry_id uuid;
@@ -26,6 +27,21 @@ begin
 
   v_store := public.create_store_for_current_user('Free Plan Test Store','free-plan-test-store','CI onboarding');
   if v_store.id is null then raise exception 'Free merchant could not create a store.'; end if;
+
+  -- New signups must receive Free, and unverified accounts must not create stores.
+  insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  values (v_unverified, 'authenticated', 'authenticated', 'unverified-free-ci@example.invalid', '', null, '{}'::jsonb, '{}'::jsonb, now(), now());
+  perform set_config('request.jwt.claim.sub', v_unverified::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub',v_unverified,'role','authenticated','email','unverified-free-ci@example.invalid')::text, true);
+  begin
+    perform public.create_store_for_current_user('Unverified Store','unverified-free-store','Should be blocked');
+    raise exception 'Unverified email was allowed to create a store.';
+  exception when others then
+    if sqlerrm = 'Unverified email was allowed to create a store.' then raise; end if;
+    if sqlerrm not like '%Verify your email address before creating a store%' then raise; end if;
+  end;
+  perform set_config('request.jwt.claim.sub', v_owner::text, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('sub',v_owner,'role','authenticated','email','free-plan-ci@example.invalid','email_confirmed_at',now())::text, true);
 
   if not exists (select 1 from public.store_subscriptions where user_id=v_owner and plan_code='free' and status='active') then
     raise exception 'Free subscription entitlement was not assigned automatically.';
@@ -141,6 +157,21 @@ begin
     if v_paid_order is null then raise exception 'Paid plan failed to create a checkout order.'; end if;
     delete from public.orders where id=v_paid_order;
   end;
+
+  -- A verified DNS record alone must never make a custom domain live without SSL.
+  insert into public.store_domains(store_id,domain,verification_status,ssl_status)
+  values(v_store.id,'free-plan-test.example','verified','pending');
+  if public.resolve_store_domain('free-plan-test.example') is not null then
+    raise exception 'Custom domain routed before SSL became active.';
+  end if;
+  update public.store_domains set ssl_status='active' where store_id=v_store.id and domain='free-plan-test.example';
+  if public.resolve_store_domain('free-plan-test.example') is distinct from 'free-plan-test-store' then
+    raise exception 'Custom domain did not resolve after SSL became active.';
+  end if;
+  if has_function_privilege('anon','public.get_storefront_shipping_settings()','EXECUTE')
+     or has_function_privilege('authenticated','public.get_storefront_shipping_settings()','EXECUTE') then
+    raise exception 'Legacy unscoped shipping RPC is still publicly executable.';
+  end if;
 
   update public.store_subscriptions set plan_code='free'
   where user_id=v_owner and status='active';
