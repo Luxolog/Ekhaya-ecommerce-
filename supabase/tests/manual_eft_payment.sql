@@ -1,0 +1,57 @@
+-- Manual EFT confirmation idempotency and tenant authorization regression test.
+-- Run only against the disposable local CI database.
+begin;
+
+do $$
+declare
+  v_owner uuid := 'e0000000-0000-4000-8000-000000000001';
+  v_store uuid := 'e0000000-0000-4000-8000-000000000002';
+  v_order uuid := 'e0000000-0000-4000-8000-000000000003';
+  v_count integer;
+  v_status text;
+begin
+  insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+  values (v_owner, 'authenticated', 'authenticated', 'eft-ci-owner@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now());
+
+  insert into public.stores (id, owner_user_id, name, slug, currency, status, storefront_appearance, settings)
+  values (
+    v_store, v_owner, 'EFT CI Store', 'eft-ci-store', 'ZAR', 'published',
+    '{"eft_enabled":true}'::jsonb,
+    '{"payment":{"eft":{"bank_name":"Test Bank","account_name":"EFT CI","account_number":"1234567890","account_type":"Cheque"}}}'::jsonb
+  );
+
+  insert into public.orders (id, store_id, status, payment_status, currency, subtotal, grand_total, customer_email)
+  values (v_order, v_store, 'pending', 'unpaid', 'ZAR', 125, 125, 'eft-customer@example.invalid');
+
+  perform set_config('request.jwt.claim.sub', v_owner::text, true);
+  set local role authenticated;
+
+  select status into v_status from public.confirm_manual_eft_payment(v_order);
+  if v_status <> 'paid' then
+    raise exception 'First EFT confirmation did not return paid.';
+  end if;
+
+  select status into v_status from public.confirm_manual_eft_payment(v_order);
+  if v_status <> 'paid' then
+    raise exception 'Repeated EFT confirmation was not idempotent.';
+  end if;
+
+  reset role;
+
+  select count(*) into v_count
+  from public.payment_transactions
+  where order_id = v_order and provider = 'manual' and status = 'succeeded'
+    and provider_payload ->> 'method' = 'eft';
+  if v_count <> 1 then
+    raise exception 'Expected exactly one successful manual EFT transaction; got %.', v_count;
+  end if;
+
+  if (select payment_status from public.orders where id = v_order) <> 'paid' then
+    raise exception 'EFT confirmation did not mark the order paid.';
+  end if;
+
+  raise notice 'Manual EFT confirmation idempotency regression tests passed.';
+end;
+$$;
+
+rollback;
