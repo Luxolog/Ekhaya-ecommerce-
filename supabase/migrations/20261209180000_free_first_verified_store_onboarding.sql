@@ -123,3 +123,6 @@ $function$;
 -- This legacy RPC returns every published store's shipping settings and is unused by the current app.
 revoke all on function public.get_storefront_shipping_settings() from public, anon, authenticated;
 grant execute on function public.get_storefront_shipping_settings() to service_role;
+
+-- Public enquiry creation must go through the rate-limited SECURITY DEFINER RPC.
+revoke insert on table public.store_enquiries from anon, authenticated;

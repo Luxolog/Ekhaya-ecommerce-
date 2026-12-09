@@ -173,6 +173,11 @@ begin
     raise exception 'Legacy unscoped shipping RPC is still publicly executable.';
   end if;
 
+  if has_table_privilege('anon','public.store_enquiries','INSERT')
+     or has_table_privilege('authenticated','public.store_enquiries','INSERT') then
+    raise exception 'Direct store_enquiries inserts remain available outside the rate-limited RPC.';
+  end if;
+
   update public.store_subscriptions set plan_code='free'
   where user_id=v_owner and status='active';
 
