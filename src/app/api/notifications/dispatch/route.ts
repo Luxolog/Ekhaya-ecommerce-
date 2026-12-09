@@ -9,6 +9,33 @@ import { resolveNotificationMailer } from "@/lib/notification-mailer.mjs";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+type NotificationItem = {
+  id: string;
+  store_id: string;
+  recipient: string;
+  channel: string;
+  template_key: string;
+  payload: Record<string, unknown> | null;
+  attempts: number;
+};
+type DbError = { message: string } | null;
+type QueryResult<T = unknown> = PromiseLike<{ data: T; error: DbError }> & {
+  update(values: Record<string, unknown>): QueryResult;
+  select(columns: string): QueryResult;
+  eq(column: string, value: unknown): QueryResult;
+  or(filters: string): QueryResult;
+  lt(column: string, value: unknown): QueryResult;
+  gte(column: string, value: unknown): QueryResult;
+  lte(column: string, value: unknown): QueryResult;
+  order(column: string, options: { ascending: boolean }): QueryResult;
+  limit(count: number): QueryResult;
+  maybeSingle(): Promise<{ data: Record<string, unknown> | null; error: DbError }>;
+};
+type NotificationDb = { from(table: string): QueryResult };
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function authorised(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
   const supplied = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
@@ -20,7 +47,7 @@ function authorised(request: NextRequest) {
 function escapeHtml(value: unknown) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c] ?? c));
 }
-function messageFor(row: any) {
+function messageFor(row: NotificationItem) {
   const p = row.payload ?? {};
   const order = String(p.order_number ?? "");
   const store = String(p.store_name ?? "Your store");
@@ -50,7 +77,7 @@ function messageFor(row: any) {
 
 export async function POST(request: NextRequest) {
   if (!authorised(request)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const db = createAdminClient() as any;
+  const db = createAdminClient() as unknown as NotificationDb;
   // Recover jobs whose worker died after claiming them. SMTP delivery is
   // necessarily at-least-once if a process dies after remote acceptance but
   // before recording the provider response; the lease prevents permanent stalls.
@@ -82,9 +109,10 @@ export async function POST(request: NextRequest) {
     .eq("status", "queued").eq("channel", "email").lte("scheduled_for", new Date().toISOString())
     .order("created_at", { ascending: true }).limit(20);
   if (error) return NextResponse.json({ error: "Could not load notification queue." }, { status: 500 });
+  const queueItems: NotificationItem[] = Array.isArray(queue) ? queue as NotificationItem[] : [];
 
   let sent = 0, failed = 0, skipped = 0;
-  for (const item of queue ?? []) {
+  for (const item of queueItems) {
     const { data: claimed } = await db.from("notification_queue").update({
       status: "processing", processing_started_at: new Date().toISOString(), attempts: item.attempts + 1,
     }).eq("id", item.id).eq("status", "queued").select("id").maybeSingle();
@@ -93,14 +121,15 @@ export async function POST(request: NextRequest) {
       const { data: config } = await db.from("store_smtp_settings").select("*")
         .eq("store_id", item.store_id).maybeSingle();
       let decryptedPassword: string | null = null;
-      if (config?.connection_status === "verified") {
+      const smtpConfig = isRecord(config) ? config : null;
+      if (smtpConfig?.connection_status === "verified") {
         try {
-          decryptedPassword = decryptSmtpPassword(config);
+          decryptedPassword = decryptSmtpPassword(smtpConfig);
         } catch {
           console.warn("Store SMTP password could not be decrypted; using the platform mailer fallback.");
         }
       }
-      const mailer = resolveNotificationMailer({ storeConfig: config, decryptedPassword, env: process.env });
+      const mailer = resolveNotificationMailer({ storeConfig: smtpConfig, decryptedPassword, env: process.env });
       if (!mailer) throw new Error("No verified store SMTP or Ekhaya Technologies platform SMTP is configured.");
       const transporter = nodemailer.createTransport({
         host: mailer.host, port: mailer.port, secure: mailer.secure, requireTLS: mailer.requireTLS,
