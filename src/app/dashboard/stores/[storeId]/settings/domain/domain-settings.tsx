@@ -15,7 +15,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setMessage(""); setMessageType("info");
-    const normalized = domain.trim().toLowerCase().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+    const normalized = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
     if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) {
       setMessage("Enter a valid domain name without https:// or a path."); setMessageType("error"); setBusy(false); return;
     }
