@@ -30,9 +30,15 @@ export async function POST(request: Request) {
   }
 
   const { data: store } = await admin.from("stores")
-    .select("settings")
+    .select("settings,storefront_appearance")
     .eq("id", order.store_id)
     .maybeSingle();
+  const appearance = store?.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance)
+    ? store.storefront_appearance as Record<string, unknown> : {};
+  if (appearance.eft_enabled !== true) {
+    return NextResponse.json({ error: "This store is not currently accepting EFT payments." }, { status: 409 });
+  }
+
   const settings = store?.settings && typeof store.settings === "object" && !Array.isArray(store.settings)
     ? store.settings as Record<string, unknown> : {};
   const payment = settings.payment && typeof settings.payment === "object" && !Array.isArray(settings.payment)
