@@ -292,7 +292,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
         <div className="product-section-heading"><span>{productType === "physical" ? "04" : "04"}</span><div><h2>Product images</h2><p>Up to {maxImages} images on your current plan. Each image can be up to 10 MB.</p></div></div>
         {existingImages.length > 0 && <div className="existing-image-grid">{existingImages.map((image) => <div className="existing-image" key={image.id}><div style={{ backgroundImage: `url("${image.url}")` }} /><button type="button" onClick={() => removeImage(image)} aria-label="Remove image">×</button></div>)}</div>}
         {remainingImages > 0 && <label className="upload-drop">Add product images<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={handleImages} /><small>{selectedImages.length ? selectedImages.map((file) => file.name).join(", ") : `Choose up to ${remainingImages} more images`}</small></label>}
-        {remainingImages === 0 && <p className="field-hint">You've reached the image limit for this product. Remove an image to add another.</p>}
+        {remainingImages === 0 && <p className="field-hint">You&apos;ve reached the image limit for this product. Remove an image to add another.</p>}
       </section>
 
       <section className="product-form-section">
