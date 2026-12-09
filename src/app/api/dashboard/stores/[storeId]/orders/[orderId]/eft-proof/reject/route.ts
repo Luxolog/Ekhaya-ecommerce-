@@ -17,7 +17,8 @@ export async function POST(request:Request,{params}:{params:Promise<{storeId:str
  const admin=createAdminClient();
  const {data:proof}=await admin.from("eft_payment_proofs").select("id,status").eq("order_id",orderId).eq("store_id",storeId).maybeSingle();
  if(!proof||proof.status!=="submitted")return NextResponse.json({error:"There is no submitted proof awaiting review."},{status:409});
- const {error}=await admin.from("eft_payment_proofs").update({status:"rejected",rejection_reason:reason,reviewed_at:new Date().toISOString(),reviewed_by:user.id,updated_at:new Date().toISOString()}).eq("id",proof.id).eq("status","submitted");
+ const {data:updatedProof,error}=await admin.from("eft_payment_proofs").update({status:"rejected",rejection_reason:reason,reviewed_at:new Date().toISOString(),reviewed_by:user.id,updated_at:new Date().toISOString()}).eq("id",proof.id).eq("status","submitted").select("id").maybeSingle();
  if(error)return NextResponse.json({error:"Could not update proof status."},{status:500});
+ if(!updatedProof)return NextResponse.json({error:"This proof has already been reviewed. Refresh the order and try again."},{status:409});
  return NextResponse.json({ok:true,status:"rejected"});
 }
