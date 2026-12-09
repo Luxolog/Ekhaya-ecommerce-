@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -53,7 +53,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The merchant has not completed EFT bank details. Contact the store for payment instructions." }, { status: 409 });
   }
 
+  const proofToken = randomBytes(32).toString("hex");
+  const proofTokenHash = createHash("sha256").update(proofToken).digest("hex");
+  const { error: tokenError } = await admin.from("eft_proof_tokens").insert({
+    order_id: order.id, token_hash: proofTokenHash,
+    expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+  });
+  if (tokenError) return NextResponse.json({ error: "Unable to prepare secure proof submission. Contact the store." }, { status: 500 });
+
   return NextResponse.json({
+    proof_token: proofToken,
     bank_name: bankName,
     account_name: accountName,
     account_number: accountNumber,

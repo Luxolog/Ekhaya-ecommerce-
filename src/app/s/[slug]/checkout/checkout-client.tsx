@@ -7,7 +7,7 @@ import { formatStorePrice } from "@/lib/storefront";
 type CartItem={productId:string;name:string;price:number;quantity:number};
 type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};
 type EftSettings={enabled:boolean};
-type EftDetails={bank_name:string;account_name:string;account_number:string;account_type:string;branch_code:string;reference:string;instructions:string};
+type EftDetails={proof_token:string;bank_name:string;account_name:string;account_number:string;account_type:string;branch_code:string;reference:string;instructions:string};
 export default function CheckoutClient({storeSlug,currency,shipping,eftSettings}:{storeSlug:string;currency:string;shipping:ShippingSettings;eftSettings:EftSettings}){
  const [items,setItems]=useState<CartItem[]>([]);
  const [ready,setReady]=useState(false);
@@ -86,7 +86,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,eftSettings}
   const form=event.currentTarget; const fileInput=form.elements.namedItem("eft-proof");
   const file=fileInput instanceof HTMLInputElement?fileInput.files?.[0]:undefined;
   if(!file){setProofError("Choose your EFT proof of payment first.");return;}
-  const data=new FormData();data.set("orderId",eftProofAuth.orderId);data.set("checkoutToken",eftProofAuth.checkoutToken);data.set("proof",file);
+  const data=new FormData();data.set("orderId",eftProofAuth.orderId);data.set("proofToken",eftProofAuth.proofToken);data.set("proof",file);
   setProofBusy(true);setProofError("");setProofMessage("");
   try{const response=await fetch("/api/storefront/orders/eft-proof",{method:"POST",body:data,cache:"no-store"});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Unable to submit proof of payment.");setProofMessage("Proof of payment submitted. The merchant will review it and confirm once the funds reflect.");form.reset();}
   catch(err){setProofError(err instanceof Error?err.message:"Unable to submit proof of payment.");}
@@ -146,10 +146,9 @@ export default function CheckoutClient({storeSlug,currency,shipping,eftSettings}
    if(eftSettings.enabled){
     localStorage.removeItem(key);
     setEftCompleted(true);
-    setEftProofAuth({orderId:order.order_id,checkoutToken});
     const eftResponse=await fetch("/api/storefront/orders/eft-details",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({orderId:order.order_id,checkoutToken})});
     const eftResult=await eftResponse.json().catch(()=>({}));
-    if(eftResponse.ok)setEftDetails(eftResult as EftDetails);
+    if(eftResponse.ok){setEftDetails(eftResult as EftDetails);if(typeof eftResult.proof_token==="string")setEftProofAuth({orderId:order.order_id,proofToken:eftResult.proof_token});}
     setPaymentStartMessage(eftResponse.ok
       ?"Your order is recorded as unpaid. Transfer the exact amount and use the order number as your payment reference. The merchant will confirm payment after the funds reflect."
       :"Your order is recorded as unpaid. Please contact the store for its bank details and use your order number as the payment reference.");

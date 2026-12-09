@@ -5,8 +5,10 @@ export const runtime="nodejs";
 const MAX=5*1024*1024;
 export async function POST(request:Request){
  try{
+  const declared=Number(request.headers.get("content-length")||"0");
+  if(declared>5.5*1024*1024)return NextResponse.json({error:"Proof must be no larger than 5 MB."},{status:413});
   const form=await request.formData();
-  const orderId=form.get("orderId"),token=form.get("checkoutToken"),file=form.get("proof");
+  const orderId=form.get("orderId"),token=form.get("proofToken"),file=form.get("proof");
   if(typeof orderId!=="string"||!/^[0-9a-f-]{36}$/i.test(orderId)||typeof token!=="string"||!/^[0-9a-f]{64}$/.test(token)||!(file instanceof File))
    return NextResponse.json({error:"Invalid proof submission."},{status:400});
   if(file.size<1||file.size>MAX) return NextResponse.json({error:"Proof must be no larger than 5 MB."},{status:400});
@@ -18,7 +20,7 @@ export async function POST(request:Request){
    bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47;
   if(!valid) return NextResponse.json({error:"The file content does not match its selected format."},{status:415});
   const admin=createAdminClient(),hash=createHash("sha256").update(token).digest("hex");
-  const {data:cap}=await admin.from("order_checkout_tokens").select("order_id").eq("order_id",orderId).eq("token_hash",hash).gt("expires_at",new Date().toISOString()).maybeSingle();
+  const {data:cap}=await admin.from("eft_proof_tokens").select("order_id").eq("order_id",orderId).eq("token_hash",hash).gt("expires_at",new Date().toISOString()).maybeSingle();
   if(!cap)return NextResponse.json({error:"Checkout authorisation expired. Contact the store for help."},{status:403});
   const {data:order}=await admin.from("orders").select("id,store_id,status,payment_status").eq("id",orderId).maybeSingle();
   if(!order||order.payment_status!=="unpaid"||!["pending","payment_pending"].includes(order.status))return NextResponse.json({error:"This order is not awaiting EFT payment."},{status:409});
