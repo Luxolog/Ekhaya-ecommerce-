@@ -5,10 +5,12 @@ on:
     branches:
       - chore/local-supabase-dev
       - feature/payfast-checkout-security-validated
+      - feature/merchant-launch-readiness
   pull_request:
     branches:
       - main
       - feature/ekhaya-hub-completion
+      - feature/payfast-checkout-security-validated
     paths:
       - "supabase/**"
       - "src/**"
@@ -44,6 +46,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
       - name: Run PayFast lifecycle and fulfilment regression tests
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/payfast_lifecycle.sql
+      - name: Run manual EFT confirmation idempotency regression tests
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/manual_eft_payment.sql
       - name: Run Free-plan merchant onboarding and quota regression tests
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/free_plan_onboarding.sql
       - name: Run tenant isolation and five-merchant regression tests

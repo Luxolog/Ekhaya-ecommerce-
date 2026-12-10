@@ -61,7 +61,7 @@ export default function CartClient({storeSlug,currency,isFree}:{storeSlug:string
   ) : (
    <section style={{marginTop:28}}>
     <h2>Ready to checkout?</h2>
-    <p className="public-cart-note">Your order will be confirmed using the store's current catalogue prices and delivery settings. Payment is completed securely through the store's configured gateway.</p>
+    <p className="public-cart-note">Your order will be confirmed using the store&apos;s current catalogue prices and delivery settings. Payment is completed securely through the store&apos;s configured gateway.</p>
     <Link className="public-store-button" href={"/s/"+storeSlug+"/checkout"}>Proceed to secure checkout →</Link>
    </section>
   )}

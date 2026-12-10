@@ -2,9 +2,9 @@ name: Ekhaya Ecommerce CI
 
 on:
   push:
-    branches: [main, feature/payfast-checkout-security-validated]
+    branches: [main, feature/payfast-checkout-security-validated, feature/merchant-launch-readiness]
   pull_request:
-    branches: [main, feature/ekhaya-hub-completion]
+    branches: [main, feature/ekhaya-hub-completion, feature/payfast-checkout-security-validated]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -13,6 +13,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -22,6 +23,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: ESLint
+        run: npx eslint .
       - name: Type check
         run: npm run typecheck
       - name: Run unit tests

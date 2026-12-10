@@ -23,7 +23,7 @@ export default async function InventoryPage({ params }: { params: Promise<{ stor
       <section className="dashboard-content">
         <div className="eyebrow">{store.name.toUpperCase()} / OPERATIONS</div>
         <h1>Inventory</h1>
-        <p className="dashboard-lead">Monitor stock quantities and update inventory from each product's edit screen.</p>
+        <p className="dashboard-lead">Monitor stock quantities and update inventory from each product&apos;s edit screen.</p>
         <div className="dashboard-summary"><article><span>PRODUCTS</span><strong>{rows.length}</strong><small>In this catalogue</small></article><article><span>TRACKED</span><strong>{tracked.length}</strong><small>Products with stock tracking</small></article><article><span>LOW STOCK</span><strong>{lowStock.length}</strong><small>Five units or fewer</small></article><article><span>OUT OF STOCK</span><strong>{outOfStock.length}</strong><small>Unavailable unless backorders are allowed</small></article></div>
         {rows.length ? <div className="product-list">{rows.map((product) => <Link className="product-row" href={"/dashboard/stores/" + storeId + "/products/" + product.id + "/edit"} key={product.id}>
           <div className="product-row-main"><strong>{product.name}</strong><small>{product.sku || "No SKU"} · {product.status}</small></div>

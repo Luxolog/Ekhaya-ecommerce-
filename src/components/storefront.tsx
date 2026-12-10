@@ -27,7 +27,21 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
       </header>
       {children}
       <footer className="public-store-footer">
-        <strong>{store.name}</strong><span>Powered by Ekhaya Ecommerce</span>
+        <strong>{store.name}</strong>
+        {(() => {
+          const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance)
+            ? store.storefront_appearance as Record<string, unknown> : {};
+          const contact = appearance.contact && typeof appearance.contact === "object" && !Array.isArray(appearance.contact)
+            ? appearance.contact as Record<string, unknown> : {};
+          return <div className="public-store-contact">
+            {typeof contact.email === "string" && contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}
+            {typeof contact.phone === "string" && contact.phone ? <a href={`tel:${contact.phone}`}>{contact.phone}</a> : null}
+            {typeof contact.whatsapp === "string" && contact.whatsapp ? <a href={`https://wa.me/${contact.whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a> : null}
+            {typeof contact.address === "string" && contact.address ? <span>{contact.address}</span> : null}
+            {typeof contact.website === "string" && contact.website ? <a href={contact.website} target="_blank" rel="noreferrer">{contact.website}</a> : null}
+          </div>;
+        })()}
+        <span>Powered by Ekhaya Hub</span>
       </footer>
     </main>
   );
