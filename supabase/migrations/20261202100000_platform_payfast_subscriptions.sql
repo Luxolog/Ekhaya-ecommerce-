@@ -45,9 +45,23 @@ create index if not exists platform_subscription_payments_user_created_idx
 alter table public.platform_subscription_payments enable row level security;
 revoke all on public.platform_subscription_payments from anon, authenticated, public;
 grant all on public.platform_subscription_payments to service_role;
-create trigger set_updated_at_platform_subscription_payments
-  before update on public.platform_subscription_payments
-  for each row execute function public.set_updated_at();
+-- This migration may be replayed against an existing Hub database where
+-- the original platform billing trigger is already present under its prior
+-- migration version. Keep the migration safe in that case.
+do $
+begin
+  if not exists (
+    select 1 from pg_trigger
+    where tgrelid = 'public.platform_subscription_payments'::regclass
+      and tgname = 'set_updated_at_platform_subscription_payments'
+      and not tgisinternal
+  ) then
+    create trigger set_updated_at_platform_subscription_payments
+      before update on public.platform_subscription_payments
+      for each row execute function public.set_updated_at();
+  end if;
+end;
+$;
 
 create or replace function public.confirm_platform_subscription_payfast(
   p_payment_id uuid,
