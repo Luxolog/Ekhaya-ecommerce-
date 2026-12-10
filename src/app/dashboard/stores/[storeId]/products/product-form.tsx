@@ -34,6 +34,17 @@ function makeSlug(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+function readProductSeo(metadata: unknown) {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return { title: "", description: "" };
+  const seo = (metadata as Record<string, unknown>).seo;
+  if (!seo || typeof seo !== "object" || Array.isArray(seo)) return { title: "", description: "" };
+  const values = seo as Record<string, unknown>;
+  return {
+    title: typeof values.title === "string" ? values.title : "",
+    description: typeof values.description === "string" ? values.description : "",
+  };
+}
+
 export default function ProductForm({ storeId, maxImages, productCount, maxProducts, digitalCount, maxDigitalProducts, initialProduct = null, initialImages = [] }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
