@@ -94,6 +94,8 @@ begin
     raise exception 'Could not confirm the pending PayFast payment.';
   end if;
 
+  -- Apply the newly active plan's store and product quotas atomically.
+  perform private.process_user_subscription_expiry(v_payment.user_id);
   return true;
 end;
 $$;
@@ -215,6 +217,8 @@ begin
     raise exception 'Could not confirm the pending iKhokha payment.';
   end if;
 
+  -- Apply the newly active plan's store and product quotas atomically.
+  perform private.process_user_subscription_expiry(v_payment.user_id);
   return true;
 end;
 $$;
