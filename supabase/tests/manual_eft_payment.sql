@@ -5,6 +5,7 @@ begin;
 do $$
 declare
   v_owner uuid := 'e0000000-0000-4000-8000-000000000001';
+  v_attacker uuid := 'e0000000-0000-4000-8000-000000000005';
   v_store uuid := 'e0000000-0000-4000-8000-000000000002';
   v_order uuid := 'e0000000-0000-4000-8000-000000000003';
   v_order_no_proof uuid := 'e0000000-0000-4000-8000-000000000004';
@@ -12,7 +13,9 @@ declare
   v_status text;
 begin
   insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
-  values (v_owner, 'authenticated', 'authenticated', 'eft-ci-owner@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now());
+  values
+    (v_owner, 'authenticated', 'authenticated', 'eft-ci-owner@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now()),
+    (v_attacker, 'authenticated', 'authenticated', 'eft-ci-unrelated@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now());
 
   insert into public.stores (id, owner_user_id, name, slug, currency, status, storefront_appearance, settings)
   values (
@@ -34,6 +37,20 @@ begin
     'proof.pdf', 'application/pdf', 128, 'submitted'
   );
 
+  -- An unrelated authenticated user must not be able to confirm this store's EFT.
+  perform set_config('request.jwt.claim.sub', v_attacker::text, true);
+  set local role authenticated;
+  begin
+    perform public.confirm_manual_eft_payment(v_order);
+    raise exception 'An unrelated merchant was allowed to confirm this EFT payment.';
+  exception when others then
+    if sqlerrm not like '%not authorised%' then
+      raise;
+    end if;
+  end;
+  reset role;
+
+  -- The store owner may confirm only after a proof has been submitted.
   perform set_config('request.jwt.claim.sub', v_owner::text, true);
   set local role authenticated;
 
@@ -70,7 +87,7 @@ begin
     raise exception 'EFT confirmation did not mark the order paid.';
   end if;
 
-  raise notice 'Manual EFT confirmation idempotency regression tests passed.';
+  raise notice 'Manual EFT confirmation authorization and idempotency regression tests passed.';
 end;
 $$;
 
