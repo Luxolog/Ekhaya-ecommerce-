@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   }
 
   const timestampSeconds = Number(timestamp);
-  if (!Number.isFinite(timestampSeconds) || Math.abs(Date.now() / 1000 - timestampSeconds) > 300) {
+  if (!Number.isFinite(timestampSeconds) || Math.abs(Date.now() / 1000 - timestampSeconds) >= 300) {
     return unauthorized();
   }
 
