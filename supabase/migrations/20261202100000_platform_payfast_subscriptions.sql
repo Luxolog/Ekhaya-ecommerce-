@@ -162,7 +162,7 @@ create or replace function public.fail_platform_subscription_payfast(
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare v_payment public.platform_subscription_payments%rowtype;
 begin
   select * into v_payment from public.platform_subscription_payments
