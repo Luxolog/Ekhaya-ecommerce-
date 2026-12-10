@@ -69,6 +69,7 @@ begin
         current_period_end = coalesce(p_period_end,current_period_end),
         updated_at = now()
     where id = v_payment.subscription_id and user_id = v_payment.user_id;
+    perform private.process_user_subscription_expiry(v_payment.user_id);
     return true;
   end if;
 
@@ -144,6 +145,8 @@ begin
     raise exception 'Could not confirm the Paystack payment.';
   end if;
 
+  -- Apply the newly active plan's store and product quotas atomically.
+  perform private.process_user_subscription_expiry(v_payment.user_id);
   return true;
 end;
 $$;
