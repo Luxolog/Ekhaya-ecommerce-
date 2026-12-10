@@ -7,7 +7,7 @@ function unauthorized(){return NextResponse.json({error:"Unauthorized"},{status:
 export async function GET(request:Request){
  const secret=process.env.EKHAYA_OWNER_PORTAL_API_SECRET;if(!secret)return NextResponse.json({error:"Owner integration is not configured."},{status:503});
  const url=new URL(request.url),timestamp=request.headers.get("x-ekhaya-timestamp")??"",nonce=request.headers.get("x-ekhaya-nonce")??"",signature=request.headers.get("x-ekhaya-signature")??"";
- if(!/^\\d{10}$/.test(timestamp)||!/^[a-f0-9-]{32,64}$/i.test(nonce)||!/^[a-f0-9]{64}$/i.test(signature)||Math.abs(Date.now()/1000-Number(timestamp))>=300)return unauthorized();
+ if(!/^\d{10}$/.test(timestamp)||!/^[a-f0-9-]{32,64}$/i.test(nonce)||!/^[a-f0-9]{64}$/i.test(signature)||Math.abs(Date.now()/1000-Number(timestamp))>=300)return unauthorized();
  const expected=createHmac("sha256",secret).update(`${timestamp}.${nonce}.GET.${API_PATH}${url.search}`).digest(),supplied=Buffer.from(signature,"hex");
  if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected))return unauthorized();
  const page=Math.max(1,Number.parseInt(url.searchParams.get("page")??"1",10)||1),pageSize=Math.max(1,Math.min(100,Number.parseInt(url.searchParams.get("pageSize")??"25",10)||25));
