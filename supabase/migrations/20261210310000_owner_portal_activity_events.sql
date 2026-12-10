@@ -170,6 +170,22 @@ begin
     else
       return null;
     end if;
+  elsif tg_table_name = 'platform_subscription_payments' then
+    v_category := 'subscription';
+    v_merchant_id := coalesce(new.user_id,old.user_id);
+    v_target_type := 'subscription_payment';
+    v_target_id := coalesce(new.id,old.id)::text;
+    if tg_op = 'INSERT' then
+      v_event_type := 'subscription.payment_' || new.status;
+      v_description := 'Subscription payment record created';
+      v_metadata := jsonb_build_object('provider',new.provider,'status',new.status);
+    elsif old.status is distinct from new.status then
+      v_event_type := 'subscription.payment_' || new.status;
+      v_description := 'Subscription payment status changed';
+      v_metadata := jsonb_build_object('provider',new.provider,'previousStatus',old.status,'status',new.status);
+    else
+      return null;
+    end if;
   elsif tg_table_name = 'store_enquiries' then
     v_category := 'customer';
     v_store_id := coalesce(new.store_id, old.store_id);
@@ -233,6 +249,10 @@ for each row execute function public.capture_owner_portal_activity();
 drop trigger if exists owner_activity_subscriptions on public.store_subscriptions;
 create trigger owner_activity_subscriptions after insert or update on public.store_subscriptions
 for each row execute function public.capture_owner_portal_activity();
+drop trigger if exists owner_activity_subscription_payments on public.platform_subscription_payments;
+create trigger owner_activity_subscription_payments after insert or update on public.platform_subscription_payments
+for each row execute function public.capture_owner_portal_activity();
+
 drop trigger if exists owner_activity_enquiries on public.store_enquiries;
 create trigger owner_activity_enquiries after insert or update on public.store_enquiries
 for each row execute function public.capture_owner_portal_activity();
