@@ -5,7 +5,7 @@ A subscription-based, multi-tenant ecommerce platform for small businesses, with
 
 ## Commercial model
 The proposed monthly plan structure is:
-- **Free — R0:** one store, up to 5 products, up to 3 images per product, basic themes, Ekhaya Hub subdomain, product catalogue and order enquiries.
+- **Free — R0:** one store, up to 5 products, up to 2 images per product, basic themes, Ekhaya Hub subdomain, product catalogue and order enquiries.
 - **Growth — R89:** one store, up to 30 products, up to 8 images per product, standard theme library, custom-domain entitlement and sales insights.
 - **Business — R149:** one store, up to 100 products, up to 10 images per product, all themes, advanced theme customisation, customer accounts and enhanced analytics.
 - **Scale — R199:** up to 3 stores, up to 500 products across the merchant account, up to 10 images per product, advanced analytics/marketing and up to 5 team members.
