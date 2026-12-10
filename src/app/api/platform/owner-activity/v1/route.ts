@@ -42,6 +42,8 @@ export async function GET(request: Request) {
   try {
     const admin = createAdminClient();
     const now = new Date();
+    const localDate = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg"}).format(now);
+    const todayStart = new Date(`${localDate}T00:00:00+02:00`).toISOString();
     const cleanup = await admin.from("owner_portal_api_nonces").delete().lt("expires_at",now.toISOString());
     if (cleanup.error) throw cleanup.error;
     const nonceUse = await admin.from("owner_portal_api_nonces").insert({nonce,expires_at:new Date(now.getTime()+5*60_000).toISOString()});
@@ -61,7 +63,7 @@ export async function GET(request: Request) {
     if(q) query=query.or(`description.ilike.%${q.replace(/[%,()]/g," ")}%,event_type.ilike.%${q.replace(/[%,()]/g," ")}%`);
     const [feed,today,week,registrations,published,domainEvents,subscriptionEvents,failed] = await Promise.all([
       query,
-      admin.from("owner_portal_activity_events").select("id",{count:"exact",head:true}).gte("created_at",new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Johannesburg"})).setHours(0,0,0,0) ? new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Johannesburg"})).setHours(0,0,0,0).toISOString() : now.toISOString()),
+      admin.from("owner_portal_activity_events").select("id",{count:"exact",head:true}).gte("created_at",todayStart),
       admin.from("owner_portal_activity_events").select("id",{count:"exact",head:true}).gte("created_at",new Date(now.getTime()-7*86400000).toISOString()),
       admin.from("owner_portal_activity_events").select("id",{count:"exact",head:true}).eq("event_type","merchant.registered"),
       admin.from("owner_portal_activity_events").select("id",{count:"exact",head:true}).eq("event_type","store.published"),
