@@ -46,9 +46,8 @@ export async function GET(request: Request) {
     if (nonceResult.error?.code === "23505") return unauthorized();
     if (nonceResult.error) throw nonceResult.error;
 
-    const [baseResults, statusResults, planResults] = await Promise.all([
+    const [baseResults, statusResults, planResults, operationalSummaryResult] = await Promise.all([
       Promise.all([
-        admin.from("profiles").select("id", { count: "exact", head: true }).eq("platform_role", "merchant"),
         admin.from("profiles").select("id", { count: "exact", head: true }).eq("platform_role", "merchant").gte("created_at", todayStart),
         admin.from("stores").select("id", { count: "exact", head: true }),
         admin.from("stores").select("id", { count: "exact", head: true }).eq("status", "published"),
@@ -63,16 +62,21 @@ export async function GET(request: Request) {
       Promise.all(planCodes.map(plan =>
         admin.from("store_subscriptions").select("id", { count: "exact", head: true }).eq("plan_code", plan)
       )),
+      admin.rpc("owner_portal_operational_summary"),
     ]);
 
-    if ([...baseResults, ...statusResults, ...planResults].some(result => result.error)) {
+    if ([...baseResults, ...statusResults, ...planResults].some(result => result.error) || operationalSummaryResult.error || !operationalSummaryResult.data) {
       throw new Error("Could not build the Hub owner summary.");
     }
 
     const [
-      merchants, registrationsToday, stores, publishedStores, draftStores,
+      registrationsToday, stores, publishedStores, draftStores,
       suspendedStores, products, enquiries,
     ] = baseResults;
+    const operationalSummary = operationalSummaryResult.data as {
+      merchantCounts: { total: number; verified: number; unverified: number; active: number; suspended: number };
+      subscriptionPayments: { succeededCount: number; pendingCount: number; failedCount: number; confirmedRevenueZar: number };
+    };
     const subscriptionCounts = {
       active: statusResults[0].count ?? 0,
       trialing: statusResults[1].count ?? 0,
@@ -91,7 +95,12 @@ export async function GET(request: Request) {
       generatedAt: now.toISOString(),
       health: "healthy",
       summary: {
-        merchantCount: merchants.count ?? 0,
+        merchantCount: operationalSummary.merchantCounts.total,
+        verifiedMerchantCount: operationalSummary.merchantCounts.verified,
+        unverifiedMerchantCount: operationalSummary.merchantCounts.unverified,
+        activeMerchantCount: operationalSummary.merchantCounts.active,
+        suspendedMerchantCount: operationalSummary.merchantCounts.suspended,
+        subscriptionPayments: operationalSummary.subscriptionPayments,
         registrationsToday: registrationsToday.count ?? 0,
         storeCount: stores.count ?? 0,
         publishedStoreCount: publishedStores.count ?? 0,
