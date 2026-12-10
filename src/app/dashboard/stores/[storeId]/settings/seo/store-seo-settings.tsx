@@ -67,7 +67,7 @@ export default function StoreSeoSettings({storeId,storeName,slug,description,ini
         <li><span>{missingAlt===0?"✓":"!"}</span><div><strong>{missingAlt} product images missing alt text</strong><small>Describe the visible product in each image. Avoid keyword stuffing.</small></div></li>
         <li><span>{duplicateNames===0?"✓":"!"}</span><div><strong>{duplicateNames} duplicate product names</strong><small>Give similar products distinct, accurate names where appropriate.</small></div></li>
       </ul>
-      <p className="field-hint">Product-specific SEO title and description editing, image alt-text editing and keyword research are separate follow-on controls; this screen currently reports catalogue gaps rather than changing product records.</p>
+      <p className="field-hint">To edit an individual product's search title, description or image alt text, open that product in Catalogue → Products. Keyword research remains a separate optional feature.</p>
     </section>
     {message?<p role="status" className="field-hint">{message}</p>:null}
     <button className="button button-primary" type="button" disabled={busy} onClick={save}>{busy?"Saving…":"Save SEO settings →"}</button>
