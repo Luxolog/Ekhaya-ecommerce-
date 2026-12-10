@@ -57,7 +57,7 @@ begin
       v_event_type := 'merchant.profile_updated';
       v_description := 'Merchant profile updated';
     else
-      return coalesce(new, old);
+      return null;
     end if;
   elsif tg_table_name = 'stores' then
     v_category := 'store';
@@ -85,7 +85,7 @@ begin
       v_event_type := 'store.updated';
       v_description := 'Store settings updated';
     else
-      return coalesce(new, old);
+      return null;
     end if;
   elsif tg_table_name = 'products' then
     v_category := 'product';
@@ -108,7 +108,7 @@ begin
       v_event_type := 'product.updated';
       v_description := 'Product details updated';
     else
-      return coalesce(new, old);
+      return null;
     end if;
   elsif tg_table_name = 'store_domains' then
     v_category := 'domain';
@@ -133,7 +133,7 @@ begin
       v_description := 'Custom domain disconnected';
       v_metadata := jsonb_build_object('domain', old.domain);
     else
-      return coalesce(new, old);
+      return null;
     end if;
   elsif tg_table_name = 'store_subscriptions' then
     v_category := 'subscription';
@@ -153,7 +153,7 @@ begin
       v_description := 'Merchant subscription plan changed';
       v_metadata := jsonb_build_object('previousPlan', old.plan_code, 'plan', new.plan_code);
     else
-      return coalesce(new, old);
+      return null;
     end if;
   elsif tg_table_name = 'store_enquiries' then
     v_category := 'customer';
@@ -170,17 +170,14 @@ begin
       v_description := 'Customer enquiry status changed';
       v_metadata := jsonb_build_object('previousStatus', old.status, 'status', new.status);
     else
-      return coalesce(new, old);
+      return null;
     end if;
   else
     return null;
   end if;
 
-  if v_actor_id is not null then
-    v_actor_id := v_actor_id;
-  elsif v_merchant_id is not null then
-    v_actor_id := v_merchant_id;
-  end if;
+  -- Keep the actor null for system-driven triggers; merchant ownership is
+  -- represented separately by merchant_id and must not impersonate the actor.
 
   insert into public.owner_portal_activity_events (
     event_type,event_category,actor_type,actor_id,merchant_id,store_id,
