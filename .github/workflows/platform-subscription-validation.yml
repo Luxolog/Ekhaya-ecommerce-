@@ -45,6 +45,14 @@ jobs:
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/platform_subscription_billing.sql
       - name: Run offline payment confirmation regression tests
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/offline_payment_confirmation.sql
+      - name: Run Free-plan onboarding and entitlement regressions
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/free_plan_onboarding.sql
+      - name: Run tenant isolation regressions
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/tenant_isolation.sql
+      - name: Run PayFast lifecycle regressions
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/payfast_lifecycle.sql
+      - name: Run concurrent PayFast settlement regressions
+        run: bash supabase/tests/run_payfast_concurrency.sh
       - name: Stop local Supabase stack
         if: always() && steps.setup-supabase.outcome == 'success'
         run: supabase stop --no-backup
