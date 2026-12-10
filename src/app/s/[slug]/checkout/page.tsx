@@ -12,7 +12,7 @@ export default async function CheckoutPage({params}:{params:Promise<{slug:string
  const admin=createAdminClient();
  const [{data:shipping},{data:ownerStore}]=await Promise.all([
   supabase.from("storefront_shipping_settings").select("*").eq("store_id",store.id).maybeSingle(),
-  admin.from("stores").select("owner_user_id,settings").eq("id",store.id).maybeSingle()
+  admin.from("stores").select("owner_user_id,settings,storefront_appearance").eq("id",store.id).maybeSingle()
  ]);
  let planCode="free";
  if(ownerStore?.owner_user_id){
@@ -31,6 +31,8 @@ export default async function CheckoutPage({params}:{params:Promise<{slug:string
   referenceInstruction:String(rawOffline.reference_instruction??"Use your order number as the payment reference."),
   additionalInstructions:String(rawOffline.additional_instructions??"")
  }:null;
+ const appearance=ownerStore?.storefront_appearance&&typeof ownerStore.storefront_appearance==="object"&&!Array.isArray(ownerStore.storefront_appearance)?ownerStore.storefront_appearance as Record<string,unknown>:{};
+ const eftEnabled=!offlineOnly&&appearance.eft_enabled===true;
  const delivery=shipping??{enabled:false,method:"quote",fee:0,free_threshold:null,delivery_name:"Delivery",notes:""};
- return <StorefrontShell store={store}><section className="public-store-section checkout-page"><span className="public-store-eyebrow">ORDER DETAILS</span><h1 className="checkout-title">Checkout</h1><p className="checkout-intro">Complete your details to send your order to the store.</p><CheckoutClient storeSlug={slug} currency={store.currency} shipping={delivery} offlineOnly={offlineOnly} offlinePaymentDetails={offlinePaymentDetails}/></section></StorefrontShell>;
+ return <StorefrontShell store={store}><section className="public-store-section checkout-page"><span className="public-store-eyebrow">ORDER DETAILS</span><h1 className="checkout-title">Checkout</h1><p className="checkout-intro">Complete your details to send your order to the store.</p><CheckoutClient storeSlug={slug} currency={store.currency} shipping={delivery} offlineOnly={offlineOnly} offlinePaymentDetails={offlinePaymentDetails} eftEnabled={eftEnabled}/></section></StorefrontShell>;
 }
