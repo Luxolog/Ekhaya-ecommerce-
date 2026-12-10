@@ -58,16 +58,17 @@ async function getOrCreatePlanCode(
   if (typeof created?.plan_code !== "string" || !created.plan_code) {
     throw new Error("Paystack did not return a recurring plan code.");
   }
-  const { error } = await admin.from("plans")
+  const { data: saved, error } = await admin.from("plans")
     .update({ paystack_plan_code: created.plan_code })
     .eq("code", plan.code)
-    .is("paystack_plan_code", null);
-  if (error) {
-    const { data: latest } = await admin.from("plans").select("paystack_plan_code").eq("code", plan.code).maybeSingle();
-    if (latest?.paystack_plan_code) return latest.paystack_plan_code;
-    throw new Error("Could not save the Paystack plan reference.");
-  }
-  return created.plan_code as string;
+    .is("paystack_plan_code", null)
+    .select("paystack_plan_code")
+    .maybeSingle();
+  if (error) throw new Error("Could not save the Paystack plan reference.");
+  if (saved?.paystack_plan_code) return saved.paystack_plan_code;
+  const { data: latest } = await admin.from("plans").select("paystack_plan_code").eq("code", plan.code).maybeSingle();
+  if (latest?.paystack_plan_code) return latest.paystack_plan_code;
+  throw new Error("Could not resolve the saved Paystack plan reference.");
 }
 
 export async function POST(request: Request) {
