@@ -2,12 +2,12 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
-import {savePaymentCredentials,saveOfflinePaymentDetails} from "./actions";
+import {savePaymentCredentials,saveOfflinePaymentDetails,saveEftPaymentDetails} from "./actions";
 function paymentEnvironment(value: unknown): "sandbox" | "live" { if (value && typeof value === "object" && !Array.isArray(value)) return (value as Record<string, unknown>).environment === "live" ? "live" : "sandbox"; return "sandbox"; }
 export default async function PaymentsSettings({params}:{params:Promise<{storeId:string}>}) {
  const {storeId}=await params; const s=await createClient(); const {data:{user}}=await s.auth.getUser(); if(!user)redirect("/login");
  const [{data:store},{data:member}]=await Promise.all([
-  s.from("stores").select("id,name,owner_user_id,settings").eq("id",storeId).maybeSingle(),
+  s.from("stores").select("id,name,owner_user_id,settings,storefront_appearance").eq("id",storeId).maybeSingle(),
   s.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
  ]);
  if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))notFound();
@@ -20,6 +20,10 @@ export default async function PaymentsSettings({params}:{params:Promise<{storeId
  const get=(provider:string)=>connections?.find(x=>x.provider===provider);
  const storeSettings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{ };
  const offlineDetails=storeSettings.offline_payment&&typeof storeSettings.offline_payment==="object"&&!Array.isArray(storeSettings.offline_payment)?storeSettings.offline_payment as Record<string,unknown>:{ };
+ const paymentSettings=storeSettings.payment&&typeof storeSettings.payment==="object"&&!Array.isArray(storeSettings.payment)?storeSettings.payment as Record<string,unknown>:{};
+ const eftDetails=paymentSettings.eft&&typeof paymentSettings.eft==="object"&&!Array.isArray(paymentSettings.eft)?paymentSettings.eft as Record<string,unknown>:{};
+ const appearance=store.storefront_appearance&&typeof store.storefront_appearance==="object"&&!Array.isArray(store.storefront_appearance)?store.storefront_appearance as Record<string,unknown>:{};
+ const eftEnabled=appearance.eft_enabled===true;
  const payfastEnvironment=paymentEnvironment(get("payfast")?.public_config); const paystackEnvironment=paymentEnvironment(get("paystack")?.public_config);
  return <main className="dashboard-shell"><header className="dashboard-header"><Link className="brand" href="/">ekhaya<span className="brand-light"> hub</span></Link><Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store overview</Link></header><section className="dashboard-content"><div className="eyebrow">{store.name.toUpperCase()} / STORE SETTINGS</div><h1>Payment methods</h1><article className="merchant-order-card"><div className="eyebrow">MANUAL / OFFLINE PAYMENTS</div><h2>Customer EFT details</h2><p className="dashboard-lead">These details are shown to customers after they place an offline order. Only mark an order paid after the money reflects in your account.</p><form action={saveOfflinePaymentDetails.bind(null,storeId)} className="shipping-settings-form"><label>Bank name<input name="bank_name" maxLength={80} defaultValue={String(offlineDetails.bank_name??"")} placeholder="e.g. Capitec"/></label><label>Account holder name<input name="account_name" maxLength={100} defaultValue={String(offlineDetails.account_name??"")}/></label><label>Account number<input name="account_number" inputMode="numeric" maxLength={24} defaultValue={String(offlineDetails.account_number??"")}/></label><label>Branch code<input name="branch_code" inputMode="numeric" maxLength={8} defaultValue={String(offlineDetails.branch_code??"")}/></label><label>Account type<select name="account_type" defaultValue={String(offlineDetails.account_type??"cheque")}><option value="cheque">Cheque / current</option><option value="savings">Savings</option><option value="transmission">Transmission</option><option value="business">Business</option></select></label><label>Payment reference instructions<input name="reference_instruction" maxLength={200} defaultValue={String(offlineDetails.reference_instruction??"Use your order number as the payment reference.")}/></label><label>Additional customer instructions<textarea name="additional_instructions" rows={3} maxLength={500} defaultValue={String(offlineDetails.additional_instructions??"")}/></label><button className="button button-primary">Save EFT details</button></form></article>
  {canConnectGateway?<><p className="dashboard-lead">Your {planCode} plan allows you to connect supported merchant payment gateways. Credentials are encrypted and are never shown again after saving.</p><div className="store-settings-grid">
