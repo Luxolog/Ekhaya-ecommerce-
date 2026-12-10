@@ -1062,6 +1062,7 @@ export type Database = {
           country_code: string
           storefront_theme_id: string
           storefront_appearance: Json
+          seo: Json
         }
         Relationships: []
       }
