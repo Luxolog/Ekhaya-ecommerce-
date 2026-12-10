@@ -3,6 +3,7 @@ import "server-only";
 import {revalidatePath} from "next/cache";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/lib/supabase/server";
+import {createAdminClient} from "@/lib/supabase/admin";
 import {encryptSmtpPassword} from "@/lib/smtp-vault";
 async function check(storeId:string){
  const s=await createClient();
@@ -13,7 +14,8 @@ async function check(storeId:string){
   s.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
  ]);
  if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))throw new Error("You cannot manage this store's payments.");
- const {data:subscription}=await s.from("store_subscriptions").select("plan_code").eq("user_id",store.owner_user_id).in("status",["active","trialing","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ const admin=createAdminClient();
+ const {data:subscription}=await admin.from("store_subscriptions").select("plan_code").eq("user_id",store.owner_user_id).in("status",["active","trialing","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
  return {s,planCode:subscription?.plan_code??"free"};
 }
 export async function savePaymentCredentials(storeId:string,fd:FormData){
