@@ -14,9 +14,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
   if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
   const seo = (store as typeof store & { seo?: PublicStoreSeo }).seo;
+  const productSeo = (product as typeof product & { seo?: {title?:string;description?:string} }).seo;
   const { data: image } = await supabase.from("storefront_product_images").select("storage_path").eq("product_id", product.id).order("position").limit(1).maybeSingle();
   const imageUrl = image?.storage_path ? supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl : store.logo_url;
-  return buildStoreMetadata({ storeName: store.name, storeSlug: slug, description: store.description, seo, pageTitle: product.name, pageDescription: product.description, path: "/products/" + productSlug, image: imageUrl });
+  return buildStoreMetadata({ storeName: store.name, storeSlug: slug, description: store.description, seo, pageTitle: productSeo?.title || product.name, pageDescription: productSeo?.description || product.description, path: "/products/" + productSlug, image: imageUrl });
 }
 
 export default async function PublicProductPage({ params }: { params: Promise<{ slug: string; productSlug: string }> }) {
@@ -35,7 +36,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const seo = (store as typeof store & { seo?: PublicStoreSeo }).seo;
   const structuredData = seo?.noindex === true ? null : productJsonLd({
     name: product.name,
-    description: product.description,
+    description: productSeo?.description || product.description,
     url: getStoreBaseUrl(slug) + "/products/" + productSlug,
     image: primaryImage,
     price: Number(product.price),
