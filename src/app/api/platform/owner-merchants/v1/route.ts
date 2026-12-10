@@ -58,22 +58,26 @@ export async function GET(request: Request) {
         ? admin.from("stores").select("id,owner_user_id,name,slug,status,created_at").in("owner_user_id", merchantIds).order("created_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
       merchantIds.length
-        ? admin.from("store_subscriptions").select("user_id,plan_code,status,current_period_end,created_at").in("user_id", merchantIds).order("created_at", { ascending: false })
+        ? admin.from("store_subscriptions").select("id,user_id,plan_code,status,billing_provider,current_period_start,current_period_end,cancel_at_period_end,created_at,updated_at").in("user_id", merchantIds).order("created_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
     ]);
     if (storesResult.error || subscriptionsResult.error) throw new Error("Merchant store or subscription data unavailable.");
 
     const stores = storesResult.data ?? [];
     const storeIds = stores.map(store => store.id);
-    const [productsResult, domainsResult] = await Promise.all([
+    const subscriptionIds = (subscriptionsResult.data ?? []).map(subscription => subscription.id);
+    const [productsResult, domainsResult, paymentsResult] = await Promise.all([
       storeIds.length
         ? admin.from("products").select("id,store_id").in("store_id", storeIds)
         : Promise.resolve({ data: [], error: null }),
       storeIds.length
         ? admin.from("store_domains").select("store_id,domain,verification_status,ssl_status").in("store_id", storeIds)
         : Promise.resolve({ data: [], error: null }),
+      subscriptionIds.length
+        ? admin.from("platform_subscription_payments").select("id,subscription_id,provider,amount,currency,status,created_at,updated_at").in("subscription_id", subscriptionIds).order("created_at", { ascending: false })
+        : Promise.resolve({ data: [], error: null }),
     ]);
-    if (productsResult.error || domainsResult.error) throw new Error("Merchant product or domain data unavailable.");
+    if (productsResult.error || domainsResult.error || paymentsResult.error) throw new Error("Merchant product, domain or payment data unavailable.");
 
     const productsByStore = new Map<string, number>();
     for (const product of productsResult.data ?? []) {
@@ -85,21 +89,33 @@ export async function GET(request: Request) {
       current.push({ domain: domain.domain, verificationStatus: domain.verification_status, sslStatus: domain.ssl_status });
       domainsByStore.set(domain.store_id, current);
     }
+    const paymentsBySubscription = new Map<string, Array<{id:string;provider:string;amount:number;currency:string;status:string;createdAt:string;updatedAt:string}>>();
+    for (const payment of paymentsResult.data ?? []) {
+      const current = paymentsBySubscription.get(payment.subscription_id) ?? [];
+      current.push({
+        id: payment.id,
+        provider: payment.provider,
+        amount: Number(payment.amount),
+        currency: payment.currency,
+        status: payment.status,
+        createdAt: payment.created_at,
+        updatedAt: payment.updated_at,
+      });
+      paymentsBySubscription.set(payment.subscription_id, current);
+    }
     const storesByOwner = new Map<string, typeof stores>();
     for (const store of stores) {
       const current = storesByOwner.get(store.owner_user_id) ?? [];
       current.push(store);
       storesByOwner.set(store.owner_user_id, current);
     }
-    const subscriptionByUser = new Map<string, { plan_code: string; status: string; current_period_end: string | null }>();
+    const subscriptionByUser = new Map<string, (typeof subscriptionsResult.data extends (infer T)[] | null ? T : never)>();
+    const subscriptionsByUser = new Map<string, Array<NonNullable<typeof subscriptionsResult.data>[number]>>();
     for (const subscription of subscriptionsResult.data ?? []) {
-      if (!subscriptionByUser.has(subscription.user_id)) {
-        subscriptionByUser.set(subscription.user_id, {
-          plan_code: subscription.plan_code,
-          status: subscription.status,
-          current_period_end: subscription.current_period_end,
-        });
-      }
+      const current = subscriptionsByUser.get(subscription.user_id) ?? [];
+      current.push(subscription);
+      subscriptionsByUser.set(subscription.user_id, current);
+      if (!subscriptionByUser.has(subscription.user_id)) subscriptionByUser.set(subscription.user_id, subscription);
     }
 
     const merchants = profiles.map(profile => {
@@ -116,6 +132,17 @@ export async function GET(request: Request) {
         plan: subscriptionByUser.get(profile.id)?.plan_code ?? "free",
         subscriptionStatus: subscriptionByUser.get(profile.id)?.status ?? "free",
         subscriptionPeriodEnd: subscriptionByUser.get(profile.id)?.current_period_end ?? null,
+        subscriptionHistory: (subscriptionsByUser.get(profile.id) ?? []).map(subscription => ({
+          id: subscription.id,
+          plan: subscription.plan_code,
+          status: subscription.status,
+          provider: subscription.billing_provider,
+          currentPeriodStart: subscription.current_period_start,
+          currentPeriodEnd: subscription.current_period_end,
+          cancelAtPeriodEnd: subscription.cancel_at_period_end,
+          createdAt: subscription.created_at,
+          payments: paymentsBySubscription.get(subscription.id) ?? [],
+        })),
         stores: merchantStores.map(store => ({
           id: store.id,
           name: store.name,
