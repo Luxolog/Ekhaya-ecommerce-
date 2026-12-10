@@ -20,7 +20,7 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub',v_owner,'role','authenticated','email','free-plan-ci@example.invalid','email_confirmed_at',now())::text, true);
 
   select count(*) into v_count from public.plans
-  where (code='free' and monthly_price_zar=0 and max_stores=1 and max_products=5 and max_product_images=3)
+  where (code='free' and monthly_price_zar=0 and max_stores=1 and max_products=5 and max_product_images=2)
      or (code='growth' and monthly_price_zar=89 and max_stores=1 and max_products=30 and max_product_images=8)
      or (code='business' and monthly_price_zar=149 and max_stores=1 and max_products=100 and max_product_images=10)
      or (code='scale' and monthly_price_zar=199 and max_stores=3 and max_products=500 and max_product_images=10);
