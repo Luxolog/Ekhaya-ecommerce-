@@ -18,6 +18,39 @@ declare
   v_paystack_subscription uuid := 'd1000000-0000-4000-8000-000000000009';
   v_paystack_payment uuid := 'd1000000-0000-4000-8000-000000000010';
 begin
+  -- Approved catalogue and entitlement values must remain database-enforced.
+  if not exists (
+    select 1 from public.plans
+    where code='free' and monthly_price_zar=0
+      and max_stores=1 and max_products=5 and max_product_images=2
+  ) then
+    raise exception 'Free plan must include one store, five products and two images per product.';
+  end if;
+
+  if not exists (
+    select 1 from public.plans
+    where code='growth' and name='Growth' and monthly_price_zar=89
+      and max_stores=1 and max_products=30 and max_product_images=8
+  ) then
+    raise exception 'Growth plan pricing or entitlements do not match the approved catalogue.';
+  end if;
+
+  if not exists (
+    select 1 from public.plans
+    where code='business' and name='Business' and monthly_price_zar=149
+      and max_stores=1 and max_products=100 and max_product_images=10
+  ) then
+    raise exception 'Business plan pricing or entitlements do not match the approved catalogue.';
+  end if;
+
+  if not exists (
+    select 1 from public.plans
+    where code='scale' and name='Scale' and monthly_price_zar=199
+      and max_stores=3 and max_products=500 and max_product_images=10
+  ) then
+    raise exception 'Scale plan pricing or entitlements do not match the approved catalogue.';
+  end if;
+
   insert into auth.users
     (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   values
