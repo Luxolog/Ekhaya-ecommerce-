@@ -5,6 +5,7 @@ begin;
 do $$
 declare
   v_user uuid := 'd1000000-0000-4000-8000-000000000001';
+  v_free_subscription uuid := 'd1000000-0000-4000-8000-000000000004';
   v_subscription uuid := 'd1000000-0000-4000-8000-000000000002';
   v_payment uuid := 'd1000000-0000-4000-8000-000000000003';
   v_new_payment uuid;
@@ -14,6 +15,11 @@ begin
     (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   values
     (v_user,'authenticated','authenticated','platform-billing-ci@example.invalid','',now(),'{}'::jsonb,'{}'::jsonb,now(),now());
+
+  -- Every merchant may already have an active Free entitlement. It must not
+  -- block a paid checkout or count as an existing paid subscription.
+  insert into public.store_subscriptions (id,user_id,plan_code,status,billing_provider)
+  values (v_free_subscription,v_user,'free','active','manual');
 
   insert into public.store_subscriptions (id,user_id,plan_code,status,billing_provider)
   values (v_subscription,v_user,'growth','pending','payfast');
@@ -97,6 +103,10 @@ begin
 
   if (select status from public.store_subscriptions where id=v_new_subscription) <> 'active' then
     raise exception 'Successful PayFast confirmation did not activate the subscription.';
+  end if;
+
+  if (select status from public.store_subscriptions where id=v_free_subscription) <> 'expired' then
+    raise exception 'Successful paid activation did not retire the previous Free entitlement.';
   end if;
 
   if (select status from public.platform_subscription_payments where id=v_payment) <> 'succeeded' then
