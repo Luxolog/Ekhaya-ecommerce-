@@ -6,6 +6,7 @@ do $$
 declare
   v_user uuid := 'd1000000-0000-4000-8000-000000000001';
   v_free_subscription uuid := 'd1000000-0000-4000-8000-000000000004';
+  v_active_subscription uuid := 'd1000000-0000-4000-8000-000000000014';
   v_subscription uuid := 'd1000000-0000-4000-8000-000000000002';
   v_payment uuid := 'd1000000-0000-4000-8000-000000000003';
   v_new_payment uuid;
@@ -116,11 +117,24 @@ begin
   insert into public.store_subscriptions (id,user_id,plan_code,status,billing_provider)
   values (v_subscription,v_user,'growth','pending','payfast');
 
-  -- A second active or pending subscription for the same user must be rejected.
+  -- One active paid entitlement may coexist with one pending paid upgrade.
+  insert into public.store_subscriptions (id,user_id,plan_code,status,billing_provider)
+  values (v_active_subscription,v_user,'business','active','manual');
+
+  -- A second active paid entitlement must be rejected.
   begin
     insert into public.store_subscriptions (user_id,plan_code,status,billing_provider)
-    values (v_user,'business','active','payfast');
-    raise exception 'A user was allowed to create a second open subscription.';
+    values (v_user,'scale','active','manual');
+    raise exception 'A user was allowed to create a second active paid entitlement.';
+  exception when unique_violation then
+    null;
+  end;
+
+  -- A second pending checkout must also be rejected.
+  begin
+    insert into public.store_subscriptions (user_id,plan_code,status,billing_provider)
+    values (v_user,'business','pending','payfast');
+    raise exception 'A user was allowed to create a second pending paid checkout.';
   exception when unique_violation then
     null;
   end;
@@ -212,6 +226,9 @@ begin
 
   if (select status from public.store_subscriptions where id=v_free_subscription) <> 'expired' then
     raise exception 'Successful paid activation did not retire the previous Free entitlement.';
+  end if;
+  if (select status from public.store_subscriptions where id=v_active_subscription) <> 'expired' then
+    raise exception 'Successful paid upgrade did not retire the previous active paid entitlement.';
   end if;
 
   if (select status from public.platform_subscription_payments where id=v_payment) <> 'succeeded' then
