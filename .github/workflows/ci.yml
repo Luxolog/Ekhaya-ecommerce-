@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, feature/platform-payfast-subscriptions]
   pull_request:
-    branches: [main, security/deployment-otp-approval]
+    branches: [main, security/deployment-otp-approval, feature/payfast-checkout-security-validated]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
