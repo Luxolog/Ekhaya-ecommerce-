@@ -15,7 +15,7 @@ as $$
     from public.store_subscriptions ss
     join public.stores st on st.owner_user_id = ss.user_id
     where st.id = p_store_id and ss.status in ('active','trialing','past_due')
-    order by ss.created_at desc limit 1
+    order by case when ss.plan_code = 'free' then 1 else 0 end, ss.created_at desc limit 1
   ),'free');
 $$;
 revoke all on function public.current_store_owner_plan(uuid) from public;
