@@ -34,6 +34,9 @@ begin
   return new;
 end;
 $$;
+-- Remove the legacy domain trigger: it raises a generic exception and uses
+-- stale subscription lookup logic. The plan-aware trigger below is authoritative.
+drop trigger if exists enforce_custom_domain_entitlement on public.store_domains;
 drop trigger if exists enforce_store_domain_entitlement on public.store_domains;
 create trigger enforce_store_domain_entitlement
 before insert or update of store_id, domain, verification_status, is_primary on public.store_domains
