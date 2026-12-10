@@ -225,6 +225,10 @@ begin
   -- Keep the actor null for system-driven triggers; merchant ownership is
   -- represented separately by merchant_id and must not impersonate the actor.
 
+  if v_event_type in ('domain.dns_failed','domain.ssl_failed','subscription.payment_failed') then
+    v_outcome := 'failure';
+  end if;
+
   insert into public.owner_portal_activity_events (
     event_type,event_category,actor_type,actor_id,merchant_id,store_id,
     target_type,target_id,description,outcome,safe_metadata
