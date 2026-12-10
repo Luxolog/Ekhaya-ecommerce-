@@ -61,12 +61,12 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
    throw new Error("Choose a valid account type.");
  }
  const db=s as unknown as SupabaseClient;
- const {data:store,error:readError}=await db.from("stores").select("settings").eq("id",storeId).single();
+ const {data:store,error:readError}=await db.from("stores").select("settings,slug").eq("id",storeId).single();
  if(readError||!store)throw new Error("Could not load store settings.");
  const current=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const nextSettings={...current,offline_payment:hasAny?details:null};
  const {error}=await db.from("stores").update({settings:nextSettings}).eq("id",storeId);
  if(error)throw new Error("Could not save offline EFT details.");
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
- revalidatePath(`/s/${String((store as any).slug??"")}/checkout`);
+ revalidatePath(`/s/${store.slug}/checkout`);
 }
