@@ -1,4 +1,4 @@
--- Owner Portal merchant pagination contract and privilege regression.
+-- Owner Portal merchant pagination and admin-action privilege regression.
 -- Run only against the disposable local Supabase CI database.
 begin;
 
@@ -7,6 +7,7 @@ declare
   result jsonb;
   first_page jsonb;
   last_page jsonb;
+  action_request_id uuid := gen_random_uuid();
   function_signature text := 'public.owner_portal_merchant_page(integer,integer,text,text,text,uuid)';
 begin
   if not has_function_privilege('service_role', function_signature, 'EXECUTE') then
@@ -18,8 +19,20 @@ begin
     raise exception 'Browser roles must not be able to execute the owner merchant directory function.';
   end if;
 
-  -- Create more than 1,000 isolated merchant fixtures to prove the endpoint
-  -- can retrieve the complete directory over stable, non-overlapping pages.
+  if not has_table_privilege('service_role','public.owner_portal_admin_actions','SELECT')
+     or not has_table_privilege('service_role','public.owner_portal_admin_actions','INSERT')
+     or not has_table_privilege('service_role','public.owner_portal_admin_actions','UPDATE') then
+    raise exception 'service_role must have the required private owner-action audit permissions.';
+  end if;
+  if has_table_privilege('anon','public.owner_portal_admin_actions','SELECT')
+     or has_table_privilege('authenticated','public.owner_portal_admin_actions','SELECT')
+     or has_table_privilege('anon','public.owner_portal_admin_actions','INSERT')
+     or has_table_privilege('authenticated','public.owner_portal_admin_actions','INSERT') then
+    raise exception 'Browser roles must not access the private owner-action audit table.';
+  end if;
+
+  -- Create more than 1,000 isolated merchant fixtures to prove the directory
+  -- can retrieve the complete result over stable, non-overlapping pages.
   with inserted_users as (
     insert into auth.users
       (id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -92,7 +105,24 @@ begin
     raise exception 'Merchant directory page size must be capped at 100.';
   end if;
 
-  raise notice 'Owner Portal merchant pagination passed with 1,005 fixtures and role restrictions.';
+  insert into public.owner_portal_admin_actions
+    (request_id, actor_user_id, action, target_type, target_id, reason, outcome)
+  values
+    (action_request_id, gen_random_uuid(), 'merchant.suspend', 'merchant', gen_random_uuid(),
+     'Regression test action reason', 'success');
+
+  begin
+    insert into public.owner_portal_admin_actions
+      (request_id, actor_user_id, action, target_type, target_id, reason, outcome)
+    values
+      (action_request_id, gen_random_uuid(), 'merchant.suspend', 'merchant', gen_random_uuid(),
+       'Duplicate regression action', 'success');
+    raise exception 'Duplicate owner action request ID was accepted.';
+  exception when unique_violation then
+    null;
+  end;
+
+  raise notice 'Owner Portal pagination, 1,005-record directory, and admin-action audit tests passed.';
 end;
 $$;
 
