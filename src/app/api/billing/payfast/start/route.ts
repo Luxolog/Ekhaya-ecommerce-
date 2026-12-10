@@ -127,10 +127,9 @@ export async function POST(request: Request) {
     }
 
     const merchantId = process.env.PAYFAST_MERCHANT_ID;
-    const merchantKey = process.env.PAYFAST_MERCHANT_KEY;
     const passphrase = process.env.PAYFAST_PASSPHRASE || "";
     const environment = process.env.PAYFAST_ENVIRONMENT === "live" ? "live" : "sandbox";
-    if (!merchantId || !merchantKey) {
+    if (!merchantId) {
       return NextResponse.json({ error: "Platform PayFast credentials are not configured yet." }, { status: 503 });
     }
 
