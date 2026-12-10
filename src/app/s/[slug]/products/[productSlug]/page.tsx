@@ -30,6 +30,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const isFree=planCode==="free";
   const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
   if (!product) notFound();
+  const productSeo = (product as typeof product & { seo?: {title?:string;description?:string} }).seo;
   const { data: images } = await supabase.from("storefront_product_images").select("id,storage_path,alt_text,position").eq("product_id", product.id).order("position");
   const imageUrls = (images ?? []).map((image) => ({url:supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl,alt:image.alt_text || product.name}));
   const primaryImage = imageUrls[0]?.url;
