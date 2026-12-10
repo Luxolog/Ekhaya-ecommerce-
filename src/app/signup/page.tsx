@@ -41,10 +41,10 @@ export default function SignupPage() {
         <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
         <div className="auth-content">
           <div className="eyebrow">START YOUR NEXT CHAPTER</div>
-          <h1>Let's build<br /><em>your business.</em></h1>
-          <p>Create your Ekhaya Hub account. We'll help you get your online store ready.</p>
+          <h1>Let&apos;s build<br /><em>your business.</em></h1>
+          <p>Create your Ekhaya Hub account. We&apos;ll help you get your online store ready.</p>
           {success ? (
-            <div className="success-panel"><strong>Check your inbox.</strong><p>We've sent a confirmation link to {email}. Verify your email address to continue.</p><Link href="/login">Back to sign in →</Link></div>
+            <div className="success-panel"><strong>Check your inbox.</strong><p>We&apos;ve sent a confirmation link to {email}. Verify your email address to continue.</p><Link href="/login">Back to sign in →</Link></div>
           ) : (
             <form onSubmit={handleSubmit} className="auth-form">
               <label>Your name<input type="text" autoComplete="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full name" /></label>
