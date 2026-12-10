@@ -17,7 +17,7 @@ async function readAll<T>(queryFactory: (from: number, to: number) => PromiseLik
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
-  const stores = await readAll(() => supabase.from("storefront_stores").select("id,slug,seo").order("id").range(0, PAGE_SIZE - 1));
+  const stores = await readAll((from,to) => supabase.from("storefront_stores").select("id,slug,seo").order("id").range(from,to));
   const entries: MetadataRoute.Sitemap = [];
 
   for (const rawStore of stores) {
@@ -27,8 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push({url:base,changeFrequency:"daily",priority:0.9});
 
     const [collections,products] = await Promise.all([
-      readAll(() => supabase.from("storefront_collections").select("slug").eq("store_id",store.id).order("slug").range(0,PAGE_SIZE-1)),
-      readAll(() => supabase.from("storefront_products").select("slug").eq("store_id",store.id).order("slug").range(0,PAGE_SIZE-1)),
+      readAll((from,to) => supabase.from("storefront_collections").select("slug").eq("store_id",store.id).order("slug").range(from,to)),
+      readAll((from,to) => supabase.from("storefront_products").select("slug").eq("store_id",store.id).order("slug").range(from,to)),
     ]);
 
     if (collections.length) {
