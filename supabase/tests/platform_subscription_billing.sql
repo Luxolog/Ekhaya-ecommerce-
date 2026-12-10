@@ -97,7 +97,7 @@ begin
     raise exception 'PayFast confirmation rejected a valid pending subscription payment.';
   end if;
 
-  if not public.confirm_platform_subscription_payfast(v_payment,'PF-CI-TRANSACTION',89,'{}'::jsonb) then
+  if not public.confirm_platform_subscription_payfast(v_payment,'PF-CI-TRANSACTION',v_amount,'{}'::jsonb) then
     raise exception 'Repeated PayFast confirmation was not idempotent.';
   end if;
 
