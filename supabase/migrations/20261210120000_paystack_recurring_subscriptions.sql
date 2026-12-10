@@ -60,7 +60,15 @@ begin
 
   if not found then return false; end if;
   if v_payment.status = 'succeeded' then
-    return v_payment.provider_transaction_id = p_provider_transaction_id;
+    if v_payment.provider_transaction_id is distinct from p_provider_transaction_id then
+      return false;
+    end if;
+    update public.store_subscriptions
+    set provider_customer_reference = coalesce(p_customer_reference,provider_customer_reference),
+        provider_subscription_reference = coalesce(p_subscription_reference,provider_subscription_reference),
+        updated_at = now()
+    where id = v_payment.subscription_id and user_id = v_payment.user_id;
+    return true;
   end if;
 
   if v_payment.status <> 'pending'
