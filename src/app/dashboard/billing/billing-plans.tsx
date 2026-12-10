@@ -3,9 +3,18 @@ import { useState } from "react";
 
 type Plan = { code:string; name:string; monthly_price_zar:number; max_stores:number; max_products:number; custom_domain:boolean; professional_email:boolean };
 type PayFastResult = { action:string; fields:Record<string,string> };
-export default function BillingPlans({plans,activePlan}:{plans:Plan[];activePlan:string|null}) {
+export default function BillingPlans({plans,activePlan,managePaystack}:{plans:Plan[];activePlan:string|null;managePaystack:boolean}) {
   const [loading,setLoading]=useState<string|null>(null);
   const [error,setError]=useState("");
+  async function manageSubscription() {
+    setLoading("manage"); setError("");
+    try {
+      const response=await fetch("/api/billing/paystack/manage",{method:"POST"});
+      const result=await response.json();
+      if(!response.ok || typeof result.url!=="string") throw new Error(result.error || "Unable to open subscription management.");
+      window.location.assign(result.url);
+    } catch(e) { setError(e instanceof Error?e.message:"Unable to open subscription management."); setLoading(null); }
+  }
   async function checkout(planCode:string,provider:"paystack"|"payfast"|"ikhokha") {
     setLoading(`${planCode}:${provider}`); setError("");
     try {
@@ -35,6 +44,7 @@ export default function BillingPlans({plans,activePlan}:{plans:Plan[];activePlan
     } catch(e) { setError(e instanceof Error?e.message:"Checkout failed."); setLoading(null); }
   }
   return <div className="store-settings-grid">
+    {managePaystack && <div className="checkout-payment-note"><strong>Manage recurring subscription</strong><p>Update your saved payment method or manage renewal through Paystack.</p><button className="button button-outline" type="button" onClick={manageSubscription} disabled={!!loading}>{loading==="manage"?"Opening Paystack…":"Manage subscription / update card"}</button></div>}
     {plans.map(plan=><article key={plan.code}>
       <div className="eyebrow">EKHAYA HUB PLAN</div><h2>{plan.name}</h2>
       <p><strong style={{fontSize:"2rem"}}>R{Number(plan.monthly_price_zar).toFixed(0)}</strong> / month</p>
