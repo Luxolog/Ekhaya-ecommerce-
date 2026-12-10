@@ -8,12 +8,12 @@ insert into public.plans
   (code,name,monthly_price_zar,max_stores,max_products,max_product_images,
    max_digital_products,max_bookings,max_team_members,custom_domain,
    professional_email,customer_accounts,advanced_analytics,advanced_marketing,
-   notifications,is_active)
+   notifications,is_active,paystack_test_plan_code,paystack_live_plan_code)
 select
   'scale','Scale',199,max_stores,500,10,
   max_digital_products,max_bookings,max_team_members,custom_domain,
   professional_email,customer_accounts,advanced_analytics,advanced_marketing,
-  notifications,is_active
+  notifications,is_active,paystack_test_plan_code,paystack_live_plan_code
 from public.plans
 where code = 'growth'
 on conflict (code) do nothing;
@@ -64,6 +64,8 @@ set name = 'Business',
     max_stores = 1,
     max_products = 100,
     max_product_images = 10,
+    paystack_test_plan_code = null,
+    paystack_live_plan_code = null,
     updated_at = now()
 where code = 'business';
 
