@@ -74,8 +74,19 @@ export async function POST(request: Request) {
     },
     processing_status: "received",
   });
-  if (eventInsertError?.code === "23505") return NextResponse.json({ received: true, duplicate: true });
-  if (eventInsertError) {
+  if (eventInsertError?.code === "23505") {
+    const { data: priorEvent, error: priorError } = await admin.from("platform_subscription_webhook_events")
+      .select("id,processing_status")
+      .eq("provider", "paystack").eq("event_hash", eventHash).maybeSingle();
+    if (priorError || !priorEvent) return new NextResponse("Could not inspect duplicate event", { status: 500 });
+    if (priorEvent.processing_status !== "failed") {
+      return NextResponse.json({ received: true, duplicate: true });
+    }
+    const { error: retryError } = await admin.from("platform_subscription_webhook_events")
+      .update({ processing_status: "received", processing_error: null, processed_at: null })
+      .eq("id", priorEvent.id).eq("processing_status", "failed");
+    if (retryError) return new NextResponse("Could not retry failed event", { status: 500 });
+  } else if (eventInsertError) {
     console.error("Could not record Paystack webhook event", eventInsertError);
     return new NextResponse("Could not record event", { status: 500 });
   }
@@ -167,6 +178,29 @@ export async function POST(request: Request) {
         },
       );
       if (confirmError || confirmed !== true) throw new Error("Paystack charge could not be confirmed.");
+    } else if (eventName === "subscription.create") {
+      const email = stringValue(customer.email);
+      if (!email || !subscriptionCode) throw new Error("Paystack subscription event is missing customer details.");
+      const { data: userId, error: userError } = await admin.rpc("find_platform_user_id_by_email", { p_email: email });
+      if (userError || !userId) throw new Error("Could not match Paystack customer to an Ekhaya Hub account.");
+      const { data: matchingSubscription, error: matchError } = await admin
+        .from("store_subscriptions")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("billing_provider", "paystack")
+        .in("status", ["pending","active","past_due"])
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (matchError || !matchingSubscription) throw new Error("Could not match Paystack subscription to a pending Hub subscription.");
+      const { error: saveReferenceError } = await admin.from("store_subscriptions")
+        .update({
+          provider_subscription_reference: subscriptionCode,
+          provider_customer_reference: customerCode,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", matchingSubscription.id);
+      if (saveReferenceError) throw new Error("Could not save Paystack subscription references.");
     } else if (eventName === "invoice.payment_failed") {
       if (!subscriptionCode) throw new Error("Paystack failed invoice has no subscription reference.");
       const { error } = await admin.from("store_subscriptions")
@@ -175,6 +209,15 @@ export async function POST(request: Request) {
         .eq("provider_subscription_reference", subscriptionCode)
         .in("status", ["active","pending"]);
       if (error) throw new Error("Could not mark the Paystack subscription as past due.");
+    } else if (eventName === "invoice.update") {
+      if (stringValue(data.status) === "failed" && subscriptionCode) {
+        const { error } = await admin.from("store_subscriptions")
+          .update({ status: "past_due", updated_at: new Date().toISOString() })
+          .eq("billing_provider", "paystack")
+          .eq("provider_subscription_reference", subscriptionCode)
+          .in("status", ["active","pending"]);
+        if (error) throw new Error("Could not update failed Paystack invoice.");
+      }
     } else if (eventName === "subscription.not_renew") {
       if (!subscriptionCode) throw new Error("Paystack non-renewing event has no subscription reference.");
       const { error } = await admin.from("store_subscriptions")
