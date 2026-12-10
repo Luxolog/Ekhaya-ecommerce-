@@ -22,7 +22,7 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
       {params.payment==="cancelled" && <div className="form-error">Checkout was cancelled. No paid access has been activated.</div>}
       {subscription && <div className="success-panel"><strong>Subscription status: {subscription.status}</strong><p>{active ? `Your current plan is ${subscription.plan_code}.` : "Your latest subscription is awaiting payment or needs attention."} {subscription.current_period_end ? `Period ends ${new Date(subscription.current_period_end).toLocaleDateString("en-ZA")}.` : ""}</p></div>}
       <BillingPlans plans={plans??[]} activePlan={active?.plan_code??null}/>
-      <p className="pricing-footnote">iKhokha checkout currently covers a paid monthly period and manual renewal. Automatic recurring card collection is planned through PayFast recurring billing; iKhokha recurring billing will be enabled only if its API and your merchant account support it. Your plan will not activate from the browser return page; PayFast must confirm it server-to-server.</p>
+      <p className="pricing-footnote">PayFast and iKhokha checkout currently cover one paid monthly period at a time; they do not yet create automatic recurring mandates. Automatic recurring subscriptions are planned through Paystack, subject to merchant account approval and secure server-side configuration. Your plan activates only after a verified provider notification, never from the browser return page.</p>
     </section>
   </main>;
 }
