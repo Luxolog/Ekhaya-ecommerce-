@@ -2,11 +2,11 @@
 import { useEffect,useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem={productId:string;name:string;price:number;quantity:number};
 type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};
+type CheckoutCapability={orderId:string;checkoutToken:string};
 export default function CheckoutClient({storeSlug,currency,shipping,offlineOnly}:{storeSlug:string;currency:string;shipping:ShippingSettings;offlineOnly:boolean}){
  const [items,setItems]=useState<CartItem[]>([]);
  const [ready,setReady]=useState(false);
@@ -24,6 +24,8 @@ export default function CheckoutClient({storeSlug,currency,shipping,offlineOnly}
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
+ const [retryCheckout,setRetryCheckout]=useState<CheckoutCapability|null>(null);
+ const [retryBusy,setRetryBusy]=useState(false);
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
@@ -41,33 +43,69 @@ export default function CheckoutClient({storeSlug,currency,shipping,offlineOnly}
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
  const shippingFee=shipping.enabled&&shipping.method==="flat_rate"&&!(shipping.free_threshold!==null&&subtotal>=shipping.free_threshold)?Number(shipping.fee||0):0;
  const estimatedTotal=subtotal+shippingFee;
+ async function startPayFast(capability:CheckoutCapability){
+  const response=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({orderId:capability.orderId,checkoutToken:capability.checkoutToken})});
+  const payment=await response.json();
+  if(!response.ok||!payment.action||!payment.fields)throw new Error(payment.error||"PayFast could not be started.");
+  const form=document.createElement("form");form.method="POST";form.action=payment.action;
+  for(const [name,value] of Object.entries(payment.fields as Record<string,string>)){const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;form.appendChild(input);}
+  document.body.appendChild(form);form.submit();
+ }
+ async function retryPayFast(){
+  if(!retryCheckout||retryBusy)return;
+  setRetryBusy(true);setError("");
+  try{await startPayFast(retryCheckout);}
+  catch(err){setError(err instanceof Error?err.message:"Unable to restart PayFast.");}
+  finally{setRetryBusy(false);}
+ }
  async function submit(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();setError("");if(!items.length){setError("Your shopping bag is empty.");return;}setBusy(true);
+  event.preventDefault();setError("");
+  if(!items.length){setError("Your shopping bag is empty.");return;}
+  if(shipping.enabled&&shipping.method==="quote"){setError("Please contact the store to confirm your delivery fee before placing this order. No payment has been taken.");return;}
+  setBusy(true);
   try{
-   const supabase=createClient();
-   const {data,error:rpcError}=await supabase.rpc("place_storefront_order",{p_store_slug:storeSlug,p_customer:{first_name:firstName,last_name:lastName,email,phone},p_items:items.map(item=>({product_id:item.productId,quantity:item.quantity})),p_customer_note:note||null,p_shipping_address:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}});
-   if(rpcError)throw rpcError;
-   const order=data?.[0];if(!order)throw new Error("We could not confirm your order. Please try again.");
-   if(offlineOnly){
-    localStorage.removeItem(key);
-    setPaymentStartMessage("Payment method: offline EFT / offline payment. Your order is recorded as unpaid. The store will contact you with payment instructions; your order will only be marked paid after the merchant confirms receipt.");
+   const orderResponse=await fetch("/api/storefront/orders",{
+    method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",
+    body:JSON.stringify({
+     storeSlug,
+     customer:{first_name:firstName,last_name:lastName,email,phone},
+     items:items.map(item=>({productId:item.productId,quantity:item.quantity})),
+     customerNote:note||null,
+     shippingAddress:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
+    })
+   });
+   const placed=await orderResponse.json();
+   if(!orderResponse.ok)throw new Error(placed.error||"Unable to place your order.");
+   const order=placed.order;
+   if(!order?.order_id||!order?.order_number)throw new Error("We could not confirm your order. Please try again.");
+   const actualOfflineOnly=placed.offlineOnly===true;
+   localStorage.removeItem(key);
+   if(actualOfflineOnly){
+    setPaymentStartMessage("Payment method: offline EFT / offline payment. Your order is recorded as unpaid. The store will contact you with payment instructions; it will only be marked paid after the merchant confirms receipt.");
     setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
     return;
    }
-   const paymentResponse=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:order.order_id})});
-   const payment=await paymentResponse.json();
-   if(paymentResponse.ok&&payment.action&&payment.fields){
-    localStorage.removeItem(key);const form=document.createElement("form");form.method="POST";form.action=payment.action;
-    for(const [name,value] of Object.entries(payment.fields as Record<string,string>)){const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;form.appendChild(input);}
-    document.body.appendChild(form);form.submit();return;
+   if(typeof placed.checkoutToken!=="string"||!/^[0-9a-f]{64}$/.test(placed.checkoutToken)){
+    throw new Error("The secure checkout authorisation was not issued. Contact the store before attempting payment.");
    }
-   localStorage.removeItem(key);setPaymentStartMessage(payment.error||"Your order was saved, but PayFast could not be started. Please contact the store before placing another order.");
-   setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
+   const capability={orderId:order.order_id,checkoutToken:placed.checkoutToken};
+   setRetryCheckout(capability);
+   const actualTotal=Number(order.grand_total);
+   if(!Number.isFinite(actualTotal)||Math.round(actualTotal*100)!==Math.round(estimatedTotal*100)){
+    setPaymentStartMessage("The store price or delivery total changed while you were checking out. Your order was saved as unpaid. Please contact the store to confirm the correct total before making payment.");
+    setComplete({number:order.order_number,total:actualTotal,shipping:Number(order.shipping_total)});
+    return;
+   }
+   try{await startPayFast(capability);}
+   catch(err){
+    setPaymentStartMessage(err instanceof Error?err.message:"Your order was saved, but PayFast could not be started. You can retry securely without placing another order.");
+    setComplete({number:order.order_number,total:actualTotal,shipping:Number(order.shipping_total)});
+   }
   }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
- if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage||"Your order is recorded as unpaid."}</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
+ if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage||"Your order is recorded as unpaid."}</p>{retryCheckout&&<button className="public-store-button" disabled={retryBusy} onClick={retryPayFast}>{retryBusy?"Connecting to PayFast…":"Retry payment securely"}</button>}{error&&<div className="form-error" role="alert">{error}</div>}<button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
  if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p></>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
@@ -81,6 +119,6 @@ export default function CheckoutClient({storeSlug,currency,shipping,offlineOnly}
   </div></section>
   <div className="checkout-payment-note"><strong>{offlineOnly?"Offline EFT / offline payment":"Secure payment with PayFast."}</strong><p>{offlineOnly?"Place your order without an online gateway. The store will contact you with EFT or other offline payment instructions. Your order remains unpaid until the merchant confirms receipt.":`You will be redirected to PayFast to complete your payment. ${shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store's current delivery settings.":"The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} PayFast will confirm your payment securely before the order is marked as paid.`}</p></div>
   {error&&<div className="form-error" role="alert">{error}</div>}
-  <button className="public-store-button" disabled={busy}>{busy?"Placing order…":offlineOnly?"Place order · Offline EFT": "Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
+  <button className="public-store-button" disabled={busy}>{busy?"Placing order…":offlineOnly?"Place order · Offline EFT":"Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
  </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}<div className="checkout-summary-item"><span>{shipping.delivery_name||"Delivery"}{shipping.enabled&&shipping.method==="quote"?" · fee to be confirmed":shipping.enabled&&shipping.method==="flat_rate"&&shipping.free_threshold!==null&&subtotal>=shipping.free_threshold?" · free":""}</span><strong>{shipping.enabled&&shipping.method==="quote"?"To be confirmed":formatStorePrice(shippingFee,currency)}</strong></div>{shipping.enabled&&shipping.notes&&<p className="public-cart-note">{shipping.notes}</p>}<div className="checkout-summary-total"><span>Estimated total</span><strong>{formatStorePrice(estimatedTotal,currency)}</strong></div></aside></div>;
 }
