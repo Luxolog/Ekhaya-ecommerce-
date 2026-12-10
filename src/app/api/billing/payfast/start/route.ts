@@ -140,7 +140,7 @@ export async function POST(request: Request) {
       admin.from("plans").select("code,name,monthly_price_zar,is_active")
         .eq("code", planCode).eq("is_active", true).maybeSingle(),
       admin.from("store_subscriptions").select("id,status,plan_code,billing_provider")
-        .eq("user_id", user.id).in("status", ["pending", "active", "trialing"])
+        .eq("user_id", user.id).neq("plan_code", "free").in("status", ["pending", "active", "trialing"])
         .order("created_at", { ascending: false }).limit(1).maybeSingle(),
     ]);
     if (planError || !plan) {
