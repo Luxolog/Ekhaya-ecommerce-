@@ -159,14 +159,25 @@ begin
     delete from public.orders where id=v_paid_order;
   end;
 
-  -- A verified DNS record alone must never make a custom domain live without SSL.
+  -- Growth supports online checkout but must not receive custom-domain entitlement.
+  begin
+    insert into public.store_domains(store_id,domain,verification_status,ssl_status)
+    values(v_store.id,'growth-plan-test.example','verified','pending');
+    raise exception 'Growth plan unexpectedly accepted a custom domain.';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  -- Business includes custom domains; a verified DNS record alone must still not route before SSL.
+  update public.store_subscriptions set plan_code='business'
+  where user_id=v_owner and status='active';
   insert into public.store_domains(store_id,domain,verification_status,ssl_status)
-  values(v_store.id,'free-plan-test.example','verified','pending');
-  if public.resolve_store_domain('free-plan-test.example') is not null then
+  values(v_store.id,'business-plan-test.example','verified','pending');
+  if public.resolve_store_domain('business-plan-test.example') is not null then
     raise exception 'Custom domain routed before SSL became active.';
   end if;
-  update public.store_domains set ssl_status='active' where store_id=v_store.id and domain='free-plan-test.example';
-  if public.resolve_store_domain('free-plan-test.example') is distinct from 'free-plan-test-store' then
+  update public.store_domains set ssl_status='active' where store_id=v_store.id and domain='business-plan-test.example';
+  if public.resolve_store_domain('business-plan-test.example') is distinct from 'free-plan-test-store' then
     raise exception 'Custom domain did not resolve after SSL became active.';
   end if;
   if has_function_privilege('anon','public.get_storefront_shipping_settings()','EXECUTE')
