@@ -11,7 +11,7 @@ alter table public.store_subscriptions
 -- concurrent/retried checkout requests from creating duplicate subscriptions.
 create unique index if not exists store_subscriptions_one_open_per_user_uidx
   on public.store_subscriptions(user_id)
-  where status in ('pending','trialing','active');
+  where plan_code <> 'free' and status in ('pending','trialing','active');
 
 -- Merchants must not be able to grant themselves paid access by inserting/updating
 -- their own subscription rows. Trusted server-side payment confirmation owns activation.
