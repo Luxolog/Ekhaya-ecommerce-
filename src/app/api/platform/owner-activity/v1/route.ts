@@ -17,10 +17,10 @@ export async function GET(request: Request) {
   const timestamp = request.headers.get("x-ekhaya-timestamp") ?? "";
   const nonce = request.headers.get("x-ekhaya-nonce") ?? "";
   const signature = request.headers.get("x-ekhaya-signature") ?? "";
-  if (!/^\\d{10}$/.test(timestamp) || !/^[a-f0-9-]{32,64}$/i.test(nonce) || !/^[a-f0-9]{64}$/i.test(signature)) return unauthorized();
+  if (!/^\d{10}$/.test(timestamp) || !/^[a-f0-9-]{32,64}$/i.test(nonce) || !/^[a-f0-9]{64}$/i.test(signature)) return unauthorized();
   if (Math.abs(Date.now()/1000 - Number(timestamp)) >= 300) return unauthorized();
-  const canonicalPath = `${API_PATH}${url.search}`;
-  const expected = createHmac("sha256",secret).update(`${timestamp}.${nonce}.GET.${canonicalPath}`).digest();
+  const canonicalPath = API_PATH + url.search;
+  const expected = createHmac("sha256",secret).update(timestamp + "." + nonce + ".GET." + canonicalPath).digest();
   const supplied = Buffer.from(signature,"hex");
   if (supplied.length !== expected.length || !timingSafeEqual(supplied,expected)) return unauthorized();
 
@@ -37,13 +37,13 @@ export async function GET(request: Request) {
   if (outcome && !["success","failure"].includes(outcome)) return NextResponse.json({error:"Invalid outcome filter."},{status:400});
   if (merchantId && !/^[0-9a-f-]{36}$/i.test(merchantId)) return NextResponse.json({error:"Invalid merchant ID."},{status:400});
   if (storeId && !/^[0-9a-f-]{36}$/i.test(storeId)) return NextResponse.json({error:"Invalid store ID."},{status:400});
-  if ((from && !/^\\d{4}-\\d{2}-\\d{2}$/.test(from)) || (to && !/^\\d{4}-\\d{2}-\\d{2}$/.test(to)) || (from && to && from>to)) return NextResponse.json({error:"Invalid date range."},{status:400});
+  if ((from && !/^\d{4}-\d{2}-\d{2}$/.test(from)) || (to && !/^\d{4}-\d{2}-\d{2}$/.test(to)) || (from && to && from>to)) return NextResponse.json({error:"Invalid date range."},{status:400});
 
   try {
     const admin = createAdminClient();
     const now = new Date();
     const localDate = new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Johannesburg"}).format(now);
-    const todayStart = new Date(`${localDate}T00:00:00+02:00`).toISOString();
+    const todayStart = new Date(localDate + "T00:00:00+02:00").toISOString();
     const cleanup = await admin.from("owner_portal_api_nonces").delete().lt("expires_at",now.toISOString());
     if (cleanup.error) throw cleanup.error;
     const nonceUse = await admin.from("owner_portal_api_nonces").insert({nonce,expires_at:new Date(now.getTime()+5*60_000).toISOString()});
@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     if(storeId) query=query.eq("store_id",storeId);
     if(from) query=query.gte("created_at",new Date(from+"T00:00:00+02:00").toISOString());
     if(to) query=query.lt("created_at",new Date(new Date(to+"T00:00:00+02:00").getTime()+86400000).toISOString());
-    if(q) query=query.or(`description.ilike.%${q.replace(/[%,()]/g," ")}%,event_type.ilike.%${q.replace(/[%,()]/g," ")}%`);
+    if(q) query=query.or("description.ilike.%" + q.replace(/[%,()]/g," ") + "%,event_type.ilike.%" + q.replace(/[%,()]/g," ") + "%");
     const [feed,today,week,registrations,published,domainEvents,subscriptionEvents,failed] = await Promise.all([
       query,
       admin.from("owner_portal_activity_events").select("id",{count:"exact",head:true}).gte("created_at",todayStart),
