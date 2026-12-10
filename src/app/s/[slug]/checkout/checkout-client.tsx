@@ -125,7 +125,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,offlineOnly,
     return;
    }
    if(eftEnabled){
-    const eftResponse=await fetch("/api/storefront/orders/eft-details",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({orderId:order.order_id,checkoutToken})});
+    const eftResponse=await fetch("/api/storefront/orders/eft-details",{method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({orderId:order.order_id,checkoutToken:capability.checkoutToken})});
     const eftResult=await eftResponse.json().catch(()=>({}));
     if(eftResponse.ok){
      setEftDetails(eftResult as EftDetails);
