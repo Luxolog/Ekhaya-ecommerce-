@@ -47,7 +47,7 @@ export default function LoginPage() {
         </div>
         <div className="auth-foot">© {new Date().getFullYear()} Ekhaya Hub</div>
       </section>
-      <aside className="auth-aside"><div className="aside-orbit" /><div className="aside-copy"><div className="eyebrow">YOUR BUSINESS, ALL IN ONE PLACE</div><h2>Make room for<br /><em>what's next.</em></h2><p>Your products, customers and orders. Connected in one simple workspace.</p></div><div className="aside-mark">E</div></aside>
+      <aside className="auth-aside"><div className="aside-orbit" /><div className="aside-copy"><div className="eyebrow">YOUR BUSINESS, ALL IN ONE PLACE</div><h2>Make room for<br /><em>what&apos;s next.</em></h2><p>Your products, customers and orders. Connected in one simple workspace.</p></div><div className="aside-mark">E</div></aside>
     </main>
   );
 }
