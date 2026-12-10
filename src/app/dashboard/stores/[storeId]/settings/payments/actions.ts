@@ -49,7 +49,7 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
   reference_instruction:String(fd.get("reference_instruction")??"").trim().slice(0,200),
   additional_instructions:String(fd.get("additional_instructions")??"").trim().slice(0,500)
  };
- const hasAny=Object.values(details).some(value=>value.length>0);
+ const hasAny=Boolean(details.bank_name||details.account_name||details.account_number||details.branch_code);
  if(hasAny){
   if(!details.bank_name||!details.account_name||!details.account_number||!details.branch_code)
    throw new Error("Complete the bank name, account holder, account number and branch code.");
