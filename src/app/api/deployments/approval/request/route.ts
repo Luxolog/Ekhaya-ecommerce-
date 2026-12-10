@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createDeploymentOtp, isDeploymentApprover, ALLOWED_DEPLOYMENT_PROJECTS, OTP_TTL_MS, sendDeploymentOtp } from "@/lib/deployment-otp";
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
 
   const projectId = project === "ekhaya-hub" ? "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs" : "prj_3uM8bUcc7EMtirwBU7JjXU0mkT7j";
 
-  const db = createAdminClient() as any;
+  const db = createAdminClient() as unknown as SupabaseClient;
   const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const { count } = await db.from("deployment_approvals").select("id", { count: "exact", head: true })
     .eq("created_by", user.id).gte("created_at", since);
