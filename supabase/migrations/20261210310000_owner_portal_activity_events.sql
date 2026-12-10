@@ -56,6 +56,10 @@ begin
     elsif old.last_sign_in_at is distinct from new.last_sign_in_at and new.last_sign_in_at is not null then
       v_event_type := 'merchant.login';
       v_description := 'Merchant signed in';
+    elsif old.banned_until is distinct from new.banned_until then
+      v_event_type := 'merchant.account_access_changed';
+      v_description := 'Merchant account access status changed';
+      v_metadata := jsonb_build_object('accessRestricted',new.banned_until is not null and new.banned_until > now());
     else
       return null;
     end if;
@@ -84,6 +88,10 @@ begin
       v_event_type := 'store.created';
       v_description := 'Store created';
       v_metadata := jsonb_build_object('status', new.status, 'slug', new.slug);
+    elsif tg_op = 'DELETE' then
+      v_event_type := 'store.deleted';
+      v_description := 'Store deleted';
+      v_metadata := jsonb_build_object('previousStatus',old.status);
     elsif old.status is distinct from new.status and new.status = 'published' then
       v_event_type := 'store.published';
       v_description := 'Store published';
@@ -96,6 +104,9 @@ begin
       v_event_type := 'store.unpublished';
       v_description := 'Store unpublished';
       v_metadata := jsonb_build_object('previousStatus', old.status, 'status', new.status);
+    elsif old.settings->>'theme' is distinct from new.settings->>'theme' then
+      v_event_type := 'store.theme_changed';
+      v_description := 'Store theme changed';
     elsif (to_jsonb(new) - 'updated_at') is distinct from (to_jsonb(old) - 'updated_at') then
       v_event_type := 'store.updated';
       v_description := 'Store settings updated';
@@ -115,6 +126,10 @@ begin
     elsif tg_op = 'DELETE' then
       v_event_type := 'product.deleted';
       v_description := 'Product deleted';
+    elsif old.inventory_quantity is distinct from new.inventory_quantity then
+      v_event_type := 'product.inventory_changed';
+      v_description := 'Product inventory changed';
+      v_metadata := jsonb_build_object('previousQuantity',old.inventory_quantity,'quantity',new.inventory_quantity);
     elsif old.status is distinct from new.status then
       v_event_type := case when new.status = 'published' then 'product.published' when new.status = 'archived' then 'product.archived' else 'product.status_changed' end;
       v_description := 'Product status changed';
@@ -238,7 +253,7 @@ drop trigger if exists owner_activity_profiles_update on public.profiles;
 create trigger owner_activity_profiles_update after update on public.profiles
 for each row execute function public.capture_owner_portal_activity();
 drop trigger if exists owner_activity_stores on public.stores;
-create trigger owner_activity_stores after insert or update on public.stores
+create trigger owner_activity_stores after insert or update or delete on public.stores
 for each row execute function public.capture_owner_portal_activity();
 drop trigger if exists owner_activity_products on public.products;
 create trigger owner_activity_products after insert or update or delete on public.products
