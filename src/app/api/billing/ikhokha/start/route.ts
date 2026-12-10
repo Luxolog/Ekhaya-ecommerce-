@@ -59,6 +59,7 @@ export async function POST(request: Request) {
       admin.from("store_subscriptions")
         .select("id,status")
         .eq("user_id", user.id)
+        .neq("plan_code", "free")
         .in("status", ["pending", "active", "trialing"])
         .order("created_at", { ascending: false })
         .limit(1)
