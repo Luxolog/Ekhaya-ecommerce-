@@ -152,6 +152,7 @@ export async function POST(request: Request) {
         if (createError || !createdPayment) throw new Error("Could not record recurring Paystack payment.");
         paymentId = createdPayment.id;
       } else if (
+        initialPayment &&
         initialPayment.status === "succeeded" &&
         initialPayment.amount !== undefined &&
         Math.abs(Number(initialPayment.amount) - amount) > 0.01
