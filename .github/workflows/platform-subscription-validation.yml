@@ -34,8 +34,11 @@ jobs:
         uses: supabase/setup-cli@v1
         with:
           version: 2.63.1
-      - name: Start isolated Supabase stack
-        run: supabase start
+      - name: Start isolated Supabase database
+        # This workflow validates SQL migrations and database RPCs only. Avoid
+        # starting the unrelated API, dashboard, analytics and realtime
+        # containers on the hosted runner.
+        run: supabase start --exclude studio,kong,storage-api,realtime,postgres-meta,postgrest,gotrue,imgproxy,mailpit,edge-runtime,logflare,vector
       - name: Apply every migration to a clean local database
         run: supabase db reset
       - name: Install PostgreSQL client
