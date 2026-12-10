@@ -120,6 +120,10 @@ begin
       v_event_type := 'domain.registered';
       v_description := 'Custom domain registered';
       v_metadata := jsonb_build_object('domain', new.domain, 'verificationStatus', new.verification_status, 'sslStatus', new.ssl_status);
+    elsif tg_op = 'DELETE' then
+      v_event_type := 'domain.disconnected';
+      v_description := 'Custom domain disconnected';
+      v_metadata := jsonb_build_object('domain', old.domain);
     elsif old.verification_status is distinct from new.verification_status then
       v_event_type := 'domain.dns_' || new.verification_status;
       v_description := 'Custom domain DNS verification status changed';
@@ -128,10 +132,6 @@ begin
       v_event_type := 'domain.ssl_' || new.ssl_status;
       v_description := 'Custom domain SSL status changed';
       v_metadata := jsonb_build_object('domain', new.domain, 'previousStatus', old.ssl_status, 'status', new.ssl_status);
-    elsif tg_op = 'DELETE' then
-      v_event_type := 'domain.disconnected';
-      v_description := 'Custom domain disconnected';
-      v_metadata := jsonb_build_object('domain', old.domain);
     else
       return null;
     end if;
