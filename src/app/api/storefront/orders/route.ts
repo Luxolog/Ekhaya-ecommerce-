@@ -99,7 +99,7 @@ export async function POST(request: Request) {
 
     // Resolve the subscription on the server. The browser's plan flag is never trusted.
     const { data: subscription, error: subscriptionError } = await admin.from("store_subscriptions")
-      .select("plan_code").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"])
+      .select("plan_code").eq("user_id", store.owner_user_id).in("status", ["active", "trialing", "past_due"])
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (subscriptionError) return NextResponse.json({ error: "Unable to verify this store's plan. Please try again." }, { status: 503 });
     const offlineOnly = !subscription || subscription.plan_code === "free";
