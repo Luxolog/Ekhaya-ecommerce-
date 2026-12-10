@@ -192,6 +192,7 @@ export async function POST(request: Request) {
       }
     }
 
+    if (!subscriptionId) throw new Error("Could not resolve the subscription checkout.");
     const payment = await getOrCreatePendingPayment(admin, subscriptionId, user.id, amount);
     if (!payment) {
       return NextResponse.json({ error: "The existing checkout does not match the selected plan. Please contact support before retrying." }, { status: 409 });
