@@ -9,10 +9,31 @@ function unauthorized() {
   return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
 }
 
+type DirectoryMerchant = {
+  id: string;
+  name: string;
+  email: string | null;
+  emailVerified: boolean;
+  registeredAt: string;
+  accountStatus: "active" | "suspended";
+  lastActivityAt: string | null;
+  plan: string;
+  subscriptionStatus: string;
+  subscriptionPeriodEnd: string | null;
+};
+
+type DirectoryPayload = {
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  merchants: DirectoryMerchant[];
+};
+
 export async function GET(request: Request) {
   const secret = process.env.EKHAYA_OWNER_PORTAL_API_SECRET;
   if (!secret) return NextResponse.json({ error: "Owner integration is not configured." }, { status: 503 });
 
+  const requestUrl = new URL(request.url);
   const timestamp = request.headers.get("x-ekhaya-timestamp") ?? "";
   const nonce = request.headers.get("x-ekhaya-nonce") ?? "";
   const signature = request.headers.get("x-ekhaya-signature") ?? "";
@@ -21,11 +42,24 @@ export async function GET(request: Request) {
   }
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return unauthorized();
 
+  // Query parameters are part of the signed request to prevent filter/page tampering.
+  const canonicalPath = `${API_PATH}${requestUrl.search}`;
   const expected = createHmac("sha256", secret)
-    .update(`${timestamp}.${nonce}.GET.${API_PATH}`)
+    .update(`${timestamp}.${nonce}.GET.${canonicalPath}`)
     .digest();
   const supplied = Buffer.from(signature, "hex");
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return unauthorized();
+
+  const page = Math.max(1, Math.min(1_000_000, Number.parseInt(requestUrl.searchParams.get("page") ?? "1", 10) || 1));
+  const pageSize = Math.max(1, Math.min(100, Number.parseInt(requestUrl.searchParams.get("pageSize") ?? "25", 10) || 25));
+  const search = (requestUrl.searchParams.get("q") ?? "").trim().slice(0, 120);
+  const status = requestUrl.searchParams.get("status") ?? "";
+  const plan = requestUrl.searchParams.get("plan") ?? "";
+  const merchantId = requestUrl.searchParams.get("merchantId") ?? "";
+
+  if (status && !["active", "suspended"].includes(status)) return NextResponse.json({ error: "Invalid account status filter." }, { status: 400 });
+  if (plan && !["free", "growth", "business", "scale"].includes(plan)) return NextResponse.json({ error: "Invalid plan filter." }, { status: 400 });
+  if (merchantId && !/^[0-9a-f-]{36}$/i.test(merchantId)) return NextResponse.json({ error: "Invalid merchant identifier." }, { status: 400 });
 
   try {
     const admin = createAdminClient();
@@ -39,20 +73,20 @@ export async function GET(request: Request) {
     if (usedNonce.error?.code === "23505") return unauthorized();
     if (usedNonce.error) throw usedNonce.error;
 
-    const [profilesResult, usersResult] = await Promise.all([
-      admin.from("profiles")
-        .select("id,full_name,created_at", { count: "exact" })
-        .eq("platform_role", "merchant")
-        .order("created_at", { ascending: false })
-        .limit(1000),
-      admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-    ]);
-    if (profilesResult.error || usersResult.error) throw new Error("Merchant identity data unavailable.");
+    const directoryResult = await admin.rpc("owner_portal_merchant_page", {
+      p_page: page,
+      p_page_size: pageSize,
+      p_search: search || null,
+      p_status: status || null,
+      p_plan: plan || null,
+      p_merchant_id: merchantId || null,
+    });
+    if (directoryResult.error || !directoryResult.data) throw new Error("Merchant directory unavailable.");
+    const directory = directoryResult.data as DirectoryPayload;
+    if (!Array.isArray(directory.merchants)) throw new Error("Merchant directory response is invalid.");
 
-    const profiles = profilesResult.data ?? [];
+    const profiles = directory.merchants;
     const merchantIds = profiles.map(profile => profile.id);
-    const userById = new Map((usersResult.data?.users ?? []).map(user => [user.id, user]));
-
     const [storesResult, subscriptionsResult] = await Promise.all([
       merchantIds.length
         ? admin.from("stores").select("id,owner_user_id,name,slug,status,created_at").in("owner_user_id", merchantIds).order("created_at", { ascending: false })
@@ -80,9 +114,7 @@ export async function GET(request: Request) {
     if (productsResult.error || domainsResult.error || paymentsResult.error) throw new Error("Merchant product, domain or payment data unavailable.");
 
     const productsByStore = new Map<string, number>();
-    for (const product of productsResult.data ?? []) {
-      productsByStore.set(product.store_id, product.product_count);
-    }
+    for (const product of productsResult.data ?? []) productsByStore.set(product.store_id, product.product_count);
     const domainsByStore = new Map<string, Array<{domain:string;verificationStatus:string;sslStatus:string}>>();
     for (const domain of domainsResult.data ?? []) {
       const current = domainsByStore.get(domain.store_id) ?? [];
@@ -121,58 +153,54 @@ export async function GET(request: Request) {
       created_at: string;
       updated_at: string;
     };
-    const subscriptionByUser = new Map<string, SubscriptionRow>();
     const subscriptionsByUser = new Map<string, SubscriptionRow[]>();
     for (const subscription of (subscriptionsResult.data ?? []) as SubscriptionRow[]) {
       const current = subscriptionsByUser.get(subscription.user_id) ?? [];
       current.push(subscription);
       subscriptionsByUser.set(subscription.user_id, current);
-      if (!subscriptionByUser.has(subscription.user_id)) subscriptionByUser.set(subscription.user_id, subscription);
     }
 
-    const merchants = profiles.map(profile => {
-      const user = userById.get(profile.id);
-      const merchantStores = storesByOwner.get(profile.id) ?? [];
-      return {
-        id: profile.id,
-        name: profile.full_name || user?.user_metadata?.full_name || "Unnamed merchant",
-        email: user?.email ?? null,
-        emailVerified: Boolean(user?.email_confirmed_at),
-        registeredAt: profile.created_at,
-        accountStatus: user?.banned_until ? "suspended" : "active",
-        lastActivityAt: user?.last_sign_in_at ?? null,
-        plan: subscriptionByUser.get(profile.id)?.plan_code ?? "free",
-        subscriptionStatus: subscriptionByUser.get(profile.id)?.status ?? "free",
-        subscriptionPeriodEnd: subscriptionByUser.get(profile.id)?.current_period_end ?? null,
-        subscriptionHistory: (subscriptionsByUser.get(profile.id) ?? []).map(subscription => ({
-          id: subscription.id,
-          plan: subscription.plan_code,
-          status: subscription.status,
-          provider: subscription.billing_provider,
-          currentPeriodStart: subscription.current_period_start,
-          currentPeriodEnd: subscription.current_period_end,
-          cancelAtPeriodEnd: subscription.cancel_at_period_end,
-          createdAt: subscription.created_at,
-          payments: paymentsBySubscription.get(subscription.id) ?? [],
-        })),
-        stores: merchantStores.map(store => ({
-          id: store.id,
-          name: store.name,
-          slug: store.slug,
-          status: store.status,
-          createdAt: store.created_at,
-          productCount: productsByStore.get(store.id) ?? 0,
-          domains: domainsByStore.get(store.id) ?? [],
-        })),
-      };
-    });
+    const merchants = profiles.map(profile => ({
+      id: profile.id,
+      name: profile.name,
+      email: profile.email,
+      emailVerified: profile.emailVerified,
+      registeredAt: profile.registeredAt,
+      accountStatus: profile.accountStatus,
+      lastActivityAt: profile.lastActivityAt,
+      plan: profile.plan,
+      subscriptionStatus: profile.subscriptionStatus,
+      subscriptionPeriodEnd: profile.subscriptionPeriodEnd,
+      subscriptionHistory: (subscriptionsByUser.get(profile.id) ?? []).map(subscription => ({
+        id: subscription.id,
+        plan: subscription.plan_code,
+        status: subscription.status,
+        provider: subscription.billing_provider,
+        currentPeriodStart: subscription.current_period_start,
+        currentPeriodEnd: subscription.current_period_end,
+        cancelAtPeriodEnd: subscription.cancel_at_period_end,
+        createdAt: subscription.created_at,
+        payments: paymentsBySubscription.get(subscription.id) ?? [],
+      })),
+      stores: (storesByOwner.get(profile.id) ?? []).map(store => ({
+        id: store.id,
+        name: store.name,
+        slug: store.slug,
+        status: store.status,
+        createdAt: store.created_at,
+        productCount: productsByStore.get(store.id) ?? 0,
+        domains: domainsByStore.get(store.id) ?? [],
+      })),
+    }));
 
     return NextResponse.json({
       product: "ekhaya-hub",
-      schemaVersion: 1,
+      schemaVersion: 2,
       generatedAt: now.toISOString(),
-      totalCount: profilesResult.count ?? merchants.length,
-      truncated: (profilesResult.count ?? merchants.length) > profiles.length,
+      totalCount: directory.totalCount,
+      page: directory.page,
+      pageSize: directory.pageSize,
+      truncated: false,
       merchants,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
