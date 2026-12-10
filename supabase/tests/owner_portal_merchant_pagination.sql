@@ -9,6 +9,8 @@ declare
   last_page jsonb;
   action_request_id uuid := gen_random_uuid();
   operational_summary jsonb;
+  fixture_user_id uuid;
+  fixture_subscription_id uuid;
   function_signature text := 'public.owner_portal_merchant_page(integer,integer,text,text,text,uuid)';
   summary_signature text := 'public.owner_portal_operational_summary()';
 begin
@@ -95,15 +97,32 @@ begin
     raise exception 'Directory pagination duplicated merchant records across pages.';
   end if;
 
+  select id into fixture_user_id
+  from auth.users
+  where email = 'owner-portal-pagination-1@example.invalid';
+
+  insert into public.store_subscriptions(user_id, plan_code, status, billing_provider)
+  values (fixture_user_id, 'growth', 'active', 'ikhokha')
+  returning id into fixture_subscription_id;
+
+  insert into public.platform_subscription_payments
+    (subscription_id, user_id, provider, amount, currency, status)
+  values
+    (fixture_subscription_id, fixture_user_id, 'ikhokha', 89, 'ZAR', 'succeeded'),
+    (fixture_subscription_id, fixture_user_id, 'ikhokha', 89, 'ZAR', 'pending'),
+    (fixture_subscription_id, fixture_user_id, 'ikhokha', 89, 'ZAR', 'failed');
+
   operational_summary := public.owner_portal_operational_summary();
   if (operational_summary->'merchantCounts'->>'total')::bigint < 1005
      or (operational_summary->'merchantCounts'->>'verified')::bigint < 1005
      or (operational_summary->'merchantCounts'->>'active')::bigint < 1005 then
     raise exception 'Operational summary did not include all 1,005 verified active merchant fixtures.';
   end if;
-  if not (operational_summary ? 'subscriptionPayments')
-     or not ((operational_summary->'subscriptionPayments') ? 'confirmedRevenueZar') then
-    raise exception 'Operational summary is missing subscription payment metrics.';
+  if (operational_summary->'subscriptionPayments'->>'succeededCount')::bigint < 1
+     or (operational_summary->'subscriptionPayments'->>'pendingCount')::bigint < 1
+     or (operational_summary->'subscriptionPayments'->>'failedCount')::bigint < 1
+     or (operational_summary->'subscriptionPayments'->>'confirmedRevenueZar')::numeric < 89 then
+    raise exception 'Operational summary did not correctly aggregate confirmed, pending and failed subscription payments.';
   end if;
 
   result := public.owner_portal_merchant_page(
