@@ -91,9 +91,15 @@ export async function GET(request: Request) {
       current.push(store);
       storesByOwner.set(store.owner_user_id, current);
     }
-    const subscriptionByUser = new Map<string, (typeof subscriptionsResult.data extends (infer T)[] | null ? T : never)>();
+    const subscriptionByUser = new Map<string, { plan_code: string; status: string; current_period_end: string | null }>();
     for (const subscription of subscriptionsResult.data ?? []) {
-      if (!subscriptionByUser.has(subscription.user_id)) subscriptionByUser.set(subscription.user_id, subscription);
+      if (!subscriptionByUser.has(subscription.user_id)) {
+        subscriptionByUser.set(subscription.user_id, {
+          plan_code: subscription.plan_code,
+          status: subscription.status,
+          current_period_end: subscription.current_period_end,
+        });
+      }
     }
 
     const merchants = profiles.map(profile => {
