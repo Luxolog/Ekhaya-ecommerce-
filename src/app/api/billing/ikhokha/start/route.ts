@@ -11,9 +11,13 @@ function jsStringEscape(value: string) {
 }
 
 function appOrigin() {
-  const value = process.env.VERCEL_URL
+  // Preview callbacks must return to the same preview deployment. Production
+  // callbacks must use the canonical public Hub hostname, not VERCEL_URL.
+  const previewOrigin = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
     ? `https://${process.env.VERCEL_URL}`
-    : process.env.NEXT_PUBLIC_APP_URL || "";
+    : "";
+  const value = previewOrigin || process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
   if (!value) throw new Error("NEXT_PUBLIC_APP_URL is not configured.");
   const url = new URL(value);
   if (url.protocol !== "https:" && url.hostname !== "localhost") {
@@ -21,7 +25,6 @@ function appOrigin() {
   }
   return url.origin;
 }
-
 export async function POST(request: Request) {
   try {
     const session = await createClient();
