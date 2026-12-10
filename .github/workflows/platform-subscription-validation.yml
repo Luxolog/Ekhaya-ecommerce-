@@ -34,10 +34,12 @@ jobs:
         uses: supabase/setup-cli@v1
         with:
           version: 2.63.1
-      - name: Start isolated local Postgres
-        # This workflow tests SQL only. Start the database container directly;
-        # the API, Studio, Auth, Storage and Realtime services are not needed.
-        run: supabase db start
+      - name: Start isolated local Postgres only
+        # Supabase CLI v2 db start still initializes dependent local services.
+        # Explicitly exclude every non-database service for this SQL-only test.
+        run: >-
+          supabase start
+          --exclude gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Apply every migration to a clean local database
         run: supabase migration up
       - name: Install PostgreSQL client
