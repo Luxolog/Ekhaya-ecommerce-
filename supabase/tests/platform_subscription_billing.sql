@@ -11,6 +11,9 @@ declare
   v_new_payment uuid;
   v_new_subscription uuid;
   v_amount numeric(10,2);
+  v_ikhokha_user uuid := 'd1000000-0000-4000-8000-000000000005';
+  v_ikhokha_subscription uuid := 'd1000000-0000-4000-8000-000000000006';
+  v_ikhokha_payment uuid := 'd1000000-0000-4000-8000-000000000007';
 begin
   insert into auth.users
     (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
@@ -120,6 +123,35 @@ begin
   if has_function_privilege('anon','public.confirm_platform_subscription_payfast(uuid,text,numeric,jsonb)','EXECUTE')
      or has_function_privilege('authenticated','public.confirm_platform_subscription_payfast(uuid,text,numeric,jsonb)','EXECUTE') then
     raise exception 'Untrusted roles can execute the PayFast subscription confirmation RPC.';
+  end if;
+
+  -- iKhokha must be accepted by the subscription provider constraint and
+  -- its verified payment confirmation must activate the subscription.
+  insert into auth.users
+    (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  values
+    (v_ikhokha_user,'authenticated','authenticated','ikhokha-billing-ci@example.invalid','',now(),'{}'::jsonb,'{}'::jsonb,now(),now());
+
+  insert into public.store_subscriptions (id,user_id,plan_code,status,billing_provider)
+  values (v_ikhokha_subscription,v_ikhokha_user,'growth','pending','ikhokha');
+
+  insert into public.platform_subscription_payments
+    (id,subscription_id,user_id,provider,amount,currency,status)
+  values
+    (v_ikhokha_payment,v_ikhokha_subscription,v_ikhokha_user,'ikhokha',v_amount,'ZAR','pending');
+
+  if not public.confirm_platform_subscription_ikhokha(
+    v_ikhokha_payment,'IK-CI-TRANSACTION',v_amount,'{}'::jsonb
+  ) then
+    raise exception 'iKhokha confirmation rejected a valid pending subscription payment.';
+  end if;
+
+  if (select status from public.store_subscriptions where id=v_ikhokha_subscription) <> 'active' then
+    raise exception 'Successful iKhokha confirmation did not activate the subscription.';
+  end if;
+
+  if (select status from public.platform_subscription_payments where id=v_ikhokha_payment) <> 'succeeded' then
+    raise exception 'Successful iKhokha confirmation did not mark the payment succeeded.';
   end if;
 
   raise notice 'Platform subscription uniqueness, retry-safety and confirmation regression tests passed.';
