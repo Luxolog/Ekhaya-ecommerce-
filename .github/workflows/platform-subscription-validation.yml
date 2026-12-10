@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - security/deployment-otp-approval
+      - feature/payfast-checkout-security-validated
     paths:
       - "supabase/**"
       - "src/**"
@@ -42,6 +43,8 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
       - name: Run platform subscription billing regression tests
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/platform_subscription_billing.sql
+      - name: Run offline payment confirmation regression tests
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/offline_payment_confirmation.sql
       - name: Stop local Supabase stack
         if: always() && steps.setup-supabase.outcome == 'success'
         run: supabase stop --no-backup
