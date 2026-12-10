@@ -25,6 +25,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: ESLint
         run: npx eslint .
+        env:
+          ESLINT_USE_FLAT_CONFIG: "false"
       - name: Type check
         run: npm run typecheck
       - name: Run unit tests
