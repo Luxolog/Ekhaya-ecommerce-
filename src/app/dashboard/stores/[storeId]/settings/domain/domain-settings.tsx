@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Domain = { id: string; domain: string; verification_token: string; verification_status: string; ssl_status?: string; is_primary: boolean };
 
-export default function DomainSettings({ storeId, initialDomains }: { storeId: string; initialDomains: Domain[] }) {
+export default function DomainSettings({ storeId, initialDomains, canUseCustomDomain }: { storeId: string; initialDomains: Domain[]; canUseCustomDomain: boolean }) {
   const [domains, setDomains] = useState(initialDomains);
   const [domain, setDomain] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,12 +32,12 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     setBusy(false);
   }
   return <div className="domain-settings">
-    <form className="store-form" onSubmit={addDomain}>
+    {canUseCustomDomain ? <form className="store-form" onSubmit={addDomain}>
       <label>Your domain<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="yourbusiness.co.za" required /></label>
       <button className="button button-primary" disabled={busy}>{busy ? "Please wait…" : "Add domain →"}</button>
-    </form>
+    </form> : <div className="empty-state"><h3>Custom domains are locked on this plan.</h3><p>Your store remains available on its Ekhaya Hub subdomain. Upgrade to Business or Scale to connect your own domain.</p></div>}
     {message && <p className="field-hint" role="status">{message}</p>}
-    {domains.length === 0 ? <div className="empty-state"><h3>No custom domain added yet.</h3><p>Add the domain you own to begin verification.</p></div> : <div className="store-list">{domains.map(d => <article className="store-row" key={d.id}><div style={{ minWidth: 0, flex: 1 }}><strong>{d.domain}</strong><small>Ownership: {d.verification_status} · SSL: {d.ssl_status || "pending"}</small><div className="domain-dns"><small>DNS TXT record</small><code>Host: _ekhaya-hub.{d.domain}</code><code>Value: {d.verification_token}</code></div></div><button className="button button-outline" type="button" disabled={busy || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>Verify DNS</button></article>)}</div>}
-    <div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>After ownership is verified, Ekhaya Hub still needs to route the domain to your storefront and provision HTTPS. Do not change your nameservers or email (MX) records to complete this ownership check.</p></div>
+    {domains.length > 0 && <div className="store-list">{domains.map(d => <article className="store-row" key={d.id}><div style={{ minWidth: 0, flex: 1 }}><strong>{d.domain}</strong><small>Ownership: {d.verification_status} · SSL: {d.ssl_status || "pending"}</small><div className="domain-dns"><small>DNS TXT record</small><code>Host: _ekhaya-hub.{d.domain}</code><code>Value: {d.verification_token}</code></div></div>{canUseCustomDomain && <button className="button button-outline" type="button" disabled={busy || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>Verify DNS</button>}</article>)}</div>}
+    {canUseCustomDomain && <div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>After ownership is verified, Ekhaya Hub still needs to route the domain to your storefront and provision HTTPS. Do not change your nameservers or email (MX) records to complete this ownership check.</p></div>}
   </div>;
 }
