@@ -44,7 +44,22 @@ declare
 begin
   v_actor_id := auth.uid();
 
-  if tg_table_name = 'profiles' then
+  if tg_table_schema = 'auth' and tg_table_name = 'users' then
+    v_category := 'merchant';
+    v_merchant_id := new.id;
+    v_actor_id := new.id;
+    v_target_type := 'merchant';
+    v_target_id := new.id::text;
+    if old.email_confirmed_at is null and new.email_confirmed_at is not null then
+      v_event_type := 'merchant.email_verified';
+      v_description := 'Merchant email address verified';
+    elsif old.last_sign_in_at is distinct from new.last_sign_in_at and new.last_sign_in_at is not null then
+      v_event_type := 'merchant.login';
+      v_description := 'Merchant signed in';
+    else
+      return null;
+    end if;
+  elsif tg_table_name = 'profiles' then
     v_category := 'merchant';
     v_merchant_id := coalesce(new.id, old.id);
     v_target_type := 'merchant';
@@ -184,7 +199,7 @@ begin
     target_type,target_id,description,outcome,safe_metadata
   ) values (
     v_event_type,v_category,
-    case when auth.uid() is null then 'system' else 'merchant' end,
+    case when v_actor_id is null then 'system' else 'merchant' end,
     v_actor_id,v_merchant_id,v_store_id,
     v_target_type,v_target_id,v_description,v_outcome,v_metadata
   );
@@ -195,6 +210,10 @@ end;
 $$;
 
 revoke all on function public.capture_owner_portal_activity() from public, anon, authenticated;
+
+drop trigger if exists owner_activity_auth_user_update on auth.users;
+create trigger owner_activity_auth_user_update after update of email_confirmed_at,last_sign_in_at on auth.users
+for each row execute function public.capture_owner_portal_activity();
 
 drop trigger if exists owner_activity_profiles_insert on public.profiles;
 create trigger owner_activity_profiles_insert after insert on public.profiles
