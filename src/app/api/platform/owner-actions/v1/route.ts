@@ -94,7 +94,7 @@ export async function POST(request: Request) {
       } else {
         if (store.status === "published") return NextResponse.json({ error: "This store is already published." }, { status: 409 });
         const { data: previousAction, error: previousError } = await admin.from("owner_portal_admin_actions")
-          .select("previous_state")
+          .select("action,previous_state")
           .eq("target_type", "store")
           .eq("target_id", targetId)
           .in("action", ["store.unpublish", "store.restore"])
