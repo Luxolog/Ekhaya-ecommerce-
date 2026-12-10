@@ -4,5 +4,33 @@ import {revalidatePath} from "next/cache";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/lib/supabase/server";
 import {encryptSmtpPassword} from "@/lib/smtp-vault";
-async function check(storeId:string){const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)throw new Error("Please sign in.");const [{data:store},{data:member}]=await Promise.all([s.from("stores").select("id,owner_user_id").eq("id",storeId).maybeSingle(),s.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()]);if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))throw new Error("You cannot manage this store's payments.");return s;}
-export async function savePaymentCredentials(storeId:string,fd:FormData){const s=await check(storeId);const provider=String(fd.get("provider")??"");const environment=String(fd.get("environment")??"sandbox");if(!["payfast","paystack"].includes(provider)||!["sandbox","live"].includes(environment))throw new Error("Invalid gateway selection.");const fields=provider==="payfast"?["merchant_id","merchant_key","passphrase"]:["public_key","secret_key"];const creds:Record<string,string>={};for(const f of fields)creds[f]=String(fd.get(f)??"").trim();if(fields.some(f=>!creds[f]))throw new Error("Complete all required gateway credentials.");if(provider==="payfast"&&(!/^\d+$/.test(creds.merchant_id)||creds.merchant_key.length<8))throw new Error("Check the PayFast merchant ID and merchant key.");if(provider==="paystack"&&(!creds.public_key.startsWith(environment==="live"?"pk_live_":"pk_test_")||!creds.secret_key.startsWith(environment==="live"?"sk_live_":"sk_test_")))throw new Error("Your Paystack key prefixes do not match the selected environment.");const enc=encryptSmtpPassword(JSON.stringify(creds));const db=s as unknown as SupabaseClient;const {error}=await db.rpc("save_store_payment_secret",{p_store_id:storeId,p_provider:provider,p_ciphertext:enc.password_ciphertext,p_iv:enc.password_iv,p_tag:enc.password_auth_tag,p_environment:environment});if(error)throw new Error("Could not securely save payment credentials.");revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);}
+async function check(storeId:string){
+ const s=await createClient();
+ const {data:{user}}=await s.auth.getUser();
+ if(!user)throw new Error("Please sign in.");
+ const [{data:store},{data:member}]=await Promise.all([
+  s.from("stores").select("id,owner_user_id").eq("id",storeId).maybeSingle(),
+  s.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
+ ]);
+ if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))throw new Error("You cannot manage this store's payments.");
+ const {data:subscription}=await s.from("store_subscriptions").select("plan_code").eq("user_id",store.owner_user_id).in("status",["active","trialing","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ return {s,planCode:subscription?.plan_code??"free"};
+}
+export async function savePaymentCredentials(storeId:string,fd:FormData){
+ const {s,planCode}=await check(storeId);
+ const provider=String(fd.get("provider")??"");
+ const environment=String(fd.get("environment")??"sandbox");
+ if(!["growth","business","scale"].includes(planCode))throw new Error("Online payment gateways are not available on the Free plan. Free stores can accept offline EFT/offline payments only.");
+ if(!["payfast","paystack"].includes(provider)||!["sandbox","live"].includes(environment))throw new Error("Invalid gateway selection.");
+ const fields=provider==="payfast"?["merchant_id","merchant_key","passphrase"]:["public_key","secret_key"];
+ const creds:Record<string,string>={};
+ for(const f of fields)creds[f]=String(fd.get(f)??"").trim();
+ if(fields.some(f=>!creds[f]))throw new Error("Complete all required gateway credentials.");
+ if(provider==="payfast"&&(!/^\d+$/.test(creds.merchant_id)||creds.merchant_key.length<8))throw new Error("Check the PayFast merchant ID and merchant key.");
+ if(provider==="paystack"&&(!creds.public_key.startsWith(environment==="live"?"pk_live_":"pk_test_")||!creds.secret_key.startsWith(environment==="live"?"sk_live_":"sk_test_")))throw new Error("Your Paystack key prefixes do not match the selected environment.");
+ const enc=encryptSmtpPassword(JSON.stringify(creds));
+ const db=s as unknown as SupabaseClient;
+ const {error}=await db.rpc("save_store_payment_secret",{p_store_id:storeId,p_provider:provider,p_ciphertext:enc.password_ciphertext,p_iv:enc.password_iv,p_tag:enc.password_auth_tag,p_environment:environment});
+ if(error)throw new Error("Could not securely save payment credentials.");
+ revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
+}
