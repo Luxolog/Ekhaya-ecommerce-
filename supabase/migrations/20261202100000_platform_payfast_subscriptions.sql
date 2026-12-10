@@ -48,7 +48,7 @@ grant all on public.platform_subscription_payments to service_role;
 -- This migration may be replayed against an existing Hub database where
 -- the original platform billing trigger is already present under its prior
 -- migration version. Keep the migration safe in that case.
-do $
+do $trigger$
 begin
   if not exists (
     select 1 from pg_trigger
@@ -61,7 +61,7 @@ begin
       for each row execute function public.set_updated_at();
   end if;
 end;
-$;
+$trigger$;
 
 create or replace function public.confirm_platform_subscription_payfast(
   p_payment_id uuid,
@@ -161,8 +161,8 @@ create or replace function public.fail_platform_subscription_payfast(
 ) returns boolean
 language plpgsql
 security definer
-set search_path = public, pg_temp
-as $$
+set search_path = ''
+as $
 declare v_payment public.platform_subscription_payments%rowtype;
 begin
   select * into v_payment from public.platform_subscription_payments
