@@ -29,39 +29,19 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Supabase CLI
-        uses: supabase/setup-cli@v3
+        id: setup-supabase
+        uses: supabase/setup-cli@v1
         with:
-          version: 3.5.0
-
-      - name: Initialize local Supabase project configuration
-        run: |
-          if [ ! -f supabase/config.toml ] && [ ! -f supabase/config.json ] && [ ! -f supabase/config.jsonc ]; then
-            supabase init
-          fi
-
-      - name: Start isolated local database and required Supabase services
-        id: start-db
-        # CLI v3 uses service aliases (auth/storage/rest), not the v2
-        # container names (gotrue/storage-api/postgrest). Keep Auth and
-        # Storage enabled because migrations reference auth.users and
-        # storage.buckets/objects; exclude unrelated realtime/functions/UI.
-        run: |
-          supabase start --exclude realtime,functions,studio,mail,analytics,pooler
-          supabase status
-
+          version: 2.63.1
+      - name: Start isolated Supabase stack
+        run: supabase start
       - name: Apply every migration to a clean local database
-        run: supabase migration up
-
-      - name: Install PostgreSQL client
+        run: supabase db reset
+      - name: Install PostgreSQL client for isolated SQL regression tests
         run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
-
       - name: Run platform subscription billing regression tests
-        run: |
-          pg_isready -h 127.0.0.1 -p 54322 -U postgres
-          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/platform_subscription_billing.sql
-
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/platform_subscription_billing.sql
       - name: Stop local Supabase stack
-        if: always() && steps.start-db.outcome == 'success'
+        if: always() && steps.setup-supabase.outcome == 'success'
         run: supabase stop --no-backup
