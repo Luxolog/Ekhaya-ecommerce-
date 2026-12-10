@@ -856,6 +856,78 @@ export type Database = {
           },
         ]
       }
+      eft_payment_proofs: {
+        Row: {
+          id: string
+          order_id: string
+          store_id: string
+          storage_path: string
+          original_filename: string
+          mime_type: string
+          file_size: number
+          status: string
+          rejection_reason: string | null
+          submitted_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          order_id: string
+          store_id: string
+          storage_path: string
+          original_filename: string
+          mime_type: string
+          file_size: number
+          status?: string
+          rejection_reason?: string | null
+          submitted_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          store_id?: string
+          storage_path?: string
+          original_filename?: string
+          mime_type?: string
+          file_size?: number
+          status?: string
+          rejection_reason?: string | null
+          submitted_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      eft_proof_tokens: {
+        Row: {
+          order_id: string
+          token_hash: string
+          expires_at: string
+          created_at: string
+        }
+        Insert: {
+          order_id: string
+          token_hash: string
+          expires_at: string
+          created_at?: string
+        }
+        Update: {
+          order_id?: string
+          token_hash?: string
+          expires_at?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       store_members: {
         Row: {
           id: string
