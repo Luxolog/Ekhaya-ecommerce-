@@ -37,16 +37,11 @@ export async function GET(request: Request) {
   const timestamp = request.headers.get("x-ekhaya-timestamp") ?? "";
   const nonce = request.headers.get("x-ekhaya-nonce") ?? "";
   const signature = request.headers.get("x-ekhaya-signature") ?? "";
-  if (!/^\d{10}$/.test(timestamp) || !/^[a-f0-9-]{32,64}$/i.test(nonce) || !/^[a-f0-9]{64}$/i.test(signature)) {
-    return unauthorized();
-  }
+  if (!/^\d{10}$/.test(timestamp) || !/^[a-f0-9-]{32,64}$/i.test(nonce) || !/^[a-f0-9]{64}$/i.test(signature)) return unauthorized();
   if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return unauthorized();
 
-  // Query parameters are part of the signed request to prevent filter/page tampering.
   const canonicalPath = `${API_PATH}${requestUrl.search}`;
-  const expected = createHmac("sha256", secret)
-    .update(`${timestamp}.${nonce}.GET.${canonicalPath}`)
-    .digest();
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${nonce}.GET.${canonicalPath}`).digest();
   const supplied = Buffer.from(signature, "hex");
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return unauthorized();
 
@@ -100,7 +95,7 @@ export async function GET(request: Request) {
     const stores = storesResult.data ?? [];
     const storeIds = stores.map(store => store.id);
     const subscriptionIds = (subscriptionsResult.data ?? []).map(subscription => subscription.id);
-    const [productsResult, domainsResult, paymentsResult] = await Promise.all([
+    const [productsResult, domainsResult, paymentsResult, ownerActionsResult] = await Promise.all([
       storeIds.length
         ? admin.from("owner_portal_store_product_counts").select("store_id,product_count").in("store_id", storeIds)
         : Promise.resolve({ data: [], error: null }),
@@ -110,8 +105,13 @@ export async function GET(request: Request) {
       subscriptionIds.length
         ? admin.from("platform_subscription_payments").select("id,subscription_id,provider,amount,currency,status,created_at,updated_at").in("subscription_id", subscriptionIds).order("created_at", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
+      storeIds.length
+        ? admin.from("owner_portal_admin_actions").select("target_id,action,created_at").eq("target_type", "store").eq("outcome", "success").in("action", ["store.unpublish", "store.restore"]).in("target_id", storeIds).order("created_at", { ascending: false })
+        : Promise.resolve({ data: [], error: null }),
     ]);
-    if (productsResult.error || domainsResult.error || paymentsResult.error) throw new Error("Merchant product, domain or payment data unavailable.");
+    if (productsResult.error || domainsResult.error || paymentsResult.error || ownerActionsResult.error) {
+      throw new Error("Merchant product, domain, payment or owner-action data unavailable.");
+    }
 
     const productsByStore = new Map<string, number>();
     for (const product of productsResult.data ?? []) productsByStore.set(product.store_id, product.product_count);
@@ -120,6 +120,10 @@ export async function GET(request: Request) {
       const current = domainsByStore.get(domain.store_id) ?? [];
       current.push({ domain: domain.domain, verificationStatus: domain.verification_status, sslStatus: domain.ssl_status });
       domainsByStore.set(domain.store_id, current);
+    }
+    const latestOwnerStoreAction = new Map<string, string>();
+    for (const action of ownerActionsResult.data ?? []) {
+      if (!latestOwnerStoreAction.has(action.target_id)) latestOwnerStoreAction.set(action.target_id, action.action);
     }
     const paymentsBySubscription = new Map<string, Array<{id:string;provider:string;amount:number;currency:string;status:string;createdAt:string;updatedAt:string}>>();
     for (const payment of paymentsResult.data ?? []) {
@@ -190,12 +194,13 @@ export async function GET(request: Request) {
         createdAt: store.created_at,
         productCount: productsByStore.get(store.id) ?? 0,
         domains: domainsByStore.get(store.id) ?? [],
+        canRestore: latestOwnerStoreAction.get(store.id) === "store.unpublish",
       })),
     }));
 
     return NextResponse.json({
       product: "ekhaya-hub",
-      schemaVersion: 2,
+      schemaVersion: 3,
       generatedAt: now.toISOString(),
       totalCount: directory.totalCount,
       page: directory.page,
