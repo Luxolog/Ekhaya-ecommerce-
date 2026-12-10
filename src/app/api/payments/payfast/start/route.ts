@@ -4,9 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
 
 export const runtime = "nodejs";
-function urlEncode(value: string) {
-  return encodeURIComponent(value.trim()).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-}
+function urlEncode(value: string) { return encodeURIComponent(value.trim()).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase()); }
 function signature(fields: Record<string,string>, passphrase: string) {
   const body = Object.entries(fields).filter(([,v]) => v !== "").map(([k,v]) => `${k}=${urlEncode(v)}`).join("&");
   return createHash("md5").update(`${body}&passphrase=${urlEncode(passphrase)}`).digest("hex");
@@ -26,37 +24,24 @@ export async function POST(request: Request) {
     const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     if (order.payment_status === "paid") return NextResponse.json({ error: "This order has already been paid." }, { status: 409 });
-    const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
-      admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
-      admin.from("stores").select("slug,name").eq("id", order.store_id).maybeSingle(),
-      order.customer_id ? admin.from("customers").select("first_name,last_name").eq("id", order.customer_id).maybeSingle() : Promise.resolve({ data: null })
+    const [{data:store},{data:secret},{data:customer}]=await Promise.all([
+      admin.from("stores").select("slug,name,owner_user_id").eq("id",order.store_id).maybeSingle(),
+      admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id",order.store_id).eq("provider","payfast").maybeSingle(),
+      order.customer_id ? admin.from("customers").select("first_name,last_name").eq("id",order.customer_id).maybeSingle() : Promise.resolve({data:null})
     ]);
-    if (!secret || !store) return NextResponse.json({ error: "PayFast has not been configured for this store." }, { status: 409 });
+    if(!store)return NextResponse.json({error:"Store not found."},{status:404});
+    const {data:subscription}=await admin.from("store_subscriptions").select("plan_code").eq("user_id",store.owner_user_id).in("status",["active","trialing","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+    const planCode=subscription?.plan_code??"free";
+    if(!["growth","business","scale"].includes(planCode))return NextResponse.json({error:"Online payment gateways are not available on the Free plan. This store accepts offline EFT/offline payments only."},{status:403});
+    if (!secret) return NextResponse.json({ error: "PayFast has not been configured for this store." }, { status: 409 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id: string; merchant_key: string; passphrase: string };
     if (!credentials.merchant_id || !credentials.merchant_key || !credentials.passphrase) return NextResponse.json({ error: "PayFast credentials are incomplete. Save the merchant ID, merchant key and passphrase." }, { status: 409 });
     const amount = Number(order.grand_total);
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
-    const { data: tx, error: txError } = await admin.from("payment_transactions").insert({
-      store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
-      provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
-    }).select("id,provider_payload").single();
+    const { data: tx, error: txError } = await admin.from("payment_transactions").insert({store_id:order.store_id,order_id:order.id,provider:"payfast",amount,currency:order.currency,status:"pending",provider_payload:{merchant_payment_id:crypto.randomUUID(),environment:secret.environment}}).select("id,provider_payload").single();
     if (txError || !tx) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
     const origin = appUrl();
-    const buyerFirst = customer?.first_name || "Customer";
-    const buyerLast = customer?.last_name || "";
-    const fields: Record<string,string> = {
-      merchant_id: credentials.merchant_id,
-      merchant_key: credentials.merchant_key,
-      return_url: `${origin}/s/${store.slug}/checkout?payment=return&ref=${tx.id}`,
-      cancel_url: `${origin}/s/${store.slug}/checkout?payment=cancelled`,
-      notify_url: `${origin}/api/payments/payfast/itn`,
-      name_first: buyerFirst,
-      name_last: buyerLast,
-      email_address: order.customer_email,
-      m_payment_id: String(tx.provider_payload.merchant_payment_id),
-      amount: amount.toFixed(2),
-      item_name: `Order #${order.order_number} - ${store.name}`
-    };
+    const fields: Record<string,string> = {merchant_id:credentials.merchant_id,merchant_key:credentials.merchant_key,return_url:`${origin}/s/${store.slug}/checkout?payment=return&ref=${tx.id}`,cancel_url:`${origin}/s/${store.slug}/checkout?payment=cancelled`,notify_url:`${origin}/api/payments/payfast/itn`,name_first:customer?.first_name||"Customer",name_last:customer?.last_name||"",email_address:order.customer_email,m_payment_id:String(tx.provider_payload.merchant_payment_id),amount:amount.toFixed(2),item_name:`Order #${order.order_number} - ${store.name}`};
     const signatureValue = signature(fields, credentials.passphrase);
     const action = secret.environment === "sandbox" ? "https://sandbox.payfast.co.za/eng/process" : "https://www.payfast.co.za/eng/process";
     return NextResponse.json({ action, fields: { ...fields, signature: signatureValue } });
