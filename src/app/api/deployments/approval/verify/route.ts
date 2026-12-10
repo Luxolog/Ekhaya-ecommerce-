@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isDeploymentApprover, hashDeploymentOtp } from "@/lib/deployment-otp";
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid approval code or request." }, { status: 400 });
   }
 
-  const db = createAdminClient() as any;
+  const db = createAdminClient() as unknown as SupabaseClient;
   const candidateHash = hashDeploymentOtp(code);
   const { data, error } = await db.rpc("consume_deployment_otp", {
     p_request_id: requestId,
