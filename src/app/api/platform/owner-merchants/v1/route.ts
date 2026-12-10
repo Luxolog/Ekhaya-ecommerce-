@@ -68,7 +68,7 @@ export async function GET(request: Request) {
     const subscriptionIds = (subscriptionsResult.data ?? []).map(subscription => subscription.id);
     const [productsResult, domainsResult, paymentsResult] = await Promise.all([
       storeIds.length
-        ? admin.from("products").select("id,store_id").in("store_id", storeIds)
+        ? admin.from("owner_portal_store_product_counts").select("store_id,product_count").in("store_id", storeIds)
         : Promise.resolve({ data: [], error: null }),
       storeIds.length
         ? admin.from("store_domains").select("store_id,domain,verification_status,ssl_status").in("store_id", storeIds)
@@ -81,7 +81,7 @@ export async function GET(request: Request) {
 
     const productsByStore = new Map<string, number>();
     for (const product of productsResult.data ?? []) {
-      productsByStore.set(product.store_id, (productsByStore.get(product.store_id) ?? 0) + 1);
+      productsByStore.set(product.store_id, product.product_count);
     }
     const domainsByStore = new Map<string, Array<{domain:string;verificationStatus:string;sslStatus:string}>>();
     for (const domain of domainsResult.data ?? []) {
