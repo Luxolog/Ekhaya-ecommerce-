@@ -102,7 +102,7 @@ export async function POST(request: Request) {
       const verifiedCustomer = asRecord(verified.customer);
       const verifiedSubscriptionCode = stringValue(verifiedSubscription.subscription_code) || subscriptionCode;
       const verifiedCustomerCode = stringValue(verifiedCustomer.customer_code) || customerCode;
-      const periodEnd = stringValue(verifiedSubscription.next_payment_date);
+      const periodEnd = stringValue(verifiedSubscription.next_payment_date) || stringValue(subscription.next_payment_date);
 
       const { data: initialPayment, error: initialError } = await admin
         .from("platform_subscription_payments")
