@@ -1,0 +1,47 @@
+name: Platform Subscription Database Validation
+
+on:
+  push:
+    branches:
+      - feature/platform-payfast-subscriptions
+  pull_request:
+    branches:
+      - main
+      - security/deployment-otp-approval
+    paths:
+      - "supabase/**"
+      - "src/**"
+      - "package.json"
+      - ".github/workflows/platform-subscription-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-subscription-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-database:
+    name: Reset isolated database and test subscription billing
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Supabase CLI
+        id: setup-supabase
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.63.1
+      - name: Start isolated Supabase stack
+        run: supabase start
+      - name: Apply every migration to a clean local database
+        run: supabase db reset
+      - name: Install PostgreSQL client
+        run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
+      - name: Run platform subscription billing regression tests
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/platform_subscription_billing.sql
+      - name: Stop local Supabase stack
+        if: always() && steps.setup-supabase.outcome == 'success'
+        run: supabase stop --no-backup
