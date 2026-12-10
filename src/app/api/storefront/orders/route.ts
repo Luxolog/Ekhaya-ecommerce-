@@ -20,21 +20,24 @@ async function readBoundedJson(request: Request, maxBytes = 32 * 1024): Promise<
       if (total > maxBytes) { await reader.cancel(); return null; }
       chunks.push(value);
     }
-  } finally {
-    reader.releaseLock();
-  }
+  } finally { reader.releaseLock(); }
   const bytes = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  try {
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-  } catch {
-    return null;
-  }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+  catch { return null; }
 }
 
 const textField = (value: unknown, max: number) =>
   typeof value === "string" && value.length <= max ? value : "";
+
+type OrderResult = {
+  order_id: string;
+  order_number: number;
+  subtotal: number;
+  shipping_total: number;
+  grand_total: number;
+};
 
 export async function POST(request: Request) {
   try {
@@ -42,13 +45,11 @@ export async function POST(request: Request) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json({ error: "Invalid checkout details." }, { status: 400 });
     }
-
     const record = body as Record<string, unknown>;
     const storeSlug = textField(record.storeSlug, 100).trim();
     const customer = record.customer;
     const items = record.items;
     const shippingAddress = record.shippingAddress;
-
     if (!/^[a-z0-9-]{1,100}$/i.test(storeSlug) ||
         !customer || typeof customer !== "object" || Array.isArray(customer) ||
         !Array.isArray(items) || items.length < 1 || items.length > 50 ||
@@ -72,10 +73,7 @@ export async function POST(request: Request) {
     const safeItems = items.map((item: unknown) => {
       if (!item || typeof item !== "object" || Array.isArray(item)) return null;
       const row = item as Record<string, unknown>;
-      return {
-        product_id: textField(row.productId, 36),
-        quantity: typeof row.quantity === "number" && Number.isInteger(row.quantity) ? row.quantity : 0
-      };
+      return { product_id: textField(row.productId, 36), quantity: typeof row.quantity === "number" && Number.isInteger(row.quantity) ? row.quantity : 0 };
     });
     if (safeItems.some(item => !item || !/^[0-9a-f-]{36}$/i.test(item.product_id) || item.quantity < 1 || item.quantity > 99)) {
       return NextResponse.json({ error: "Invalid shopping bag." }, { status: 400 });
@@ -95,75 +93,46 @@ export async function POST(request: Request) {
     }
 
     const admin = createAdminClient();
-    const { data: store, error: storeError } = await admin
-      .from("stores")
-      .select("id,owner_user_id")
-      .eq("slug", storeSlug)
-      .eq("status", "published")
-      .maybeSingle();
-    if (storeError || !store) {
-      return NextResponse.json({ error: "This storefront is not available." }, { status: 404 });
-    }
+    const { data: store, error: storeError } = await admin.from("stores")
+      .select("id,owner_user_id").eq("slug", storeSlug).eq("status", "published").maybeSingle();
+    if (storeError || !store) return NextResponse.json({ error: "This storefront is not available." }, { status: 404 });
 
-    const { data: subscription, error: subscriptionError } = await admin
-      .from("store_subscriptions")
-      .select("plan_code")
-      .eq("user_id", store.owner_user_id)
-      .in("status", ["active", "trialing"])
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (subscriptionError) {
-      return NextResponse.json({ error: "Unable to verify this store's plan. Please try again." }, { status: 503 });
-    }
+    // Resolve the subscription on the server. The browser's plan flag is never trusted.
+    const { data: subscription, error: subscriptionError } = await admin.from("store_subscriptions")
+      .select("plan_code").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"])
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (subscriptionError) return NextResponse.json({ error: "Unable to verify this store's plan. Please try again." }, { status: 503 });
     const offlineOnly = !subscription || subscription.plan_code === "free";
 
-    let data: any;
+    let data: unknown;
     let checkoutToken: string | null = null;
     if (offlineOnly) {
-      // Free stores can create unpaid offline orders, but never receive an online checkout token.
+      // Free stores may record unpaid offline orders, but cannot receive online checkout tokens.
       const result = await admin.rpc("place_storefront_order", {
-        p_store_slug: storeSlug,
-        p_customer: safeCustomer,
-        p_items: safeItems,
-        p_customer_note: textField(record.customerNote, 1000).trim() || null,
-        p_shipping_address: safeAddress
+        p_store_slug: storeSlug, p_customer: safeCustomer, p_items: safeItems,
+        p_customer_note: textField(record.customerNote, 1000).trim() || null, p_shipping_address: safeAddress
       });
-      if (result.error) {
-        return NextResponse.json({ error: "Unable to place your order. Check your details and available stock, then try again." }, { status: 400 });
-      }
+      if (result.error) return NextResponse.json({ error: "Unable to place your order. Check your details and available stock, then try again." }, { status: 400 });
       data = result.data;
     } else {
-      // Paid stores receive a short-lived, single-order capability for PayFast.
       checkoutToken = randomBytes(32).toString("hex");
       const tokenHash = createHash("sha256").update(checkoutToken).digest("hex");
       const result = await admin.rpc("place_storefront_order_with_checkout_token", {
-        p_store_slug: storeSlug,
-        p_customer: safeCustomer,
-        p_items: safeItems,
+        p_store_slug: storeSlug, p_customer: safeCustomer, p_items: safeItems,
         p_customer_note: textField(record.customerNote, 1000).trim() || null,
-        p_shipping_address: safeAddress,
-        p_token_hash: tokenHash
+        p_shipping_address: safeAddress, p_token_hash: tokenHash
       });
-      if (result.error) {
-        return NextResponse.json({ error: "Unable to place your order. Check your details and available stock, then try again." }, { status: 400 });
-      }
+      if (result.error) return NextResponse.json({ error: "Unable to place your order. Check your details and available stock, then try again." }, { status: 400 });
       data = result.data;
     }
 
-    const order = Array.isArray(data) ? data[0] : null;
-    if (!order?.order_id || !order?.order_number) {
+    const rows = Array.isArray(data) ? data as OrderResult[] : [];
+    const order = rows[0];
+    if (!order?.order_id || !order.order_number) {
       return NextResponse.json({ error: "We could not confirm your order. Please try again." }, { status: 500 });
     }
-
     return NextResponse.json({
-      order: {
-        order_id: order.order_id,
-        order_number: order.order_number,
-        subtotal: order.subtotal,
-        shipping_total: order.shipping_total,
-        grand_total: order.grand_total
-      },
+      order: { order_id: order.order_id, order_number: order.order_number, subtotal: order.subtotal, shipping_total: order.shipping_total, grand_total: order.grand_total },
       offlineOnly,
       ...(checkoutToken ? { checkoutToken } : {})
     }, { headers: { "Cache-Control": "no-store, private" } });
