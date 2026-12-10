@@ -200,7 +200,6 @@ export async function POST(request: Request) {
 
     const fields: Record<string, string> = {
       merchant_id: merchantId,
-      merchant_key: merchantKey,
       return_url: `${origin}/dashboard/billing?payment=return&ref=${payment.id}`,
       cancel_url: `${origin}/dashboard/billing?payment=cancelled&ref=${payment.id}`,
       notify_url: `${origin}/api/billing/payfast/itn`,
