@@ -1079,6 +1079,7 @@ export type Database = {
           category: string | null
           is_taxable: boolean
           weight_grams: number | null
+          seo: Json
         }
         Relationships: []
       }
