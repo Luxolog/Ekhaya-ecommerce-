@@ -24,3 +24,30 @@ from public.stores
 where status = 'published';
 
 grant select on public.storefront_stores to anon, authenticated;
+
+
+-- Product metadata exposes only the two explicitly public SEO fields.
+create or replace view public.storefront_products
+with (security_invoker = true)
+as
+select
+  p.id,
+  p.store_id,
+  p.name,
+  p.slug,
+  p.description,
+  p.product_type,
+  p.price,
+  p.compare_at_price,
+  p.category,
+  p.is_taxable,
+  p.weight_grams,
+  jsonb_build_object(
+    'title', case when jsonb_typeof(p.metadata #> '{seo,title}') = 'string' then p.metadata #>> '{seo,title}' else '' end,
+    'description', case when jsonb_typeof(p.metadata #> '{seo,description}') = 'string' then p.metadata #>> '{seo,description}' else '' end
+  ) as seo
+from public.products p
+join public.stores s on s.id = p.store_id
+where p.status = 'published' and s.status = 'published';
+
+grant select on public.storefront_products to anon, authenticated;
