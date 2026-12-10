@@ -6,14 +6,14 @@ type PayFastResult = { action:string; fields:Record<string,string> };
 export default function BillingPlans({plans,activePlan}:{plans:Plan[];activePlan:string|null}) {
   const [loading,setLoading]=useState<string|null>(null);
   const [error,setError]=useState("");
-  async function checkout(planCode:string,provider:"payfast"|"ikhokha") {
+  async function checkout(planCode:string,provider:"paystack"|"payfast"|"ikhokha") {
     setLoading(`${planCode}:${provider}`); setError("");
     try {
       const response=await fetch(`/api/billing/${provider}/start`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({planCode})});
       const result=await response.json();
       if(!response.ok) throw new Error(result.error || `Unable to start ${provider} checkout.`);
-      if(provider==="ikhokha") {
-        if(typeof result.url!=="string") throw new Error("iKhokha did not return a payment link.");
+      if(provider==="paystack" || provider==="ikhokha") {
+        if(typeof result.url!=="string") throw new Error(provider==="paystack"?"Paystack did not return a checkout link.":"iKhokha did not return a payment link.");
         window.location.assign(result.url);
         return;
       }
@@ -41,8 +41,9 @@ export default function BillingPlans({plans,activePlan}:{plans:Plan[];activePlan
       <p>{plan.max_stores} store{plan.max_stores===1?"":"s"} · Up to {plan.max_products} products</p>
       <p>{plan.custom_domain?"Custom domain included":"Ekhaya subdomain"} · {plan.professional_email?"Professional email included":"Email add-on not included"}</p>
       <div style={{display:"flex",gap:".6rem",flexWrap:"wrap"}}>
-        <button className="button button-primary" onClick={()=>checkout(plan.code,"payfast")} disabled={!!loading || !!activePlan}>{loading===`${plan.code}:payfast`?"Connecting…":activePlan?"Already subscribed":"Subscribe with PayFast"}</button>
-        <button className="button button-secondary" onClick={()=>checkout(plan.code,"ikhokha")} disabled={!!loading || !!activePlan}>{loading===`${plan.code}:ikhokha`?"Connecting…":activePlan?"Already subscribed":"Subscribe with iKhokha"}</button>
+        <button className="button button-primary" onClick={()=>checkout(plan.code,"paystack")} disabled={!!loading || !!activePlan}>{loading===`${plan.code}:paystack`?"Connecting…":activePlan?"Already subscribed":"Subscribe monthly with Paystack"}</button>
+        <button className="button button-secondary" onClick={()=>checkout(plan.code,"ikhokha")} disabled={!!loading || !!activePlan}>{loading===`${plan.code}:ikhokha`?"Connecting…":activePlan?"Already subscribed":"Pay once with iKhokha"}</button>
+        <button className="button button-secondary" onClick={()=>checkout(plan.code,"payfast")} disabled={!!loading || !!activePlan}>{loading===`${plan.code}:payfast`?"Connecting…":activePlan?"Already subscribed":"Pay once with PayFast"}</button>
       </div>
     </article>)}
     {error && <p className="form-error" role="alert">{error}</p>}
