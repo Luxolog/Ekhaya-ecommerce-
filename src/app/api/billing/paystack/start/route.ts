@@ -88,7 +88,7 @@ export async function POST(request: Request) {
     const session = await createClient();
     const { data: { user } } = await session.auth.getUser();
     if (!user) return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
-    if (!user.email) return NextResponse.json({ error: "Your account needs a verified email address before checkout." }, { status: 400 });
+    if (!user.email || !user.email_confirmed_at) return NextResponse.json({ error: "Verify your email address before starting a subscription." }, { status: 403 });
 
     const body = await request.json().catch(() => null) as { planCode?: unknown } | null;
     const planCode = typeof body?.planCode === "string" ? body.planCode : "";
@@ -146,7 +146,7 @@ export async function POST(request: Request) {
     if (!subscriptionId) throw new Error("Could not resolve the subscription checkout.");
 
     const { data: pendingPayment, error: pendingError } = await admin.from("platform_subscription_payments")
-      .select("id,merchant_payment_id,amount,currency,status")
+      .select("id,merchant_payment_id,amount,currency,status,provider_payload")
       .eq("subscription_id", subscriptionId).eq("user_id", user.id)
       .eq("provider", "paystack").eq("status", "pending").maybeSingle();
     if (pendingError) throw new Error("Could not inspect the pending Paystack payment.");
@@ -155,6 +155,12 @@ export async function POST(request: Request) {
     if (payment && (Math.abs(Number(payment.amount) - amount) > 0.009 || payment.currency !== "ZAR")) {
       return NextResponse.json({ error: "The pending checkout does not match the selected plan. Contact support before retrying." }, { status: 409 });
     }
+    const previousCheckoutUrl = payment?.provider_payload &&
+      typeof payment.provider_payload === "object" &&
+      typeof payment.provider_payload.checkout_url === "string"
+      ? payment.provider_payload.checkout_url as string
+      : null;
+    if (previousCheckoutUrl) return NextResponse.json({ url: previousCheckoutUrl });
     if (!payment) {
       const { data: created, error } = await admin.from("platform_subscription_payments").insert({
         subscription_id: subscriptionId,
@@ -189,6 +195,16 @@ export async function POST(request: Request) {
     if (typeof initialized?.authorization_url !== "string") {
       throw new Error("Paystack did not return a checkout URL.");
     }
+    const { error: saveCheckoutError } = await admin.from("platform_subscription_payments")
+      .update({
+        provider_payload: {
+          checkout_url: initialized.authorization_url,
+          access_code: typeof initialized.access_code === "string" ? initialized.access_code : null,
+          initialized_at: new Date().toISOString(),
+        },
+      })
+      .eq("id", payment.id).eq("status", "pending");
+    if (saveCheckoutError) throw new Error("Could not save the Paystack checkout reference.");
     return NextResponse.json({ url: initialized.authorization_url });
   } catch (error) {
     console.error("Platform Paystack checkout failed", error);
