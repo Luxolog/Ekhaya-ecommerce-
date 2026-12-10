@@ -10,11 +10,15 @@ declare
   v_payment uuid := 'd1000000-0000-4000-8000-000000000003';
   v_new_payment uuid;
   v_new_subscription uuid;
+  v_amount numeric(10,2);
 begin
   insert into auth.users
     (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   values
     (v_user,'authenticated','authenticated','platform-billing-ci@example.invalid','',now(),'{}'::jsonb,'{}'::jsonb,now(),now());
+
+  select monthly_price_zar into v_amount from public.plans where code='growth' and is_active;
+  if v_amount is null then raise exception 'The Growth plan fixture is missing.'; end if;
 
   -- Every merchant may already have an active Free entitlement. It must not
   -- block a paid checkout or count as an existing paid subscription.
@@ -36,14 +40,14 @@ begin
   insert into public.platform_subscription_payments
     (id,subscription_id,user_id,provider,amount,currency,status)
   values
-    (v_payment,v_subscription,v_user,'payfast',89,'ZAR','pending');
+    (v_payment,v_subscription,v_user,'payfast',v_amount,'ZAR','pending');
 
   -- Repeated initiation must reuse the same pending payment, not create another.
   begin
     insert into public.platform_subscription_payments
       (subscription_id,user_id,provider,amount,currency,status)
     values
-      (v_subscription,v_user,'payfast',89,'ZAR','pending');
+      (v_subscription,v_user,'payfast',v_amount,'ZAR','pending');
     raise exception 'A subscription was allowed to have two pending payment attempts.';
   exception when unique_violation then
     null;
