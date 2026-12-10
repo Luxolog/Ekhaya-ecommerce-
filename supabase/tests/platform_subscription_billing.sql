@@ -154,7 +154,8 @@ begin
     raise exception 'A retry after a failed payment could not be created.';
   end if;
 
-  -- Once the subscription itself is past_due, a new subscription request is permitted.
+  -- A past_due paid subscription remains open and must block a second paid
+  -- subscription. Once it is explicitly expired, a fresh checkout is permitted.
   update public.platform_subscription_payments
   set status='failed'
   where id=v_new_payment;
@@ -162,11 +163,23 @@ begin
   set status='past_due'
   where id=v_subscription;
 
+  begin
+    insert into public.store_subscriptions (user_id,plan_code,status,billing_provider)
+    values (v_user,'growth','pending','payfast');
+    raise exception 'A second paid subscription was allowed while the previous one was past_due.';
+  exception when unique_violation then
+    null;
+  end;
+
+  update public.store_subscriptions
+  set status='expired'
+  where id=v_subscription;
+
   insert into public.store_subscriptions (user_id,plan_code,status,billing_provider)
   values (v_user,'growth','pending','payfast')
   returning id into v_new_subscription;
   if v_new_subscription is null then
-    raise exception 'A new subscription could not be started after the prior attempt became past_due.';
+    raise exception 'A new subscription could not be started after the prior subscription was expired.';
   end if;
 
   -- The PayFast confirmation RPC must reject amount tampering, then activate
