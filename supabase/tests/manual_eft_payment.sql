@@ -63,6 +63,16 @@ begin
     end if;
   end;
 
+  -- The legacy offline-payment RPC must not bypass the paid-plan EFT proof flow.
+  begin
+    perform public.confirm_store_offline_order_payment(v_order);
+    raise exception 'Legacy offline confirmation bypassed the EFT proof workflow.';
+  exception when others then
+    if sqlerrm not like '%EFT proof workflow%' then
+      raise;
+    end if;
+  end;
+
   select status into v_status from public.confirm_manual_eft_payment(v_order);
   if v_status <> 'paid' then
     raise exception 'First EFT confirmation did not return paid.';
