@@ -70,3 +70,37 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
  revalidatePath(`/s/${store.slug}/checkout`);
 }
+
+export async function saveEftPaymentDetails(storeId:string,fd:FormData){
+ const {s,planCode}=await check(storeId);
+ if(!["growth","business","scale"].includes(planCode))throw new Error("EFT checkout is available on paid plans only. Free stores can continue using offline payment details.");
+ const enabled=fd.get("eft_enabled")==="on";
+ const details={
+  bank_name:String(fd.get("eft_bank_name")??"").trim().slice(0,80),
+  account_name:String(fd.get("eft_account_name")??"").trim().slice(0,100),
+  account_number:String(fd.get("eft_account_number")??"").replace(/\\s+/g,"").slice(0,24),
+  account_type:String(fd.get("eft_account_type")??"").trim(),
+  branch_code:String(fd.get("eft_branch_code")??"").replace(/\\s+/g,"").slice(0,8),
+  reference:String(fd.get("eft_reference")??"").trim().slice(0,200),
+  instructions:String(fd.get("eft_instructions")??"").trim().slice(0,500)
+ };
+ if(enabled){
+  if(!details.bank_name||!details.account_name||!details.account_number||!details.account_type)
+   throw new Error("Complete the bank name, account holder, account number and account type before enabling EFT checkout.");
+  if(!/^[0-9]{5,24}$/.test(details.account_number))throw new Error("Enter a valid account number using 5 to 24 digits.");
+  if(!["cheque","savings","transmission","business"].includes(details.account_type))throw new Error("Choose a valid account type.");
+  if(details.branch_code&&!/^[0-9]{4,8}$/.test(details.branch_code))throw new Error("Enter a valid branch code using 4 to 8 digits.");
+ }
+ const db=s as unknown as SupabaseClient;
+ const {data:store,error:readError}=await db.from("stores").select("settings,storefront_appearance,slug").eq("id",storeId).single();
+ if(readError||!store)throw new Error("Could not load store settings.");
+ const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
+ const payment=settings.payment&&typeof settings.payment==="object"&&!Array.isArray(settings.payment)?settings.payment as Record<string,unknown>:{};
+ const appearance=store.storefront_appearance&&typeof store.storefront_appearance==="object"&&!Array.isArray(store.storefront_appearance)?store.storefront_appearance as Record<string,unknown>:{};
+ const nextSettings={...settings,payment:{...payment,eft:enabled?details:null}};
+ const nextAppearance={...appearance,eft_enabled:enabled};
+ const {error}=await db.from("stores").update({settings:nextSettings,storefront_appearance:nextAppearance}).eq("id",storeId);
+ if(error)throw new Error("Could not save EFT checkout settings.");
+ revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
+ revalidatePath(`/s/${store.slug}/checkout`);
+}
