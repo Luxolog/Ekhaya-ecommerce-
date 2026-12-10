@@ -4,20 +4,19 @@
 A subscription-based, multi-tenant ecommerce platform for small businesses, with an initial South African market focus.
 
 ## Commercial model
-The proposed monthly plan structure is:
-- **Free — R0:** one store, up to 5 products, up to 2 images per product, basic themes, Ekhaya Hub subdomain, product catalogue and order enquiries.
-- **Growth — R89:** one store, up to 30 products, up to 8 images per product, standard theme library, custom-domain entitlement and sales insights.
-- **Business — R149:** one store, up to 100 products, up to 10 images per product, all themes, advanced theme customisation, customer accounts and enhanced analytics.
-- **Scale — R199:** up to 3 stores, up to 500 products across the merchant account, up to 10 images per product, advanced analytics/marketing and up to 5 team members.
+- **Free — R0:** one store, up to 5 products, up to 2 images per product, basic themes and Ekhaya Hub subdomain. Payment method: offline EFT/offline payment only. No payment gateway connection and no custom domain.
+- **Growth — R89:** one store, up to 30 products, up to 8 images per product, standard theme library and sales insights. Merchant payment gateway connection is allowed. Custom domains are not included; stores use an Ekhaya Hub subdomain.
+- **Business — R149:** one store, up to 100 products, up to 10 images per product, all themes, advanced theme customisation, customer accounts and enhanced analytics. Merchant payment gateway connection and custom domain are included.
+- **Scale — R199:** up to 3 stores, up to 500 products across the merchant account, up to 10 images per product, advanced analytics/marketing and up to 5 team members. Merchant payment gateway connection and custom domain are included.
 
-All quotas and entitlements must be database-driven and editable by an administrator. The public pricing page must stay aligned with the database entitlement matrix. Features must not be advertised as available until the corresponding implementation is complete.
+All quotas and entitlements must be database-driven and enforced server-side. The public pricing page must stay aligned with the database entitlement matrix. Features must not be advertised as available until the corresponding implementation is complete.
 
 A 14-day Business trial is the planned default for new merchants. At expiry, an unsubscribed merchant should move to Free without deleting their store or catalogue. The first 5 products remain editable; products above the Free allowance are retained but inactive/read-only until the merchant upgrades. Trial creation, expiry handling, downgrade enforcement and billing transitions must be implemented and tested before this trial is advertised as operational.
 
 ## Merchant-owned services
-- Merchants register and own their own domains with their chosen registrar. The platform provides domain connection instructions and verification; it does not silently register domains on behalf of merchants.
-- Merchants connect their own payment gateway accounts only when a supported provider is approved and the integration is live. Gateway credentials must be stored securely server-side, never exposed in client code, and isolated by tenant. Customer payments should settle directly to the merchant's gateway account.
-- Until platform payment-provider approval and merchant checkout integration are complete, storefronts may be configured and published without gateway checkout; order enquiries can be used as the interim contact path where implemented.
+- Merchants register and own their own domains with their chosen registrar. Only Business and Scale may connect a custom domain; Free and Growth use their Ekhaya Hub subdomain.
+- Free stores accept offline EFT/offline payment only. Growth, Business and Scale may connect supported merchant payment gateways when the integration is available. Gateway credentials must be stored securely server-side and isolated by tenant.
+- Offline EFT orders remain unpaid until the merchant confirms receipt. Do not mark an order paid based only on customer submission or an uploaded proof of payment.
 - Professional email provisioning/forwarding must be integrated with a provider only after provider, cost and mailbox capability are confirmed. Never promise an actual mailbox before provisioning is implemented.
 - WhatsApp is an optional channel subject to provider approval, template rules and per-message cost controls.
 
@@ -29,14 +28,13 @@ A 14-day Business trial is the planned default for new merchants. At expiry, an 
 5. Product catalogue: physical, digital and service/bookable products.
 6. Cart, checkout, order management and customer accounts.
 7. Merchant payment gateway settings and webhook processing.
-8. Custom domain connection and verification.
+8. Custom domain connection, entitlement and verification.
 9. Transactional email and configurable notification centre.
 10. Subscription billing, plan entitlements, usage metering and upgrade/downgrade handling.
 11. Merchant dashboard, analytics and team access.
 12. Platform administration, merchant approvals, support tools, audit log and configurable plan limits.
 
 ## Email delivery and merchant SMTP (required)
-
 - Ekhaya Technologies platform/service notifications must continue using the organisation's existing, already-connected business email accounts and current mail provider configuration. Do not create replacement mailboxes, introduce new sender addresses, or change existing corporate notification recipients as part of Hub development.
 - Platform-owned messages (account verification, platform security, subscription/billing notices, support and operational alerts) remain under Ekhaya Technologies' existing email configuration. Keep these messages distinct from store-specific merchant notifications.
 - Each Hub merchant must be able to configure their own SMTP service for their own verified sending domain. Store settings must support SMTP host, port, encryption mode (TLS/STARTTLS), username, password/app password, sender name, sender email and reply-to address.
@@ -82,9 +80,9 @@ Implemented in the repository and dedicated Supabase project:
 
 Not yet implemented:
 - Subscription checkout and complete platform billing lifecycle.
-- End-to-end payment processing and order fulfilment.
 - Complete trial expiry/downgrade automation.
 - All advertised advanced marketing, loyalty, referral and team workflows.
+- Offline EFT bank-detail capture, proof-of-payment submission and merchant payment-confirmation workflow.
 
 ## Storefront theme system
 - Theme studio route: `/dashboard/stores/[storeId]/design`.
@@ -100,8 +98,7 @@ Not yet implemented:
 - Public store route: `/s/[slug]`, available only when the store is published.
 - Product detail route: `/s/[slug]/products/[productSlug]`.
 - Collection directory and collection detail routes are available under `/s/[slug]/collections`.
-- Storefront theme settings render from dedicated store theme fields; the theme studio saves those fields.
-- Product images are served from the public store-assets bucket.
-- A store-specific browser shopping bag supports adding products, changing quantities and removing items.
-- Checkout and payment processing are deliberately not enabled yet; cart prices and quantities must be revalidated server-side before any payment session is created.
+- Storefront themes, product images and shopping bag are implemented.
+- Free checkout creates an unpaid order and displays offline EFT/offline-payment instructions that the merchant will provide directly; it does not invoke PayFast.
+- Paid-plan checkout currently uses PayFast. Other merchant gateway checkout paths require their own implementation and acceptance tests.
 - Public data is exposed through security-invoker views. Anonymous users have column-level access only to storefront-safe fields; merchant owner IDs, cost prices, SKU/barcode, stock counts and private digital asset paths remain inaccessible.
