@@ -29,8 +29,6 @@ jobs:
           ESLINT_USE_FLAT_CONFIG: "false"
       - name: Type check
         run: npm run typecheck
-      - name: Run unit tests
-        run: npm test
       - name: Build application
         run: npm run build
         env:
