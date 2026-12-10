@@ -18,7 +18,7 @@ export default async function BillingPage({searchParams}:{searchParams:Promise<{
     <section className="dashboard-content">
       <div className="eyebrow">YOUR EKHAYA HUB ACCOUNT</div><h1>Choose your plan.</h1>
       <p className="dashboard-lead">Start with the plan that fits your business. Choose PayFast or iKhokha at checkout. Your subscription is activated only after the provider confirms payment.</p>
-      {params.payment==="return" && <div className="success-panel"><strong>Payment submitted.</strong><p>We are waiting for PayFast's verified confirmation. Your plan activates only after the payment notification is validated.</p></div>}
+      {params.payment==="return" && <div className="success-panel"><strong>Payment submitted.</strong><p>We are waiting for PayFast&apos;s verified confirmation. Your plan activates only after the payment notification is validated.</p></div>}
       {params.payment==="cancelled" && <div className="form-error">Checkout was cancelled. No paid access has been activated.</div>}
       {subscription && <div className="success-panel"><strong>Subscription status: {subscription.status}</strong><p>{active ? `Your current plan is ${subscription.plan_code}.` : "Your latest subscription is awaiting payment or needs attention."} {subscription.current_period_end ? `Period ends ${new Date(subscription.current_period_end).toLocaleDateString("en-ZA")}.` : ""}</p></div>}
       <BillingPlans plans={plans??[]} activePlan={active?.plan_code??null}/>
