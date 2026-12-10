@@ -19,10 +19,10 @@ export default function SignupPage() {
     try {
       const supabase = createClient();
       const { error: authError } = await supabase.auth.signUp({
-        email,
+        email: email.trim().toLowerCase(),
         password,
         options: {
-          data: { full_name: fullName },
+          data: { full_name: fullName.trim() },
           emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
         },
       });
@@ -42,7 +42,7 @@ export default function SignupPage() {
         <div className="auth-content">
           <div className="eyebrow">START YOUR NEXT CHAPTER</div>
           <h1>Let's build<br /><em>your business.</em></h1>
-          <p>Create your Ekhaya Hub account. We'll help you get your online store ready.</p>
+          <p>Start on the Free plan for R0 per month. No card or payment details required. Create your account and we'll help you get your online store ready.</p>
           {success ? (
             <div className="success-panel"><strong>Check your inbox.</strong><p>We've sent a confirmation link to {email}. Verify your email address to continue.</p><Link href="/login">Back to sign in →</Link></div>
           ) : (
