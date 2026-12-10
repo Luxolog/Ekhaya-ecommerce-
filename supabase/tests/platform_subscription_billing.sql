@@ -14,6 +14,9 @@ declare
   v_ikhokha_user uuid := 'd1000000-0000-4000-8000-000000000005';
   v_ikhokha_subscription uuid := 'd1000000-0000-4000-8000-000000000006';
   v_ikhokha_payment uuid := 'd1000000-0000-4000-8000-000000000007';
+  v_paystack_user uuid := 'd1000000-0000-4000-8000-000000000008';
+  v_paystack_subscription uuid := 'd1000000-0000-4000-8000-000000000009';
+  v_paystack_payment uuid := 'd1000000-0000-4000-8000-000000000010';
 begin
   insert into auth.users
     (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
@@ -152,6 +155,47 @@ begin
 
   if (select status from public.platform_subscription_payments where id=v_ikhokha_payment) <> 'succeeded' then
     raise exception 'Successful iKhokha confirmation did not mark the payment succeeded.';
+  end if;
+
+  -- Paystack recurring confirmation must accept the provider, persist mandate
+  -- references, and remain idempotent when callback and webhook both arrive.
+  insert into auth.users
+    (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  values
+    (v_paystack_user,'authenticated','authenticated','paystack-billing-ci@example.invalid','',now(),'{}'::jsonb,'{}'::jsonb,now(),now());
+
+  insert into public.store_subscriptions (id,user_id,plan_code,status,billing_provider)
+  values (v_paystack_subscription,v_paystack_user,'growth','pending','paystack');
+
+  insert into public.platform_subscription_payments
+    (id,subscription_id,user_id,provider,amount,currency,status)
+  values
+    (v_paystack_payment,v_paystack_subscription,v_paystack_user,'paystack',v_amount,'ZAR','pending');
+
+  if not public.confirm_platform_subscription_paystack(
+    v_paystack_payment,'PS-CI-TRANSACTION',v_amount,'{}'::jsonb,
+    'SUB-CI-RECURRING','CUS-CI-CUSTOMER',now() + interval '1 month'
+  ) then
+    raise exception 'Paystack confirmation rejected a valid pending subscription payment.';
+  end if;
+
+  if not public.confirm_platform_subscription_paystack(
+    v_paystack_payment,'PS-CI-TRANSACTION',v_amount,'{}'::jsonb,
+    'SUB-CI-RECURRING','CUS-CI-CUSTOMER',now() + interval '1 month'
+  ) then
+    raise exception 'Repeated Paystack confirmation was not idempotent.';
+  end if;
+
+  if (select status from public.store_subscriptions where id=v_paystack_subscription) <> 'active' then
+    raise exception 'Successful Paystack confirmation did not activate the subscription.';
+  end if;
+
+  if (select provider_subscription_reference from public.store_subscriptions where id=v_paystack_subscription) <> 'SUB-CI-RECURRING' then
+    raise exception 'Paystack subscription reference was not persisted.';
+  end if;
+
+  if (select provider_customer_reference from public.store_subscriptions where id=v_paystack_subscription) <> 'CUS-CI-CUSTOMER' then
+    raise exception 'Paystack customer reference was not persisted.';
   end if;
 
   raise notice 'Platform subscription uniqueness, retry-safety and confirmation regression tests passed.';
