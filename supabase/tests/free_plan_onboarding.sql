@@ -62,6 +62,23 @@ begin
     if sqlerrm not like '%allows up to 5 products%' then raise; end if;
   end;
 
+  -- Free permits two images per product; the third must be rejected by the database guard.
+  insert into public.product_images(product_id,store_id,storage_path,position)
+  select id,v_store.id,'ci/free-image-1.webp',1 from public.products
+  where store_id=v_store.id and slug='free-product-1';
+  insert into public.product_images(product_id,store_id,storage_path,position)
+  select id,v_store.id,'ci/free-image-2.webp',2 from public.products
+  where store_id=v_store.id and slug='free-product-1';
+  begin
+    insert into public.product_images(product_id,store_id,storage_path,position)
+    select id,v_store.id,'ci/free-image-3.webp',3 from public.products
+    where store_id=v_store.id and slug='free-product-1';
+    raise exception 'Free plan incorrectly allowed a third product image.';
+  exception when others then
+    if sqlerrm = 'Free plan incorrectly allowed a third product image.' then raise; end if;
+    if sqlerrm not like '%allows up to 2 images per product%' then raise; end if;
+  end;
+
   begin
     perform public.create_store_for_current_user('Second Store','free-plan-second-store',null);
     raise exception 'Free plan incorrectly allowed a second store.';
