@@ -7,6 +7,12 @@ alter table public.store_subscriptions
   add constraint store_subscriptions_status_check
   check (status in ('pending','trialing','active','past_due','cancelled','expired'));
 
+-- A user may have only one open subscription at a time. This prevents
+-- concurrent/retried checkout requests from creating duplicate subscriptions.
+create unique index if not exists store_subscriptions_one_open_per_user_uidx
+  on public.store_subscriptions(user_id)
+  where status in ('pending','trialing','active');
+
 -- Merchants must not be able to grant themselves paid access by inserting/updating
 -- their own subscription rows. Trusted server-side payment confirmation owns activation.
 drop policy if exists "Users can create own subscription request" on public.store_subscriptions;
@@ -31,6 +37,9 @@ create table if not exists public.platform_subscription_payments (
 create unique index if not exists platform_subscription_payments_provider_tx_uidx
   on public.platform_subscription_payments(provider,provider_transaction_id)
   where provider_transaction_id is not null;
+create unique index if not exists platform_subscription_payments_one_pending_per_subscription_uidx
+  on public.platform_subscription_payments(subscription_id)
+  where status = 'pending';
 create index if not exists platform_subscription_payments_user_created_idx
   on public.platform_subscription_payments(user_id,created_at desc);
 alter table public.platform_subscription_payments enable row level security;
