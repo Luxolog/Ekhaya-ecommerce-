@@ -176,9 +176,15 @@ begin
   if public.resolve_store_domain('business-plan-test.example') is not null then
     raise exception 'Custom domain routed before SSL became active.';
   end if;
+  -- SSL becoming active is still insufficient until the domain is explicitly activated.
   update public.store_domains set ssl_status='active' where store_id=v_store.id and domain='business-plan-test.example';
+  if public.resolve_store_domain('business-plan-test.example') is not null then
+    raise exception 'Custom domain routed before explicit domain activation.';
+  end if;
+  update public.store_domains set verification_status='active'
+  where store_id=v_store.id and domain='business-plan-test.example';
   if public.resolve_store_domain('business-plan-test.example') is distinct from 'free-plan-test-store' then
-    raise exception 'Custom domain did not resolve after SSL became active.';
+    raise exception 'Custom domain did not resolve after verification and SSL became active.';
   end if;
   if has_function_privilege('anon','public.get_storefront_shipping_settings()','EXECUTE')
      or has_function_privilege('authenticated','public.get_storefront_shipping_settings()','EXECUTE') then
