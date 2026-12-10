@@ -66,6 +66,7 @@ begin
     update public.store_subscriptions
     set provider_customer_reference = coalesce(p_customer_reference,provider_customer_reference),
         provider_subscription_reference = coalesce(p_subscription_reference,provider_subscription_reference),
+        current_period_end = coalesce(p_period_end,current_period_end),
         updated_at = now()
     where id = v_payment.subscription_id and user_id = v_payment.user_id;
     return true;
@@ -114,7 +115,7 @@ begin
       provider_subscription_reference = coalesce(p_subscription_reference,provider_subscription_reference),
       current_period_start = case
         when v_subscription.status = 'pending' then now()
-        else coalesce(current_period_start,now())
+        else coalesce(current_period_end,now())
       end,
       current_period_end = coalesce(
         p_period_end,
