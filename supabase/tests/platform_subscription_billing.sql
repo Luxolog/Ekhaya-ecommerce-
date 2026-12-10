@@ -71,7 +71,44 @@ begin
     raise exception 'A new subscription could not be started after the prior attempt became past_due.';
   end if;
 
-  raise notice 'Platform subscription uniqueness and retry-safety regression tests passed.';
+  -- The PayFast confirmation RPC must reject amount tampering, then activate
+  -- the matching pending plan exactly once after a verified provider notification.
+  insert into public.platform_subscription_payments
+    (subscription_id,user_id,provider,amount,currency,status)
+  values
+    (v_new_subscription,v_user,'payfast',89,'ZAR','pending')
+  returning id into v_payment;
+
+  if public.confirm_platform_subscription_payfast(v_payment,'PF-CI-TRANSACTION',99,'{}'::jsonb) then
+    raise exception 'PayFast confirmation accepted an incorrect amount.';
+  end if;
+
+  if not public.confirm_platform_subscription_payfast(v_payment,'PF-CI-TRANSACTION',89,'{}'::jsonb) then
+    raise exception 'PayFast confirmation rejected a valid pending subscription payment.';
+  end if;
+
+  if not public.confirm_platform_subscription_payfast(v_payment,'PF-CI-TRANSACTION',89,'{}'::jsonb) then
+    raise exception 'Repeated PayFast confirmation was not idempotent.';
+  end if;
+
+  if public.fail_platform_subscription_payfast(v_payment,'{}'::jsonb) then
+    raise exception 'A failed notification overwrote an already successful payment.';
+  end if;
+
+  if (select status from public.store_subscriptions where id=v_new_subscription) <> 'active' then
+    raise exception 'Successful PayFast confirmation did not activate the subscription.';
+  end if;
+
+  if (select status from public.platform_subscription_payments where id=v_payment) <> 'succeeded' then
+    raise exception 'Successful PayFast confirmation did not mark the payment succeeded.';
+  end if;
+
+  if has_function_privilege('anon','public.confirm_platform_subscription_payfast(uuid,text,numeric,jsonb)','EXECUTE')
+     or has_function_privilege('authenticated','public.confirm_platform_subscription_payfast(uuid,text,numeric,jsonb)','EXECUTE') then
+    raise exception 'Untrusted roles can execute the PayFast subscription confirmation RPC.';
+  end if;
+
+  raise notice 'Platform subscription uniqueness, retry-safety and confirmation regression tests passed.';
 end;
 $$;
 
