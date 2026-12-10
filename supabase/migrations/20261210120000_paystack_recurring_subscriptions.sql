@@ -174,3 +174,22 @@ end;
 $$;
 revoke all on function public.fail_platform_subscription_paystack(uuid,jsonb) from public,anon,authenticated;
 grant execute on function public.fail_platform_subscription_paystack(uuid,jsonb) to service_role;
+
+-- Resolve the account for Paystack's subscription.create event without
+-- exposing auth.users to application clients.
+create or replace function public.find_platform_user_id_by_email(p_email text)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select u.id
+  from auth.users u
+  where lower(u.email) = lower(trim(p_email))
+    and u.deleted_at is null
+  order by u.created_at desc
+  limit 1;
+$$;
+revoke all on function public.find_platform_user_id_by_email(text) from public,anon,authenticated;
+grant execute on function public.find_platform_user_id_by_email(text) to service_role;
