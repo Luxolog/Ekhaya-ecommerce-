@@ -109,9 +109,21 @@ export async function GET(request: Request) {
       current.push(store);
       storesByOwner.set(store.owner_user_id, current);
     }
-    const subscriptionByUser = new Map<string, (typeof subscriptionsResult.data extends (infer T)[] | null ? T : never)>();
-    const subscriptionsByUser = new Map<string, Array<NonNullable<typeof subscriptionsResult.data>[number]>>();
-    for (const subscription of subscriptionsResult.data ?? []) {
+    type SubscriptionRow = {
+      id: string;
+      user_id: string;
+      plan_code: string;
+      status: string;
+      billing_provider: string | null;
+      current_period_start: string | null;
+      current_period_end: string | null;
+      cancel_at_period_end: boolean;
+      created_at: string;
+      updated_at: string;
+    };
+    const subscriptionByUser = new Map<string, SubscriptionRow>();
+    const subscriptionsByUser = new Map<string, SubscriptionRow[]>();
+    for (const subscription of (subscriptionsResult.data ?? []) as SubscriptionRow[]) {
       const current = subscriptionsByUser.get(subscription.user_id) ?? [];
       current.push(subscription);
       subscriptionsByUser.set(subscription.user_id, current);
