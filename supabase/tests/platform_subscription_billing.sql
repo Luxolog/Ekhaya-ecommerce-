@@ -17,6 +17,9 @@ declare
   v_paystack_user uuid := 'd1000000-0000-4000-8000-000000000008';
   v_paystack_subscription uuid := 'd1000000-0000-4000-8000-000000000009';
   v_paystack_payment uuid := 'd1000000-0000-4000-8000-000000000010';
+  v_growth_user uuid := 'd1000000-0000-4000-8000-000000000011';
+  v_free_store uuid := 'd1000000-0000-4000-8000-000000000012';
+  v_growth_store uuid := 'd1000000-0000-4000-8000-000000000013';
 begin
   -- Approved catalogue and entitlement values must remain database-enforced.
   if not exists (
@@ -25,6 +28,13 @@ begin
       and max_stores=1 and max_products=5 and max_product_images=2
   ) then
     raise exception 'Free plan must include one store, five products and two images per product.';
+  end if;
+
+  if exists (select 1 from public.plans where code in ('free','growth') and custom_domain) then
+    raise exception 'Free and Growth must not include custom domains.';
+  end if;
+  if exists (select 1 from public.plans where code in ('business','scale') and not custom_domain) then
+    raise exception 'Business and Scale must include custom domains.';
   end if;
 
   if not exists (
@@ -63,6 +73,45 @@ begin
   -- block a paid checkout or count as an existing paid subscription.
   insert into public.store_subscriptions (id,user_id,plan_code,status,billing_provider)
   values (v_free_subscription,v_user,'free','active','manual');
+
+  insert into public.stores (id,owner_user_id,name,slug)
+  values (v_free_store,v_user,'Free plan test store','free-plan-entitlement-ci');
+  -- Free permits manual/offline payment connections only and blocks custom domains.
+  insert into public.payment_provider_connections (store_id,provider)
+  values (v_free_store,'manual');
+  begin
+    insert into public.payment_provider_connections (store_id,provider)
+    values (v_free_store,'payfast');
+    raise exception 'Free plan unexpectedly allowed an online gateway connection.';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    insert into public.store_domains (store_id,domain)
+    values (v_free_store,'free-plan-entitlement-ci.example.invalid');
+    raise exception 'Free plan unexpectedly allowed a custom domain.';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  -- Growth can connect a merchant gateway but still cannot connect a custom domain.
+  insert into auth.users
+    (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+  values
+    (v_growth_user,'authenticated','authenticated','growth-entitlement-ci@example.invalid','',now(),'{}'::jsonb,'{}'::jsonb,now(),now());
+  insert into public.store_subscriptions (user_id,plan_code,status,billing_provider)
+  values (v_growth_user,'growth','active','manual');
+  insert into public.stores (id,owner_user_id,name,slug)
+  values (v_growth_store,v_growth_user,'Growth plan test store','growth-plan-entitlement-ci');
+  insert into public.payment_provider_connections (store_id,provider)
+  values (v_growth_store,'payfast');
+  begin
+    insert into public.store_domains (store_id,domain)
+    values (v_growth_store,'growth-plan-entitlement-ci.example.invalid');
+    raise exception 'Growth plan unexpectedly allowed a custom domain.';
+  exception when insufficient_privilege then
+    null;
+  end;
 
   insert into public.store_subscriptions (id,user_id,plan_code,status,billing_provider)
   values (v_subscription,v_user,'growth','pending','payfast');
