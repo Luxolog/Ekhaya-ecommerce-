@@ -12,7 +12,7 @@ export default async function CheckoutPage({params}:{params:Promise<{slug:string
  const admin=createAdminClient();
  const [{data:shipping},{data:ownerStore}]=await Promise.all([
   supabase.from("storefront_shipping_settings").select("*").eq("store_id",store.id).maybeSingle(),
-  admin.from("stores").select("owner_user_id").eq("id",store.id).maybeSingle()
+  admin.from("stores").select("owner_user_id,settings").eq("id",store.id).maybeSingle()
  ]);
  let planCode="free";
  if(ownerStore?.owner_user_id){
@@ -21,5 +21,5 @@ export default async function CheckoutPage({params}:{params:Promise<{slug:string
  }
  const offlineOnly=planCode==="free";
  const delivery=shipping??{enabled:false,method:"quote",fee:0,free_threshold:null,delivery_name:"Delivery",notes:""};
- return <StorefrontShell store={store}><section className="public-store-section checkout-page"><span className="public-store-eyebrow">ORDER DETAILS</span><h1 className="checkout-title">Checkout</h1><p className="checkout-intro">Complete your details to send your order to the store.</p><CheckoutClient storeSlug={slug} currency={store.currency} shipping={delivery} offlineOnly={offlineOnly}/></section></StorefrontShell>;
+ return <StorefrontShell store={store}><section className="public-store-section checkout-page"><span className="public-store-eyebrow">ORDER DETAILS</span><h1 className="checkout-title">Checkout</h1><p className="checkout-intro">Complete your details to send your order to the store.</p><CheckoutClient storeSlug={slug} currency={store.currency} shipping={delivery} offlineOnly={offlineOnly} offlinePaymentDetails={offlinePaymentDetails}/></section></StorefrontShell>;
 }
