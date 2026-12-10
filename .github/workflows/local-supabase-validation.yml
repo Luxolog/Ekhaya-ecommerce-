@@ -56,6 +56,8 @@ jobs:
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/tenant_isolation.sql
       - name: Run Owner Portal merchant pagination and privilege regression tests
         run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/owner_portal_merchant_pagination.sql
+      - name: Run public storefront SEO exposure and privacy regression tests
+        run: psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/public_storefront_seo.sql
       - name: Run concurrent PayFast ITN lifecycle tests in independent database sessions
         run: bash supabase/tests/run_payfast_concurrency.sh
       - name: Stop local Supabase stack
