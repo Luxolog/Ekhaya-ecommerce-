@@ -60,7 +60,7 @@ begin
   insert into public.platform_subscription_payments
     (subscription_id,user_id,provider,amount,currency,status)
   values
-    (v_subscription,v_user,'payfast',89,'ZAR','pending')
+    (v_subscription,v_user,'payfast',v_amount,'ZAR','pending')
   returning id into v_new_payment;
   if v_new_payment is null then
     raise exception 'A retry after a failed payment could not be created.';
@@ -86,14 +86,14 @@ begin
   insert into public.platform_subscription_payments
     (subscription_id,user_id,provider,amount,currency,status)
   values
-    (v_new_subscription,v_user,'payfast',89,'ZAR','pending')
+    (v_new_subscription,v_user,'payfast',v_amount,'ZAR','pending')
   returning id into v_payment;
 
-  if public.confirm_platform_subscription_payfast(v_payment,'PF-CI-TRANSACTION',99,'{}'::jsonb) then
+  if public.confirm_platform_subscription_payfast(v_payment,'PF-CI-TRANSACTION',v_amount + 10,'{}'::jsonb) then
     raise exception 'PayFast confirmation accepted an incorrect amount.';
   end if;
 
-  if not public.confirm_platform_subscription_payfast(v_payment,'PF-CI-TRANSACTION',89,'{}'::jsonb) then
+  if not public.confirm_platform_subscription_payfast(v_payment,'PF-CI-TRANSACTION',v_amount,'{}'::jsonb) then
     raise exception 'PayFast confirmation rejected a valid pending subscription payment.';
   end if;
 
