@@ -30,7 +30,7 @@ The webhook verifies `x-paystack-signature` against the raw request body using H
 ## Flow
 
 1. An authenticated merchant selects a paid Hub plan.
-2. Hub creates or reuses the corresponding monthly Paystack plan in ZAR and stores its provider plan code on the Hub plan row.
+2. Hub creates or reuses the corresponding monthly Paystack plan in ZAR and stores separate test-mode and live-mode plan codes on the Hub plan row. A test plan code is never reused with a live secret key.
 3. Hub creates a pending subscription and payment reference.
 4. Hub initializes a Paystack transaction with the provider plan code and a unique reference.
 5. The browser returns to the callback route, which independently verifies the transaction with Paystack before activating access.
@@ -50,4 +50,4 @@ The webhook verifies `x-paystack-signature` against the raw request body using H
 
 `supabase/migrations/20261210120000_paystack_recurring_subscriptions.sql`
 
-This adds Paystack plan references, webhook event idempotency storage and service-role-only confirmation functions.
+These migrations add environment-specific Paystack plan references, webhook event idempotency storage and service-role-only confirmation functions.
