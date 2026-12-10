@@ -40,11 +40,21 @@ async function paystackRequest(path: string, method: "GET" | "POST", body?: Reco
   return result.data;
 }
 
+function paystackEnvironment() {
+  const secret = process.env.PAYSTACK_SECRET_KEY || "";
+  if (secret.startsWith("sk_test_")) return "test" as const;
+  if (secret.startsWith("sk_live_")) return "live" as const;
+  throw new Error("PAYSTACK_SECRET_KEY must be a Paystack test or live secret key.");
+}
+
 async function getOrCreatePlanCode(
   admin: ReturnType<typeof createAdminClient>,
-  plan: { code: string; name: string; monthly_price_zar: number; paystack_plan_code?: string | null },
+  plan: { code: string; name: string; monthly_price_zar: number; paystack_test_plan_code?: string | null; paystack_live_plan_code?: string | null },
+  environment: "test" | "live",
 ) {
-  if (plan.paystack_plan_code) return plan.paystack_plan_code;
+  const column = environment === "live" ? "paystack_live_plan_code" : "paystack_test_plan_code";
+  const existing = environment === "live" ? plan.paystack_live_plan_code : plan.paystack_test_plan_code;
+  if (existing) return existing;
   const amount = Math.round(Number(plan.monthly_price_zar) * 100);
   if (!Number.isSafeInteger(amount) || amount < 500) throw new Error("This plan has an invalid Paystack billing amount.");
   const created = await paystackRequest("/plan", "POST", {
@@ -59,15 +69,17 @@ async function getOrCreatePlanCode(
     throw new Error("Paystack did not return a recurring plan code.");
   }
   const { data: saved, error } = await admin.from("plans")
-    .update({ paystack_plan_code: created.plan_code })
+    .update({ [column]: created.plan_code })
     .eq("code", plan.code)
-    .is("paystack_plan_code", null)
-    .select("paystack_plan_code")
+    .is(column, null)
+    .select(column)
     .maybeSingle();
   if (error) throw new Error("Could not save the Paystack plan reference.");
-  if (saved?.paystack_plan_code) return saved.paystack_plan_code;
-  const { data: latest } = await admin.from("plans").select("paystack_plan_code").eq("code", plan.code).maybeSingle();
-  if (latest?.paystack_plan_code) return latest.paystack_plan_code;
+  const savedCode = saved?.[column] as string | undefined;
+  if (savedCode) return savedCode;
+  const { data: latest } = await admin.from("plans").select(column).eq("code", plan.code).maybeSingle();
+  const latestCode = latest?.[column] as string | undefined;
+  if (latestCode) return latestCode;
   throw new Error("Could not resolve the saved Paystack plan reference.");
 }
 
@@ -85,9 +97,10 @@ export async function POST(request: Request) {
     }
 
     const admin = createAdminClient();
+    const environment = paystackEnvironment();
     const [{ data: plan, error: planError }, { data: existing, error: existingError }] = await Promise.all([
       admin.from("plans")
-        .select("code,name,monthly_price_zar,is_active,paystack_plan_code")
+        .select("code,name,monthly_price_zar,is_active,paystack_test_plan_code,paystack_live_plan_code")
         .eq("code", planCode).eq("is_active", true).maybeSingle(),
       admin.from("store_subscriptions")
         .select("id,status,plan_code,billing_provider")
@@ -110,8 +123,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "This plan cannot be paid through Paystack." }, { status: 400 });
     }
     const planCodeOnPaystack = await getOrCreatePlanCode(admin, plan as {
-      code: string; name: string; monthly_price_zar: number; paystack_plan_code?: string | null;
-    });
+      code: string; name: string; monthly_price_zar: number;
+      paystack_test_plan_code?: string | null; paystack_live_plan_code?: string | null;
+    }, environment);
 
     let subscriptionId = existing?.id as string | undefined;
     if (!subscriptionId) {
