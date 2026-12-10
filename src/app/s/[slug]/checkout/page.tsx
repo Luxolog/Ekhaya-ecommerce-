@@ -16,7 +16,7 @@ export default async function CheckoutPage({params}:{params:Promise<{slug:string
  ]);
  let planCode="free";
  if(ownerStore?.owner_user_id){
-  const {data:subscription}=await admin.from("store_subscriptions").select("plan_code").eq("user_id",ownerStore.owner_user_id).in("status",["active","trialing","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  const {data:subscription}=await admin.from("store_subscriptions").select("plan_code").eq("user_id",ownerStore.owner_user_id).in("status",["active","trialing"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
   planCode=subscription?.plan_code??"free";
  }
  const offlineOnly=planCode==="free";
