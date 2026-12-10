@@ -75,10 +75,12 @@ async function getOrCreatePlanCode(
     .select(column)
     .maybeSingle();
   if (error) throw new Error("Could not save the Paystack plan reference.");
-  const savedCode = saved?.[column] as string | undefined;
+  const savedCode = environment === "live" ? saved?.paystack_live_plan_code : saved?.paystack_test_plan_code;
   if (savedCode) return savedCode;
-  const { data: latest } = await admin.from("plans").select(column).eq("code", plan.code).maybeSingle();
-  const latestCode = latest?.[column] as string | undefined;
+  const { data: latest } = await admin.from("plans")
+    .select("paystack_test_plan_code,paystack_live_plan_code")
+    .eq("code", plan.code).maybeSingle();
+  const latestCode = environment === "live" ? latest?.paystack_live_plan_code : latest?.paystack_test_plan_code;
   if (latestCode) return latestCode;
   throw new Error("Could not resolve the saved Paystack plan reference.");
 }
@@ -170,10 +172,11 @@ export async function POST(request: Request) {
         amount,
         currency: "ZAR",
         status: "pending",
-      }).select("id,merchant_payment_id,amount,currency,status").single();
+      }).select("id,merchant_payment_id,amount,currency,status,provider_payload").single();
       if (error || !created) throw new Error("Could not create your Paystack payment reference.");
       payment = created;
     }
+    if (!payment) throw new Error("Could not resolve the Paystack payment reference.");
 
     const origin = appOrigin();
     const initialized = await paystackRequest("/transaction/initialize", "POST", {
