@@ -72,7 +72,7 @@ async function getOrCreatePlanCode(
     .update({ [column]: created.plan_code })
     .eq("code", plan.code)
     .is(column, null)
-    .select(column)
+    .select("paystack_test_plan_code,paystack_live_plan_code")
     .maybeSingle();
   if (error) throw new Error("Could not save the Paystack plan reference.");
   const savedCode = environment === "live" ? saved?.paystack_live_plan_code : saved?.paystack_test_plan_code;
