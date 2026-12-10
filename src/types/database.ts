@@ -1206,8 +1206,8 @@ export type Database = {
           shipping_total: number
           grand_total: number
         }[]
-      }
-,      confirm_store_offline_order_payment: {
+      },
+      confirm_store_offline_order_payment: {
         Args: { p_order_id: string }
         Returns: {
           order_id: string
