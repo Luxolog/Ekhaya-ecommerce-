@@ -97,15 +97,15 @@ export async function POST(request: Request) {
           .select("previous_state")
           .eq("target_type", "store")
           .eq("target_id", targetId)
-          .eq("action", "store.unpublish")
+          .in("action", ["store.unpublish", "store.restore"])
           .eq("outcome", "success")
           .order("created_at", { ascending: false })
           .limit(1)
           .maybeSingle();
         if (previousError) throw previousError;
         const previous = previousAction?.previous_state as Record<string, unknown> | null;
-        if (!previous || typeof previous.status !== "string") {
-          return NextResponse.json({ error: "No successful owner unpublish action exists to restore this store." }, { status: 409 });
+        if (previousAction?.action !== "store.unpublish" || !previous || typeof previous.status !== "string") {
+          return NextResponse.json({ error: "No current owner unpublish action exists to restore this store." }, { status: 409 });
         }
         previousState = { status: store.status };
         newState = { status: previous.status };
@@ -113,13 +113,14 @@ export async function POST(request: Request) {
     } else {
       const { data, error } = await admin.auth.admin.getUserById(targetId);
       if (error || !data.user) return NextResponse.json({ error: "Merchant account not found." }, { status: 404 });
+      const currentlyBanned = Boolean(data.user.banned_until && Date.parse(data.user.banned_until) > Date.now());
       previousState = { bannedUntil: data.user.banned_until ?? null };
       newState = { accountStatus: payload.action === "merchant.suspend" ? "suspended" : "active" };
-      if (payload.action === "merchant.suspend" && data.user.banned_until) {
+      if (payload.action === "merchant.suspend" && currentlyBanned) {
         return NextResponse.json({ error: "Merchant account is already suspended." }, { status: 409 });
       }
-      if (payload.action === "merchant.reactivate" && !data.user.banned_until) {
-        return NextResponse.json({ error: "Merchant account is not suspended." }, { status: 409 });
+      if (payload.action === "merchant.reactivate" && !currentlyBanned) {
+        return NextResponse.json({ error: "Merchant account is not currently suspended." }, { status: 409 });
       }
     }
 
