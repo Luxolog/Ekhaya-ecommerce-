@@ -3,6 +3,10 @@ import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
 export const runtime="nodejs";
 export async function POST(request:Request,{params}:{params:Promise<{storeId:string;orderId:string}>}){
+ const origin=request.headers.get("origin");
+ if(!origin)return NextResponse.json({error:"A same-origin request is required."},{status:403});
+ try{if(new URL(origin).origin!==new URL(request.url).origin)return NextResponse.json({error:"Cross-origin proof actions are not allowed."},{status:403});}
+ catch{return NextResponse.json({error:"Invalid request origin."},{status:403});}
  const {storeId,orderId}=await params;
  const body=await request.json().catch(()=>null) as {reason?:unknown}|null;
  const reason=typeof body?.reason==="string"?body.reason.trim():"";
