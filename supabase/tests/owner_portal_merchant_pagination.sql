@@ -8,7 +8,9 @@ declare
   first_page jsonb;
   last_page jsonb;
   action_request_id uuid := gen_random_uuid();
+  operational_summary jsonb;
   function_signature text := 'public.owner_portal_merchant_page(integer,integer,text,text,text,uuid)';
+  summary_signature text := 'public.owner_portal_operational_summary()';
 begin
   if not has_function_privilege('service_role', function_signature, 'EXECUTE') then
     raise exception 'service_role must be able to execute the owner merchant directory function.';
@@ -17,6 +19,11 @@ begin
   if has_function_privilege('anon', function_signature, 'EXECUTE')
      or has_function_privilege('authenticated', function_signature, 'EXECUTE') then
     raise exception 'Browser roles must not be able to execute the owner merchant directory function.';
+  end if;
+  if not has_function_privilege('service_role', summary_signature, 'EXECUTE')
+     or has_function_privilege('anon', summary_signature, 'EXECUTE')
+     or has_function_privilege('authenticated', summary_signature, 'EXECUTE') then
+    raise exception 'Operational summary function must be service-role only.';
   end if;
 
   if not has_table_privilege('service_role','public.owner_portal_admin_actions','SELECT')
@@ -88,6 +95,17 @@ begin
     raise exception 'Directory pagination duplicated merchant records across pages.';
   end if;
 
+  operational_summary := public.owner_portal_operational_summary();
+  if (operational_summary->'merchantCounts'->>'total')::bigint < 1005
+     or (operational_summary->'merchantCounts'->>'verified')::bigint < 1005
+     or (operational_summary->'merchantCounts'->>'active')::bigint < 1005 then
+    raise exception 'Operational summary did not include all 1,005 verified active merchant fixtures.';
+  end if;
+  if not (operational_summary ? 'subscriptionPayments')
+     or not ((operational_summary->'subscriptionPayments') ? 'confirmedRevenueZar') then
+    raise exception 'Operational summary is missing subscription payment metrics.';
+  end if;
+
   result := public.owner_portal_merchant_page(
     0, 1000, 'owner-portal-pagination-regression-no-match-9f31a7', null, null, null
   );
@@ -122,7 +140,7 @@ begin
     null;
   end;
 
-  raise notice 'Owner Portal pagination, 1,005-record directory, and admin-action audit tests passed.';
+  raise notice 'Owner Portal pagination, operational summary, and admin-action audit tests passed with 1,005 fixtures.';
 end;
 $$;
 
