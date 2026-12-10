@@ -2,9 +2,9 @@ name: Ekhaya Ecommerce CI
 
 on:
   push:
-    branches: [main, feature/payfast-checkout-security-validated]
+    branches: [main, feature/payfast-checkout-security-validated, feature/ekhaya-hub-launch-integration]
   pull_request:
-    branches: [main, feature/ekhaya-hub-completion]
+    branches: [main, feature/ekhaya-hub-completion, feature/payfast-checkout-security-validated]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
