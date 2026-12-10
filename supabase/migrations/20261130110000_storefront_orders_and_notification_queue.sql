@@ -1,6 +1,11 @@
 -- Storefront order placement and order email queue.
 -- Payment is intentionally not collected here. New orders remain unpaid.
 
+-- The base notification queue predates deduplication. Add the nullable key
+-- before creating its partial unique index and before order triggers enqueue rows.
+alter table public.notification_queue
+  add column if not exists dedupe_key text;
+
 create unique index if not exists notification_queue_dedupe_key_uidx
   on public.notification_queue(dedupe_key)
   where dedupe_key is not null;
