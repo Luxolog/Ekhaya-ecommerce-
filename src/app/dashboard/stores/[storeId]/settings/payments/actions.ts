@@ -1,6 +1,7 @@
 "use server";
 import "server-only";
 import {revalidatePath} from "next/cache";
+import {redirect} from "next/navigation";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -43,8 +44,8 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
  const details={
   bank_name:String(fd.get("bank_name")??"").trim().slice(0,80),
   account_name:String(fd.get("account_name")??"").trim().slice(0,100),
-  account_number:String(fd.get("account_number")??"").replace(/\\s+/g,"").slice(0,24),
-  branch_code:String(fd.get("branch_code")??"").replace(/\\s+/g,"").slice(0,8),
+  account_number:String(fd.get("account_number")??"").replace(/\s+/g,"").slice(0,24),
+  branch_code:String(fd.get("branch_code")??"").replace(/\s+/g,"").slice(0,8),
   account_type:String(fd.get("account_type")??"").trim(),
   reference_instruction:String(fd.get("reference_instruction")??"").trim().slice(0,200),
   additional_instructions:String(fd.get("additional_instructions")??"").trim().slice(0,500)
@@ -61,14 +62,24 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
    throw new Error("Choose a valid account type.");
  }
  const db=s as unknown as SupabaseClient;
- const {data:store,error:readError}=await db.from("stores").select("settings,slug").eq("id",storeId).single();
+ const {data:store,error:readError}=await db.from("stores").select("settings,storefront_appearance,slug,owner_user_id").eq("id",storeId).single();
  if(readError||!store)throw new Error("Could not load store settings.");
  const current=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
- const nextSettings={...current,offline_payment:hasAny?details:null};
- const {error}=await db.from("stores").update({settings:nextSettings}).eq("id",storeId);
- if(error)throw new Error("Could not save offline EFT details.");
+ const payment=current.payment&&typeof current.payment==="object"&&!Array.isArray(current.payment)?current.payment as Record<string,unknown>:{};
+ const eft=hasAny?{bank_name:details.bank_name,account_name:details.account_name,account_number:details.account_number,branch_code:details.branch_code,account_type:details.account_type,reference:details.reference_instruction,instructions:details.additional_instructions}:null;
+ const nextSettings={...current,offline_payment:hasAny?details:null,payment:{...payment,eft}};
+ const admin=createAdminClient();
+ const appearance=store.storefront_appearance&&typeof store.storefront_appearance==="object"&&!Array.isArray(store.storefront_appearance)?store.storefront_appearance as Record<string,unknown>:{};
+ const {error}=await admin.from("stores").update({settings:nextSettings,storefront_appearance:{...appearance,eft_enabled:hasAny}}).eq("id",storeId).eq("owner_user_id",store.owner_user_id);
+ if(error)throw new Error("Could not save offline EFT details. Please try again.");
+ const {data:verified,error:verifyError}=await admin.from("stores").select("settings").eq("id",storeId).maybeSingle();
+ const saved=verified?.settings&&typeof verified.settings==="object"&&!Array.isArray(verified.settings)?(verified.settings as Record<string,unknown>).offline_payment:null;
+ const savedDetails=saved&&typeof saved==="object"&&!Array.isArray(saved)?saved as Record<string,unknown>:null;
+ const matches=hasAny?Boolean(savedDetails&&Object.entries(details).every(([key,value])=>savedDetails[key]===value)):saved===null;
+ if(verifyError||!matches)throw new Error("EFT details could not be verified after saving. Please try again.");
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
  revalidatePath(`/s/${store.slug}/checkout`);
+ redirect(`/dashboard/stores/${storeId}/settings/payments?saved=offline`);
 }
 
 export async function saveEftPaymentDetails(storeId:string,fd:FormData){
@@ -78,9 +89,9 @@ export async function saveEftPaymentDetails(storeId:string,fd:FormData){
  const details={
   bank_name:String(fd.get("eft_bank_name")??"").trim().slice(0,80),
   account_name:String(fd.get("eft_account_name")??"").trim().slice(0,100),
-  account_number:String(fd.get("eft_account_number")??"").replace(/\\s+/g,"").slice(0,24),
+  account_number:String(fd.get("eft_account_number")??"").replace(/\s+/g,"").slice(0,24),
   account_type:String(fd.get("eft_account_type")??"").trim(),
-  branch_code:String(fd.get("eft_branch_code")??"").replace(/\\s+/g,"").slice(0,8),
+  branch_code:String(fd.get("eft_branch_code")??"").replace(/\s+/g,"").slice(0,8),
   reference:String(fd.get("eft_reference")??"").trim().slice(0,200),
   instructions:String(fd.get("eft_instructions")??"").trim().slice(0,500)
  };
@@ -103,4 +114,5 @@ export async function saveEftPaymentDetails(storeId:string,fd:FormData){
  if(error)throw new Error("Could not save EFT checkout settings.");
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
  revalidatePath(`/s/${store.slug}/checkout`);
+ redirect(`/dashboard/stores/${storeId}/settings/payments?saved=eft`);
 }
