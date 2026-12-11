@@ -6,17 +6,18 @@ const RESERVED_PREFIXES = ["/api", "/_next", "/dashboard", "/login", "/signup", 
 
 export async function middleware(request: NextRequest) {
   const hostname = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\.$/, "");
-  const platformHosts = (process.env.PLATFORM_HOSTNAMES || "hub.ekhayatech.co.za,ekhaya-hub.vercel.app")
+  const platformHosts = (process.env.PLATFORM_HOSTNAMES || "hub.ekhayatech.co.za,ekhayatech.co.za,www.ekhayatech.co.za,ekhaya-hub.vercel.app")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   const isPlatformHost = hostname === "localhost" || hostname === "127.0.0.1" ||
     hostname.endsWith(".vercel.app") || platformHosts.includes(hostname);
   const pathname = request.nextUrl.pathname;
+  const appPath = pathname === "/hub" ? "/" : pathname.startsWith("/hub/") ? pathname.slice(4) : pathname;
 
   // Public contact requests must bypass session middleware so CORS preflight and POST responses remain intact.
-  if (pathname === "/api/contact" && (request.method === "OPTIONS" || request.method === "POST")) {
+  if (appPath === "/api/contact" && (request.method === "OPTIONS" || request.method === "POST")) {
     return NextResponse.next();
   }
-  const isReserved = RESERVED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
+  const isReserved = RESERVED_PREFIXES.some(prefix => appPath === prefix || appPath.startsWith(prefix + "/"));
 
   if (!isPlatformHost && !isReserved && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     try {
@@ -48,5 +49,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|hub/_next/static|hub/_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
