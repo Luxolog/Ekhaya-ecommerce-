@@ -1,6 +1,7 @@
 "use server";
 import "server-only";
 import {revalidatePath} from "next/cache";
+import {redirect} from "next/navigation";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -69,6 +70,7 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
  if(error)throw new Error("Could not save offline EFT details.");
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
  revalidatePath(`/s/${store.slug}/checkout`);
+ redirect(`/dashboard/stores/${storeId}/settings/payments?saved=offline`);
 }
 
 export async function saveEftPaymentDetails(storeId:string,fd:FormData){
@@ -103,4 +105,5 @@ export async function saveEftPaymentDetails(storeId:string,fd:FormData){
  if(error)throw new Error("Could not save EFT checkout settings.");
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
  revalidatePath(`/s/${store.slug}/checkout`);
+ redirect(`/dashboard/stores/${storeId}/settings/payments?saved=eft`);
 }
