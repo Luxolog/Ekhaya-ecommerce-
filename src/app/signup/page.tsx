@@ -23,7 +23,7 @@ export default function SignupPage() {
         password,
         options: {
           data: { full_name: fullName.trim() },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          emailRedirectTo: `${window.location.origin}/hub/auth/callback?next=/dashboard`,
         },
       });
       if (authError) throw authError;
@@ -38,7 +38,7 @@ export default function SignupPage() {
   return (
     <main className="auth-shell">
       <section className="auth-panel">
-        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
+        <Link className="brand" href="https://ekhayatech.co.za/"><img className="brand-mark-image" src="/hub/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
         <div className="auth-content">
           <div className="eyebrow">START YOUR NEXT CHAPTER</div>
           <h1>Let's build<br /><em>your business.</em></h1>
