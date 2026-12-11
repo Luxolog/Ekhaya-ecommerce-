@@ -10,24 +10,37 @@ import { getStoreTheme } from "@/lib/store-themes";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: store } = await supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance").eq("slug", slug).maybeSingle();
-  if (!store) return { title: "Store not found", robots: { index: false, follow: false } };
-  const seo = (store as typeof store & { seo?: PublicStoreSeo }).seo;
-  const metadata = buildStoreMetadata({ storeName: store.name, storeSlug: slug, description: store.description, seo });
-  return store.status === "published" ? metadata : { ...metadata, robots: { index: false, follow: false } };
+  const { data: publicStore } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
+  if (publicStore) {
+    const seo = (publicStore as typeof publicStore & { seo?: PublicStoreSeo }).seo;
+    return buildStoreMetadata({ storeName: publicStore.name, storeSlug: slug, description: publicStore.description, seo });
+  }
+  const { data: previewStore } = await supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance").eq("slug", slug).maybeSingle();
+  if (!previewStore) return { title: "Store not found", robots: { index: false, follow: false } };
+  const seo = (previewStore as typeof previewStore & { seo?: PublicStoreSeo }).seo;
+  const metadata = buildStoreMetadata({ storeName: previewStore.name, storeSlug: slug, description: previewStore.description, seo });
+  return { ...metadata, robots: { index: false, follow: false } };
 }
 
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: store } = await supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance").eq("slug", slug).maybeSingle();
+  const { data: publicStore } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
+  const { data: previewStore } = publicStore ? { data: null } : await supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance").eq("slug", slug).maybeSingle();
+  const store = publicStore ?? previewStore;
   if (!store) notFound();
 
-  const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
-    supabase.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,is_taxable,weight_grams,status").eq("store_id", store.id).order("name").limit(12),
-    supabase.from("collections").select("id,store_id,name,slug,description,position,is_published").eq("store_id", store.id).order("position"),
-    supabase.from("product_images").select("id,product_id,store_id,storage_path,alt_text,position").eq("store_id", store.id).order("position"),
-  ]);
+  const [{ data: products }, { data: collections }, { data: images }] = store.status === "published"
+    ? await Promise.all([
+        supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").limit(12),
+        supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position"),
+        supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position"),
+      ])
+    : await Promise.all([
+        supabase.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,is_taxable,weight_grams,status").eq("store_id", store.id).order("name").limit(12),
+        supabase.from("collections").select("id,store_id,name,slug,description,position,is_published").eq("store_id", store.id).order("position"),
+        supabase.from("product_images").select("id,product_id,store_id,storage_path,alt_text,position").eq("store_id", store.id).order("position"),
+      ]);
 
   const theme = getStoreTheme(store.storefront_theme_id);
   const sectionLabels = theme.id === "driving"
