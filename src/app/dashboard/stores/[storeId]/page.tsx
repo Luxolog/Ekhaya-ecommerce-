@@ -17,7 +17,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
     supabase.from("orders").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("store_enquiries").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("store_domains").select("domain,verification_status,is_primary").eq("store_id", store.id),
-    supabase.from("payment_provider_connections").select("provider,status").eq("store_id", store.id),
+    supabase.from("payment_provider_connections").select("provider,status,public_config").eq("store_id", store.id),
     supabase.from("store_subscriptions").select("plan_code").eq("user_id",user.id).in("status",["active","trialing"]).order("created_at",{ascending:false}).limit(1).maybeSingle()
   ]);
   const isFree = subscription?.plan_code === "free";
