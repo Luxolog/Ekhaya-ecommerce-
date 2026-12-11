@@ -41,7 +41,7 @@ export default function ResetPasswordPage() {
   return (
     <main className="auth-shell">
       <section className="auth-panel">
-        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
+        <Link className="brand" href="/"><img className="brand-mark-image" src="/hub/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
         <div className="auth-content">
           <div className="eyebrow">SECURE YOUR ACCOUNT</div>
           <h1>Choose a<br /><em>new password.</em></h1>
