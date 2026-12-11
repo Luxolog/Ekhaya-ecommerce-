@@ -36,7 +36,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   if (isPreview) {
     const [{ data }, { data: imageRows }] = await Promise.all([
       supabase.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,status").eq("store_id", store.id).eq("slug", productSlug).maybeSingle(),
-      supabase.from("product_images").select("id,product_id,storage_path,alt_text,position").eq("store_id", store.id).order("position"),
+      supabase.from("product_images").select("id,product_id,storage_path,alt_text,position").eq("product_id", data?.id ?? "").order("position"),
     ]);
     product = data;
     images = (imageRows ?? []).filter((image) => image.product_id === data?.id);
