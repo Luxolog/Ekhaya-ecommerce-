@@ -30,7 +30,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const { data: previewStore } = publicStore ? { data: null } : await supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance").eq("slug", slug).maybeSingle();
   const store = publicStore ?? previewStore;
   if (!store) notFound();
-  const isPreview = store.status !== "published";
+  const isPreview = !publicStore;
   let product: any = null;
   let images: any[] = [];
   if (isPreview) {
