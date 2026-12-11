@@ -44,8 +44,8 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
  const details={
   bank_name:String(fd.get("bank_name")??"").trim().slice(0,80),
   account_name:String(fd.get("account_name")??"").trim().slice(0,100),
-  account_number:String(fd.get("account_number")??"").replace(/\\s+/g,"").slice(0,24),
-  branch_code:String(fd.get("branch_code")??"").replace(/\\s+/g,"").slice(0,8),
+  account_number:String(fd.get("account_number")??"").replace(/\s+/g,"").slice(0,24),
+  branch_code:String(fd.get("branch_code")??"").replace(/\s+/g,"").slice(0,8),
   account_type:String(fd.get("account_type")??"").trim(),
   reference_instruction:String(fd.get("reference_instruction")??"").trim().slice(0,200),
   additional_instructions:String(fd.get("additional_instructions")??"").trim().slice(0,500)
@@ -80,9 +80,9 @@ export async function saveEftPaymentDetails(storeId:string,fd:FormData){
  const details={
   bank_name:String(fd.get("eft_bank_name")??"").trim().slice(0,80),
   account_name:String(fd.get("eft_account_name")??"").trim().slice(0,100),
-  account_number:String(fd.get("eft_account_number")??"").replace(/\\s+/g,"").slice(0,24),
+  account_number:String(fd.get("eft_account_number")??"").replace(/\s+/g,"").slice(0,24),
   account_type:String(fd.get("eft_account_type")??"").trim(),
-  branch_code:String(fd.get("eft_branch_code")??"").replace(/\\s+/g,"").slice(0,8),
+  branch_code:String(fd.get("eft_branch_code")??"").replace(/\s+/g,"").slice(0,8),
   reference:String(fd.get("eft_reference")??"").trim().slice(0,200),
   instructions:String(fd.get("eft_instructions")??"").trim().slice(0,500)
  };
