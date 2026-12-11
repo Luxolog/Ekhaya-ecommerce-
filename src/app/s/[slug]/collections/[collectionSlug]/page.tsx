@@ -10,7 +10,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string;col
  const {data:publicStore}=await supabase.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();
  const {data:previewStore}=publicStore?{data:null}:await supabase.from("stores").select("id,name,slug,description,logo_url,status").eq("slug",slug).maybeSingle();
  const store=publicStore??previewStore; if(!store) return {title:"Collection not found",robots:{index:false,follow:false}};
- const isPreview=store.status!=="published";
+ const isPreview = !publicStore;
  const {data:publicCollection}=isPreview?{data:null}:await supabase.from("storefront_collections").select("*").eq("store_id",store.id).eq("slug",collectionSlug).maybeSingle();
  const {data:previewCollection}=publicCollection||!isPreview?{data:null}:await supabase.from("collections").select("id,name,slug,description").eq("store_id",store.id).eq("slug",collectionSlug).maybeSingle();
  const collection=publicCollection??previewCollection; if(!collection) return {title:"Collection not found",robots:{index:false,follow:false}};
