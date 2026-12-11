@@ -4,7 +4,7 @@
     "deploymentEnabled": false
   },
   "functions": {
-    "api/commerce-worker.ts": {
+    "src/app/api/commerce-worker/route.ts": {
       "maxDuration": 60,
       "experimentalTriggers": [
         {
@@ -16,7 +16,7 @@
   "schedules": {
     "commerce-worker": {
       "schedule": "*/15 * * * *",
-      "function": "api/commerce-worker.ts",
+      "function": "src/app/api/commerce-worker/route.ts",
       "timezone": "Africa/Johannesburg"
     }
   }
