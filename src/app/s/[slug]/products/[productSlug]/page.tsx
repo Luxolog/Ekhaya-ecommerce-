@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { data: previewStore } = publicStore ? { data: null } : await supabase.from("stores").select("id,name,slug,description,logo_url,status").eq("slug", slug).maybeSingle();
   const store = publicStore ?? previewStore;
   if (!store) return { title: "Product not found", robots: { index: false, follow: false } };
-  const isPreview = store.status !== "published";
+  const isPreview = !publicStore;
   const { data: publicProduct } = isPreview ? { data: null } : await supabase.from("storefront_products").select("*").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
   const { data: previewProduct } = publicProduct || !isPreview ? { data: null } : await supabase.from("products").select("id,name,slug,description").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
   const product = publicProduct ?? previewProduct;
