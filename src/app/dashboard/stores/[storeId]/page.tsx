@@ -21,12 +21,19 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
     supabase.from("store_subscriptions").select("plan_code").eq("user_id",user.id).in("status",["active","trialing"]).order("created_at",{ascending:false}).limit(1).maybeSingle()
   ]);
   const isFree = subscription?.plan_code === "free";
-  const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified");
+  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const offline = settings.offline_payment && typeof settings.offline_payment === "object" && !Array.isArray(settings.offline_payment) ? settings.offline_payment as Record<string, unknown> : {};
+  const hasOfflineEft = Boolean(String(offline.bank_name ?? "").trim() && String(offline.account_name ?? "").trim() && /^[0-9]{5,24}$/.test(String(offline.account_number ?? "")) && /^[0-9]{4,8}$/.test(String(offline.branch_code ?? "")) && ["cheque","savings","transmission","business"].includes(String(offline.account_type ?? "")));
+  const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified" && (connection.public_config as {environment?:string}|null)?.environment === "live");
+  const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping) ? settings.shipping as Record<string, unknown> : {};
+  const deliveryReady = isFree || (shipping.enabled === true && (shipping.method === "free_shipping" || shipping.method === "quote" || (shipping.method === "flat_rate" && Number.isFinite(Number(shipping.fee)) && Number(shipping.fee) >= 0)));
   const readiness = [
+    {label:"Verify email address",detail:"Confirm the account email before publishing",done:Boolean(user.email_confirmed_at)},
     {label:"Store details",detail:"Your store has a name and description",done:Boolean(store.name?.trim() && store.description?.trim())},
     {label:"Add products",detail:"Add at least one product to your catalogue",done:(productCount??0)>0},
     {label:"Publish a product",detail:"At least one product must be visible to customers",done:(publishedProductCount??0)>0},
-    {label:isFree?"Customer enquiries":"Connect payments",detail:isFree?"Customers can request products without online payment":"Verify your live payment gateway",done:isFree||hasLivePayment}
+    {label:isFree?"Add EFT bank details":"Set up payments",detail:isFree?"Free stores accept offline EFT only. Add complete bank details.":"Add offline EFT bank details or verify a live payment gateway.",done:hasOfflineEft || (!isFree && hasLivePayment)},
+    ...(!isFree ? [{label:"Configure delivery",detail:"Enable free delivery, a delivery quote or a valid flat rate.",done:deliveryReady}] : [])
   ];
   const readyCount=readiness.filter(item=>item.done).length;
   return <main className="dashboard-shell">
@@ -34,7 +41,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
     <section className="dashboard-content">
       <div className="eyebrow">STORE WORKSPACE / OVERVIEW</div><h1>{store.name}</h1>
       <p className="dashboard-lead">Store URL path: <code>/s/{store.slug}</code> · <span className={"status-pill status-"+store.status}>{store.status}</span> · {isFree?"Free plan":"Paid plan"}</p>
-      <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status}/><Link className="text-link" href={"/s/"+store.slug} target="_blank">Preview storefront ↗</Link>{store.status!=="published"&&<span className="field-hint">Private preview for authorised store members. Publishing remains a separate action.</span>}</div>
+      <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status} canPublish={readiness.every(item=>item.done)}/><Link className="text-link" href={"/s/"+store.slug} target="_blank">Preview storefront ↗</Link>{store.status!=="published"&&<span className="field-hint">Private preview for authorised store members. Publishing remains a separate action.</span>}</div>
       <section className="store-settings-grid"><article><div className="eyebrow">YOUR NEXT STEPS</div><h2>Store readiness · {readyCount}/{readiness.length}</h2>
        <ul className="store-readiness-list">{readiness.map(item=><li key={item.label}><strong>{item.done?"✓":"○"} {item.label}</strong><small>{item.detail}</small></li>)}</ul>
       </article></section>
