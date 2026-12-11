@@ -3,20 +3,10 @@
   "git": {
     "deploymentEnabled": false
   },
-  "functions": {
-    "src/app/api/commerce-worker/route.ts": {
-      "maxDuration": 60,
-      "experimentalTriggers": [
-        {
-          "type": "schedule/v1beta"
-        }
-      ]
-    }
-  },
   "schedules": {
     "commerce-worker": {
       "schedule": "*/15 * * * *",
-      "function": "api/commerce-worker",
+      "path": "/api/commerce-worker",
       "timezone": "Africa/Johannesburg"
     }
   }
