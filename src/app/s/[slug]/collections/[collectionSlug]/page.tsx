@@ -23,7 +23,7 @@ export default async function CollectionPage({params}:{params:Promise<{slug:stri
  const {slug,collectionSlug}=await params; const supabase=await createClient();
  const {data:publicStore}=await supabase.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();
  const {data:previewStore}=publicStore?{data:null}:await supabase.from("stores").select("id,name,slug,description,logo_url,currency,status,storefront_theme_id,storefront_appearance").eq("slug",slug).maybeSingle();
- const store=publicStore??previewStore; if(!store) notFound(); const isPreview=store.status!=="published";
+ const store=publicStore??previewStore; if(!store) notFound(); const isPreview=!publicStore;
  const {data:publicCollection}=isPreview?{data:null}:await supabase.from("storefront_collections").select("*").eq("store_id",store.id).eq("slug",collectionSlug).maybeSingle();
  const {data:previewCollection}=publicCollection||!isPreview?{data:null}:await supabase.from("collections").select("id,name,slug,description,position,is_published").eq("store_id",store.id).eq("slug",collectionSlug).maybeSingle();
  const collection=publicCollection??previewCollection; if(!collection) notFound();
