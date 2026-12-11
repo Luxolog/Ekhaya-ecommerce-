@@ -31,8 +31,11 @@ begin
     raise exception 'Free plan must include one store, five products and two images per product.';
   end if;
 
-  if exists (select 1 from public.plans where code in ('free','growth') and custom_domain) then
-    raise exception 'Free and Growth must not include custom domains.';
+  if exists (select 1 from public.plans where code='free' and custom_domain) then
+    raise exception 'Free must not include custom domains.';
+  end if;
+  if not exists (select 1 from public.plans where code='growth' and custom_domain) then
+    raise exception 'Growth must include custom domains.';
   end if;
   if exists (select 1 from public.plans where code in ('business','scale') and not custom_domain) then
     raise exception 'Business and Scale must include custom domains.';
@@ -95,7 +98,7 @@ begin
     null;
   end;
 
-  -- Growth can connect a merchant gateway but still cannot connect a custom domain.
+  -- Growth can connect a merchant gateway and register a custom domain.
   insert into auth.users
     (id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
   values
@@ -106,13 +109,8 @@ begin
   values (v_growth_store,v_growth_user,'Growth plan test store','growth-plan-entitlement-ci');
   insert into public.payment_provider_connections (store_id,provider)
   values (v_growth_store,'payfast');
-  begin
-    insert into public.store_domains (store_id,domain)
-    values (v_growth_store,'growth-plan-entitlement-ci.example.invalid');
-    raise exception 'Growth plan unexpectedly allowed a custom domain.';
-  exception when insufficient_privilege then
-    null;
-  end;
+  insert into public.store_domains (store_id,domain)
+  values (v_growth_store,'growth-plan-entitlement-ci.example.invalid');
 
   insert into public.store_subscriptions (id,user_id,plan_code,status,billing_provider)
   values (v_subscription,v_user,'growth','pending','payfast');
