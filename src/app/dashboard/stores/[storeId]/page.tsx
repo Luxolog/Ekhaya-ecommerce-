@@ -23,7 +23,11 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
   const isFree = subscription?.plan_code === "free";
   const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
   const offline = settings.offline_payment && typeof settings.offline_payment === "object" && !Array.isArray(settings.offline_payment) ? settings.offline_payment as Record<string, unknown> : {};
-  const hasOfflineEft = Boolean(String(offline.bank_name ?? "").trim() && String(offline.account_name ?? "").trim() && /^[0-9]{5,24}$/.test(String(offline.account_number ?? "")) && /^[0-9]{4,8}$/.test(String(offline.branch_code ?? "")) && ["cheque","savings","transmission","business"].includes(String(offline.account_type ?? "")));
+  const payment = settings.payment && typeof settings.payment === "object" && !Array.isArray(settings.payment) ? settings.payment as Record<string, unknown> : {};
+  const eft = payment.eft && typeof payment.eft === "object" && !Array.isArray(payment.eft) ? payment.eft as Record<string, unknown> : {};
+  const completeBankDetails = (details: Record<string, unknown>) => Boolean(String(details.bank_name ?? "").trim() && String(details.account_name ?? "").trim() && /^[0-9]{5,24}$/.test(String(details.account_number ?? "")) && ["cheque","savings","transmission","business"].includes(String(details.account_type ?? "")));
+  const hasOfflineEft = completeBankDetails(offline) && /^[0-9]{4,8}$/.test(String(offline.branch_code ?? ""));
+  const hasConfiguredEft = hasOfflineEft || completeBankDetails(eft);
   const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified" && (connection.public_config as {environment?:string}|null)?.environment === "live");
   const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping) ? settings.shipping as Record<string, unknown> : {};
   const deliveryReady = isFree || (shipping.enabled === true && (shipping.method === "free_shipping" || shipping.method === "quote" || (shipping.method === "flat_rate" && Number.isFinite(Number(shipping.fee)) && Number(shipping.fee) >= 0)));
@@ -32,7 +36,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
     {label:"Store details",detail:"Your store has a name and description",done:Boolean(store.name?.trim() && store.description?.trim())},
     {label:"Add products",detail:"Add at least one product to your catalogue",done:(productCount??0)>0},
     {label:"Publish a product",detail:"At least one product must be visible to customers",done:(publishedProductCount??0)>0},
-    {label:isFree?"Add EFT bank details":"Set up payments",detail:isFree?"Free stores accept offline EFT only. Add complete bank details.":"Add offline EFT bank details or verify a live payment gateway.",done:hasOfflineEft || (!isFree && hasLivePayment)},
+    {label:isFree?"Add EFT bank details":"Set up payments",detail:isFree?"Free stores accept offline EFT only. Add complete bank details.":"Add offline EFT bank details or verify a live payment gateway.",done:hasOfflineEft || (!isFree && (hasConfiguredEft || hasLivePayment))},
     ...(!isFree ? [{label:"Configure delivery",detail:"Enable free delivery, a delivery quote or a valid flat rate.",done:deliveryReady}] : [])
   ];
   const readyCount=readiness.filter(item=>item.done).length;
