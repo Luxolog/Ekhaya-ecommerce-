@@ -176,16 +176,23 @@ begin
     delete from public.orders where id=v_paid_order;
   end;
 
-  -- Growth supports online checkout but must not receive custom-domain entitlement.
+  -- Growth supports online checkout and custom domains; Free remains restricted.
+  update public.store_subscriptions set plan_code='free'
+  where user_id=v_owner and status='active';
   begin
     insert into public.store_domains(store_id,domain,verification_status,ssl_status)
-    values(v_store.id,'growth-plan-test.example','verified','pending');
-    raise exception 'Growth plan unexpectedly accepted a custom domain.';
+    values(v_store.id,'free-plan-test.example','verified','pending');
+    raise exception 'Free plan unexpectedly accepted a custom domain.';
   exception when insufficient_privilege then
     null;
   end;
 
-  -- Business includes custom domains; a verified DNS record alone must still not route before SSL.
+  update public.store_subscriptions set plan_code='growth'
+  where user_id=v_owner and status='active';
+  insert into public.store_domains(store_id,domain,verification_status,ssl_status)
+  values(v_store.id,'growth-plan-test.example','verified','pending');
+
+  -- Business also includes custom domains; a verified DNS record alone must still not route before SSL.
   update public.store_subscriptions set plan_code='business'
   where user_id=v_owner and status='active';
   insert into public.store_domains(store_id,domain,verification_status,ssl_status)
