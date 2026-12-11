@@ -34,12 +34,12 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   let product: any = null;
   let images: any[] = [];
   if (isPreview) {
-    const [{ data }, { data: imageRows }] = await Promise.all([
-      supabase.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,status").eq("store_id", store.id).eq("slug", productSlug).maybeSingle(),
-      supabase.from("product_images").select("id,product_id,storage_path,alt_text,position").eq("product_id", data?.id ?? "").order("position"),
-    ]);
+    const { data } = await supabase.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,status").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
     product = data;
-    images = (imageRows ?? []).filter((image) => image.product_id === data?.id);
+    if (data) {
+      const { data: imageRows } = await supabase.from("product_images").select("id,product_id,storage_path,alt_text,position").eq("product_id", data.id).order("position");
+      images = imageRows ?? [];
+    }
   } else {
     const { data: planCode, error: planError } = await supabase.rpc("get_storefront_plan", { p_store_slug: slug });
     if (planError || !planCode) notFound();
