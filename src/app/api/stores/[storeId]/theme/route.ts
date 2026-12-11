@@ -16,7 +16,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
     return NextResponse.json({ error: "Choose a valid storefront theme." }, { status: 400 });
   }
 
-  const { data: store } = await supabase.from("stores").select("id,owner_user_id,settings").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,owner_user_id,settings,storefront_appearance").eq("id", storeId).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found or you do not have access." }, { status: 404 });
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -36,8 +36,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   }
 
   const current = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, Json> : {};
+  const currentAppearance = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance)
+    ? store.storefront_appearance as Record<string, Json> : {};
+  // Keep merchant contact details intact when the theme editor saves visual settings.
+  const nextAppearance = {
+    ...appearance,
+    ...(currentAppearance.contact && typeof currentAppearance.contact === "object" && !Array.isArray(currentAppearance.contact)
+      ? { contact: currentAppearance.contact }
+      : {}),
+  };
   const nextSettings = { ...current, storefront: { themeId: body.themeId, appearance } } as Json;
-  const { error } = await supabase.from("stores").update({ settings: nextSettings, storefront_theme_id: body.themeId, storefront_appearance: appearance }).eq("id", storeId);
+  const { error } = await supabase.from("stores").update({ settings: nextSettings, storefront_theme_id: body.themeId, storefront_appearance: nextAppearance }).eq("id", storeId);
   if (error) return NextResponse.json({ error: "We could not save the design. Please try again." }, { status: 400 });
   return NextResponse.json({ success: true, themeId: body.themeId as ThemeId });
 }
