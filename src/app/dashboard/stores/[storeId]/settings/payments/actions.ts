@@ -71,7 +71,9 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
  if(error)throw new Error("Could not save offline EFT details. Please try again.");
  const {data:verified,error:verifyError}=await admin.from("stores").select("settings").eq("id",storeId).maybeSingle();
  const saved=verified?.settings&&typeof verified.settings==="object"&&!Array.isArray(verified.settings)?(verified.settings as Record<string,unknown>).offline_payment:null;
- if(verifyError||JSON.stringify(saved)!==JSON.stringify(hasAny?details:null))throw new Error("EFT details could not be verified after saving. Please try again.");
+ const savedDetails=saved&&typeof saved==="object"&&!Array.isArray(saved)?saved as Record<string,unknown>:null;
+ const matches=hasAny?Boolean(savedDetails&&Object.entries(details).every(([key,value])=>savedDetails[key]===value)):saved===null;
+ if(verifyError||!matches)throw new Error("EFT details could not be verified after saving. Please try again.");
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
  revalidatePath(`/s/${store.slug}/checkout`);
  redirect(`/dashboard/stores/${storeId}/settings/payments?saved=offline`);
