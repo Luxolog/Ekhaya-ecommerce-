@@ -13,13 +13,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { data: store } = await supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance").eq("slug", slug).maybeSingle();
   if (!store) return { title: "Store not found", robots: { index: false, follow: false } };
   const seo = (store as typeof store & { seo?: PublicStoreSeo }).seo;
-  return buildStoreMetadata({ storeName: store.name, storeSlug: slug, description: store.description, seo });
+  const metadata = buildStoreMetadata({ storeName: store.name, storeSlug: slug, description: store.description, seo });
+  return store.status === "published" ? metadata : { ...metadata, robots: { index: false, follow: false } };
 }
 
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance").eq("slug", slug).maybeSingle();
   if (!store) notFound();
 
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
@@ -54,10 +55,10 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   return (
     <StorefrontShell store={store as unknown as import("@/lib/storefront").PublicStore}>
       {structuredData ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} /> : null}
-      <StorefrontHero store={store}/>
+      <StorefrontHero store={store as unknown as import("@/lib/storefront").PublicStore}/>
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug}`} key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
       <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
-        {products?.length ? <div className="public-product-grid">{(products as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product as PublicProduct} imageUrl={imageByProduct.get(product.id)}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
+        {products?.length ? <div className="public-product-grid">{(products as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store as unknown as import("@/lib/storefront").PublicStore} product={product as PublicProduct} imageUrl={imageByProduct.get(product.id)}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
       </section>
     </StorefrontShell>
   );
