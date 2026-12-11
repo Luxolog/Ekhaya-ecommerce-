@@ -62,7 +62,7 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
    throw new Error("Choose a valid account type.");
  }
  const db=s as unknown as SupabaseClient;
- const {data:store,error:readError}=await db.from("stores").select("settings,storefront_appearance,slug").eq("id",storeId).single();
+ const {data:store,error:readError}=await db.from("stores").select("settings,storefront_appearance,slug,owner_user_id").eq("id",storeId).single();
  if(readError||!store)throw new Error("Could not load store settings.");
  const current=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const payment=current.payment&&typeof current.payment==="object"&&!Array.isArray(current.payment)?current.payment as Record<string,unknown>:{};
@@ -70,7 +70,7 @@ export async function saveOfflinePaymentDetails(storeId:string,fd:FormData){
  const nextSettings={...current,offline_payment:hasAny?details:null,payment:{...payment,eft}};
  const admin=createAdminClient();
  const appearance=store.storefront_appearance&&typeof store.storefront_appearance==="object"&&!Array.isArray(store.storefront_appearance)?store.storefront_appearance as Record<string,unknown>:{};
- const {error}=await admin.from("stores").update({settings:nextSettings,storefront_appearance:{...appearance,eft_enabled:hasAny}}).eq("id",storeId).eq("owner_user_id",(await s.auth.getUser()).data.user?.id);
+ const {error}=await admin.from("stores").update({settings:nextSettings,storefront_appearance:{...appearance,eft_enabled:hasAny}}).eq("id",storeId).eq("owner_user_id",store.owner_user_id);
  if(error)throw new Error("Could not save offline EFT details. Please try again.");
  const {data:verified,error:verifyError}=await admin.from("stores").select("settings").eq("id",storeId).maybeSingle();
  const saved=verified?.settings&&typeof verified.settings==="object"&&!Array.isArray(verified.settings)?(verified.settings as Record<string,unknown>).offline_payment:null;
