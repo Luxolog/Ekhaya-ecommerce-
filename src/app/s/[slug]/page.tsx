@@ -29,8 +29,9 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   const { data: previewStore } = publicStore ? { data: null } : await supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance").eq("slug", slug).maybeSingle();
   const store = publicStore ?? previewStore;
   if (!store) notFound();
+  const isPreview = !publicStore;
 
-  const [{ data: products }, { data: collections }, { data: images }] = store.status === "published"
+  const [{ data: products }, { data: collections }, { data: images }] = !isPreview
     ? await Promise.all([
         supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").limit(12),
         supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position"),
@@ -68,7 +69,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   return (
     <StorefrontShell store={store as unknown as import("@/lib/storefront").PublicStore}>
       {structuredData ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} /> : null}
-      {store.status !== "published" ? <div role="status" style={{ padding: "12px 20px", textAlign: "center", background: "#fff4d6", color: "#684b00", borderBottom: "1px solid #ead59b", fontSize: 14, fontWeight: 600 }}>Store preview · Only authorised store members can view this unpublished storefront. Customers cannot place orders until it is published.</div> : null}
+      {isPreview ? <div role="status" style={{ padding: "12px 20px", textAlign: "center", background: "#fff4d6", color: "#684b00", borderBottom: "1px solid #ead59b", fontSize: 14, fontWeight: 600 }}>Store preview · Only authorised store members can view this unpublished storefront. Customers cannot place orders until it is published.</div> : null}
       <StorefrontHero store={store as unknown as import("@/lib/storefront").PublicStore}/>
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug}`} key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
       <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
