@@ -16,7 +16,7 @@
   "schedules": {
     "commerce-worker": {
       "schedule": "*/15 * * * *",
-      "function": "src/app/api/commerce-worker/route.ts",
+      "function": "src/app/api/commerce-worker/route",
       "timezone": "Africa/Johannesburg"
     }
   }
