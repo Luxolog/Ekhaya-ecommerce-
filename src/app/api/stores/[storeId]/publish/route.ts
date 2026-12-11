@@ -30,9 +30,17 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
     if (products.some(p=>!p.name?.trim() || !Number.isFinite(Number(p.price)) || Number(p.price)<0))
       return NextResponse.json({error:"Check your published products. Each needs a name and valid price."},{status:400});
 
+    const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings)
+      ? store.settings as Record<string, unknown> : {};
+    const offline = settings.offline_payment && typeof settings.offline_payment === "object" && !Array.isArray(settings.offline_payment)
+      ? settings.offline_payment as Record<string, unknown> : {};
+    const hasOfflineEft = Boolean(String(offline.bank_name ?? "").trim() && String(offline.account_name ?? "").trim() &&
+      /^[0-9]{5,24}$/.test(String(offline.account_number ?? "")) && /^[0-9]{4,8}$/.test(String(offline.branch_code ?? "")) &&
+      ["cheque","savings","transmission","business"].includes(String(offline.account_type ?? "")));
+    if (isFree && !hasOfflineEft)
+      return NextResponse.json({error:"Free-plan stores must add complete offline EFT bank details before publishing. Online payment gateways are not available on the Free plan."},{status:400});
+
     if (!isFree) {
-      const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings)
-        ? store.settings as Record<string, unknown> : {};
       const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping)
         ? settings.shipping as Record<string, unknown> : {};
       const deliveryReady = shipping.enabled === true &&
@@ -44,7 +52,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
       if (paymentError) return NextResponse.json({error:"We could not verify your payment gateway status."},{status:400});
       const live = (connections??[]).some(c=>c.status==="verified" &&
         (c.public_config as {environment?:string}|null)?.environment==="live");
-      if (!live) return NextResponse.json({error:"Connect and verify a live payment gateway before publishing this paid-plan store."},{status:400});
+      if (!live && !hasOfflineEft)
+        return NextResponse.json({error:"Add complete offline EFT bank details or connect and verify a live payment gateway before publishing this paid-plan store."},{status:400});
     }
   }
   const {error} = await supabase.from("stores").update({status:nextStatus}).eq("id",storeId);
