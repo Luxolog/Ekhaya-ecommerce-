@@ -19,11 +19,11 @@ export default function SignupPage() {
     try {
       const supabase = createClient();
       const { error: authError } = await supabase.auth.signUp({
-        email,
+        email: email.trim().toLowerCase(),
         password,
         options: {
-          data: { full_name: fullName },
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+          data: { full_name: fullName.trim() },
+          emailRedirectTo: `${window.location.origin}/hub/auth/callback?next=/dashboard`,
         },
       });
       if (authError) throw authError;
@@ -38,11 +38,11 @@ export default function SignupPage() {
   return (
     <main className="auth-shell">
       <section className="auth-panel">
-        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
+        <Link className="brand" href="https://ekhayatech.co.za/"><img className="brand-mark-image" src="/hub/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
         <div className="auth-content">
           <div className="eyebrow">START YOUR NEXT CHAPTER</div>
           <h1>Let's build<br /><em>your business.</em></h1>
-          <p>Create your Ekhaya Hub account. We'll help you get your online store ready.</p>
+          <p>Start on the Free plan for R0 per month. No card or payment details required. Create your account and we'll help you get your online store ready.</p>
           {success ? (
             <div className="success-panel"><strong>Check your inbox.</strong><p>We've sent a confirmation link to {email}. Verify your email address to continue.</p><Link href="/login">Back to sign in →</Link></div>
           ) : (

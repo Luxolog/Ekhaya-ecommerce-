@@ -10,13 +10,38 @@ type ProductCardProps = {
   imageUrl?: string;
 };
 
+type StoreContact = { email?: string; phone?: string; whatsapp?: string; address?: string; website?: string };
+
+function getStoreContact(store: PublicStore): StoreContact {
+  const raw = store.storefront_appearance;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const contact = (raw as Record<string, unknown>).contact;
+  if (!contact || typeof contact !== "object" || Array.isArray(contact)) return {};
+  const values = contact as Record<string, unknown>;
+  return {
+    email: typeof values.email === "string" ? values.email.trim() : "",
+    phone: typeof values.phone === "string" ? values.phone.trim() : "",
+    whatsapp: typeof values.whatsapp === "string" ? values.whatsapp.trim() : "",
+    address: typeof values.address === "string" ? values.address.trim() : "",
+    website: typeof values.website === "string" ? values.website.trim() : "",
+  };
+}
+
 export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
+  const contact = getStoreContact(store);
+  const websiteUrl = (() => {
+    try {
+      const url = new URL(contact.website ?? "");
+      return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : "";
+    } catch { return ""; }
+  })();
+  const whatsappDigits = (contact.whatsapp ?? "").replace(/\D/g, "");
   return (
     <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
       <header className="public-store-header">
         <Link href={`/s/${store.slug}`} className="public-store-brand">
-          {store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
+          {store.logo_url ? <img src={store.logo_url} alt={`${store.name} logo`} /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
           <strong>{store.name}</strong>
         </Link>
         <nav aria-label="Store navigation">
@@ -27,7 +52,15 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
       </header>
       {children}
       <footer className="public-store-footer">
-        <strong>{store.name}</strong><span>Powered by Ekhaya Ecommerce</span>
+        <strong>{store.name}</strong>
+        {(contact.email || contact.phone || contact.whatsapp || contact.address || websiteUrl) ? <div className="public-store-contact" aria-label="Business contact details">
+          {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}
+          {contact.phone ? <a href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>{contact.phone}</a> : null}
+          {contact.whatsapp && whatsappDigits ? <a href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp</a> : null}
+          {websiteUrl ? <a href={websiteUrl} target="_blank" rel="noopener noreferrer">Website</a> : null}
+          {contact.address ? <span>{contact.address}</span> : null}
+        </div> : null}
+        <span>Powered by Ekhaya Ecommerce</span>
       </footer>
     </main>
   );

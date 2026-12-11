@@ -20,7 +20,7 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub',v_owner,'role','authenticated','email','free-plan-ci@example.invalid','email_confirmed_at',now())::text, true);
 
   select count(*) into v_count from public.plans
-  where (code='free' and monthly_price_zar=0 and max_stores=1 and max_products=5 and max_product_images=3)
+  where (code='free' and monthly_price_zar=0 and max_stores=1 and max_products=5 and max_product_images=2)
      or (code='growth' and monthly_price_zar=89 and max_stores=1 and max_products=30 and max_product_images=8)
      or (code='business' and monthly_price_zar=149 and max_stores=1 and max_products=100 and max_product_images=10)
      or (code='scale' and monthly_price_zar=199 and max_stores=3 and max_products=500 and max_product_images=10);
@@ -60,6 +60,23 @@ begin
   exception when others then
     if sqlerrm = 'Free plan incorrectly allowed a sixth product.' then raise; end if;
     if sqlerrm not like '%allows up to 5 products%' then raise; end if;
+  end;
+
+  -- Free permits two images per product; the third must be rejected by the database guard.
+  insert into public.product_images(product_id,store_id,storage_path,position)
+  select id,v_store.id,'ci/free-image-1.webp',1 from public.products
+  where store_id=v_store.id and slug='free-product-1';
+  insert into public.product_images(product_id,store_id,storage_path,position)
+  select id,v_store.id,'ci/free-image-2.webp',2 from public.products
+  where store_id=v_store.id and slug='free-product-1';
+  begin
+    insert into public.product_images(product_id,store_id,storage_path,position)
+    select id,v_store.id,'ci/free-image-3.webp',3 from public.products
+    where store_id=v_store.id and slug='free-product-1';
+    raise exception 'Free plan incorrectly allowed a third product image.';
+  exception when others then
+    if sqlerrm = 'Free plan incorrectly allowed a third product image.' then raise; end if;
+    if sqlerrm not like '%allows up to 2 images per product%' then raise; end if;
   end;
 
   begin
@@ -159,15 +176,39 @@ begin
     delete from public.orders where id=v_paid_order;
   end;
 
-  -- A verified DNS record alone must never make a custom domain live without SSL.
+  -- Growth supports online checkout and custom domains; Free remains restricted.
+  update public.store_subscriptions set plan_code='free'
+  where user_id=v_owner and status='active';
+  begin
+    insert into public.store_domains(store_id,domain,verification_status,ssl_status)
+    values(v_store.id,'free-plan-test.example','verified','pending');
+    raise exception 'Free plan unexpectedly accepted a custom domain.';
+  exception when insufficient_privilege then
+    null;
+  end;
+
+  update public.store_subscriptions set plan_code='growth'
+  where user_id=v_owner and status='active';
   insert into public.store_domains(store_id,domain,verification_status,ssl_status)
-  values(v_store.id,'free-plan-test.example','verified','pending');
-  if public.resolve_store_domain('free-plan-test.example') is not null then
+  values(v_store.id,'growth-plan-test.example','verified','pending');
+
+  -- Business also includes custom domains; a verified DNS record alone must still not route before SSL.
+  update public.store_subscriptions set plan_code='business'
+  where user_id=v_owner and status='active';
+  insert into public.store_domains(store_id,domain,verification_status,ssl_status)
+  values(v_store.id,'business-plan-test.example','verified','pending');
+  if public.resolve_store_domain('business-plan-test.example') is not null then
     raise exception 'Custom domain routed before SSL became active.';
   end if;
-  update public.store_domains set ssl_status='active' where store_id=v_store.id and domain='free-plan-test.example';
-  if public.resolve_store_domain('free-plan-test.example') is distinct from 'free-plan-test-store' then
-    raise exception 'Custom domain did not resolve after SSL became active.';
+  -- SSL becoming active is still insufficient until the domain is explicitly activated.
+  update public.store_domains set ssl_status='active' where store_id=v_store.id and domain='business-plan-test.example';
+  if public.resolve_store_domain('business-plan-test.example') is not null then
+    raise exception 'Custom domain routed before explicit domain activation.';
+  end if;
+  update public.store_domains set verification_status='active'
+  where store_id=v_store.id and domain='business-plan-test.example';
+  if public.resolve_store_domain('business-plan-test.example') is distinct from 'free-plan-test-store' then
+    raise exception 'Custom domain did not resolve after verification and SSL became active.';
   end if;
   if has_function_privilege('anon','public.get_storefront_shipping_settings()','EXECUTE')
      or has_function_privilege('authenticated','public.get_storefront_shipping_settings()','EXECUTE') then

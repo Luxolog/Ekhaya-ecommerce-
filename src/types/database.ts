@@ -856,6 +856,78 @@ export type Database = {
           },
         ]
       }
+      eft_payment_proofs: {
+        Row: {
+          id: string
+          order_id: string
+          store_id: string
+          storage_path: string
+          original_filename: string
+          mime_type: string
+          file_size: number
+          status: string
+          rejection_reason: string | null
+          submitted_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          order_id: string
+          store_id: string
+          storage_path: string
+          original_filename: string
+          mime_type: string
+          file_size: number
+          status?: string
+          rejection_reason?: string | null
+          submitted_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          store_id?: string
+          storage_path?: string
+          original_filename?: string
+          mime_type?: string
+          file_size?: number
+          status?: string
+          rejection_reason?: string | null
+          submitted_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      eft_proof_tokens: {
+        Row: {
+          order_id: string
+          token_hash: string
+          expires_at: string
+          created_at: string
+        }
+        Insert: {
+          order_id: string
+          token_hash: string
+          expires_at: string
+          created_at?: string
+        }
+        Update: {
+          order_id?: string
+          token_hash?: string
+          expires_at?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       store_members: {
         Row: {
           id: string
@@ -1062,6 +1134,7 @@ export type Database = {
           country_code: string
           storefront_theme_id: string
           storefront_appearance: Json
+          seo: Json
         }
         Relationships: []
       }
@@ -1078,6 +1151,7 @@ export type Database = {
           category: string | null
           is_taxable: boolean
           weight_grams: number | null
+          seo: Json
         }
         Relationships: []
       }
@@ -1205,6 +1279,18 @@ export type Database = {
           subtotal: number
           shipping_total: number
           grand_total: number
+        }[]
+      },
+      confirm_manual_eft_payment: {
+        Args: { p_order_id: string }
+        Returns: { order_id: string; payment_status: string; status: string }[]
+      }
+      confirm_store_offline_order_payment: {
+        Args: { p_order_id: string }
+        Returns: {
+          order_id: string
+          payment_status: string
+          status: string
         }[]
       }
     }
