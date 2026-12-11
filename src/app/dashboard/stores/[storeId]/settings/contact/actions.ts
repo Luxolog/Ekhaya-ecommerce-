@@ -27,7 +27,7 @@ export async function saveStoreLogo(storeId: string, formData: FormData) {
   }
 
   const file = formData.get("logo");
-  if (!(file instanceof File) || file.size === 0) {
+  if (!file || typeof file === "string" || file.size === 0) {
     throw new Error("Choose a logo image before saving.");
   }
   const allowedTypes: Record<string, string> = {
