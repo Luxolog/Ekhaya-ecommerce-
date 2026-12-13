@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 export default function ClaimDemoStorePage() {
- const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [confirmPassword,setConfirmPassword]=useState("");
+ const [fullName,setFullName]=useState(""); const [phone,setPhone]=useState(""); const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [confirmPassword,setConfirmPassword]=useState("");
  const [error,setError]=useState(""); const [sent,setSent]=useState(false); const [loading,setLoading]=useState(false);
  async function submit(event:FormEvent<HTMLFormElement>) {
   event.preventDefault(); setError("");
@@ -11,7 +11,7 @@ export default function ClaimDemoStorePage() {
   if(password!==confirmPassword){setError("The passwords do not match.");return;}
   setLoading(true);
   try { const supabase=createClient(); const {error:updateError}=await supabase.auth.updateUser(
-   {email:email.trim().toLowerCase(),password},
+   {email:email.trim().toLowerCase(),password,data:{full_name:fullName.trim(),phone:phone.trim()||null}},
    {emailRedirectTo:`${window.location.origin}/auth/callback?next=/dashboard`}
   ); if(updateError) throw updateError; setSent(true);
   } catch(err){setError(err instanceof Error?err.message:"Unable to start your store claim.");}
