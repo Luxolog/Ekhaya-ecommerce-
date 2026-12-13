@@ -35,3 +35,11 @@ CREATE TABLE public.website_analytics_events (
   referrer_host text,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE public.orders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  payment_status text NOT NULL,
+  grand_total numeric(14,2) NOT NULL,
+  currency text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
