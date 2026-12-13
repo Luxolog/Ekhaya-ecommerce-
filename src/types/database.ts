@@ -1068,6 +1068,58 @@ export type Database = {
       }
     }
     Functions: {
+      create_demo_store: {
+        Args: {
+          p_name: string
+          p_slug: string
+          p_description?: string | null
+          p_support_email?: string | null
+        }
+        Returns: {
+          id: string
+          owner_user_id: string
+          name: string
+          slug: string
+          description: string | null
+          logo_url: string | null
+          favicon_url: string | null
+          support_email: string | null
+          support_phone: string | null
+          currency: string
+          country_code: string
+          timezone: string
+          status: string
+          settings: Json
+          created_at: string
+          updated_at: string
+          storefront_theme_id: string
+          storefront_appearance: Json
+        }
+      }
+      set_demo_store_status: {
+        Args: { p_store_id: string; p_status: string }
+        Returns: {
+          store_id: string
+          created_by: string
+          demo_user_id: string | null
+          status: string
+          notes: string | null
+          created_at: string
+          updated_at: string
+        }
+      }
+      list_demo_stores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          store_id: string
+          name: string
+          slug: string
+          store_status: string
+          demo_status: string
+          demo_user_id: string | null
+          created_at: string
+        }[]
+      }
       create_store_for_current_user: {
         Args: {
           store_description?: string
