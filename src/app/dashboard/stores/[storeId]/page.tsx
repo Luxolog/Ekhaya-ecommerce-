@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getStoreBaseUrl } from "@/lib/store-seo";
 import PublishStoreButton from "./publish-store-button";
+import StoreLinkActions from "./store-link-actions";
 
 export default async function StoreOverviewPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
@@ -26,15 +28,23 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
     {label:"Store details",detail:"Your store has a name and description",done:Boolean(store.name?.trim() && store.description?.trim())},
     {label:"Add products",detail:"Add at least one product to your catalogue",done:(productCount??0)>0},
     {label:"Publish a product",detail:"At least one product must be visible to customers",done:(publishedProductCount??0)>0},
-    {label:isFree?"Customer enquiries":"Connect payments",detail:isFree?"Customers can request products without online payment":"Verify your live payment gateway",done:isFree||hasLivePayment}
+    {label:isFree?"Customer orders":"Connect payments",detail:isFree?"Customers can place orders using the store's offline payment instructions":"Verify your live payment gateway",done:isFree||hasLivePayment}
   ];
   const readyCount=readiness.filter(item=>item.done).length;
+  const publicStoreUrl = getStoreBaseUrl(store.slug);
+
   return <main className="dashboard-shell">
     <header className="dashboard-header"><Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></Link><Link className="signout-button" href="/dashboard">← All stores</Link></header>
     <section className="dashboard-content">
       <div className="eyebrow">STORE WORKSPACE / OVERVIEW</div><h1>{store.name}</h1>
-      <p className="dashboard-lead">Store URL path: <code>/s/{store.slug}</code> · <span className={"status-pill status-"+store.status}>{store.status}</span> · {isFree?"Free plan":"Paid plan"}</p>
-      <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status}/>{store.status==="published"?<Link className="text-link" href={"/s/"+store.slug} target="_blank">View live storefront ↗</Link>:<span className="field-hint">Complete the setup checks below before publishing.</span>}</div>
+      <p className="dashboard-lead"><span className={"status-pill status-"+store.status}>{store.status}</span> · {isFree?"Free plan":"Paid plan"}</p>
+      <section className="product-form-section">
+        <div className="eyebrow">YOUR CUSTOMER-FACING STORE LINK</div>
+        <h2>{store.name} online store</h2>
+        <p className="dashboard-lead">Share this link with customers. It opens your public storefront—not your private merchant dashboard.</p>
+        <StoreLinkActions url={publicStoreUrl} isPublished={store.status === "published"} />
+      </section>
+      <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status}/>{store.status==="published"?<Link className="text-link" href={publicStoreUrl} target="_blank" rel="noopener noreferrer">View live storefront ↗</Link>:<span className="field-hint">Publish your store to activate its customer link.</span>}</div>
       <section className="store-settings-grid"><article><div className="eyebrow">YOUR NEXT STEPS</div><h2>Store readiness · {readyCount}/{readiness.length}</h2>
        <ul className="store-readiness-list">{readiness.map(item=><li key={item.label}><strong>{item.done?"✓":"○"} {item.label}</strong><small>{item.detail}</small></li>)}</ul>
       </article></section>
@@ -52,7 +62,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
        <article><div className="eyebrow">GROWTH</div><h2>Search optimisation</h2><p>Manage your Google search title, description, social preview and catalogue health checks.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/seo`}>Manage SEO settings →</Link></article>
        <article><div className="eyebrow">CUSTOMER EXPERIENCE</div><h2>Brand & contact details</h2><p>Upload your business logo and choose the email, phone, WhatsApp and address customers see.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/contact`}>Manage store branding →</Link></article>
        <article><div className="eyebrow">YOUR DOMAIN</div><h2>Domain settings</h2><p>{domains?.length?domains.map(d=>d.domain).join(", "):"Connect a domain you already own later."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/domain"}>Connect your domain →</Link></article>
-       <article><div className="eyebrow">CHECKOUT</div><h2>Payments</h2><p>{isFree?"Not required for Free-plan enquiries.":"Connect your own supported payment gateway."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/payments"}>Configure payment gateways →</Link></article>
+       <article><div className="eyebrow">CHECKOUT</div><h2>Payments</h2><p>{isFree?"Configure offline/EFT payment details for customer orders.":"Connect your own supported payment gateway."}</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/settings/payments"}>Configure payment methods →</Link></article>
        <article><div className="eyebrow">CUSTOMERS</div><h2>Customer directory</h2><p>Review customer contact details and recorded marketing consent.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/customers"}>View customers →</Link></article>
        <article><div className="eyebrow">INVENTORY</div><h2>Stock management</h2><p>Monitor stock levels and products that need replenishment.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/inventory"}>Manage inventory →</Link></article>
        <article><div className="eyebrow">CATALOGUE</div><h2>Product categories</h2><p>See how products are grouped and find uncategorised items.</p><Link className="text-link" href={"/dashboard/stores/"+storeId+"/categories"}>View categories →</Link></article>
