@@ -71,17 +71,20 @@ begin
     return jsonb_build_object('status','awaiting_subscription');
   end if;
 
+  -- Serialize concurrent Elevate provisions for the same Hub account before quota checks.
+  perform pg_advisory_xact_lock(hashtextextended(p_auth_user_id::text, 0));
+
   select count(*) into store_count
   from public.stores s
   where s.owner_user_id = p_auth_user_id and s.status <> 'archived';
 
   if store_count >= selected_plan.max_stores then
     update public.elevate_prospect_conversions
-      set status = 'rejected',
+      set status = 'awaiting_subscription',
           matched_auth_user_id = p_auth_user_id,
           failure_code = 'plan_store_limit_reached'
       where id = p_conversion_id;
-    return jsonb_build_object('status','rejected','reason','plan_store_limit_reached');
+    return jsonb_build_object('status','awaiting_subscription','reason','plan_store_limit_reached');
   end if;
 
   base_slug := trim(both '-' from regexp_replace(lower(conversion_row.business_name), '[^a-z0-9]+', '-', 'g'));
