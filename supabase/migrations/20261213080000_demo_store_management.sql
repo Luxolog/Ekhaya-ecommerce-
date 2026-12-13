@@ -166,8 +166,8 @@ revoke all on function public.list_demo_stores() from public, anon;
 grant execute on function public.list_demo_stores() to authenticated;
 
 -- Seed the two owner-requested showcase stores. They remain unpublished drafts.
--- Product records are deliberately not fabricated: merchant pack sizes, stock and prices
--- must be confirmed before the catalogues are made customer-facing.
+-- Only the pack sizes explicitly confirmed for Zipho are seeded below. Prices and stock
+-- remain unconfirmed; Menos product/service records are intentionally not fabricated.
 with seeded_stores as (
   insert into public.stores (
     owner_user_id, name, slug, description, status, currency, country_code,
