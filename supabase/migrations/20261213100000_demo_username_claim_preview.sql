@@ -23,9 +23,6 @@ create table if not exists private.demo_preview_tokens (
 );
 revoke all on private.demo_preview_tokens from public, anon, authenticated;
 
--- Username lookup returns only an internal, non-routable Auth alias.
--- The alias is randomly generated when the owner creates the account; it cannot be
--- derived from the public username. Supabase still verifies the password.
 create or replace function public.resolve_demo_username(p_username text)
 returns text
 language plpgsql
@@ -48,8 +45,6 @@ $$;
 revoke all on function public.resolve_demo_username(text) from public, anon, authenticated;
 grant execute on function public.resolve_demo_username(text) to service_role;
 
--- Owner-only registration of a temporary username account. Auth user creation occurs
--- server-side with the Supabase Admin API; this function records the mapping and link.
 create or replace function public.register_demo_username(
   p_store_id uuid,
   p_user_id uuid,
@@ -81,6 +76,14 @@ begin
   update public.demo_store_registry
   set demo_user_id = p_user_id, updated_at = now()
   where store_id = p_store_id;
+
+  -- Give the prospect a real working store workspace during evaluation.
+  -- Manager access is scoped to this store; publishing remains owner-only in the API.
+  insert into public.store_members(store_id, user_id, role, invited_by)
+  values (p_store_id, p_user_id, 'manager', p_created_by)
+  on conflict (store_id, user_id) do update set role = 'manager';
+
+  -- Retain the platform owner as an administrator throughout the evaluation.
   insert into public.store_members(store_id, user_id, role, invited_by)
   values (p_store_id, p_created_by, 'admin', p_created_by)
   on conflict (store_id, user_id) do update set role = 'admin';
@@ -89,8 +92,6 @@ $$;
 revoke all on function public.register_demo_username(uuid,uuid,text,text,uuid) from public, anon, authenticated;
 grant execute on function public.register_demo_username(uuid,uuid,text,text,uuid) to service_role;
 
--- Called only after the temporary account has added and verified a real email address.
--- The platform owner remains a store admin; ownership changes only at this point.
 create or replace function public.claim_demo_store_after_email_verification()
 returns uuid
 language plpgsql
@@ -147,9 +148,6 @@ end;
 $$;
 revoke all on function public.claim_demo_store_after_email_verification() from public, anon;
 grant execute on function public.claim_demo_store_after_email_verification() to authenticated;
-
--- Preview tokens are opaque, single-store and time-limited. Only a server-side route
--- with the service key should read private.demo_preview_tokens.
 
 create or replace function public.create_demo_preview_token(
   p_token_hash text, p_store_id uuid, p_created_by uuid, p_expires_at timestamptz
