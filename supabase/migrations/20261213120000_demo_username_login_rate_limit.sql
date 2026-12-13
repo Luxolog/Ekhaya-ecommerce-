@@ -46,6 +46,17 @@ begin
         updated_at = v_now
   returning * into v_row;
 
+  -- Opportunistically remove a bounded batch of stale identities. This keeps
+  -- the private table from growing indefinitely without requiring pg_cron.
+  delete from private.demo_login_rate_limits
+  where ctid in (
+    select ctid
+    from private.demo_login_rate_limits
+    where updated_at < v_now - interval '1 day'
+    order by updated_at
+    limit 100
+  );
+
   return v_row.attempt_count <= 10
      and (v_row.blocked_until is null or v_row.blocked_until <= v_now);
 end;
