@@ -1068,6 +1068,18 @@ export type Database = {
       }
     }
     Functions: {
+      resolve_demo_username: {
+        Args: { p_username: string }
+        Returns: string | null
+      }
+      claim_demo_store_after_email_verification: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      resolve_demo_preview_token: {
+        Args: { p_token_hash: string }
+        Returns: string | null
+      }
       create_demo_store: {
         Args: {
           p_name: string
