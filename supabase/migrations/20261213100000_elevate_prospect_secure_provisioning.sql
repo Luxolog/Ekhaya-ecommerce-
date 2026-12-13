@@ -6,7 +6,7 @@ create or replace function public.provision_elevate_prospect_store(
 )
 returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $$
 declare
@@ -18,7 +18,7 @@ declare
   base_slug text;
   final_slug text;
 begin
-  if auth.role() <> 'service_role' then
+  if coalesce(auth.jwt() ->> 'role', '') <> 'service_role' then
     raise exception 'Service role required' using errcode = '42501';
   end if;
 
