@@ -121,6 +121,8 @@ begin
   where id = v_store_id;
   update private.demo_username_accounts set claimed_at = now()
   where user_id = v_uid;
+  update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) - 'account_type'
+  where id = v_uid;
   update public.demo_store_registry set status = 'converted', updated_at = now()
   where store_id = v_store_id;
   insert into public.store_subscriptions(user_id, plan_code, status, billing_provider)
