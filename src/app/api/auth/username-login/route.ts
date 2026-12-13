@@ -1,3 +1,4 @@
+import { createHash, createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,8 +12,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid username or password." }, { status: 400 });
     }
 
-    // Username-to-alias resolution stays server-side; never return the alias to the browser.
+    // Apply a database-backed limit before username lookup or password verification.
+    // The keyed digest prevents raw IP addresses and usernames being stored.
+    const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
+    const clientIp = forwarded || request.headers.get("x-real-ip") || "unknown";
+    const rateKey = createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "ekhaya-demo-login")
+      .update(`${clientIp.toLowerCase()}:${username}`)
+      .digest("hex");
     const admin = createAdminClient();
+    const { data: allowed, error: rateError } = await admin.rpc("consume_demo_login_attempt", {
+      p_identity_hash: rateKey,
+    });
+    if (rateError || allowed !== true) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please wait ten minutes before trying again." },
+        { status: 429, headers: { "Retry-After": "600", "Cache-Control": "no-store" } },
+      );
+    }
+
+    // Username-to-alias resolution stays server-side; never return the alias to the browser.
     const { data: authEmail, error: lookupError } = await admin.rpc("resolve_demo_username", {
       p_username: username,
     });
