@@ -82,7 +82,7 @@ export async function GET(request: Request) {
   const supplied = request.headers.get("x-ekhaya-signature") ?? "";
   const seconds = Number(timestamp);
   const now = Math.floor(Date.now() / 1000);
-  if (!/^\\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) || Math.abs(now-seconds)>300 || !uuid.test(nonce)) {
+  if (!/^\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) || Math.abs(now-seconds)>300 || !uuid.test(nonce)) {
     return NextResponse.json({ error: "Invalid or expired integration signature." }, { status: 401 });
   }
   const pathnameAndSearch = new URL(request.url).pathname + new URL(request.url).search;
