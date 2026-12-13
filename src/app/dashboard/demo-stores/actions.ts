@@ -1,5 +1,7 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -98,4 +100,26 @@ export async function createDemoUsernameAction(formData: FormData) {
   redirect("/dashboard/demo-stores?success=" + encodeURIComponent(
     `Demo login created for @${username}. Give the username and temporary password directly to the prospective merchant. They must claim the store and verify their own email before ownership transfers.`
   ));
+}
+
+export async function createDemoPreviewAction(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const storeId = String(formData.get("store_id") ?? "");
+  const { data: demos, error } = await supabase.rpc("list_demo_stores");
+  if (error || !(demos ?? []).some((item: { store_id: string; demo_status: string }) => item.store_id === storeId && item.demo_status === "active")) {
+    fail("You are not authorised to create a preview for this store.");
+  }
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const admin = createAdminClient();
+  const { error: tokenError } = await admin.rpc("create_demo_preview_token", {
+    p_token_hash: tokenHash,
+    p_store_id: storeId,
+    p_created_by: user.id,
+    p_expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+  });
+  if (tokenError) fail(tokenError.message);
+  redirect("/dashboard/stores/" + storeId + "?preview=" + encodeURIComponent(token));
 }
