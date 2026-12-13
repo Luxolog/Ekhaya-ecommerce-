@@ -123,3 +123,26 @@ export async function createDemoPreviewAction(formData: FormData) {
   if (tokenError) fail(tokenError.message);
   redirect("/dashboard/stores/" + storeId + "?preview=" + encodeURIComponent(token));
 }
+
+
+export async function revokeDemoPreviewAction(formData: FormData) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const storeId = String(formData.get("store_id") ?? "");
+  const { data: demos, error } = await supabase.rpc("list_demo_stores");
+  if (error || !(demos ?? []).some((item: { store_id: string; demo_status: string }) =>
+    item.store_id === storeId && item.demo_status === "active")) {
+    fail("You are not authorised to revoke previews for this demo store.");
+  }
+
+  const admin = createAdminClient();
+  const { error: revokeError } = await admin.rpc("revoke_demo_preview_tokens", {
+    p_store_id: storeId,
+    p_revoked_by: user.id,
+  });
+  if (revokeError) fail(revokeError.message);
+  revalidatePath("/dashboard/stores/" + storeId);
+  redirect("/dashboard/stores/" + storeId + "?notice=" + encodeURIComponent("All active private preview links for this demo store have been revoked."));
+}
