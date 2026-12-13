@@ -84,7 +84,7 @@ BEGIN
   IF public.resolve_demo_username('acceptance.demo') IS NOT NULL THEN RAISE EXCEPTION 'Claimed username remained available for temporary login'; END IF;
 END $$;
 
-DO $
+DO $$
 BEGIN
   IF has_function_privilege('anon','public.resolve_demo_username(text)','EXECUTE') THEN
     RAISE EXCEPTION 'Anonymous users can resolve demo usernames';
