@@ -18,9 +18,14 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const { data: resolvedEmail, error: lookupError } = username.includes("@")\n        ? { data: username.trim().toLowerCase(), error: null }\n        : await supabase.rpc("resolve_demo_username", { p_username: username.trim() });\n      if (lookupError) throw lookupError;\n      if (!resolvedEmail) throw new Error("Invalid username/email or password.");\n      const { error: authError } = await supabase.auth.signInWithPassword({ email: resolvedEmail, password });
+      const { data: resolvedEmail, error: lookupError } = username.includes("@")
+        ? { data: username.trim().toLowerCase(), error: null }
+        : await supabase.rpc("resolve_demo_username", { p_username: username.trim() });
+      if (lookupError) throw lookupError;
+      if (!resolvedEmail) throw new Error("Invalid username/email or password.");
+      const { data: signedIn, error: authError } = await supabase.auth.signInWithPassword({ email: resolvedEmail, password });
       if (authError) throw authError;
-      router.push("/dashboard");
+      router.push(signedIn.user?.app_metadata?.account_type === "demo_merchant" ? "/dashboard/claim-store" : "/dashboard");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in. Please try again.");
