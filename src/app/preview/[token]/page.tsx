@@ -73,6 +73,6 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
       })}</div> : <div className="public-store-empty">This business catalogue is being prepared. Product and service details will be confirmed with the owner.</div>}
     </section>
     <footer className="public-store-footer"><strong>{store.name}</strong><span>Showcase prepared with Ekhaya Hub</span></footer>
-    <p style={{maxWidth:"1100px",margin:"0 auto",padding:"0 24px 32px",fontSize:"12px",opacity:.7}}>Demonstration only. Prices, stock and service availability are subject to confirmation by the business owner. No orders or payments can be placed through this preview.</p>
+    <p style={{maxWidth:"1100px",margin:"0 auto",padding:"0 24px 32px",fontSize:"12px",opacity:.7}}>Demonstration only. Prices, stock and service availability are subject to confirmation by the business owner. No orders or payments can be placed through this preview. Catalogue details are protected by this expiring link; product and logo images use the existing public storefront asset bucket and are not confidential.</p>
   </main>;
 }
