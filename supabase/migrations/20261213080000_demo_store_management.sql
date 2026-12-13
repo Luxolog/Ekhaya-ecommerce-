@@ -42,6 +42,7 @@ grant execute on function private.is_demo_store_admin() to authenticated;
 alter table public.demo_store_registry enable row level security;
 revoke all on public.demo_store_registry from anon, public;
 grant select on public.demo_store_registry to authenticated;
+drop policy if exists "Demo administrators can view demo registry" on public.demo_store_registry;
 create policy "Demo administrators can view demo registry"
 on public.demo_store_registry for select to authenticated
 using (private.is_demo_store_admin());
