@@ -32,3 +32,29 @@ jobs:
           NEXT_PUBLIC_APP_URL: http://localhost:3000
 
 # Re-run checks after demo merchant evaluation access updates.
+
+  analytics-migration-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_analytics_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_analytics_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated Hub schema
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f tests/migrations/unified-analytics-properties-bootstrap.sql
+      - name: Apply unified analytics property migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213140000_unified_analytics_properties.sql
+      - name: Verify property sync, consent, origin checks and event idempotency
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f tests/migrations/unified-analytics-properties-acceptance.sql
