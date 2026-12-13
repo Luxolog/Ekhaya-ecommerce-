@@ -49,69 +49,53 @@ export async function setDemoStoreStatusAction(formData: FormData) {
   revalidatePath("/dashboard");
 }
 
-export async function inviteDemoMerchantAction(formData: FormData) {
+export async function createDemoUsernameAction(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
   const storeId = String(formData.get("store_id") ?? "");
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const fullName = String(formData.get("full_name") ?? "").trim();
-
-  if (!storeId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    fail("Enter a valid merchant email address.");
+  const username = String(formData.get("username") ?? "").trim().toLowerCase();
+  const temporaryPassword = String(formData.get("temporary_password") ?? "");
+  if (!storeId || !/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
+    fail("Use a username with 3-30 letters, numbers, dots, underscores or hyphens.");
+  }
+  if (temporaryPassword.length < 12 || temporaryPassword.length > 128) {
+    fail("Temporary passwords must be at least 12 characters.");
   }
 
-  // This RPC is restricted to the platform owner's allow-listed account.
   const { data: demos, error: accessError } = await supabase.rpc("list_demo_stores");
-  if (accessError) fail("You are not authorised to invite demo-store merchants.");
-  const demo = (demos ?? []).find((item: { store_id: string }) => item.store_id === storeId);
-  if (!demo) fail("Demo store not found or access denied.");
+  if (accessError) fail("You are not authorised to create demo accounts.");
+  const demo = (demos ?? []).find((item: { store_id: string; demo_user_id: string | null; demo_status: string }) =>
+    item.store_id === storeId && item.demo_user_id === null && item.demo_status === "active");
+  if (!demo) fail("This demo store already has an account or is unavailable.");
 
   const admin = createAdminClient();
-  const { data: invitation, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-    data: { full_name: fullName },
+  const authEmail = `demo-${crypto.randomUUID()}@demo.ekhaya.invalid`;
+  const { data: created, error: createError } = await admin.auth.admin.createUser({
+    email: authEmail,
+    password: temporaryPassword,
+    email_confirm: true,
+    user_metadata: { account_type: "demo_merchant" },
+    app_metadata: { account_type: "demo_merchant" },
   });
-  if (inviteError || !invitation.user) {
-    fail(inviteError?.message ?? "Could not create the merchant invitation.");
-  }
+  if (createError || !created.user) fail(createError?.message ?? "Could not create the demo login.");
 
-  const merchantId = invitation.user.id;
-  const { error: ownerError } = await admin
-    .from("stores")
-    .update({ owner_user_id: merchantId })
-    .eq("id", storeId);
-  if (ownerError) fail("Invitation sent, but store ownership could not be assigned. Contact platform support before sending another invite.");
-
-  const { error: membershipError } = await admin
-    .from("store_members")
-    .upsert({ store_id: storeId, user_id: user.id, role: "admin", invited_by: user.id }, { onConflict: "store_id,user_id" });
-  if (membershipError) fail("Merchant invited and ownership assigned, but owner administration access needs repair.");
-
-  const { error: registryError } = await admin
-    .from("demo_store_registry")
-    .update({ demo_user_id: merchantId, updated_at: new Date().toISOString() })
-    .eq("store_id", storeId);
-  if (registryError) fail("Merchant invited and ownership assigned, but the demo registry could not be updated.");
-
-  const { data: existingPlan } = await admin
-    .from("store_subscriptions")
-    .select("id")
-    .eq("user_id", merchantId)
-    .in("status", ["active", "trialing"])
-    .limit(1)
-    .maybeSingle();
-  if (!existingPlan) {
-    const { error: planError } = await admin.from("store_subscriptions").insert({
-      user_id: merchantId,
-      plan_code: "free",
-      status: "active",
-      billing_provider: "manual",
-    });
-    if (planError) fail("Merchant invited and assigned, but the free plan could not be activated.");
+  const { error: registerError } = await admin.rpc("register_demo_username", {
+    p_store_id: storeId,
+    p_user_id: created.user.id,
+    p_username: username,
+    p_auth_email: authEmail,
+    p_created_by: user.id,
+  });
+  if (registerError) {
+    await admin.auth.admin.deleteUser(created.user.id);
+    fail(registerError.message.includes("duplicate") ? "That username is already in use." : registerError.message);
   }
 
   revalidatePath("/dashboard/demo-stores");
   revalidatePath("/dashboard");
-  redirect("/dashboard/demo-stores?success=" + encodeURIComponent("Invitation sent. The merchant owns the store after accepting the email invitation."));
+  redirect("/dashboard/demo-stores?success=" + encodeURIComponent(
+    `Demo login created for @${username}. Give the username and temporary password directly to the prospective merchant. They must claim the store and verify their own email before ownership transfers.`
+  ));
 }
