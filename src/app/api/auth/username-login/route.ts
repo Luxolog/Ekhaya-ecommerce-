@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -16,14 +16,18 @@ export async function POST(request: Request) {
     // The keyed digest prevents raw IP addresses and usernames being stored.
     const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
     const clientIp = forwarded || request.headers.get("x-real-ip") || "unknown";
-    const rateKey = createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "ekhaya-demo-login")
-      .update(`${clientIp.toLowerCase()}:${username}`)
-      .digest("hex");
+    const rateSecret = process.env.SUPABASE_SECRET_KEY;
+    if (!rateSecret) throw new Error("Supabase server secret is not configured.");
+    const ipRateKey = createHmac("sha256", rateSecret).update(`ip:${clientIp.toLowerCase()}`).digest("hex");
+    const usernameRateKey = createHmac("sha256", rateSecret).update(`username:${username}`).digest("hex");
     const admin = createAdminClient();
-    const { data: allowed, error: rateError } = await admin.rpc("consume_demo_login_attempt", {
-      p_identity_hash: rateKey,
+    const { data: ipAllowed, error: ipRateError } = await admin.rpc("consume_demo_login_attempt", {
+      p_identity_hash: ipRateKey,
     });
-    if (rateError || allowed !== true) {
+    const { data: usernameAllowed, error: usernameRateError } = await admin.rpc("consume_demo_login_attempt", {
+      p_identity_hash: usernameRateKey,
+    });
+    if (ipRateError || usernameRateError || ipAllowed !== true || usernameAllowed !== true) {
       return NextResponse.json(
         { error: "Too many sign-in attempts. Please wait ten minutes before trying again." },
         { status: 429, headers: { "Retry-After": "600", "Cache-Control": "no-store" } },
