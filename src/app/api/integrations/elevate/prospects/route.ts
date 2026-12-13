@@ -89,6 +89,7 @@ export async function GET(request: Request) {
   const expected = createHmac("sha256", secret).update(`${timestamp}.${nonce}.GET.${pathnameAndSearch}`).digest("hex");
   if (!validSignature(expected,supplied)) return NextResponse.json({ error: "Invalid integration signature." }, { status: 401 });
   const admin = createAdminClient();
+  await admin.from("owner_integration_nonces").delete().lt("expires_at", new Date().toISOString());
   const { error: nonceError } = await admin.from("owner_integration_nonces").insert({
     nonce, integration_name:"ekhaya-owner-portal", expires_at:new Date((seconds+600)*1000).toISOString(),
   });
@@ -151,6 +152,7 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
+  await admin.from("owner_integration_nonces").delete().lt("expires_at", new Date().toISOString());
   const { error: nonceError } = await admin.from("owner_integration_nonces").insert({
     nonce, integration_name: "ekhaya-owner-portal", expires_at: new Date((seconds + 600) * 1000).toISOString(),
   });
@@ -184,7 +186,11 @@ export async function POST(request: Request) {
     business_description: businessDescription,
     status: "received",
     matched_auth_user_id: null,
-    metadata: { source: "owner_portal", identityResolution: "deferred_to_verified_auth_flow" },
+    metadata: {
+      source: "owner_portal",
+      ownerPortalActorUserId: clean(input.ownerPortalActorUserId, 80) || null,
+      identityResolution: "deferred_to_verified_auth_flow",
+    },
   }).select("id,request_id,status,matched_auth_user_id,provisioned_store_id,merchant_email").single();
   if (error) {
     if (error.code === "23505") {
