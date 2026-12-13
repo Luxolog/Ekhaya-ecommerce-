@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import PublishStoreButton from "./publish-store-button";
+import { createDemoPreviewAction } from "@/app/dashboard/demo-stores/actions";
 
-export default async function StoreOverviewPage({ params }: { params: Promise<{ storeId: string }> }) {
+export default async function StoreOverviewPage({ params, searchParams }: { params: Promise<{ storeId: string }>; searchParams: Promise<{ preview?: string }> }) {
   const { storeId } = await params;
+  const { preview } = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -28,7 +30,8 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
         <div className="eyebrow">STORE WORKSPACE / OVERVIEW</div>
         <h1>{store.name}</h1>
         <p className="dashboard-lead">Store URL path: <code>/s/{store.slug}</code> · <span className={`status-pill status-${store.status}`}>{store.status}</span></p>
-        <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status}/>{store.status === "published" ? <Link className="text-link" href={`/s/${store.slug}`} target="_blank">View live storefront ↗</Link> : <span className="field-hint">Publish at least one product before making your store public.</span>}</div>
+        <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status}/>{store.status === "published" ? <Link className="text-link" href={`/s/${store.slug}`} target="_blank">View live storefront ↗</Link> : <span className="field-hint">This store remains unpublished.</span>}</div>
+        <section className="store-settings-grid"><article><div className="eyebrow">PRIVATE SALES PREVIEW</div><h2>Show the prospect</h2><p>Create a private link that displays draft products without publishing the storefront. The link expires after seven days.</p><form action={createDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-primary" type="submit">Generate private preview →</button></form>{preview && <p className="field-hint">Share this private link with the intended prospect: <Link className="text-link" href={`/preview/${preview}`} target="_blank">Open private preview ↗</Link></p>}</article></section>
         <div className="dashboard-summary">
           <article><span>PRODUCTS</span><strong>{productCount ?? 0}</strong><small>In your catalogue</small></article>
           <article><span>ORDERS</span><strong>{orderCount ?? 0}</strong><small>Customer orders</small></article>
