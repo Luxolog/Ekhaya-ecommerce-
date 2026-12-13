@@ -27,6 +27,7 @@ revoke all on function private.is_store_admin(uuid) from public, anon;
 grant execute on function private.is_store_admin(uuid) to authenticated, service_role;
 
 drop policy if exists "Managers can manage memberships" on public.store_members;
+drop policy if exists "Store admins can manage memberships" on public.store_members;
 create policy "Store admins can manage memberships"
 on public.store_members
 for all
