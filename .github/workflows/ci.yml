@@ -56,6 +56,8 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f tests/migrations/unified-analytics-properties-bootstrap.sql
       - name: Apply unified analytics property migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213140000_unified_analytics_properties.sql
+      - name: Verify analytics migration is safely repeatable
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213140000_unified_analytics_properties.sql
       - name: Verify property sync, consent, origin checks and event idempotency
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f tests/migrations/unified-analytics-properties-acceptance.sql
 
@@ -90,5 +92,16 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_demo_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213120000_demo_username_login_rate_limit.sql
       - name: Apply preview revocation migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_demo_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213130000_revoke_demo_preview_tokens.sql
+      - name: Reapply demo migrations to verify safe replay
+        run: |
+          set -e
+          for migration in \
+            supabase/migrations/20261213080000_demo_store_management.sql \
+            supabase/migrations/20261213103000_demo_username_claim_preview.sql \
+            supabase/migrations/20261213110000_harden_demo_manager_permissions.sql \
+            supabase/migrations/20261213120000_demo_username_login_rate_limit.sql \
+            supabase/migrations/20261213130000_revoke_demo_preview_tokens.sql; do
+            PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_demo_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
       - name: Verify demo creation, login, throttling, manager isolation and verified ownership claim
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_demo_test -v ON_ERROR_STOP=1 -f tests/migrations/demo-store-acceptance.sql
