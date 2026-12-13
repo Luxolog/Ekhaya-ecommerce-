@@ -60,6 +60,12 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213140000_unified_analytics_properties.sql
       - name: Verify property sync, consent, origin checks and event idempotency
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f tests/migrations/unified-analytics-properties-acceptance.sql
+      - name: Apply complete owner revenue summary migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213150000_owner_portal_revenue_summary.sql
+      - name: Verify owner revenue migration is safely repeatable
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213150000_owner_portal_revenue_summary.sql
+      - name: Verify all-time ZAR-only owner revenue totals
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f tests/migrations/owner-portal-revenue-summary-acceptance.sql
 
   demo-store-migration-smoke:
     runs-on: ubuntu-latest
