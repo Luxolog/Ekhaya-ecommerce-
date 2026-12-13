@@ -76,10 +76,6 @@ export async function POST(request: Request) {
   if (lookupError) return NextResponse.json({ error: "Unable to check conversion status." }, { status: 500 });
   if (existing) return NextResponse.json({ success: true, idempotent: true, conversion: existing });
 
-  const { data: matchedUser } = merchantEmail
-    ? await admin.auth.admin.listUsers({ page: 1, perPage: 1000 })
-    : { data: { users: [] } };
-  const identity = matchedUser?.users?.find(user => user.email?.toLowerCase() === merchantEmail) ?? null;
   const { data, error } = await admin.from("elevate_prospect_conversions").insert({
     source_system: "ekhaya-elevate",
     source_prospect_id: sourceProspectId,
@@ -91,9 +87,9 @@ export async function POST(request: Request) {
     business_website: businessWebsite,
     business_phone: businessPhone,
     business_description: businessDescription,
-    status: identity ? "identity_matched" : "awaiting_signup",
-    matched_auth_user_id: identity?.id ?? null,
-    metadata: { source: "owner_portal", emailConfirmed: Boolean(identity?.email_confirmed_at) },
+    status: "received",
+    matched_auth_user_id: null,
+    metadata: { source: "owner_portal", identityResolution: "deferred_to_verified_auth_flow" },
   }).select("id,request_id,status,matched_auth_user_id,provisioned_store_id").single();
   if (error) {
     if (error.code === "23505") {
@@ -105,5 +101,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unable to record the prospect conversion." }, { status: 500 });
   }
 
-  return NextResponse.json({ success: true, conversion: data, nextStep: identity ? "verify_subscription_and_store_entitlement" : "merchant_signup_and_email_verification" }, { status: 201 });
+  return NextResponse.json({ success: true, conversion: data, nextStep: "resolve_existing_identity_or_complete_merchant_signup" }, { status: 201 });
 }
