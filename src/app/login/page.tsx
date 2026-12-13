@@ -18,8 +18,19 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-      if (authError) throw authError;
+      if (email.includes("@")) {
+        const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+        if (authError) throw authError;
+      } else {
+        const response = await fetch("/api/auth/username-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          body: JSON.stringify({ username: email, password }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Unable to sign in. Please try again.");
+      }
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
@@ -38,7 +49,7 @@ export default function LoginPage() {
           <h1>Good to see<br /><em>you again.</em></h1>
           <p>Sign in to manage your store and keep your business moving.</p>
           <form onSubmit={handleSubmit} className="auth-form">
-            <label>Email address<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@business.co.za" /></label>
+            <label>Email address or username<input type="text" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@business.co.za or your username" /></label>
             <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" /></label>
             <div className="auth-forgot"><Link href="/forgot-password">Forgot password?</Link></div>
             {error && <div className="form-error" role="alert">{error}</div>}
