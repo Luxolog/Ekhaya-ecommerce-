@@ -45,8 +45,8 @@ begin
   return v_email;
 end;
 $$;
-revoke all on function public.resolve_demo_username(text) from public;
-grant execute on function public.resolve_demo_username(text) to anon, authenticated;
+revoke all on function public.resolve_demo_username(text) from public, anon, authenticated;
+grant execute on function public.resolve_demo_username(text) to service_role;
 
 -- Owner-only registration of a temporary username account. Auth user creation occurs
 -- server-side with the Supabase Admin API; this function records the mapping and link.
