@@ -73,6 +73,36 @@ async function advanceConversion(admin: ReturnType<typeof createAdminClient>, co
   return { ...latest, provisioning: provisioned };
 }
 
+
+export async function GET(request: Request) {
+  const secret = process.env.EKHAYA_HUB_INTEGRATION_SECRET;
+  if (!secret) return NextResponse.json({ error: "Integration is not configured." }, { status: 503 });
+  const timestamp = request.headers.get("x-ekhaya-timestamp") ?? "";
+  const nonce = request.headers.get("x-ekhaya-nonce") ?? "";
+  const supplied = request.headers.get("x-ekhaya-signature") ?? "";
+  const seconds = Number(timestamp);
+  const now = Math.floor(Date.now() / 1000);
+  if (!/^\\d{10}$/.test(timestamp) || !Number.isSafeInteger(seconds) || Math.abs(now-seconds)>300 || !uuid.test(nonce)) {
+    return NextResponse.json({ error: "Invalid or expired integration signature." }, { status: 401 });
+  }
+  const pathnameAndSearch = new URL(request.url).pathname + new URL(request.url).search;
+  const expected = createHmac("sha256", secret).update(`${timestamp}.${nonce}.GET.${pathnameAndSearch}`).digest("hex");
+  if (!validSignature(expected,supplied)) return NextResponse.json({ error: "Invalid integration signature." }, { status: 401 });
+  const admin = createAdminClient();
+  const { error: nonceError } = await admin.from("owner_integration_nonces").insert({
+    nonce, integration_name:"ekhaya-owner-portal", expires_at:new Date((seconds+600)*1000).toISOString(),
+  });
+  if (nonceError) return NextResponse.json({ error:"Integration request was already used or could not be verified." },{status:409});
+  const sourceProspectId = new URL(request.url).searchParams.get("sourceProspectId");
+  let query = admin.from("elevate_prospect_conversions")
+    .select("id,source_prospect_id,merchant_email,status,failure_code,matched_auth_user_id,provisioned_store_id,created_at,updated_at")
+    .order("created_at",{ascending:false}).limit(100);
+  if (sourceProspectId) query = query.eq("source_prospect_id",sourceProspectId);
+  const {data,error}=await query;
+  if(error) return NextResponse.json({error:"Unable to retrieve conversion status."},{status:500});
+  return NextResponse.json({success:true,conversions:data??[]},{headers:{"Cache-Control":"no-store"}});
+}
+
 export async function POST(request: Request) {
   const secret = process.env.EKHAYA_HUB_INTEGRATION_SECRET;
   if (!secret) return NextResponse.json({ error: "Integration is not configured." }, { status: 503 });
