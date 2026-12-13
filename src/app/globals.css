@@ -435,3 +435,8 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .shipping-field select,.shipping-settings-form input:not([type=checkbox]),.shipping-settings-form textarea{width:100%;border:1px solid var(--line);border-radius:4px;padding:11px;background:#fff;font:12px inherit}
 .shipping-settings-form .product-form-grid label{display:grid;gap:7px;font-size:10px;color:#536157}
 .shipping-settings-form .product-form-grid small{font-size:9px;color:var(--muted)}
+
+.store-readiness-list{display:grid;gap:13px;list-style:none;padding:0;margin:18px 0 0}
+.store-readiness-list li{display:grid;gap:5px;padding:12px 14px;border:1px solid var(--line);border-radius:5px;background:#fff}
+.store-readiness-list strong{font-size:11px;color:#24372c}
+.store-readiness-list small{font-size:10px;line-height:1.5;color:var(--muted)}

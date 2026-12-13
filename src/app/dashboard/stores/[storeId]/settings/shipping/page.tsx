@@ -6,8 +6,11 @@ import { saveShippingSettings } from "./actions";
 export default async function ShippingSettingsPage({params}:{params:Promise<{storeId:string}>}){
  const {storeId}=await params;const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
- const {data:store}=await supabase.from("stores").select("id,name,settings").eq("id",storeId).maybeSingle();
- if(!store)notFound();
+ const [{data:store},{data:member}]=await Promise.all([
+  supabase.from("stores").select("id,name,owner_user_id,settings").eq("id",storeId).maybeSingle(),
+  supabase.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
+ ]);
+ if(!store||(store.owner_user_id!==user.id&& !["owner","admin","manager"].includes(member?.role??"")))notFound();
  const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const shipping=settings.shipping&&typeof settings.shipping==="object"&&!Array.isArray(settings.shipping)?settings.shipping as Record<string,unknown>:{};
  return <main className="dashboard-shell"><header className="dashboard-header"><Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></Link><Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store overview</Link></header>
