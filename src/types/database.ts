@@ -687,6 +687,7 @@ export type Database = {
           full_name: string | null
           id: string
           phone: string | null
+          username: string | null
           platform_role: string
           updated_at: string
         }
@@ -695,6 +696,7 @@ export type Database = {
           full_name?: string | null
           id: string
           phone?: string | null
+          username?: string | null
           platform_role?: string
           updated_at?: string
         }
