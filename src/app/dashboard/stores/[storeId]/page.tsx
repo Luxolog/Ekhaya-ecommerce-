@@ -19,15 +19,15 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
     supabase.from("orders").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("store_enquiries").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("store_domains").select("domain,verification_status,is_primary").eq("store_id", store.id),
-    supabase.from("payment_provider_connections").select("provider,status").eq("store_id", store.id),
+    supabase.from("payment_provider_connections").select("provider,status,public_config").eq("store_id", store.id),
     supabase.from("store_subscriptions").select("plan_code").eq("user_id",user.id).in("status",["active","trialing"]).order("created_at",{ascending:false}).limit(1).maybeSingle()
   ]);
   const isFree = !subscription || subscription.plan_code === "free";
   const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
   const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping) ? settings.shipping as Record<string, unknown> : {};
   const offline = settings.offline_payment && typeof settings.offline_payment === "object" && !Array.isArray(settings.offline_payment) ? settings.offline_payment as Record<string, unknown> : {};
-  const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified");
-  const shippingReady = shipping.enabled === true && ["flat_rate","free_shipping","quote"].includes(String(shipping.method ?? ""));
+  const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified" && (connection.public_config as {environment?:string}|null)?.environment === "live");
+  const shippingReady = shipping.enabled === true && (shipping.method === "free_shipping" || shipping.method === "quote" || (shipping.method === "flat_rate" && Number.isFinite(Number(shipping.fee)) && Number(shipping.fee) >= 0));
   const paymentReady = isFree ? Boolean(String(offline.bank_name ?? "").trim() && String(offline.account_name ?? "").trim() && String(offline.account_number ?? "").trim() && String(offline.branch_code ?? "").trim()) : hasLivePayment;
   const readiness = [
     {label:"Store details",detail:"Add your store name and a short description",href:null,done:Boolean(store.name?.trim() && store.description?.trim())},
