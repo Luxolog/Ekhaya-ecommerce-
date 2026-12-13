@@ -22,7 +22,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
     supabase.from("payment_provider_connections").select("provider,status").eq("store_id", store.id),
     supabase.from("store_subscriptions").select("plan_code").eq("user_id",user.id).in("status",["active","trialing"]).order("created_at",{ascending:false}).limit(1).maybeSingle()
   ]);
-  const isFree = subscription?.plan_code === "free";
+  const isFree = !subscription || subscription.plan_code === "free";
   const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified");
   const readiness = [
     {label:"Store details",detail:"Your store has a name and description",done:Boolean(store.name?.trim() && store.description?.trim())},
