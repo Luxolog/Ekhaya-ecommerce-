@@ -28,13 +28,13 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
   const offline = settings.offline_payment && typeof settings.offline_payment === "object" && !Array.isArray(settings.offline_payment) ? settings.offline_payment as Record<string, unknown> : {};
   const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified");
   const shippingReady = shipping.enabled === true && ["flat_rate","free_shipping","quote"].includes(String(shipping.method ?? ""));
-  const paymentReady = isFree ? Boolean(String(offline.bank_name ?? "").trim() && String(offline.account_name ?? "").trim() && String(offline.account_number ?? "").trim()) : hasLivePayment;
+  const paymentReady = isFree ? Boolean(String(offline.bank_name ?? "").trim() && String(offline.account_name ?? "").trim() && String(offline.account_number ?? "").trim() && String(offline.branch_code ?? "").trim()) : hasLivePayment;
   const readiness = [
     {label:"Store details",detail:"Add your store name and a short description",href:null,done:Boolean(store.name?.trim() && store.description?.trim())},
     {label:"Add products",detail:"Add at least one product to your catalogue",href:"/dashboard/stores/"+storeId+"/products",done:(productCount??0)>0},
     {label:"Publish a product",detail:"At least one product must be visible to customers",href:"/dashboard/stores/"+storeId+"/products",done:(publishedProductCount??0)>0},
     {label:"Set up delivery",detail:"Enable delivery and choose a delivery method",href:"/dashboard/stores/"+storeId+"/settings/shipping",done:shippingReady},
-    {label:isFree?"Add EFT bank details":"Connect live payments",detail:isFree?"Add your bank name, account holder and account number":"Verify a live payment gateway before accepting customer payments",href:"/dashboard/stores/"+storeId+"/settings/payments",done:paymentReady}
+    {label:isFree?"Add EFT bank details":"Connect live payments",detail:isFree?"Add bank name, account holder, account number and branch code":"Verify a live payment gateway before accepting customer payments",href:"/dashboard/stores/"+storeId+"/settings/payments",done:paymentReady}
   ];
   const readyCount=readiness.filter(item=>item.done).length;
   const publicStoreUrl = getStoreBaseUrl(store.slug);
