@@ -41,12 +41,33 @@ security definer
 set search_path = ''
 as $$
 begin
-  if (
-    new.owner_user_id is distinct from old.owner_user_id
-    or new.status is distinct from old.status
-  ) and not private.is_store_admin(old.id) then
-    raise exception 'Only the store owner or platform administrator can change store ownership or publication status'
+  if new.status is distinct from old.status
+     and not private.is_store_admin(old.id) then
+    raise exception 'Only the store owner or platform administrator can change publication status'
       using errcode = '42501';
+  end if;
+
+  if new.owner_user_id is distinct from old.owner_user_id
+     and not private.is_store_admin(old.id) then
+    -- The only manager-to-owner transition allowed is the verified demo claim
+    -- RPC. The transaction-local marker alone is insufficient: also verify
+    -- the caller, assigned store, unclaimed state and confirmed real email.
+    if current_setting('ekhaya.demo_store_claim', true) is distinct from auth.uid()::text
+       or new.owner_user_id is distinct from auth.uid()
+       or not exists (
+         select 1
+         from private.demo_username_accounts a
+         join auth.users u on u.id = a.user_id
+         where a.user_id = auth.uid()
+           and a.store_id = old.id
+           and a.claimed_at is null
+           and u.email_confirmed_at is not null
+           and u.email not like '%@demo.ekhaya.invalid'
+           and u.raw_app_meta_data->>'account_type' = 'demo_merchant'
+       ) then
+      raise exception 'Only the store owner, platform administrator, or verified demo-store claim can change ownership'
+        using errcode = '42501';
+    end if;
   end if;
   return new;
 end;
