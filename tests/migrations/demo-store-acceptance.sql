@@ -54,17 +54,15 @@ END $$;
 BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
-DO $
+DO $$
 DECLARE v_changed integer;
 BEGIN
   UPDATE public.store_members SET role='owner'
-   WHERE store_id=(SELECT store_id FROM private.demo_username_accounts WHERE user_id='22222222-2222-4222-8222-222222222222')
+   WHERE store_id=(SELECT id FROM public.stores WHERE slug='acceptance-demo')
      AND user_id='22222222-2222-4222-8222-222222222222';
   GET DIAGNOSTICS v_changed = ROW_COUNT;
-  IF v_changed <> 0 THEN
-    RAISE EXCEPTION 'Manager unexpectedly escalated store membership';
-  END IF;
-END $;
+  IF v_changed <> 0 THEN RAISE EXCEPTION 'Manager unexpectedly escalated store membership'; END IF;
+END $$;
 COMMIT;
 
 DO $$
