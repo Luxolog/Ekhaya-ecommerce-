@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createDemoStoreAction, inviteDemoMerchantAction, setDemoStoreStatusAction } from "./actions";
+import { createDemoStoreAction, createDemoUsernameAction, setDemoStoreStatusAction } from "./actions";
 
 type DemoStore = {
   store_id: string;
@@ -38,7 +38,7 @@ export default async function DemoStoresPage({
       <section className="dashboard-content">
         <div className="eyebrow">PLATFORM OWNER WORKSPACE</div>
         <h1>Demo Store Manager.</h1>
-        <p className="dashboard-lead">Create unpublished showcase stores, prepare product catalogues, and invite prospective merchants. Ownership transfers to the invited merchant while your master account retains administrator access.</p>
+        <p className="dashboard-lead">Create unpublished showcase stores and temporary username logins. Merchants claim ownership only after adding and verifying their own email. Your platform administrator access remains.</p>
         {params.error && <div className="form-error" role="alert">{params.error}</div>}
         {params.success && <div className="empty-state" role="status">{params.success}</div>}
         <div className="dashboard-summary">
@@ -57,14 +57,15 @@ export default async function DemoStoresPage({
         </form>
         <div className="dashboard-section-title"><div><div className="eyebrow">YOUR SHOWCASE PORTFOLIO</div><h2>Managed demo stores</h2></div></div>
         {stores.length ? <div className="store-list">{stores.map((store) => <article className="store-row" key={store.store_id}>
-          <div><strong>{store.name}</strong><small>hub.ekhayatech.co.za/s/{store.slug}</small><small>{store.demo_user_id ? "Merchant invitation issued / account assigned" : "No merchant account assigned yet"}</small></div>
+          <div><strong>{store.name}</strong><small>hub.ekhayatech.co.za/s/{store.slug}</small><small>{store.demo_user_id ? "Temporary username account created" : "No demo login created yet"}</small></div>
           <span className={`status-pill status-${store.demo_status === "active" ? "draft" : "suspended"}`}>{store.demo_status}</span>
           <Link href={`/dashboard/stores/${store.store_id}`}>Manage →</Link>
-          {!store.demo_user_id && store.demo_status === "active" && <form className="store-form" action={inviteDemoMerchantAction}>
+          {!store.demo_user_id && store.demo_status === "active" && <form className="store-form" action={createDemoUsernameAction}>
             <input type="hidden" name="store_id" value={store.store_id} />
-            <label>Merchant full name<input name="full_name" required maxLength={100} placeholder="Merchant name" /></label>
-            <label>Merchant email<input name="email" type="email" required placeholder="merchant@example.co.za" /></label>
-            <button className="button button-primary" type="submit">Invite merchant & transfer ownership →</button>
+            <label>Demo username<input name="username" required minLength={3} maxLength={30} pattern="[a-z0-9][a-z0-9._-]{2,29}" placeholder="e.g. zipho" autoComplete="off" /></label>
+            <label>Temporary password<input name="temporary_password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" placeholder="Create a strong temporary password" /></label>
+            <button className="button button-primary" type="submit">Create demo login →</button>
+            <small className="field-hint">Keep the password private and share it directly with the prospect. It is not saved in the demo manager.</small>
           </form>}
           <form action={setDemoStoreStatusAction}>
             <input type="hidden" name="store_id" value={store.store_id} />
