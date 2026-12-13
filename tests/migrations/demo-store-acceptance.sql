@@ -49,12 +49,6 @@ BEGIN
     RAISE EXCEPTION 'Manager unexpectedly changed publication status';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  BEGIN
-    UPDATE public.store_members SET role='owner' WHERE store_id=v_store AND user_id=v_demo_user;
-    RAISE EXCEPTION 'Manager unexpectedly escalated store membership';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-
   -- Only a verified real email can complete the owner handover.
   UPDATE auth.users
      SET email='merchant@example.co.za', email_confirmed_at=now(),
@@ -81,7 +75,23 @@ BEGIN
   END IF;
 END $$;
 
-DO $$
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+DO $
+DECLARE v_changed integer;
+BEGIN
+  UPDATE public.store_members SET role='owner'
+   WHERE store_id=(SELECT store_id FROM private.demo_username_accounts WHERE user_id='22222222-2222-4222-8222-222222222222')
+     AND user_id='22222222-2222-4222-8222-222222222222';
+  GET DIAGNOSTICS v_changed = ROW_COUNT;
+  IF v_changed <> 0 THEN
+    RAISE EXCEPTION 'Manager unexpectedly escalated store membership';
+  END IF;
+END $;
+COMMIT;
+
+DO $
 BEGIN
   IF has_function_privilege('anon','public.resolve_demo_username(text)','EXECUTE') THEN
     RAISE EXCEPTION 'Anonymous users can resolve demo usernames';
