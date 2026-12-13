@@ -101,6 +101,8 @@ declare
   v_uid uuid := auth.uid();
   v_store_id uuid;
   v_email text;
+  v_full_name text;
+  v_phone text;
 begin
   if v_uid is null then raise exception 'Sign in required' using errcode = '42501'; end if;
   select u.email into v_email from auth.users u
@@ -117,8 +119,17 @@ begin
 
   if v_store_id is null then raise exception 'No active demo-store claim is available'; end if;
 
+  select nullif(trim(u.raw_user_meta_data->>'full_name'), ''), nullif(trim(u.raw_user_meta_data->>'phone'), '')
+    into v_full_name, v_phone from auth.users u where u.id = v_uid;
+
   update public.stores set owner_user_id = v_uid, updated_at = now()
   where id = v_store_id;
+  insert into public.store_members(store_id, user_id, role, invited_by)
+  values (v_store_id, v_uid, 'owner', v_uid)
+  on conflict (store_id, user_id) do update set role = 'owner';
+  insert into public.profiles(id, full_name, phone)
+  values (v_uid, v_full_name, v_phone)
+  on conflict (id) do update set full_name = excluded.full_name, phone = excluded.phone, updated_at = now();
   update private.demo_username_accounts set claimed_at = now()
   where user_id = v_uid;
   update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) - 'account_type'
