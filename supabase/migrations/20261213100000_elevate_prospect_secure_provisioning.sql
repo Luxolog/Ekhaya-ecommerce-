@@ -11,7 +11,7 @@ returns public.stores
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $store_creation$
 declare
   uid uuid := auth.uid();
   confirmed_at timestamptz;
@@ -73,7 +73,7 @@ begin
 
   return created_store;
 end;
-$;
+$store_creation$;
 
 -- Branch-only migration. Do not apply to a live database without explicit owner approval.
 create or replace function public.provision_elevate_prospect_store(
