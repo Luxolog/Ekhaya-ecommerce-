@@ -123,6 +123,11 @@ begin
   select nullif(trim(u.raw_user_meta_data->>'full_name'), ''), nullif(trim(u.raw_user_meta_data->>'phone'), '')
     into v_full_name, v_phone from auth.users u where u.id = v_uid;
 
+  -- Permit the ownership guard to distinguish this verified claim RPC from
+  -- an ordinary manager-issued store update. The trigger independently checks
+  -- the authenticated user, assigned store, unclaimed state and verified email.
+  perform set_config('ekhaya.demo_store_claim', v_uid::text, true);
+
   update public.stores set owner_user_id = v_uid, updated_at = now()
   where id = v_store_id;
   insert into public.store_members(store_id, user_id, role, invited_by)
