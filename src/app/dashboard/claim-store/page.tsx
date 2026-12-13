@@ -23,6 +23,8 @@ export default function ClaimDemoStorePage() {
   {sent?<div className="success-panel"><strong>Verify your email address.</strong><p>We sent a verification link to {email}. Open it to complete your claim. Store ownership changes only after verification.</p><Link href="/login">Return to sign in →</Link></div>:
   <><p>Add your business email and choose your permanent password. Your temporary login remains active until the email is verified.</p>
   <form onSubmit={submit} className="auth-form">
+   <label>Your full name<input type="text" autoComplete="name" required minLength={2} maxLength={100} value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Full name"/></label>
+   <label>Phone number <span className="optional-label">OPTIONAL</span><input type="tel" autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+27"/></label>
    <label>Business email<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@business.co.za"/></label>
    <label>New permanent password<input type="password" autoComplete="new-password" minLength={12} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 12 characters"/></label>
    <label>Confirm password<input type="password" autoComplete="new-password" minLength={12} required value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter it again"/></label>
