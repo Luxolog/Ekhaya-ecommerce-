@@ -7,6 +7,16 @@ DECLARE
   v_count integer;
   v_status text;
 BEGIN
+  IF has_function_privilege('anon', 'public.is_elevate_prospect_domain_verified(uuid,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'anonymous role must not execute prospect domain verification';
+  END IF;
+  IF NOT has_function_privilege('service_role', 'public.is_elevate_prospect_domain_verified(uuid,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'service_role must execute prospect domain verification';
+  END IF;
+  IF NOT has_function_privilege('anon', 'public.record_property_analytics_event(jsonb)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'anonymous role must be able to submit consent-based analytics events';
+  END IF;
+
   INSERT INTO public.stores(name, slug, owner_user_id)
   VALUES ('Analytics smoke store', 'analytics-smoke-store', v_owner_id)
   RETURNING id INTO v_store_id;
