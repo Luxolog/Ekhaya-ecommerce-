@@ -94,7 +94,7 @@ declare
   base_slug text;
   final_slug text;
 begin
-  if coalesce(auth.jwt() ->> 'role', '') <> 'service_role' then
+  if current_user <> 'service_role' then
     raise exception 'Service role required' using errcode = '42501';
   end if;
 
