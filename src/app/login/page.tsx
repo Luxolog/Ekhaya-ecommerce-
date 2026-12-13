@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -18,7 +18,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+      const { data: resolvedEmail, error: lookupError } = username.includes("@")\n        ? { data: username.trim().toLowerCase(), error: null }\n        : await supabase.rpc("resolve_demo_username", { p_username: username.trim() });\n      if (lookupError) throw lookupError;\n      if (!resolvedEmail) throw new Error("Invalid username/email or password.");\n      const { error: authError } = await supabase.auth.signInWithPassword({ email: resolvedEmail, password });
       if (authError) throw authError;
       router.push("/dashboard");
       router.refresh();
@@ -38,7 +38,7 @@ export default function LoginPage() {
           <h1>Good to see<br /><em>you again.</em></h1>
           <p>Sign in to manage your store and keep your business moving.</p>
           <form onSubmit={handleSubmit} className="auth-form">
-            <label>Email address<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@business.co.za" /></label>
+            <label>Email address or username<input type="text" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Your email or store username" /></label>
             <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" /></label>
             {error && <div className="form-error" role="alert">{error}</div>}
             <button className="button button-primary auth-submit" disabled={loading}>{loading ? "Signing in…" : "Sign in"} <span>→</span></button>
