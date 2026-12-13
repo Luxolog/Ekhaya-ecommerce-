@@ -164,3 +164,55 @@ end;
 $$;
 revoke all on function public.list_demo_stores() from public, anon;
 grant execute on function public.list_demo_stores() to authenticated;
+
+-- Seed the two owner-requested showcase stores. They remain unpublished drafts.
+-- Product records are deliberately not fabricated: merchant pack sizes, stock and prices
+-- must be confirmed before the catalogues are made customer-facing.
+with seeded_stores as (
+  insert into public.stores (
+    owner_user_id, name, slug, description, status, currency, country_code,
+    timezone, settings, storefront_theme_id, storefront_appearance
+  )
+  values
+    (
+      '41c18ec8-a851-434c-88d6-ed0f59666d4d',
+      'Zipho''s Toilet Paper Supply',
+      'ziphos-toilet-paper-supply',
+      'Toilet paper and paper hygiene supplies for households, offices and bulk buyers. Pack sizes, stock and pricing are to be confirmed.',
+      'draft', 'ZAR', 'ZA', 'Africa/Johannesburg',
+      jsonb_build_object('demo_store', true, 'demo_notice', 'Demonstration store. Not a live merchant account.'),
+      'retail',
+      jsonb_build_object(
+        'headline', 'Everyday paper essentials, supplied with care.',
+        'accent', '#28765A',
+        'background', '#F5F8F5',
+        'text', '#1C3028'
+      )
+    ),
+    (
+      '41c18ec8-a851-434c-88d6-ed0f59666d4d',
+      'Menos Detergents',
+      'menos-detergents',
+      'Cleaning and hygiene products for homes and businesses. The product catalogue and prices will be confirmed with the merchant.',
+      'draft', 'ZAR', 'ZA', 'Africa/Johannesburg',
+      jsonb_build_object(
+        'demo_store', true,
+        'demo_notice', 'Demonstration store. Not a live merchant account.',
+        'reference_site', 'https://www.menos.co.za/'
+      ),
+      'retail',
+      jsonb_build_object(
+        'headline', 'A cleaner space starts here.',
+        'accent', '#2476A8',
+        'background', '#F3F7FA',
+        'text', '#1D2D3B'
+      )
+    )
+  on conflict (slug) do nothing
+  returning id, owner_user_id
+)
+insert into public.demo_store_registry (store_id, created_by, status, notes)
+select s.id, s.owner_user_id, 'active', 'Owner-requested showcase store'
+from public.stores s
+where s.slug in ('ziphos-toilet-paper-supply', 'menos-detergents')
+on conflict (store_id) do nothing;
