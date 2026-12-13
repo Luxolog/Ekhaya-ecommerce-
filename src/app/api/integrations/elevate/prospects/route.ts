@@ -134,7 +134,7 @@ export async function POST(request: Request) {
   if (lookupError) return NextResponse.json({ error: "Unable to check conversion status." }, { status: 500 });
   if (existing) {
     try {
-      const advanced = await advanceConversion(admin, { ...existing, merchant_email: null });
+      const advanced = await advanceConversion(admin, existing);
       return NextResponse.json({ success: true, idempotent: true, conversion: advanced });
     } catch {
       return NextResponse.json({ error: "The conversion was recorded but identity or provisioning could not be advanced. Retry safely." }, { status: 503 });
@@ -155,13 +155,20 @@ export async function POST(request: Request) {
     status: "received",
     matched_auth_user_id: null,
     metadata: { source: "owner_portal", identityResolution: "deferred_to_verified_auth_flow" },
-  }).select("id,request_id,status,matched_auth_user_id,provisioned_store_id").single();
+  }).select("id,request_id,status,matched_auth_user_id,provisioned_store_id,merchant_email").single();
   if (error) {
     if (error.code === "23505") {
       const { data: raced } = await admin.from("elevate_prospect_conversions")
-        .select("id,request_id,status,matched_auth_user_id,provisioned_store_id")
+        .select("id,request_id,status,matched_auth_user_id,provisioned_store_id,merchant_email")
         .eq("source_system", "ekhaya-elevate").eq("source_prospect_id", sourceProspectId).maybeSingle();
-      if (raced) return NextResponse.json({ success: true, idempotent: true, conversion: raced });
+      if (raced) {
+        try {
+          const advanced = await advanceConversion(admin, raced);
+          return NextResponse.json({ success: true, idempotent: true, conversion: advanced });
+        } catch {
+          return NextResponse.json({ error: "The existing conversion needs a safe retry." }, { status: 503 });
+        }
+      }
     }
     return NextResponse.json({ error: "Unable to record the prospect conversion." }, { status: 500 });
   }
