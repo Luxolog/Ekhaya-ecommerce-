@@ -28,7 +28,8 @@ export async function createDemoStoreAction(formData: FormData) {
   if (error) fail(error.message);
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/demo-stores");
-  const store = Array.isArray(data) ? data[0] : data;
+  const store = data as { id: string } | null;
+  if (!store?.id) fail("The demo store was created but its identifier was not returned.");
   redirect("/dashboard/stores/" + store.id);
 }
 
