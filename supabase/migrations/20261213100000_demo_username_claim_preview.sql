@@ -137,3 +137,47 @@ grant execute on function public.claim_demo_store_after_email_verification() to 
 
 -- Preview tokens are opaque, single-store and time-limited. Only a server-side route
 -- with the service key should read private.demo_preview_tokens.
+
+create or replace function public.create_demo_preview_token(
+  p_token_hash text, p_store_id uuid, p_created_by uuid, p_expires_at timestamptz
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not exists (select 1 from private.demo_store_admins a where a.user_id = p_created_by) then
+    raise exception 'Not authorised' using errcode = '42501';
+  end if;
+  if p_expires_at <= now() or p_expires_at > now() + interval '14 days' then
+    raise exception 'Preview expiry must be within 14 days';
+  end if;
+  if not exists (
+    select 1 from public.demo_store_registry d
+    where d.store_id = p_store_id and d.status = 'active'
+  ) then raise exception 'Active demo store not found'; end if;
+  insert into private.demo_preview_tokens(token_hash,store_id,created_by,expires_at)
+  values (p_token_hash,p_store_id,p_created_by,p_expires_at);
+end;
+$$;
+revoke all on function public.create_demo_preview_token(text,uuid,uuid,timestamptz) from public, anon, authenticated;
+grant execute on function public.create_demo_preview_token(text,uuid,uuid,timestamptz) to service_role;
+
+create or replace function public.resolve_demo_preview_token(p_token_hash text)
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select t.store_id
+  from private.demo_preview_tokens t
+  join public.demo_store_registry d on d.store_id = t.store_id
+  where t.token_hash = p_token_hash
+    and t.revoked_at is null and t.expires_at > now()
+    and d.status = 'active'
+  limit 1;
+$$;
+revoke all on function public.resolve_demo_preview_token(text) from public;
+grant execute on function public.resolve_demo_preview_token(text) to anon, authenticated;
