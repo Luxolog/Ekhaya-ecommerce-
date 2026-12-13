@@ -17,7 +17,7 @@ export default function StoreLinkActions({ url, isPublished }: { url: string; is
 
   return (
     <div className="store-link-actions">
-      <p><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></p>
+      <p><code>{url}</code></p>
       <div className="store-publish-row">
         <button className="button button-outline" type="button" onClick={copyLink} disabled={!isPublished}>
           {copied ? "Link copied ✓" : "Copy store link"}
