@@ -15,6 +15,64 @@ function validSignature(expected: string, supplied: string) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+
+async function advanceConversion(admin: ReturnType<typeof createAdminClient>, conversion: {
+  id: string; merchant_email: string | null; status: string; matched_auth_user_id: string | null;
+  provisioned_store_id: string | null;
+}) {
+  if (conversion.provisioned_store_id) return { ...conversion, status: "provisioned" };
+
+  if (!conversion.merchant_email) {
+    const { data, error } = await admin.from("elevate_prospect_conversions")
+      .update({ status: "awaiting_signup", failure_code: "merchant_email_required" })
+      .eq("id", conversion.id).select("id,request_id,status,matched_auth_user_id,provisioned_store_id").single();
+    if (error) throw error;
+    return data;
+  }
+
+  const targetEmail = conversion.merchant_email.trim().toLowerCase();
+  let matched: { id: string; email_confirmed_at: string | null } | null = null;
+  // Supabase Auth Admin listUsers is paginated; walk until the matching account is found.
+  for (let page = 1; page <= 100; page += 1) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw error;
+    const user = data.users.find((candidate) => candidate.email?.trim().toLowerCase() === targetEmail);
+    if (user) {
+      matched = { id: user.id, email_confirmed_at: user.email_confirmed_at ?? null };
+      break;
+    }
+    if (data.users.length < 1000) break;
+  }
+
+  if (!matched) {
+    const { data, error } = await admin.from("elevate_prospect_conversions")
+      .update({ status: "awaiting_signup", matched_auth_user_id: null, failure_code: "hub_account_not_found" })
+      .eq("id", conversion.id).select("id,request_id,status,matched_auth_user_id,provisioned_store_id").single();
+    if (error) throw error;
+    return data;
+  }
+
+  if (!matched.email_confirmed_at) {
+    const { data, error } = await admin.from("elevate_prospect_conversions")
+      .update({ status: "awaiting_email_verification", matched_auth_user_id: matched.id, failure_code: "email_not_verified" })
+      .eq("id", conversion.id).select("id,request_id,status,matched_auth_user_id,provisioned_store_id").single();
+    if (error) throw error;
+    return data;
+  }
+
+  const { data: provisioned, error: provisionError } = await admin.rpc("provision_elevate_prospect_store", {
+    p_conversion_id: conversion.id,
+    p_auth_user_id: matched.id,
+  });
+  if (provisionError) throw provisionError;
+
+  const { data: latest, error: latestError } = await admin.from("elevate_prospect_conversions")
+    .select("id,request_id,status,matched_auth_user_id,provisioned_store_id")
+    .eq("id", conversion.id).single();
+  if (latestError) throw latestError;
+  return { ...latest, provisioning: provisioned };
+}
+
 export async function POST(request: Request) {
   const secret = process.env.EKHAYA_HUB_INTEGRATION_SECRET;
   if (!secret) return NextResponse.json({ error: "Integration is not configured." }, { status: 503 });
@@ -69,12 +127,19 @@ export async function POST(request: Request) {
   if (nonceError) return NextResponse.json({ error: "Integration request was already used or could not be verified." }, { status: 409 });
 
   const { data: existing, error: lookupError } = await admin.from("elevate_prospect_conversions")
-    .select("id,request_id,status,matched_auth_user_id,provisioned_store_id")
+    .select("id,request_id,status,matched_auth_user_id,provisioned_store_id,merchant_email")
     .eq("source_system", "ekhaya-elevate")
     .eq("source_prospect_id", sourceProspectId)
     .maybeSingle();
   if (lookupError) return NextResponse.json({ error: "Unable to check conversion status." }, { status: 500 });
-  if (existing) return NextResponse.json({ success: true, idempotent: true, conversion: existing });
+  if (existing) {
+    try {
+      const advanced = await advanceConversion(admin, { ...existing, merchant_email: null });
+      return NextResponse.json({ success: true, idempotent: true, conversion: advanced });
+    } catch {
+      return NextResponse.json({ error: "The conversion was recorded but identity or provisioning could not be advanced. Retry safely." }, { status: 503 });
+    }
+  }
 
   const { data, error } = await admin.from("elevate_prospect_conversions").insert({
     source_system: "ekhaya-elevate",
@@ -101,5 +166,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unable to record the prospect conversion." }, { status: 500 });
   }
 
-  return NextResponse.json({ success: true, conversion: data, nextStep: "resolve_existing_identity_or_complete_merchant_signup" }, { status: 201 });
+  try {
+    const advanced = await advanceConversion(admin, { ...data, merchant_email: merchantEmail });
+    return NextResponse.json({ success: true, conversion: advanced }, { status: 201 });
+  } catch {
+    return NextResponse.json({ success: true, conversion: data, warning: "Intake was saved; identity resolution or provisioning needs a safe retry." }, { status: 202 });
+  }
 }
