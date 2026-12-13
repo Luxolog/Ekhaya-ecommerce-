@@ -30,15 +30,23 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
     if (products.some(p=>!p.name?.trim() || !Number.isFinite(Number(p.price)) || Number(p.price)<0))
       return NextResponse.json({error:"Check your published products. Each needs a name and valid price."},{status:400});
 
-    if (!isFree) {
-      const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings)
-        ? store.settings as Record<string, unknown> : {};
-      const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping)
-        ? settings.shipping as Record<string, unknown> : {};
-      const deliveryReady = shipping.enabled === true &&
-        (shipping.method === "free_shipping" || shipping.method === "quote" ||
-          (shipping.method === "flat_rate" && Number.isFinite(Number(shipping.fee)) && Number(shipping.fee) >= 0));
-      if (!deliveryReady) return NextResponse.json({error:"Configure and enable delivery before publishing this paid-plan store."},{status:400});
+    const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings)
+      ? store.settings as Record<string, unknown> : {};
+    const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping)
+      ? settings.shipping as Record<string, unknown> : {};
+    const deliveryReady = shipping.enabled === true &&
+      (shipping.method === "free_shipping" || shipping.method === "quote" ||
+        (shipping.method === "flat_rate" && Number.isFinite(Number(shipping.fee)) && Number(shipping.fee) >= 0));
+    if (!deliveryReady) return NextResponse.json({error:"Configure and enable delivery before publishing your store."},{status:400});
+
+    if (isFree) {
+      const offline = settings.offline_payment && typeof settings.offline_payment === "object" && !Array.isArray(settings.offline_payment)
+        ? settings.offline_payment as Record<string, unknown> : {};
+      if (!String(offline.bank_name??"").trim() || !String(offline.account_name??"").trim() ||
+          !/^[0-9]{5,24}$/.test(String(offline.account_number??"")) || !/^[0-9]{4,8}$/.test(String(offline.branch_code??""))) {
+        return NextResponse.json({error:"Add complete EFT bank details (bank, account holder, 5–24 digit account number and 4–8 digit branch code) before publishing your Free store."},{status:400});
+      }
+    } else {
       const {data:connections,error:paymentError} = await supabase.from("payment_provider_connections")
         .select("status,public_config").eq("store_id",storeId);
       if (paymentError) return NextResponse.json({error:"We could not verify your payment gateway status."},{status:400});
