@@ -49,30 +49,6 @@ BEGIN
     RAISE EXCEPTION 'Manager unexpectedly changed publication status';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  -- Only a verified real email can complete the owner handover.
-  UPDATE auth.users
-     SET email='merchant@example.co.za', email_confirmed_at=now(),
-         raw_user_meta_data='{"full_name":"Demo Merchant","phone":"+27123456789"}'::jsonb
-   WHERE id=v_demo_user;
-  PERFORM public.claim_demo_store_after_email_verification();
-  IF NOT EXISTS (SELECT 1 FROM public.stores WHERE id=v_store AND owner_user_id=v_demo_user) THEN
-    RAISE EXCEPTION 'Verified demo claim did not transfer store ownership';
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.demo_store_registry WHERE store_id=v_store AND status='converted') THEN
-    RAISE EXCEPTION 'Demo registry was not converted after claim';
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.store_members WHERE store_id=v_store AND user_id=v_demo_user AND role='owner') THEN
-    RAISE EXCEPTION 'Claimed merchant owner membership missing';
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=v_demo_user AND full_name='Demo Merchant') THEN
-    RAISE EXCEPTION 'Merchant profile was not created from verified claim';
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM public.store_subscriptions WHERE user_id=v_demo_user AND plan_code='free' AND status='active') THEN
-    RAISE EXCEPTION 'Free subscription was not created for claimed merchant';
-  END IF;
-  IF public.resolve_demo_username('acceptance.demo') IS NOT NULL THEN
-    RAISE EXCEPTION 'Claimed username remained available for temporary login';
-  END IF;
 END $$;
 
 BEGIN;
@@ -90,6 +66,23 @@ BEGIN
   END IF;
 END $;
 COMMIT;
+
+DO $$
+DECLARE
+  v_demo_user uuid := '22222222-2222-4222-8222-222222222222';
+  v_store uuid;
+BEGIN
+  SELECT id INTO v_store FROM public.stores WHERE slug='acceptance-demo';
+  PERFORM set_config('request.jwt.claim.sub', v_demo_user::text, true);
+  UPDATE auth.users SET email='merchant@example.co.za', email_confirmed_at=now(), raw_user_meta_data='{"full_name":"Demo Merchant","phone":"+27123456789"}'::jsonb WHERE id=v_demo_user;
+  PERFORM public.claim_demo_store_after_email_verification();
+  IF NOT EXISTS (SELECT 1 FROM public.stores WHERE id=v_store AND owner_user_id=v_demo_user) THEN RAISE EXCEPTION 'Verified demo claim did not transfer store ownership'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.demo_store_registry WHERE store_id=v_store AND status='converted') THEN RAISE EXCEPTION 'Demo registry was not converted after claim'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.store_members WHERE store_id=v_store AND user_id=v_demo_user AND role='owner') THEN RAISE EXCEPTION 'Claimed merchant owner membership missing'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=v_demo_user AND full_name='Demo Merchant') THEN RAISE EXCEPTION 'Merchant profile was not created from verified claim'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.store_subscriptions WHERE user_id=v_demo_user AND plan_code='free' AND status='active') THEN RAISE EXCEPTION 'Free subscription was not created for claimed merchant'; END IF;
+  IF public.resolve_demo_username('acceptance.demo') IS NOT NULL THEN RAISE EXCEPTION 'Claimed username remained available for temporary login'; END IF;
+END $$;
 
 DO $
 BEGIN
