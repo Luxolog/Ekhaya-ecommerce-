@@ -18,7 +18,7 @@ create table if not exists private.demo_store_admins (
 
 -- Initial master operator: the existing verified merchant account selected by the owner.
 insert into private.demo_store_admins(user_id)
-values ('41c18ec8-a851-434c-88d6-ed0f59666d4d')
+values ((select u.id from auth.users u where lower(u.email) = lower('luxolog@ekhayatech.co.za') limit 1))
 on conflict (user_id) do nothing;
 
 revoke all on private.demo_store_admins from public, anon, authenticated;
@@ -175,7 +175,7 @@ with seeded_stores as (
   )
   values
     (
-      '41c18ec8-a851-434c-88d6-ed0f59666d4d',
+      (select u.id from auth.users u where lower(u.email) = lower('luxolog@ekhayatech.co.za') limit 1),
       'Zipho''s Toilet Paper Supply',
       'ziphos-toilet-paper-supply',
       'Toilet paper and paper hygiene supplies for households, offices and bulk buyers. Pack sizes, stock and pricing are to be confirmed.',
@@ -190,10 +190,10 @@ with seeded_stores as (
       )
     ),
     (
-      '41c18ec8-a851-434c-88d6-ed0f59666d4d',
-      'Menos Detergents',
+      (select u.id from auth.users u where lower(u.email) = lower('luxolog@ekhayatech.co.za') limit 1),
+      'Menos Detergents & Cleaning Services',
       'menos-detergents',
-      'Cleaning and hygiene products for homes and businesses. The product catalogue and prices will be confirmed with the merchant.',
+      'Detergent products and professional cleaning services for homes and businesses. Product catalogue and service details will be confirmed with the owners.',
       'draft', 'ZAR', 'ZA', 'Africa/Johannesburg',
       jsonb_build_object(
         'demo_store', true,
@@ -202,7 +202,7 @@ with seeded_stores as (
       ),
       'retail',
       jsonb_build_object(
-        'headline', 'A cleaner space starts here.',
+        'headline', 'Detergents and cleaning services for a cleaner space.',
         'accent', '#2476A8',
         'background', '#F3F7FA',
         'text', '#1D2D3B'
@@ -216,3 +216,31 @@ select s.id, s.owner_user_id, 'active', 'Owner-requested showcase store'
 from public.stores s
 where s.slug in ('ziphos-toilet-paper-supply', 'menos-detergents')
 on conflict (store_id) do nothing;
+
+
+-- Zipho's confirmed pack-size variants. Prices remain zero and products stay as drafts
+-- until the merchant confirms pricing and stock.
+insert into public.products (
+  store_id, name, slug, description, product_type, status, category, price,
+  track_inventory, inventory_quantity, metadata
+)
+select
+  s.id,
+  p.name,
+  p.slug,
+  p.description,
+  'physical',
+  'draft',
+  '2-Ply Toilet Paper',
+  0,
+  false,
+  0,
+  jsonb_build_object('price_unconfirmed', true, 'stock_unconfirmed', true, 'pack_rolls', p.pack_rolls)
+from public.stores s
+cross join (values
+  ('2-Ply Toilet Paper – 12 Rolls', '2-ply-toilet-paper-12-rolls', '12-roll pack of 2-ply toilet paper. Price and availability to be confirmed.', 12),
+  ('2-Ply Toilet Paper – 24 Rolls', '2-ply-toilet-paper-24-rolls', '24-roll pack of 2-ply toilet paper. Price and availability to be confirmed.', 24),
+  ('2-Ply Toilet Paper – 48 Rolls', '2-ply-toilet-paper-48-rolls', '48-roll pack of 2-ply toilet paper. Price and availability to be confirmed.', 48)
+) as p(name, slug, description, pack_rolls)
+where s.slug = 'ziphos-toilet-paper-supply'
+on conflict (store_id, slug) do nothing;
