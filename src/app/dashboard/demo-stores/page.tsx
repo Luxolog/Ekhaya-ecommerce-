@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { createDemoStoreAction, setDemoStoreStatusAction } from "./actions";
+import { createDemoStoreAction, inviteDemoMerchantAction, setDemoStoreStatusAction } from "./actions";
 
 type DemoStore = {
   store_id: string;
@@ -16,7 +16,7 @@ type DemoStore = {
 export default async function DemoStoresPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; success?: string }>;
 }) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -38,12 +38,13 @@ export default async function DemoStoresPage({
       <section className="dashboard-content">
         <div className="eyebrow">PLATFORM OWNER WORKSPACE</div>
         <h1>Demo Store Manager.</h1>
-        <p className="dashboard-lead">Create isolated, unpublished storefronts to demonstrate Ekhaya Hub to prospective merchants. Demo stores remain owned by your master account.</p>
+        <p className="dashboard-lead">Create unpublished showcase stores, prepare product catalogues, and invite prospective merchants. Ownership transfers to the invited merchant while your master account retains administrator access.</p>
         {params.error && <div className="form-error" role="alert">{params.error}</div>}
+        {params.success && <div className="empty-state" role="status">{params.success}</div>}
         <div className="dashboard-summary">
-          <article><span>DEMO STORES</span><strong>{stores.length}</strong><small>Managed by your master account</small></article>
-          <article><span>ACTIVE</span><strong>{stores.filter((s) => s.demo_status === "active").length}</strong><small>Draft storefronts available for setup</small></article>
-          <article><span>SUSPENDED</span><strong>{stores.filter((s) => s.demo_status === "suspended").length}</strong><small>Access and storefront disabled</small></article>
+          <article><span>DEMO STORES</span><strong>{stores.length}</strong><small>Managed from your platform account</small></article>
+          <article><span>ACTIVE</span><strong>{stores.filter((s) => s.demo_status === "active").length}</strong><small>Available for setup and review</small></article>
+          <article><span>SUSPENDED</span><strong>{stores.filter((s) => s.demo_status === "suspended").length}</strong><small>Disabled showcase stores</small></article>
         </div>
         <div className="dashboard-section-title"><div><div className="eyebrow">CREATE A SHOWCASE</div><h2>New demo store</h2></div></div>
         <form className="store-form" action={createDemoStoreAction}>
@@ -56,9 +57,15 @@ export default async function DemoStoresPage({
         </form>
         <div className="dashboard-section-title"><div><div className="eyebrow">YOUR SHOWCASE PORTFOLIO</div><h2>Managed demo stores</h2></div></div>
         {stores.length ? <div className="store-list">{stores.map((store) => <article className="store-row" key={store.store_id}>
-          <div><strong>{store.name}</strong><small>hub.ekhayatech.co.za/s/{store.slug}</small><small>{store.demo_user_id ? "Merchant access assigned" : "No separate merchant login assigned yet"}</small></div>
+          <div><strong>{store.name}</strong><small>hub.ekhayatech.co.za/s/{store.slug}</small><small>{store.demo_user_id ? "Merchant invitation issued / account assigned" : "No merchant account assigned yet"}</small></div>
           <span className={`status-pill status-${store.demo_status === "active" ? "draft" : "suspended"}`}>{store.demo_status}</span>
           <Link href={`/dashboard/stores/${store.store_id}`}>Manage →</Link>
+          {!store.demo_user_id && store.demo_status === "active" && <form className="store-form" action={inviteDemoMerchantAction}>
+            <input type="hidden" name="store_id" value={store.store_id} />
+            <label>Merchant full name<input name="full_name" required maxLength={100} placeholder="Merchant name" /></label>
+            <label>Merchant email<input name="email" type="email" required placeholder="merchant@example.co.za" /></label>
+            <button className="button button-primary" type="submit">Invite merchant & transfer ownership →</button>
+          </form>}
           <form action={setDemoStoreStatusAction}>
             <input type="hidden" name="store_id" value={store.store_id} />
             <input type="hidden" name="status" value={store.demo_status === "active" ? "suspended" : "active"} />
