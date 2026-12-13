@@ -186,8 +186,8 @@ as $verify$
   );
 $verify$;
 
-revoke all on function public.is_elevate_prospect_domain_verified(uuid,text) from public;
-grant execute on function public.is_elevate_prospect_domain_verified(uuid,text) to anon, authenticated;
+revoke all on function public.is_elevate_prospect_domain_verified(uuid,text) from public, anon, authenticated;
+grant execute on function public.is_elevate_prospect_domain_verified(uuid,text) to service_role;
 
 create or replace function public.record_property_analytics_event(p_event jsonb)
 returns boolean
