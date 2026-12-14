@@ -113,7 +113,7 @@ export function BusinessWebsite({ store }: { store: PublicStore }) {
   const aboutTitle = typeof content.aboutTitle === "string" && content.aboutTitle ? content.aboutTitle : "About our business";
   const action = typeof content.callToAction === "string" && content.callToAction ? content.callToAction : "Get in touch";
   const contact = getStoreContact(store);
-  const whatsappDigits = (contact.whatsapp ?? "").replace(/\\D/g, "");
+  const whatsappDigits = (contact.whatsapp ?? "").replace(/\D/g, "");
   return (
     <>
       <StorefrontHero store={store} />
