@@ -19,8 +19,8 @@ alter table public.orders
 create or replace view public.storefront_stores with (security_invoker = true) as
 select id, name, slug, description, logo_url, favicon_url, currency,
        country_code, storefront_theme_id, storefront_appearance,
-       coalesce(public_contact_email,support_email) as contact_email,
-       coalesce(public_contact_phone,support_phone) as contact_phone,
+       public_contact_email as contact_email,
+       public_contact_phone as contact_phone,
        public_whatsapp, public_business_address, collection_address,
        collection_instructions
 from public.stores where status = 'published';
