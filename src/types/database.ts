@@ -998,6 +998,12 @@ export type Database = {
           storefront_appearance?: Json
           support_email?: string | null
           support_phone?: string | null
+          collection_instructions?: string | null
+          collection_address?: string | null
+          public_business_address?: string | null
+          public_whatsapp?: string | null
+          public_contact_phone?: string | null
+          public_contact_email?: string | null
           timezone?: string
           updated_at?: string
         }
