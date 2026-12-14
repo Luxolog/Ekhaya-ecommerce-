@@ -31,6 +31,14 @@ begin
    raise exception 'EFT stock reservation was not extended to 24 hours';
  end if;
 
+ perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000099',true);
+ begin
+   perform public.confirm_store_eft_payment(v_order,v_store);
+   raise exception 'Unauthorized user unexpectedly verified EFT payment';
+ exception when others then
+   if sqlerrm = 'Unauthorized user unexpectedly verified EFT payment' then raise; end if;
+ end;
+
  perform set_config('request.jwt.claim.sub',v_owner::text,true);
  if not public.confirm_store_eft_payment(v_order,v_store) then raise exception 'Merchant EFT confirmation failed'; end if;
  if not public.confirm_store_eft_payment(v_order,v_store) then raise exception 'Repeated EFT confirmation should be idempotent'; end if;
