@@ -25,7 +25,8 @@ export async function POST(request: Request) {
     const admin = createAdminClient();
     const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status,payment_method").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-    if (order.payment_status === "paid") return NextResponse.json({ error: "This order has already been paid." }, { status: 409 });\n    if (order.payment_method !== "payfast") return NextResponse.json({ error: "PayFast was not selected for this order." }, { status: 409 });
+    if (order.payment_status === "paid") return NextResponse.json({ error: "This order has already been paid." }, { status: 409 });
+    if (order.payment_method !== "payfast") return NextResponse.json({ error: "PayFast was not selected for this order." }, { status: 409 });
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
       admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
       admin.from("stores").select("slug,name").eq("id", order.store_id).maybeSingle(),
