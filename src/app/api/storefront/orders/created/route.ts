@@ -26,37 +26,43 @@ export async function POST(request: Request) {
   const details = order.fulfilment_details && typeof order.fulfilment_details === "object" && !Array.isArray(order.fulfilment_details)
     ? order.fulfilment_details as Record<string, unknown> : {};
   const quotePending = details.fee_to_be_confirmed === true;
-  const total = `${order.currency} ${Number(order.grand_total).toFixed(2)}`;
-  let customerSent = false;\n  let merchantSent = true;\n  try {\n  customerSent = await sendStoreCustomerEmail({
-    to: order.customer_email,
-    replyTo: store.support_email || undefined,
-    subject: quotePending ? `Order request received — ${store.name} #${order.order_number}` : `Order received — ${store.name} #${order.order_number}`,
-    text: [
-      `Thank you for ordering from ${store.name}.`,
-      `Order number: #${order.order_number}`,
-      quotePending ? "The store will confirm the delivery fee and send your payment instructions." : `Order total: ${total}`,
-      "Your order remains unpaid until the payment is confirmed.",
-    ].join("\n"),
-  });
+  const total = \`\${order.currency} \${Number(order.grand_total).toFixed(2)}\`;
+  let customerSent = false;
+  let merchantSent = !store.support_email;
 
-  let merchantSent = true;
-  if (store.support_email) {
-    merchantSent = await sendStoreCustomerEmail({
-      to: store.support_email,
-      replyTo: order.customer_email,
-      subject: `New customer order #${order.order_number} — ${store.name}`,
+  try {
+    customerSent = await sendStoreCustomerEmail({
+      to: order.customer_email,
+      replyTo: store.support_email || undefined,
+      subject: quotePending ? \`Order request received — \${store.name} #\${order.order_number}\` : \`Order received — \${store.name} #\${order.order_number}\`,
       text: [
-        quotePending ? "A customer submitted a delivery request." : "A new customer order has been placed.",
-        `Order number: #${order.order_number}`,
-        `Customer: ${order.customer_email}`,
-        `Current order total: ${total}`,
-        quotePending ? "Confirm the delivery fee in your Ekhaya Hub order dashboard." : "Open your Ekhaya Hub dashboard to review and fulfil the order.",
-      ].join("\n"),
+        \`Thank you for ordering from \${store.name}.\`,
+        \`Order number: #\${order.order_number}\`,
+        quotePending ? "The store will confirm the delivery fee and send your payment instructions." : \`Order total: \${total}\`,
+        "Your order remains unpaid until the payment is confirmed.",
+      ].join("\\n"),
     });
+
+    if (store.support_email) {
+      merchantSent = await sendStoreCustomerEmail({
+        to: store.support_email,
+        replyTo: order.customer_email,
+        subject: \`New customer order #\${order.order_number} — \${store.name}\`,
+        text: [
+          quotePending ? "A customer submitted a delivery request." : "A new customer order has been placed.",
+          \`Order number: #\${order.order_number}\`,
+          \`Customer: \${order.customer_email}\`,
+          \`Current order total: \${total}\`,
+          quotePending ? "Confirm the delivery fee in your Ekhaya Hub order dashboard." : "Open your Ekhaya Hub dashboard to review and fulfil the order.",
+        ].join("\\n"),
+      });
+    }
+  } catch (mailError) {
+    console.error("Order confirmation email failed", mailError);
   }
 
-  } catch (mailError) { console.error("Order confirmation email failed", mailError); }\n\n  const status = customerSent && merchantSent ? "sent" : "failed";
-  await admin.from("store_order_email_events").update({
+  const status = customerSent && merchantSent ? "sent" : "failed";
+  await (admin as any).from("store_order_email_events").update({
     status,
     last_error: status === "sent" ? null : "One or more order notification emails could not be sent.",
     updated_at: new Date().toISOString(),
