@@ -16,7 +16,7 @@ function appUrl() {
   if (!value) throw new Error("NEXT_PUBLIC_APP_URL is not configured.");
   const url = new URL(value);
   if (url.protocol !== "https:" && url.hostname !== "localhost") throw new Error("The application URL must use HTTPS.");
-  return url.origin + url.pathname.replace(/\\/+$/, "");
+  return url.origin + url.pathname.replace(/\/+$/, "");
 }
 export async function POST(request: Request) {
   try {
