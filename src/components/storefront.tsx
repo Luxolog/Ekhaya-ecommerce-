@@ -69,7 +69,7 @@ export function StorefrontShell({ store, children, previewBasePath }: { store: P
   );
 }
 
-export function StorefrontHero({ store }: { store: PublicStore }) {
+export function StorefrontHero({ store, previewBasePath }: { store: PublicStore; previewBasePath?: string }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   const website = store.website_content && typeof store.website_content === "object" && !Array.isArray(store.website_content) ? store.website_content as Record<string, unknown> : {};
   const websiteHeadline = typeof website.headline === "string" ? website.headline : "";
@@ -80,7 +80,7 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
         <span className="public-store-eyebrow">{store.site_type === "store" ? theme.heroEyebrow ?? "THE OFFICIAL ONLINE STORE" : "WELCOME TO OUR BUSINESS"}</span>
         <h1>{store.site_type !== "store" && websiteHeadline ? websiteHeadline : getStorefrontHeadline(store)}</h1>
         <p>{store.site_type !== "store" && websiteIntro ? websiteIntro : store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
-        <Link className="public-store-button" href={store.site_type === "store" ? `/s/${store.slug}/collections` : "#contact"}>{store.site_type === "store" ? theme.heroCta ?? "Explore the collection" : "Contact our team"} <span>→</span></Link>
+        <Link className="public-store-button" href={store.site_type === "store" ? (previewBasePath ? `${previewBasePath}/collections` : `/s/${store.slug}/collections`) : "#contact"}>{store.site_type === "store" ? theme.heroCta ?? "Explore the collection" : "Contact our team"} <span>→</span></Link>
       </div>
       <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{store.site_type !== "store" ? <>YOUR BUSINESS<br/>STARTS HERE</> : theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
