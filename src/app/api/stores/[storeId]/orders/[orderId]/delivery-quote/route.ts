@@ -18,7 +18,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
     return NextResponse.json({ error: "Enter a valid delivery fee and choose an available payment method." }, { status: 400 });
   }
 
-  const { data, error } = await supabase.rpc("confirm_store_delivery_quote", {
+  const { data, error } = await (supabase as any).rpc("confirm_store_delivery_quote", {
     p_order_id: orderId,
     p_store_id: storeId,
     p_delivery_fee: Math.round(fee * 100) / 100,
