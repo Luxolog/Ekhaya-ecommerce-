@@ -22,7 +22,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
         <nav aria-label="Store navigation">
           <Link href={`/s/${store.slug}`}>Home</Link>
           <Link href={`/s/${store.slug}/collections`}>Collections</Link>
-          <Link href={`/s/${store.slug}/cart`}>Cart</Link>
+          <Link href={`/s/${store.slug}/cart`}>Cart</Link><Link href={`/s/${store.slug}/contact`}>Contact us</Link>
         </nav>
       </header>
       {children}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./industry-themes.css";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
+import SessionIdleGuard from "@/components/SessionIdleGuard";
 
 export const metadata: Metadata = {
   title: "Ekhaya Hub | Your business deserves a home.",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-ZA">
-      <body>{children}<AnalyticsTracker /></body>
+      <body>{children}<AnalyticsTracker /><SessionIdleGuard /></body>
     </html>
   );
 }

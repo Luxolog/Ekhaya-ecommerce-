@@ -1,14 +1,6 @@
-import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { StorefrontShell } from "@/components/storefront";
+import {notFound} from "next/navigation";
+import {createClient} from "@/lib/supabase/server";
+import {createAdminClient} from "@/lib/supabase/admin";
+import {StorefrontShell} from "@/components/storefront";
 import CheckoutClient from "./checkout-client";
-
-export default async function CheckoutPage({params}:{params:Promise<{slug:string}>}){
- const {slug}=await params;
- const supabase=await createClient();
- const {data:store}=await supabase.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();
- if(!store)notFound();
- const {data:shipping}=await supabase.from("storefront_shipping_settings").select("*").eq("store_id",store.id).maybeSingle();
- const delivery=shipping??{enabled:false,method:"quote",fee:0,free_threshold:null,delivery_name:"Delivery",notes:""};
- return <StorefrontShell store={store}><section className="public-store-section checkout-page"><span className="public-store-eyebrow">SECURE ORDER DETAILS</span><h1 className="checkout-title">Checkout</h1><p className="checkout-intro">Complete your details to send your order to the store.</p><CheckoutClient storeSlug={slug} currency={store.currency} shipping={delivery}/></section></StorefrontShell>;
-}
+export default async function CheckoutPage({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const s=await createClient();const {data:store}=await s.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();if(!store)notFound();const admin=createAdminClient();const [{data:privateStore},{data:secrets}]=await Promise.all([admin.from("stores").select("settings").eq("id",store.id).maybeSingle(),admin.from("store_payment_secrets").select("provider,connection_status").eq("store_id",store.id)]);const settings=privateStore?.settings&&typeof privateStore.settings==="object"?privateStore.settings as Record<string,any>:{};const shipping=settings.shipping??{enabled:false,method:"quote",fee:0,free_threshold:null,delivery_name:"Delivery",notes:""};const eft=settings.eft??{};const secretRows=secrets??[];const paymentMethods:string[]=[];if(secretRows.some(x=>x.provider==="payfast"&&x.connection_status!=="failed"))paymentMethods.push("payfast");if(eft.enabled===true&&eft.account_name&&eft.bank_name&&eft.account_number)paymentMethods.push("eft");return <StorefrontShell store={store}><section className="public-store-section checkout-page"><span className="public-store-eyebrow">SECURE ORDER DETAILS</span><h1 className="checkout-title">Checkout</h1><p className="checkout-intro">Choose collection or delivery, then select how you would like to pay.</p><CheckoutClient storeSlug={slug} currency={store.currency} shipping={shipping} collection={{address:store.collection_address??"",instructions:store.collection_instructions??""}} paymentMethods={paymentMethods} eft={eft}/></section></StorefrontShell>}
