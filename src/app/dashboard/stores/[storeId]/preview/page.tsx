@@ -40,8 +40,8 @@ export default async function StorePreviewPage({ params }: { params: Promise<{ s
       </div>
       <StorefrontShell store={publicStore} previewBasePath={`/dashboard/stores/${storeId}/preview`}>
         {store.site_type && store.site_type !== "store" ? <BusinessWebsite store={publicStore} /> : <>
-          <StorefrontHero store={publicStore} />
-          {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">BROWSE BY CATEGORY</span><h2>Explore collections</h2></div></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><article className="public-collection-card" key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></article>)}</div></section> : null}
+          <StorefrontHero store={publicStore} previewBasePath={`/dashboard/stores/${storeId}/preview`} />
+          {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">BROWSE BY CATEGORY</span><h2>Explore collections</h2></div></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/dashboard/stores/${storeId}/preview/collections/${collection.slug}`} key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section> : null}
           <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{theme.heroEyebrow ?? "YOUR CATALOGUE"}</span><h2>Products and services</h2></div></div>
             {publicProducts.length ? <div className="public-product-grid">{publicProducts.map(product=><ProductCard key={product.id} store={publicStore} product={product} imageUrl={imageByProduct.get(product.id)} hrefPrefix={`/dashboard/stores/${storeId}/preview`}/>)}</div> : <div className="public-store-empty">Your products will appear here when you add them.</div>}
           </section>
