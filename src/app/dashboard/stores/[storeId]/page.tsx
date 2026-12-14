@@ -26,6 +26,8 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
   const siteType = (store as typeof store & { site_type?: string }).site_type ?? "store";
   const isWebsite = siteType !== "store";
   const websiteContent = (store as typeof store & { website_content?: Record<string, unknown> | null }).website_content ?? {};
+  const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" ? store.storefront_appearance as Record<string, unknown> : {};
+  const contact = appearance.contact && typeof appearance.contact === "object" ? appearance.contact as Record<string, unknown> : {};
   const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
   const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping) ? settings.shipping as Record<string, unknown> : {};
   const offline = settings.offline_payment && typeof settings.offline_payment === "object" && !Array.isArray(settings.offline_payment) ? settings.offline_payment as Record<string, unknown> : {};
@@ -36,7 +38,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
     {label:"Business details",detail:"Add your business name and description",href:null,done:Boolean(store.name?.trim() && store.description?.trim())},
     {label:"Homepage content",detail:"Add a headline and introduction",href:"/dashboard/stores/"+storeId+"/website",done:Boolean(String(websiteContent.headline ?? "").trim() && String(websiteContent.introduction ?? "").trim())},
     {label:"Services or offerings",detail:"Tell visitors what your business provides",href:"/dashboard/stores/"+storeId+"/website",done:Boolean(String(websiteContent.services ?? "").trim())},
-    {label:"Contact details",detail:"Add an email, phone number or WhatsApp number",href:"/dashboard/stores/"+storeId+"/settings/contact",done:Boolean((settings.contact && typeof settings.contact === "object") || store.description?.trim())}
+    {label:"Contact details",detail:"Add an email, phone number or WhatsApp number",href:"/dashboard/stores/"+storeId+"/settings/contact",done:Boolean(String(contact.email ?? "").trim() || String(contact.phone ?? "").trim() || String(contact.whatsapp ?? "").trim())}
   ] : [
     {label:"Store details",detail:"Add your store name and a short description",href:null,done:Boolean(store.name?.trim() && store.description?.trim())},
     {label:"Add products",detail:"Add at least one product to your catalogue",href:"/dashboard/stores/"+storeId+"/products",done:(productCount??0)>0},
