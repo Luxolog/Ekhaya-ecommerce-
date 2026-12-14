@@ -1,9 +1,32 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/storefront";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
+
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data: store } = await supabase.from("storefront_stores").select("name,slug,seo").eq("slug", slug).maybeSingle();
+  if (!store) return { title: "Store not found" };
+  const rawSeo = store.seo && typeof store.seo === "object" && !Array.isArray(store.seo)
+    ? store.seo as Record<string, unknown>
+    : {};
+  const title = typeof rawSeo.title === "string" && rawSeo.title.trim() ? rawSeo.title.trim() : store.name;
+  const description = typeof rawSeo.description === "string" && rawSeo.description.trim() ? rawSeo.description.trim() : `Shop online at ${store.name}.`;
+  const image = typeof rawSeo.social_image_url === "string" && rawSeo.social_image_url.startsWith("https://") ? rawSeo.social_image_url : undefined;
+  return {
+    title,
+    description,
+    robots: rawSeo.noindex === true ? { index: false, follow: false } : { index: true, follow: true },
+    openGraph: { title, description, type: "website", url: `/s/${store.slug}`, images: image ? [image] : undefined },
+    twitter: { card: image ? "summary_large_image" : "summary", title, description, images: image ? [image] : undefined },
+  };
+}
 
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
