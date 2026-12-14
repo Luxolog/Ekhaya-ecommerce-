@@ -307,6 +307,9 @@ export type Database = {
           subtotal: number
           tax_total: number
           updated_at: string
+          fulfilment_details: Json
+          payment_method: string | null
+          fulfilment_method: string
           courier_name: string | null
           tracking_number: string | null
           tracking_url: string | null
@@ -333,6 +336,9 @@ export type Database = {
           subtotal?: number
           tax_total?: number
           updated_at?: string
+          fulfilment_details?: Json
+          payment_method?: string | null
+          fulfilment_method?: string
           courier_name?: string | null
           tracking_number?: string | null
           tracking_url?: string | null
