@@ -22,7 +22,12 @@ create table public.stores (
  settings jsonb not null default '{}'
 );
 create table public.store_eft_settings (
- store_id uuid primary key references public.stores(id), enabled boolean not null default false
+ store_id uuid primary key references public.stores(id), enabled boolean not null default false,
+ bank_name text, account_name text, account_number text
+);
+create table public.store_payment_secrets (
+ store_id uuid not null references public.stores(id), provider text not null,
+ connection_status text not null default 'pending', primary key(store_id,provider)
 );
 create table public.orders (
  id uuid primary key, store_id uuid not null references public.stores(id), customer_id uuid,
