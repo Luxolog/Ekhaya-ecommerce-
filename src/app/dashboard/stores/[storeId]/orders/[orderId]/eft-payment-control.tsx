@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 
 export default function EftPaymentControl({orderId,storeId,initialPaid}:{orderId:string;storeId:string;initialPaid:boolean}){
  const [paid,setPaid]=useState(initialPaid);
