@@ -107,12 +107,12 @@ begin
    raise exception 'A paid order cannot be cancelled here. Process the refund first.';
  end if;
  if p_status='cancelled' and v_order.payment_status in ('unpaid','pending') then
-   update public.payment_transactions set status='failed', provider_payload=coalesce(provider_payload,'{}'::jsonb)||jsonb_build_object('reason','order_cancelled'), updated_at=now()
-   where order_id=p_order_id and store_id=v_order.store_id and status='pending';
-   for v_reservation in select * from public.order_stock_reservations where order_id=p_order_id and status='reserved' for update loop
+   update public.payment_transactions as tx set status='failed', provider_payload=coalesce(tx.provider_payload,'{}'::jsonb)||jsonb_build_object('reason','order_cancelled'), updated_at=now()
+   where tx.order_id=p_order_id and tx.store_id=v_order.store_id and tx.status='pending';
+   for v_reservation in select r.* from public.order_stock_reservations as r where r.order_id=p_order_id and r.status='reserved' for update loop
      update public.products set inventory_quantity=inventory_quantity+v_reservation.quantity,updated_at=now()
      where id=v_reservation.product_id and store_id=v_reservation.store_id;
-     update public.order_stock_reservations set status='released',settled_at=now() where id=v_reservation.id and status='reserved';
+     update public.order_stock_reservations as r set status='released',settled_at=now() where r.id=v_reservation.id and r.status='reserved';
    end loop;
  end if;
  update public.orders as o set status=p_status,
