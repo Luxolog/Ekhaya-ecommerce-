@@ -5,75 +5,39 @@ import { createClient } from "@/lib/supabase/client";
 
 type Domain = { id: string; domain: string; verification_token: string; verification_status: string; ssl_status?: string; is_primary: boolean };
 
-export default function DomainSettings({ storeId, initialDomains }: { storeId: string; initialDomains: Domain[] }) {
+export default function DomainSettings({ storeId, initialDomains, canUseCustomDomain }: { storeId: string; initialDomains: Domain[]; canUseCustomDomain: boolean }) {
   const [domains, setDomains] = useState(initialDomains);
   const [domain, setDomain] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info">("info");
-
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true); setMessage(""); setMessageType("info");
+    event.preventDefault(); setBusy(true); setMessage("");
     const normalized = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
-    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) {
-      setMessage("Enter a valid domain name without https:// or a path."); setMessageType("error"); setBusy(false); return;
-    }
+    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) { setMessage("Enter a valid domain name without https:// or a path."); setBusy(false); return; }
     const supabase = createClient();
-    const { data, error } = await supabase.from("store_domains")
-      .insert({ store_id: storeId, domain: normalized })
-      .select("id,domain,verification_token,verification_status,ssl_status,is_primary").single();
-    if (error) {
-      setMessage(error.code === "23505" ? "This domain is already connected to a store." : error.message);
-      setMessageType("error");
-    } else {
-      setDomains([data as Domain, ...domains]); setDomain("");
-      setMessage("Domain added. Publish the DNS TXT record below to prove ownership."); setMessageType("success");
-    }
+    const { data, error } = await supabase.from("store_domains").insert({ store_id: storeId, domain: normalized }).select("id,domain,verification_token,verification_status,ssl_status,is_primary").single();
+    if (error) setMessage(error.code === "23505" ? "This domain is already connected to a store." : error.message);
+    else { setDomains([data as Domain, ...domains]); setDomain(""); setMessage("Domain added. Publish the DNS TXT record below to prove ownership."); }
     setBusy(false);
   }
-
   async function verify(id: string) {
-    setBusy(true); setMessage("Checking the public DNS record…"); setMessageType("info");
+    setBusy(true); setMessage("");
     try {
-      const response = await fetch("/api/stores/" + storeId + "/domains/verify", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ domainId: id }), cache: "no-store",
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "DNS verification failed (HTTP " + response.status + ").");
-      setDomains((current) => current.map((item) => item.id === id
-        ? { ...item, verification_status: result.verification_status || "verified" } : item));
-      setMessage(result.note || "Domain ownership verified. DNS routing and HTTPS activation are separate steps.");
-      setMessageType("success");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Verification failed. Please retry.");
-      setMessageType("error");
-    } finally {
-      setBusy(false);
-    }
+      const response = await fetch("/api/stores/" + storeId + "/domains/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "DNS verification could not be completed.");
+      setDomains(domains.map(d => d.id === id ? { ...d, verification_status: "verified" } : d));
+      setMessage("Domain ownership verified. Platform routing and SSL activation still need to be completed before the domain can serve your live store.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Verification failed."); }
+    setBusy(false);
   }
-
   return <div className="domain-settings">
-    <form className="store-form" onSubmit={addDomain}>
+    {canUseCustomDomain ? <form className="store-form" onSubmit={addDomain}>
       <label>Your domain<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="yourbusiness.co.za" required /></label>
       <button className="button button-primary" disabled={busy}>{busy ? "Please wait…" : "Add domain →"}</button>
-    </form>
-    {message && <p className={messageType === "error" ? "domain-message domain-message-error" : "domain-message"} role={messageType === "error" ? "alert" : "status"} aria-live="polite">{message}</p>}
-    {domains.length === 0 ? <div className="empty-state"><h3>No custom domain added yet.</h3><p>Add the domain you own to begin verification.</p></div> : <div className="store-list">{domains.map(d => <article className="store-row" key={d.id}>
-      <div style={{ minWidth: 0, flex: 1 }}>
-        <strong>{d.domain}</strong>
-        <small>Ownership: {d.verification_status} · SSL: {d.ssl_status || "pending"}</small>
-        <div className="domain-dns"><small>DNS TXT record</small><code>Host: _ekhaya-hub.{d.domain}</code><code>Value: {d.verification_token}</code></div>
-      </div>
-      <button className="button button-outline" type="button" disabled={busy || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>
-        {busy ? "Checking DNS…" : d.verification_status === "verified" || d.verification_status === "active" ? "Ownership verified" : "Verify DNS"}
-      </button>
-    </article>)}</div>}
-    <div className="checkout-payment-note">
-        <strong>Next: route the domain and activate HTTPS.</strong>
-        <p>Ownership verification only proves that you control the domain; it does not change where your website is hosted. For Vercel routing, use the exact DNS targets shown for the Ekhaya Hub project. Common recommendations are an A record for the root domain (@) pointing to 76.76.21.21, or a CNAME for a subdomain pointing to cname.vercel-dns.com.</p>
-        <p>Changing a root-domain A record moves the existing website away from its current host. If you need to keep an existing website online, use a subdomain such as shop.yourdomain.co.za instead. HTTPS becomes active only after the domain is attached to the Vercel project and DNS is routed correctly. Keep email (MX) records unchanged.</p>
-      </div>
+    </form> : <div className="empty-state"><h3>Custom domains are locked on this plan.</h3><p>Your store remains available on its Ekhaya Hub subdomain. Upgrade to Business or Scale to connect your own domain.</p></div>}
+    {message && <p className="field-hint" role="status">{message}</p>}
+    {domains.length > 0 && <div className="store-list">{domains.map(d => <article className="store-row" key={d.id}><div style={{ minWidth: 0, flex: 1 }}><strong>{d.domain}</strong><small>Ownership: {d.verification_status} · SSL: {d.ssl_status || "pending"}</small><div className="domain-dns"><small>DNS TXT record</small><code>Host: _ekhaya-hub.{d.domain}</code><code>Value: {d.verification_token}</code></div></div>{canUseCustomDomain && <button className="button button-outline" type="button" disabled={busy || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>Verify DNS</button>}</article>)}</div>}
+    {canUseCustomDomain && <><div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>After ownership is verified, Ekhaya Hub still needs to attach the domain to the Vercel project, route it to your storefront and provision HTTPS. Do not change your nameservers or email (MX) records to complete this ownership check.</p></div><div className="checkout-payment-note"><strong>Next: attach the domain to the Hub project.</strong><p>Open Vercel Project Settings → Domains, add this exact domain and copy the DNS targets Vercel displays for it. Use those exact A or CNAME values; do not rely on generic DNS examples. HTTPS is provisioned after Vercel confirms the domain configuration.</p><p><a href="https://vercel.com/luxolog/ekhaya-hub/settings/domains" target="_blank" rel="noreferrer">Open Ekhaya Hub domain settings in Vercel →</a></p><p>Automatic attachment from the merchant dashboard is not enabled yet. Ekhaya must attach the domain. If your root domain already hosts a website, use a subdomain such as shop.yourbusiness.co.za instead.</p></div></>}
   </div>;
 }

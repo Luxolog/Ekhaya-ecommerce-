@@ -34,6 +34,17 @@ function makeSlug(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+function readProductSeo(metadata: unknown) {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) return { title: "", description: "" };
+  const seo = (metadata as Record<string, unknown>).seo;
+  if (!seo || typeof seo !== "object" || Array.isArray(seo)) return { title: "", description: "" };
+  const values = seo as Record<string, unknown>;
+  return {
+    title: typeof values.title === "string" ? values.title : "",
+    description: typeof values.description === "string" ? values.description : "",
+  };
+}
+
 export default function ProductForm({ storeId, maxImages, productCount, maxProducts, digitalCount, maxDigitalProducts, initialProduct = null, initialImages = [] }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
@@ -41,6 +52,9 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
   const [slug, setSlug] = useState(initialProduct?.slug ?? "");
   const [slugEdited, setSlugEdited] = useState(Boolean(initialProduct));
   const [description, setDescription] = useState(initialProduct?.description ?? "");
+  const initialSeo = readProductSeo(initialProduct?.metadata);
+  const [seoTitle, setSeoTitle] = useState(initialSeo.title);
+  const [seoDescription, setSeoDescription] = useState(initialSeo.description);
   const [category, setCategory] = useState(initialProduct?.category ?? "");
   const [sku, setSku] = useState(initialProduct?.sku ?? "");
   const [barcode, setBarcode] = useState(initialProduct?.barcode ?? "");
@@ -151,6 +165,12 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
         name: name.trim(),
         slug: finalSlug.trim(),
         description: description.trim() || null,
+        metadata: {
+          ...(initialProduct?.metadata && typeof initialProduct.metadata === "object" && !Array.isArray(initialProduct.metadata)
+            ? initialProduct.metadata as Record<string, unknown>
+            : {}),
+          seo: { title: seoTitle.trim(), description: seoDescription.trim() },
+        },
         category: category.trim() || null,
         sku: sku.trim() || null,
         barcode: barcode.trim() || null,
@@ -176,6 +196,14 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
       }
 
       if (!productId) throw new Error("Product record was not returned.");
+
+      for (const image of existingImages) {
+        const { error: altError } = await supabase.from("product_images")
+          .update({ alt_text: image.alt_text?.trim() || name.trim() })
+          .eq("id", image.id)
+          .eq("store_id", storeId);
+        if (altError) throw altError;
+      }
 
       if (productType === "digital" && digitalFile) {
         const extension = digitalFile.name.split(".").pop()?.toLowerCase() || "file";
@@ -264,7 +292,15 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
       </section>
 
       <section className="product-form-section">
-        <div className="product-section-heading"><span>02</span><div><h2>Pricing</h2><p>Set your selling price and optional reference costs.</p></div></div>
+        <div className="product-section-heading"><span>02</span><div><h2>Search appearance</h2><p>Optional product-specific search title and description.</p></div></div>
+        <div className="product-form-grid">
+          <label className="field-wide">SEO title<input maxLength={70} value={seoTitle} onChange={(event) => setSeoTitle(event.target.value)} placeholder={name || "Product name"} /><small>{seoTitle.length}/70 characters. Leave blank to use the product name.</small></label>
+          <label className="field-wide">SEO description<textarea rows={3} maxLength={160} value={seoDescription} onChange={(event) => setSeoDescription(event.target.value)} placeholder={description || "Describe this product for search results."} /><small>{seoDescription.length}/160 characters. Leave blank to use the product description.</small></label>
+        </div>
+      </section>
+
+      <section className="product-form-section">
+        <div className="product-section-heading"><span>03</span><div><h2>Pricing</h2><p>Set your selling price and optional reference costs.</p></div></div>
         <div className="product-form-grid">
           <label>Selling price (ZAR)<input type="number" min="0" step="0.01" required value={price} onChange={(event) => setPrice(event.target.value)} placeholder="0.00" /></label>
           <label>Original price (ZAR)<input type="number" min="0" step="0.01" value={compareAtPrice} onChange={(event) => setCompareAtPrice(event.target.value)} placeholder="Optional sale comparison" /></label>
@@ -289,20 +325,20 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
       )}
 
       <section className="product-form-section">
-        <div className="product-section-heading"><span>{productType === "physical" ? "04" : "04"}</span><div><h2>Product images</h2><p>Up to {maxImages} images on your current plan. Each image can be up to 10 MB.</p></div></div>
-        {existingImages.length > 0 && <div className="existing-image-grid">{existingImages.map((image) => <div className="existing-image" key={image.id}><div style={{ backgroundImage: `url("${image.url}")` }} /><button type="button" onClick={() => removeImage(image)} aria-label="Remove image">×</button></div>)}</div>}
+        <div className="product-section-heading"><span>05</span><div><h2>Product images</h2><p>Up to {maxImages} images on your current plan. Each image can be up to 10 MB.</p></div></div>
+        {existingImages.length > 0 && <div className="existing-image-grid">{existingImages.map((image) => <div className="existing-image" key={image.id}><div style={{ backgroundImage: `url("${image.url}")` }} /><label className="field-wide">Image alt text<input maxLength={250} value={image.alt_text ?? ""} onChange={(event) => setExistingImages(current => current.map(item => item.id === image.id ? {...item,alt_text:event.target.value} : item))} placeholder={name || "Describe the product image"} /></label><button type="button" onClick={() => removeImage(image)} aria-label="Remove image">×</button></div>)}</div>}
         {remainingImages > 0 && <label className="upload-drop">Add product images<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={handleImages} /><small>{selectedImages.length ? selectedImages.map((file) => file.name).join(", ") : `Choose up to ${remainingImages} more images`}</small></label>}
-        {remainingImages === 0 && <p className="field-hint">You've reached the image limit for this product. Remove an image to add another.</p>}
+        {remainingImages === 0 && <p className="field-hint">You&apos;ve reached the image limit for this product. Remove an image to add another.</p>}
       </section>
 
       <section className="product-form-section">
-        <div className="product-section-heading"><span>05</span><div><h2>Store visibility</h2><p>Save as a draft or make this product available in your published store.</p></div></div>
+        <div className="product-section-heading"><span>06</span><div><h2>Store visibility</h2><p>Save as a draft or make this product available in your published store.</p></div></div>
         <label>Product status<select value={status} onChange={(event) => setStatus(event.target.value)}><option value="draft">Draft — hidden from customers</option><option value="published">Published — visible in your store</option><option value="archived">Archived — no longer for sale</option></select></label>
       </section>
 
       {error && <div className="form-error" role="alert">{error}</div>}
       <div className="product-form-actions"><button type="button" className="button button-outline" onClick={() => router.push(`/dashboard/stores/${storeId}/products`)}>Cancel</button><button type="submit" className="button button-primary" disabled={loading || isAtProductLimit || (productType === "digital" && isAtDigitalLimit)}>{loading ? "Saving product…" : isEditing ? "Save changes" : "Save product"} <span>→</span></button></div>
-      {!isEditing && isAtProductLimit && <div className="product-limit-panel" role="status"><strong>You've reached your product allowance.</strong><p>Your {maxProducts}-product allowance is currently full across your account. Your existing catalogue is safe. Upgrade your plan to add more products.</p><Link className="text-link" href="/#pricing">Compare plans and upgrade →</Link></div>}
+      {!isEditing && isAtProductLimit && <div className="product-limit-panel" role="status"><strong>You&apos;ve reached your product allowance.</strong><p>Your {maxProducts}-product allowance is currently full across your account. Your existing catalogue is safe. Upgrade your plan to add more products.</p><Link className="text-link" href="/#pricing">Compare plans and upgrade →</Link></div>}
       {productType === "digital" && isAtDigitalLimit && <div className="product-limit-panel" role="status"><strong>Digital product allowance reached.</strong><p>Your current plan allows {maxDigitalProducts} digital products. Upgrade to add more.</p><Link className="text-link" href="/#pricing">Compare plans and upgrade →</Link></div>}
     </form>
   );
