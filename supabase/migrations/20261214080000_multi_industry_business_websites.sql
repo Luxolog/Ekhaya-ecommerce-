@@ -25,8 +25,12 @@ alter table public.stores
 -- Expose only the dedicated public website content, never the private settings JSON.
 grant select (site_type, industry, website_content) on public.stores to anon;
 
+-- The view owner reads the base row so anon does not need access to private
+-- stores.settings. Keep the projection explicit and publish only published rows.
+-- security_barrier prevents caller-supplied predicates from being pushed ahead
+-- of the published-row filter. Do not add private columns to this view.
 create or replace view public.storefront_stores
-with (security_invoker = true)
+with (security_invoker = false, security_barrier = true)
 as
 select
   id, name, slug, description, logo_url, favicon_url, currency,
