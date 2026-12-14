@@ -1,52 +1,16 @@
 "use server";
-
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-export async function saveStoreProfile(storeId: string, formData: FormData) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Please sign in to update your store.");
-
-  const { data: store } = await supabase
-    .from("stores")
-    .select("id,owner_user_id")
-    .eq("id", storeId)
-    .maybeSingle();
-
-  if (!store || store.owner_user_id !== user.id) {
-    throw new Error("Only the store owner can update these business details.");
-  }
-
-  const name = String(formData.get("name") ?? "").trim();
-  const description = String(formData.get("description") ?? "").trim();
-  const supportEmail = String(formData.get("support_email") ?? "").trim();
-  const supportPhone = String(formData.get("support_phone") ?? "").trim();
-  const logoUrl = String(formData.get("logo_url") ?? "").trim();
-
-  if (name.length < 2 || name.length > 80) throw new Error("Store name must be between 2 and 80 characters.");
-  if (description.length > 500) throw new Error("Store description must be 500 characters or fewer.");
-  if (supportEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)) throw new Error("Enter a valid support email address.");
-  if (supportPhone.length > 30) throw new Error("Phone number is too long.");
-  if (logoUrl) {
-    try {
-      const url = new URL(logoUrl);
-      if (url.protocol !== "https:") throw new Error();
-    } catch {
-      throw new Error("Logo URL must be a valid HTTPS image URL.");
-    }
-  }
-
-  const { error } = await supabase.from("stores").update({
-    name,
-    description: description || null,
-    support_email: supportEmail || null,
-    support_phone: supportPhone || null,
-    logo_url: logoUrl || null,
-  }).eq("id", storeId).eq("owner_user_id", user.id);
-
-  if (error) throw new Error("Could not save your store profile. Please try again.");
-  revalidatePath(`/dashboard/stores/${storeId}`);
-  revalidatePath(`/dashboard/stores/${storeId}/settings/profile`);
-  revalidatePath(`/s`);
+export async function saveStoreProfile(storeId:string,fd:FormData){
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)throw new Error("Please sign in.");
+ const [{data:store},{data:member}]=await Promise.all([s.from("stores").select("id,owner_user_id,logo_url").eq("id",storeId).maybeSingle(),s.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()]);
+ if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))throw new Error("You cannot manage this store.");
+ const email=String(fd.get("email")??"").trim().toLowerCase(),phone=String(fd.get("phone")??"").trim(),whatsapp=String(fd.get("whatsapp")??"").trim(),address=String(fd.get("address")??"").trim(),collection=String(fd.get("collection_address")??"").trim(),instructions=String(fd.get("collection_instructions")??"").trim();
+ if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error("Enter a valid customer contact email.");
+ if(email.length>254||phone.length>40||whatsapp.length>40||address.length>500||collection.length>500||instructions.length>1000)throw new Error("One or more fields are too long.");
+ const update:any={public_contact_email:email||null,public_contact_phone:phone||null,public_whatsapp:whatsapp||null,public_business_address:address||null,collection_address:collection||null,collection_instructions:instructions||null};
+ const file=fd.get("logo");if(file instanceof File&&file.size>0){if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>5*1024*1024)throw new Error("Upload a JPG, PNG, WebP or AVIF logo under 5 MB.");const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];const path=`${storeId}/store-logo.${ext}`;const {error:uploadError}=await s.storage.from("store-assets").upload(path,file,{upsert:true,contentType:file.type});if(uploadError)throw new Error("Logo upload failed. Please try again.");const {data}=s.storage.from("store-assets").getPublicUrl(path);update.logo_url=data.publicUrl;}
+ const {error}=await s.from("stores").update(update).eq("id",storeId);if(error)throw new Error("Could not save store profile.");
+ revalidatePath(`/dashboard/stores/${storeId}`);revalidatePath(`/s/${String(fd.get("slug")??"")}`);
 }
