@@ -17,7 +17,7 @@ export default async function HubEntryPage(){
  let plans=fallback;
  try{
   const supabase=await createClient();
-  const {data,error}=await supabase.from("plans").select("code,name,monthly_price_zar,max_stores,max_products,custom_domain,advanced_analytics,professional_email,monthly_revenue_limit_zar").eq("is_active",true).order("monthly_price_zar",{ascending:true});
+  const {data,error}=await (supabase as any).from("plans").select("code,name,monthly_price_zar,max_stores,max_products,custom_domain,advanced_analytics,professional_email,monthly_revenue_limit_zar").eq("is_active",true).order("monthly_price_zar",{ascending:true});
   if(!error&&data?.length)plans=data as Plan[];
  }catch{/* Keep the public page available if the plan lookup is temporarily unavailable. */}
  return <main>
