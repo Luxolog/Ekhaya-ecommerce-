@@ -70,7 +70,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
        {isWebsite ? <>
          <article><span>WEBSITE</span><strong>{store.status==="published"?"Live":"Draft"}</strong><small>Public business website</small></article>
          <article><span>BUSINESS TYPE</span><strong>{siteType==="service"?"Services":"Website"}</strong><small>{industryLabels[industry] ?? "General business"}</small></article>
-    {label:"Services or offerings",detail:"Tell visitors what your business provides",href:"/dashboard/stores/"+storeId+"/website",done:Boolean(String(websiteContent.services ?? "").trim())},
+          <article><span>SERVICES</span><strong>{String(websiteContent.services ?? "").split(/\r?\n/).filter(Boolean).length}</strong><small>Listed on your website</small></article>
          <article><span>ACCOUNT</span><strong>Active</strong><small>Business workspace</small></article>
        </> : <>
          <article><span>PRODUCTS</span><strong>{productCount??0}</strong><small>In your catalogue</small></article>
