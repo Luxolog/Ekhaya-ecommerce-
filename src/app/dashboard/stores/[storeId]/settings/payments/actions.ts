@@ -91,16 +91,16 @@ export async function saveEftPaymentDetails(storeId:string,fd:FormData){
   if(!["cheque","savings","transmission","business"].includes(details.account_type))throw new Error("Choose a valid account type.");
   if(details.branch_code&&!/^[0-9]{4,8}$/.test(details.branch_code))throw new Error("Enter a valid branch code using 4 to 8 digits.");
  }
- const db=s as unknown as SupabaseClient;
- const {data:store,error:readError}=await db.from("stores").select("settings,storefront_appearance,slug").eq("id",storeId).single();
+ const {data:store,error:readError}=await s.from("stores").select("settings,storefront_appearance,slug").eq("id",storeId).single();
  if(readError||!store)throw new Error("Could not load store settings.");
  const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const payment=settings.payment&&typeof settings.payment==="object"&&!Array.isArray(settings.payment)?settings.payment as Record<string,unknown>:{};
  const appearance=store.storefront_appearance&&typeof store.storefront_appearance==="object"&&!Array.isArray(store.storefront_appearance)?store.storefront_appearance as Record<string,unknown>:{};
- const nextSettings={...settings,payment:{...payment,eft:enabled?details:null}};
+ const nextSettings={...settings,offline_payment:enabled?{bank_name:details.bank_name,account_name:details.account_name,account_number:details.account_number,branch_code:details.branch_code,account_type:details.account_type,reference_instruction:details.reference,additional_instructions:details.instructions}:null,payment:{...payment,eft:enabled?details:null}};
  const nextAppearance={...appearance,eft_enabled:enabled};
- const {error}=await db.from("stores").update({settings:nextSettings,storefront_appearance:nextAppearance}).eq("id",storeId);
- if(error)throw new Error("Could not save EFT checkout settings.");
+ const admin=createAdminClient();
+ const {data:updated,error}=await admin.from("stores").update({settings:nextSettings,storefront_appearance:nextAppearance}).eq("id",storeId).select("id").maybeSingle();
+ if(error||!updated)throw new Error("Could not save EFT details. Refresh the page and try again.");
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
  revalidatePath(`/s/${store.slug}/checkout`);
 }
