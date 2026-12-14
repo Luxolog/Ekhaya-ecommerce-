@@ -52,15 +52,14 @@ create table public.payment_transactions (
 );
 create table public.products (
  id uuid primary key, store_id uuid not null references public.stores(id), name text not null,
- inventory_quantity integer not null default 0, updated_at timestamptz not null default now()
+ inventory_quantity integer not null default 0, track_inventory boolean not null default false,
+ allow_backorder boolean not null default false, updated_at timestamptz not null default now()
 );
-create table public.order_stock_reservations (
+create table public.order_items (
  id uuid primary key default gen_random_uuid(), order_id uuid not null references public.orders(id),
- order_item_id uuid not null, product_id uuid not null references public.products(id),
- store_id uuid not null references public.stores(id), quantity integer not null,
- status text not null default 'reserved', reserved_at timestamptz not null default now(),
- expires_at timestamptz not null default (now() + interval '30 minutes'),
- settled_at timestamptz
+ product_id uuid not null references public.products(id), quantity integer not null,
+ product_name text not null default 'Test item', sku text, unit_price numeric not null default 0,
+ line_total numeric not null default 0, product_snapshot jsonb not null default '{}'
 );
 create table public.audit_logs (
  id bigserial primary key, store_id uuid, actor_user_id uuid, action text not null,
