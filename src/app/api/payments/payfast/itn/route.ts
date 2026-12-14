@@ -56,6 +56,11 @@ export async function POST(request: Request) {
     const admin = createAdminClient();
     const { data: tx } = await admin.from("payment_transactions").select("id,store_id,order_id,amount,status,provider_payload").eq("provider","payfast").eq("provider_payload->>merchant_payment_id",data.m_payment_id).maybeSingle();
     if (!tx || !tx.order_id) return new NextResponse("Unknown payment reference", { status: 404 });
+    const { data: order } = await admin.from("orders").select("id,grand_total,currency,payment_status").eq("id", tx.order_id).maybeSingle();
+    if (!order) return new NextResponse("Order not found", { status: 404 });
+    if (order.currency !== "ZAR" || Math.abs(Number(order.grand_total) - Number(tx.amount)) > 0.01) {
+      return new NextResponse("Stored transaction does not match the order total", { status: 409 });
+    }
     const { data: secret } = await admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id",tx.store_id).eq("provider","payfast").maybeSingle();
     if (!secret) return new NextResponse("Merchant credentials unavailable", { status: 400 });
     if (!validPayFastSource(request, secret.environment === "sandbox")) return new NextResponse("Untrusted notification source", { status: 403 });
@@ -77,6 +82,7 @@ export async function POST(request: Request) {
     if (!Number.isFinite(amount) || Math.abs(amount - Number(tx.amount)) > 0.01) {
       return new NextResponse("Payment amount mismatch", { status: 400 });
     }
+    if (order.payment_status === "paid") return new NextResponse("OK", { status: 200 });
     if (data.payment_status === "FAILED" || data.payment_status === "CANCELLED") {
       const { data: failed, error: failError } = await admin.rpc("fail_payfast_payment", {
         p_transaction_id: tx.id,
