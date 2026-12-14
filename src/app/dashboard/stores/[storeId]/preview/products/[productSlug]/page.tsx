@@ -32,7 +32,7 @@ export default async function PreviewProductPage({ params }: { params: Promise<{
           <h1 style={{font:"clamp(36px,5vw,58px)/1.05 'Playfair Display',serif",margin:"15px 0"}}>{product.name}</h1>
           <div className="public-detail-price"><strong>{formatStorePrice(Number(product.price),store.currency)}</strong>{product.compare_at_price && product.compare_at_price>product.price?<del>{formatStorePrice(Number(product.compare_at_price),store.currency)}</del>:null}</div>
           {product.description?<p className="public-product-description">{product.description}</p>:null}
-          <AddToCartButton storeSlug={store.slug} product={{id:product.id,slug:product.slug,name:product.name,price:Number(product.price),imageUrl:imageUrls[0]?.url}} isFree={false}/>
+          <AddToCartButton storeSlug={store.slug} product={{id:product.id,slug:product.slug,name:product.name,price:Number(product.price),imageUrl:imageUrls[0]?.url}} isFree={false} cartHref={`/dashboard/stores/${storeId}/preview/cart`}/>
           <p className="public-product-category" style={{marginTop:18}}>This is a private preview. Add items to test the shopping bag; checkout is enabled after the store is published.</p>
         </div>
       </section>
