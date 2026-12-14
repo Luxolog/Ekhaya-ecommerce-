@@ -21,9 +21,11 @@ export default async function PreviewCollectionPage({ params }: { params: Promis
     ids.length ? supabase.from("products").select("*").eq("store_id",storeId).in("id",ids) : Promise.resolve({data:[]}),
     ids.length ? supabase.from("product_images").select("*").eq("store_id",storeId).in("product_id",ids).order("position") : Promise.resolve({data:[]}),
   ]);
+  const productRows = (products ?? []) as unknown as PublicProduct[];
+  const imageRows = (images ?? []) as unknown as PublicImage[];
   const imageMap = new Map<string,string>();
-  for (const image of (images ?? []) as unknown as PublicImage[]) if (!imageMap.has(image.product_id)) imageMap.set(image.product_id,supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl);
-  const ordered = (links ?? []).map(link => products?.find(product=>product.id===link.product_id)).filter((product): product is PublicProduct=>Boolean(product));
+  for (const image of imageRows) if (!imageMap.has(image.product_id)) imageMap.set(image.product_id,supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl);
+  const ordered = (links ?? []).map(link => productRows.find(product=>product.id===link.product_id)).filter((product): product is PublicProduct=>Boolean(product));
   const base = `/dashboard/stores/${storeId}/preview`;
   return <main>
     <div style={{position:"sticky",top:0,zIndex:50,display:"flex",alignItems:"center",justifyContent:"space-between",gap:16,padding:"12px 20px",background:"#071b2d",color:"#fff"}}>
