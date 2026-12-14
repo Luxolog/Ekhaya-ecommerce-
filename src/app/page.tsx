@@ -3,12 +3,12 @@ import { createClient } from "@/lib/supabase/server";
 
 export const revalidate = 300;
 
-type Plan = { code:string; name:string; monthly_price_zar:number|string; max_stores:number; max_products:number; custom_domain:boolean; advanced_analytics:boolean; professional_email:boolean };
+type Plan = { code:string; name:string; monthly_price_zar:number|string; max_stores:number; max_products:number; custom_domain:boolean; advanced_analytics:boolean; professional_email:boolean; monthly_revenue_limit_zar:number|null };
 const fallback:Plan[]=[
- {code:"free",name:"Free",monthly_price_zar:0,max_stores:1,max_products:5,custom_domain:false,advanced_analytics:false,professional_email:false},
- {code:"growth",name:"Growth",monthly_price_zar:89,max_stores:1,max_products:30,custom_domain:true,advanced_analytics:false,professional_email:false},
- {code:"business",name:"Business",monthly_price_zar:149,max_stores:1,max_products:100,custom_domain:true,advanced_analytics:true,professional_email:false},
- {code:"scale",name:"Scale",monthly_price_zar:199,max_stores:3,max_products:500,custom_domain:true,advanced_analytics:true,professional_email:false}
+ {code:"free",name:"Free",monthly_price_zar:0,max_stores:1,max_products:5,custom_domain:false,advanced_analytics:false,professional_email:false,monthly_revenue_limit_zar:5000},
+ {code:"growth",name:"Growth",monthly_price_zar:89,max_stores:1,max_products:30,custom_domain:true,advanced_analytics:false,professional_email:false,monthly_revenue_limit_zar:15000},
+ {code:"business",name:"Business",monthly_price_zar:149,max_stores:1,max_products:70,custom_domain:true,advanced_analytics:true,professional_email:false,monthly_revenue_limit_zar:30000},
+ {code:"scale",name:"Scale",monthly_price_zar:199,max_stores:3,max_products:150,custom_domain:true,advanced_analytics:true,professional_email:false,monthly_revenue_limit_zar:null}
 ];
 const descriptions:Record<string,string>={free:"A simple starting point for your first online store.",growth:"More room to build your catalogue and brand.",business:"More products and insight as your business grows.",scale:"More room for multiple stores and larger catalogues."};
 const money=(v:number|string)=>new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",maximumFractionDigits:0}).format(Number(v)||0);
@@ -17,7 +17,7 @@ export default async function HubEntryPage(){
  let plans=fallback;
  try{
   const supabase=await createClient();
-  const {data,error}=await supabase.from("plans").select("code,name,monthly_price_zar,max_stores,max_products,custom_domain,advanced_analytics,professional_email").eq("is_active",true).order("monthly_price_zar",{ascending:true});
+  const {data,error}=await supabase.from("plans").select("code,name,monthly_price_zar,max_stores,max_products,custom_domain,advanced_analytics,professional_email,monthly_revenue_limit_zar").eq("is_active",true).order("monthly_price_zar",{ascending:true});
   if(!error&&data?.length)plans=data as Plan[];
  }catch{/* Keep the public page available if the plan lookup is temporarily unavailable. */}
  return <main>
@@ -54,7 +54,7 @@ export default async function HubEntryPage(){
    <div className="steps">{[["01","Create your account","Register with your email and verify your account."],["02","Set up your store","Add your business details, store name and branding."],["03","Add your products","Upload product details, images and collections."],["04","Publish when ready","Choose your plan and publish your online storefront."]].map(([n,title,description])=><article className="step" key={n}><span>{n}</span><div><h3>{title}</h3><p>{description}</p></div></article>)}</div>
   </section>
   <section className="section pricing-section" id="pricing"><div className="pricing-heading"><div className="eyebrow">CLEAR, SIMPLE PRICING</div><h2>A plan for <em>every next step.</em></h2><p>Start free. Upgrade when your business needs more room.</p></div>
-   <div className="pricing-grid">{plans.map(plan=>{const popular=plan.code==="growth";const features=[`${plan.max_stores} store${plan.max_stores===1?"":"s"}`,`Up to ${plan.max_products.toLocaleString("en-ZA")} products`,"Storefront themes and product collections","Order management",...(plan.custom_domain?["Connect your own domain"]:["Ekhaya store address"]),...(plan.advanced_analytics?["Advanced store analytics"]:[]),...(plan.professional_email?["Professional email option"]:[])];return <article className={`price-card ${popular?"price-featured":""}`} key={plan.code}>{popular&&<span className="popular-label">POPULAR</span>}<div className="plan-name">{plan.name}</div><p className="plan-description">{descriptions[plan.code]??"The right tools for your business."}</p><div className="price">{money(plan.monthly_price_zar)}<span>{Number(plan.monthly_price_zar)===0?"forever":"/ month"}</span></div><Link className={`button ${popular?"button-primary":"button-outline"}`} href={`/signup?plan=${encodeURIComponent(plan.code)}`}>Choose {plan.name} <span>→</span></Link><div className="plan-divider"/><div className="includes-label">WHAT'S INCLUDED</div><ul>{features.map(feature=><li key={feature}><span>✓</span>{feature}</li>)}</ul></article>})}</div>
+   <div className="pricing-grid">{plans.map(plan=>{const popular=plan.code==="growth";const features=[`${plan.max_stores} store${plan.max_stores===1?"":"s"}`,`Up to ${plan.max_products.toLocaleString("en-ZA")} products`,"Storefront themes and product collections","Order management",...(plan.custom_domain?["Connect your own domain"]:["Ekhaya store address"]),...(plan.advanced_analytics?["Advanced store analytics"]:[]),...(plan.professional_email?["Professional email option"]:[]),...(plan.monthly_revenue_limit_zar===null?["No revenue limit"]:[`Upgrade above R${Number(plan.monthly_revenue_limit_zar).toLocaleString("en-ZA")} average monthly revenue`])];return <article className={`price-card ${popular?"price-featured":""}`} key={plan.code}>{popular&&<span className="popular-label">POPULAR</span>}<div className="plan-name">{plan.name}</div><p className="plan-description">{descriptions[plan.code]??"The right tools for your business."}</p><div className="price">{money(plan.monthly_price_zar)}<span>{Number(plan.monthly_price_zar)===0?"forever":"/ month"}</span></div><Link className={`button ${popular?"button-primary":"button-outline"}`} href={`/signup?plan=${encodeURIComponent(plan.code)}`}>Choose {plan.name} <span>→</span></Link><div className="plan-divider"/><div className="includes-label">WHAT'S INCLUDED</div><ul>{features.map(feature=><li key={feature}><span>✓</span>{feature}</li>)}</ul></article>})}</div>
    <p style={{textAlign:"center",color:"#718078",fontSize:10,marginTop:22}}>Plan limits and features are based on the current Ekhaya Hub plan configuration.</p>
   </section>
   <section className="closing-cta"><div><div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Give your business<br/><em>a home online.</em></h2></div><Link className="button button-light" href="/signup">Start with a free store <span>→</span></Link></section>
