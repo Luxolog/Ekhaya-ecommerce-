@@ -72,6 +72,11 @@ export default function CheckoutClient({storeSlug,currency,shipping,eft}:{storeS
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
    if(paymentMethod==="eft"&&eft){
+    const {data:eftRecorded,error:eftRecordError}=await supabase.rpc("record_storefront_eft_order",{
+     p_order_id:order.order_id,
+     p_store_slug:storeSlug
+    });
+    if(eftRecordError||eftRecorded!==true)throw new Error("We could not record the EFT payment instructions. Your order has not been confirmed; please contact the store.");
     localStorage.removeItem(key);
     setEftOrder(true);
     setPaymentStartMessage("Your order is recorded as unpaid. Make an EFT using the order number as your payment reference. The merchant must verify the deposit before dispatch.");
