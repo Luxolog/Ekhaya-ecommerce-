@@ -22,7 +22,7 @@ export default async function PreviewCartPage({ params }: { params: Promise<{ st
       <section className="public-store-section" style={{paddingTop:50}}>
         <span className="public-store-eyebrow">YOUR SHOPPING BAG</span>
         <h1 style={{font:"48px 'Playfair Display',serif",margin:"12px 0 25px"}}>Shopping bag</h1>
-        <CartClient storeSlug={store.slug} currency={store.currency} isFree={false} previewMode/>
+        <CartClient storeSlug={store.slug} currency={store.currency} isFree={false} previewMode previewBasePath={previewBasePath}/>
       </section>
     </StorefrontShell>
   </main>;
