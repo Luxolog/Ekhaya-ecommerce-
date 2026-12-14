@@ -13,7 +13,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ stor
     .select("id,owner_user_id,site_type").eq("id", storeId).maybeSingle();
   if (!store || store.owner_user_id !== user.id)
     return NextResponse.json({ error: "Website not found or access denied." }, { status: 404 });
-  if (store.site_type === "store")
+  if ((store as typeof store & { site_type?: string }).site_type === "store")
     return NextResponse.json({ error: "This workspace is configured as an online store." }, { status: 400 });
 
   let input: Record<string, unknown>;
@@ -30,7 +30,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ stor
   if (!content.headline || !content.introduction)
     return NextResponse.json({ error: "Add a homepage headline and introduction." }, { status: 400 });
 
-  const { error } = await supabase.from("stores").update({ website_content: content }).eq("id", storeId);
+  const { error } = await supabase.from("stores").update({ website_content: content } as never).eq("id", storeId);
   if (error) return NextResponse.json({ error: "We could not save your website content." }, { status: 400 });
   return NextResponse.json({ success: true });
 }
