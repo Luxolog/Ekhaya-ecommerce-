@@ -24,13 +24,14 @@ as
 select
   id, name, slug, description, logo_url, favicon_url, currency,
   country_code, storefront_theme_id, storefront_appearance,
-  site_type, website_content,
   jsonb_build_object(
     'title', case when jsonb_typeof(settings #> '{seo,title}') = 'string' then settings #>> '{seo,title}' else '' end,
     'description', case when jsonb_typeof(settings #> '{seo,description}') = 'string' then settings #>> '{seo,description}' else '' end,
     'noindex', case when settings #>> '{seo,noindex}' in ('true','false') then (settings #>> '{seo,noindex}')::boolean else false end,
     'socialImageUrl', case when jsonb_typeof(settings #> '{seo,socialImageUrl}') = 'string' then settings #>> '{seo,socialImageUrl}' else '' end
-  ) as seo
+  ) as seo,
+  site_type,
+  website_content
 from public.stores
 where status = 'published';
 
