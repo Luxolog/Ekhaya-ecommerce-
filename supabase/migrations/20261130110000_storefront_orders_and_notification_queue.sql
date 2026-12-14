@@ -1,6 +1,10 @@
 -- Storefront order placement and order email queue.
 -- Payment is intentionally not collected here. New orders remain unpaid.
 
+-- Ensure notification idempotency key exists on fresh installs as well as upgrades.
+alter table public.notification_queue
+  add column if not exists dedupe_key text;
+
 create unique index if not exists notification_queue_dedupe_key_uidx
   on public.notification_queue(dedupe_key)
   where dedupe_key is not null;
