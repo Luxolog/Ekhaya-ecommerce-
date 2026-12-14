@@ -23,19 +23,6 @@ begin
  if p_shipping_address is not null and (jsonb_typeof(p_shipping_address)<>'object' or length(trim(coalesce(p_shipping_address->>'address_line1','')))<3 or length(trim(coalesce(p_shipping_address->>'city','')))<2 or length(trim(coalesce(p_shipping_address->>'postal_code','')))<3 or length(trim(coalesce(p_shipping_address->>'country','')))<2) then raise exception 'Complete the required delivery address fields.'; end if;
  select * into v_store from public.stores where slug=p_store_slug and status='published' limit 1;
  if not found then raise exception 'This storefront is not available.'; end if;
- v_shipping_settings:=coalesce(v_store.settings->'shipping','{}'::jsonb);
- v_enabled:=coalesce((v_shipping_settings->>'enabled')::boolean,false);
- v_method:=coalesce(v_shipping_settings->>'method','quote');
- v_fee:=coalesce((v_shipping_settings->>'fee')::numeric,0);
- v_threshold:=nullif(v_shipping_settings->>'free_threshold','')::numeric;
- if v_enabled and v_method='quote' then
-   raise exception 'This store confirms delivery fees separately. Please contact the merchant before placing your order.';
- elsif v_enabled and v_method='flat_rate' then
-   if v_fee<0 or v_fee>100000 then raise exception 'The store delivery settings are invalid. Please contact the merchant.'; end if;
-   if v_threshold is null or v_subtotal<v_threshold then v_shipping:=round(v_fee,2); end if;
- elsif v_enabled and v_method not in ('free_shipping','flat_rate') then
-   raise exception 'The store delivery settings are invalid. Please contact the merchant.';
- end if;
  select id into v_customer_id from public.customers where store_id=v_store.id and lower(email)=v_email limit 1;
  if v_customer_id is null then
   insert into public.customers(store_id,email,first_name,last_name,phone) values(v_store.id,v_email,nullif(trim(p_customer->>'first_name'),''),nullif(trim(p_customer->>'last_name'),''),nullif(trim(p_customer->>'phone'),'')) returning id into v_customer_id;
@@ -51,6 +38,19 @@ begin
   if v_product.track_inventory and not v_product.allow_backorder and v_product.inventory_quantity<v_quantity then raise exception 'Insufficient stock for %.',v_product.name; end if;
   v_subtotal:=v_subtotal+round(v_product.price*v_quantity,2);
  end loop;
+ v_shipping_settings:=coalesce(v_store.settings->'shipping','{}'::jsonb);
+ v_enabled:=coalesce((v_shipping_settings->>'enabled')::boolean,false);
+ v_method:=coalesce(v_shipping_settings->>'method','quote');
+ v_fee:=coalesce((v_shipping_settings->>'fee')::numeric,0);
+ v_threshold:=nullif(v_shipping_settings->>'free_threshold','')::numeric;
+ if v_enabled and v_method='quote' then
+   raise exception 'This store confirms delivery fees separately. Please contact the merchant before placing your order.';
+ elsif v_enabled and v_method='flat_rate' then
+   if v_fee<0 or v_fee>100000 then raise exception 'The store delivery settings are invalid. Please contact the merchant.'; end if;
+   if v_threshold is null or v_subtotal<v_threshold then v_shipping:=round(v_fee,2); end if;
+ elsif v_enabled and v_method not in ('free_shipping','flat_rate') then
+   raise exception 'The store delivery settings are invalid. Please contact the merchant.';
+ end if;
  insert into public.orders(store_id,customer_id,status,payment_status,currency,subtotal,discount_total,shipping_total,tax_total,grand_total,customer_email,customer_note,shipping_address)
  values(v_store.id,v_customer_id,'pending','unpaid',v_store.currency,v_subtotal,0,v_shipping,0,v_subtotal+v_shipping,v_email,nullif(trim(p_customer_note),''),p_shipping_address)
  returning id,orders.order_number into v_order_id,v_order_number;
