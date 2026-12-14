@@ -27,7 +27,7 @@ function getStoreContact(store: PublicStore): StoreContact {
   };
 }
 
-export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
+export function StorefrontShell({ store, children, previewBasePath }: { store: PublicStore; children: ReactNode; previewBasePath?: string }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   const contact = getStoreContact(store);
   const websiteUrl = (() => {
@@ -40,15 +40,15 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
   return (
     <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
       <header className="public-store-header">
-        <Link href={`/s/${store.slug}`} className="public-store-brand">
+        <Link href={previewBasePath ?? `/s/${store.slug}`} className="public-store-brand">
           {store.logo_url ? <img src={store.logo_url} alt={`${store.name} logo`} /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
           <strong>{store.name}</strong>
         </Link>
         <nav aria-label="Store navigation">
-          <Link href={`/s/${store.slug}`}>Home</Link>
+          <Link href={previewBasePath ?? `/s/${store.slug}`}>Home</Link>
           {store.site_type === "store" ? <>
-            <Link href={`/s/${store.slug}/collections`}>Collections</Link>
-            <Link href={`/s/${store.slug}/cart`}>Cart</Link>
+            <Link href={previewBasePath ? `${previewBasePath}/collections` : `/s/${store.slug}/collections`}>Collections</Link>
+            <Link href={previewBasePath ? `${previewBasePath}/cart` : `/s/${store.slug}/cart`}>Cart</Link>
           </> : <a href="#services">Services</a>}
           {store.site_type !== "store" ? <a href="#contact">Contact</a> : null}
         </nav>
@@ -87,16 +87,16 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
   );
 }
 
-export function ProductCard({ store, product, imageUrl }: ProductCardProps) {
+export function ProductCard({ store, product, imageUrl, hrefPrefix }: ProductCardProps & { hrefPrefix?: string }) {
   return (
     <article className="public-product-card">
-      <Link href={`/s/${store.slug}/products/${product.slug}`} className="public-product-image">
+      <Link href={hrefPrefix ? `${hrefPrefix}/products/${product.slug}` : `/s/${store.slug}/products/${product.slug}`} className="public-product-image">
         {imageUrl ? <img src={imageUrl} alt={product.name} loading="lazy" /> : <span className="public-product-placeholder">◇</span>}
         {product.compare_at_price && product.compare_at_price > product.price ? <span className="public-sale-tag">SALE</span> : null}
       </Link>
       <div className="public-product-info">
         {product.category ? <span className="public-product-category">{product.category}</span> : null}
-        <Link href={`/s/${store.slug}/products/${product.slug}`}><h3>{product.name}</h3></Link>
+        <Link href={hrefPrefix ? `${hrefPrefix}/products/${product.slug}` : `/s/${store.slug}/products/${product.slug}`}><h3>{product.name}</h3></Link>
         <div className="public-product-price">
           <strong>{formatStorePrice(Number(product.price), store.currency)}</strong>
           {product.compare_at_price && product.compare_at_price > product.price ? <del>{formatStorePrice(Number(product.compare_at_price), store.currency)}</del> : null}
