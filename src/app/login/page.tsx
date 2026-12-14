@@ -27,13 +27,17 @@ export default function LoginPage() {
         if (!response.ok) throw new Error("Invalid username or password.");
         // Demo merchants enter their scoped store workspace while evaluation is active.
         // Ownership claim is a separate decision and must not block product testing.
-        router.push("/dashboard");
+        const requestedNext = new URLSearchParams(window.location.search).get("next");
+        const next = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
+        router.replace(next);
         router.refresh();
         return;
       }
       const { error: authError } = await supabase.auth.signInWithPassword({ email: username.trim().toLowerCase(), password });
       if (authError) throw authError;
-      router.push("/dashboard");
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      const next = requestedNext && requestedNext.startsWith("/") && !requestedNext.startsWith("//") ? requestedNext : "/dashboard";
+      router.replace(next);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in. Please try again.");
