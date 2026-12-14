@@ -8,7 +8,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
   if (!user) return NextResponse.json({error:"Please sign in first."},{status:401});
 
   const {data:store,error:storeError} = await supabase.from("stores")
-    .select("id,owner_user_id,status,name,description,settings,site_type,website_content").eq("id",storeId).maybeSingle();
+    .select("id,owner_user_id,status,name,description,settings,site_type,website_content,storefront_appearance").eq("id",storeId).maybeSingle();
   if (storeError || !store) return NextResponse.json({error:"Store not found or access denied."},{status:404});
   if (store.owner_user_id !== user.id) return NextResponse.json({error:"Only the store owner can publish this storefront."},{status:403});
   if (!user.email_confirmed_at) return NextResponse.json({error:"Verify your email address before publishing your store."},{status:403});
@@ -30,6 +30,13 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
         ? websiteContent : {};
       if (!String(website.headline ?? "").trim() || !String(website.introduction ?? "").trim()) {
         return NextResponse.json({error:"Add your website headline and introduction before publishing."},{status:400});
+      }
+      const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance)
+        ? store.storefront_appearance as Record<string, unknown> : {};
+      const contact = appearance.contact && typeof appearance.contact === "object" && !Array.isArray(appearance.contact)
+        ? appearance.contact as Record<string, unknown> : {};
+      if (![contact.email, contact.phone, contact.whatsapp].some(value => String(value ?? "").trim())) {
+        return NextResponse.json({error:"Add a business email, phone number or WhatsApp contact before publishing."},{status:400});
       }
     } else {
     const {data:products,error:productsError} = await supabase.from("products")
