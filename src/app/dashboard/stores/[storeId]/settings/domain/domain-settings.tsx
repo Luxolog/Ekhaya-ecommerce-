@@ -20,7 +20,29 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     else { setDomains([data as Domain, ...domains]); setDomain(""); setMessage("Domain added. Publish the DNS TXT record below to prove ownership."); }
     setBusy(false);
   }
-  async function activate(id: string) {\n    setBusy(true); setMessage("");\n    try {\n      const response = await fetch("/api/stores/" + storeId + "/domains/activate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "Domain activation could not be completed.");\n      setDomains(domains.map(d => d.id === id ? { ...d, ssl_status: "pending" } : d));\n      setMessage(result.message || "Domain attached. HTTPS is provisioning.");\n    } catch (error) { setMessage(error instanceof Error ? error.message : "Domain activation failed."); }\n    setBusy(false);\n  }\n  async function checkSsl(id: string) {\n    setBusy(true); setMessage("");\n    try {\n      const response = await fetch("/api/stores/" + storeId + "/domains/activate?domainId=" + encodeURIComponent(id), { cache: "no-store" });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "HTTPS status could not be checked.");\n      setDomains(domains.map(d => d.id === id ? { ...d, ssl_status: result.ssl_status } : d));\n      setMessage(result.message || "Domain status updated.");\n    } catch (error) { setMessage(error instanceof Error ? error.message : "HTTPS status check failed."); }\n    setBusy(false);\n  }\n  async function verify(id: string) {
+  async function activate(id: string) {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/stores/" + storeId + "/domains/activate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Domain activation could not be completed.");
+      setDomains(domains.map(d => d.id === id ? { ...d, ssl_status: "pending" } : d));
+      setMessage(result.message || "Domain attached. HTTPS is provisioning.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Domain activation failed."); }
+    setBusy(false);
+  }
+  async function checkSsl(id: string) {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/stores/" + storeId + "/domains/activate?domainId=" + encodeURIComponent(id), { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "HTTPS status could not be checked.");
+      setDomains(domains.map(d => d.id === id ? { ...d, ssl_status: result.ssl_status } : d));
+      setMessage(result.message || "Domain status updated.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "HTTPS status check failed."); }
+    setBusy(false);
+  }
+  async function verify(id: string) {
     setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/stores/" + storeId + "/domains/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
