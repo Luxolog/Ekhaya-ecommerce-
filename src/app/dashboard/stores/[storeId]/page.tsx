@@ -63,7 +63,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
         <div className="eyebrow">YOUR CUSTOMER-FACING WEBSITE</div>
         <h2>{store.name} {isWebsite ? "website" : "online store"}</h2>
         <p className="dashboard-lead">Share this link with customers. It opens your public website—not your private dashboard.</p>
-        <StoreLinkActions url={publicStoreUrl} isPublished={store.status === "published"} />
+        <div className="store-publish-row"><Link className="button button-primary" href={`/dashboard/stores/${storeId}/preview`} target="_blank">Preview store ↗</Link><StoreLinkActions url={publicStoreUrl} isPublished={store.status === "published"} /></div>
       </section>
       <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status} canPublish={readyCount===readiness.length}/>{store.status==="published"?<><Link className="text-link" href={publicStoreUrl} target="_blank" rel="noopener noreferrer">View live storefront ↗</Link></>:<span className="field-hint">{readyCount===readiness.length?"All checks passed. Your store is ready to publish.":(readiness.length-readyCount)+" item(s) still need attention before publishing."}</span>}</div>
       <section className="store-settings-grid"><article><div className="eyebrow">YOUR NEXT STEPS</div><h2>Store readiness · {readyCount}/{readiness.length}</h2>
