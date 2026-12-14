@@ -65,14 +65,14 @@ begin
   if not found then raise exception 'This storefront is not available.'; end if;
 
   v_shipping := coalesce(v_store.settings->'shipping','{}'::jsonb);
-  if p_fulfillment_method='delivery'
-     and coalesce((v_shipping->>'enabled')::boolean,false)
-     and coalesce(v_shipping->>'method','quote')='flat_rate' then
-    v_fee := greatest(0,coalesce((v_shipping->>'fee')::numeric,0));
-    if nullif(v_shipping->>'free_threshold','') is not null then
-      -- Subtotal is calculated by the established order RPC below; threshold is applied after it returns.
-      v_fee := v_fee;
+  if p_fulfillment_method='delivery' then
+    if not coalesce((v_shipping->>'enabled')::boolean,false) then
+      raise exception 'Delivery is not enabled for this store. Choose collection instead.';
     end if;
+    if coalesce(v_shipping->>'method','quote') <> 'flat_rate' then
+      raise exception 'This store requires customers to request a delivery quote. Choose collection or contact the merchant.';
+    end if;
+    v_fee := greatest(0,coalesce((v_shipping->>'fee')::numeric,0));
   end if;
 
   select * into v_order from public.place_storefront_order(
