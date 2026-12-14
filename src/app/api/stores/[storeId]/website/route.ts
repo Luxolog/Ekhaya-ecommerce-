@@ -23,7 +23,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ stor
   const content: Record<string, string> = {};
   for (const field of fields) {
     const value = input[field] == null ? "" : String(input[field]);
-    const limit = field === "aboutBody" || field === "services" ? 2500 : field === "introduction" ? 500 : field === "headline" ? 100 : 40;
+    const limit = field === "aboutBody" || field === "services" ? 2500 : field === "introduction" ? 500 : field === "headline" || field === "aboutTitle" ? 100 : 40;
     if (value.length > limit) return NextResponse.json({ error: `${field} is too long.` }, { status: 400 });
     content[field] = value.trim();
   }
