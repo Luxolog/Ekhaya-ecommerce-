@@ -82,7 +82,8 @@ begin
  elsif length(trim(coalesce(v_store.collection_address,'')))<3 then
    raise exception 'The store has not configured collection details. Please contact the merchant.';
  end if;
- if p_fulfilment_method='delivery' and v_shipping->>'method'='quote' then\n   if p_payment_method is not null then raise exception 'Payment is collected after the merchant confirms the delivery fee.'; end if;\n elsif p_payment_method='eft' then
+ if p_fulfilment_method='delivery' and v_shipping->>'method'='quote' then\n   if p_payment_method is not null then raise exception 'Payment is collected after the merchant confirms the delivery fee.'; end if;
+ elsif p_payment_method='eft' then
    if coalesce((v_eft->>'enabled')::boolean,false)=false
      or length(trim(coalesce(v_eft->>'account_name','')))<2
      or length(trim(coalesce(v_eft->>'bank_name','')))<2
