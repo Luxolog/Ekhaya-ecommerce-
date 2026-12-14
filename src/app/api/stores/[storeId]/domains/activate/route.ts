@@ -11,7 +11,7 @@ async function domainRecord(storeId: string, domainId: string, supabase: Awaited
   const { data: domain, error } = await supabase.from("store_domains").select("id,domain,verification_status,ssl_status").eq("id", domainId).eq("store_id", storeId).maybeSingle();
   if (error || !domain) return { ok: false as const, response: NextResponse.json({ error: "Domain record not found." }, { status: 404 }) };
   if (domain.verification_status !== "verified" && domain.verification_status !== "active") return { ok: false as const, response: NextResponse.json({ error: "Verify domain ownership before activation." }, { status: 409 }) };
-  return { domain };
+  return { ok: true as const, domain };
 }
 
 function vercelUrl(path: string) {
@@ -56,7 +56,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ stor
   const domainId = url.searchParams.get("domainId") || "";
   const supabase = await createClient();
   const result = await domainRecord(storeId, domainId, supabase);
-  if (result.response) return result.response;
+  if (!result.ok) return result.response;
   const token = process.env.VERCEL_API_TOKEN;
   const projectId = process.env.VERCEL_PROJECT_ID;
   if (!token || !projectId) return NextResponse.json({ error: "Custom-domain activation is not configured." }, { status: 503 });
