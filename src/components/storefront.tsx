@@ -82,7 +82,7 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
         <p>{store.site_type !== "store" && websiteIntro ? websiteIntro : store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
         <Link className="public-store-button" href={store.site_type === "store" ? `/s/${store.slug}/collections` : "#contact"}>{store.site_type === "store" ? theme.heroCta ?? "Explore the collection" : "Contact our team"} <span>→</span></Link>
       </div>
-      <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
+      <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{store.site_type !== "store" ? <>YOUR BUSINESS<br/>STARTS HERE</> : theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
   );
 }
