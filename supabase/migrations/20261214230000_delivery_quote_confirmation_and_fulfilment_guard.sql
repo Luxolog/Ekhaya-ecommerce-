@@ -32,13 +32,13 @@ begin
     raise exception 'Unsupported order email event.';
   end if;
 
-  insert into public.store_order_email_events(order_id,event_key,status,updated_at)
+  insert into public.store_order_email_events as existing(order_id,event_key,status,updated_at)
   values(p_order_id,p_event_key,'pending',now())
   on conflict(order_id,event_key) do update
     set status='pending',last_error=null,updated_at=now()
-    where public.store_order_email_events.status='failed'
-       or (public.store_order_email_events.status='pending'
-           and public.store_order_email_events.updated_at < now()-interval '5 minutes')
+    where existing.status='failed'
+       or (existing.status='pending'
+           and existing.updated_at < now()-interval '5 minutes')
   returning id into v_claimed_id;
 
   return v_claimed_id is not null;
