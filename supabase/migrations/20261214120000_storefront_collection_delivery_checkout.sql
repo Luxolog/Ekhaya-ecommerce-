@@ -32,7 +32,7 @@ create or replace function public.place_storefront_order(
   p_items jsonb,
   p_customer_note text default null,
   p_shipping_address jsonb default null,
-  p_fulfillment_method text default 'delivery'
+  p_fulfillment_method text
 )
 returns table(order_id uuid, order_number bigint, grand_total numeric, shipping_total numeric)
 language plpgsql
