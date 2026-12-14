@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   ]);
   if (!store || !order || order.store_id !== store.id) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
-  const { error: ledgerError } = await admin.from("store_order_email_events").insert({
+  const { error: ledgerError } = await (admin as any).from("store_order_email_events").insert({
     order_id: order.id, event_key: "placed", status: "pending",
   });
   if (ledgerError?.code === "23505") return NextResponse.json({ success: true, alreadyNotified: true });
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     ? order.fulfilment_details as Record<string, unknown> : {};
   const quotePending = details.fee_to_be_confirmed === true;
   const total = `${order.currency} ${Number(order.grand_total).toFixed(2)}`;
-  const customerSent = await sendStoreCustomerEmail({
+  let customerSent = false;\n  let merchantSent = true;\n  try {\n  customerSent = await sendStoreCustomerEmail({
     to: order.customer_email,
     replyTo: store.support_email || undefined,
     subject: quotePending ? `Order request received — ${store.name} #${order.order_number}` : `Order received — ${store.name} #${order.order_number}`,
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const status = customerSent && merchantSent ? "sent" : "failed";
+  } catch (mailError) { console.error("Order confirmation email failed", mailError); }\n\n  const status = customerSent && merchantSent ? "sent" : "failed";
   await admin.from("store_order_email_events").update({
     status,
     last_error: status === "sent" ? null : "One or more order notification emails could not be sent.",
