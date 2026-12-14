@@ -16,7 +16,7 @@ async function domainRecord(storeId: string, domainId: string, supabase: Awaited
 
 function vercelUrl(path: string) {
   const url = new URL("https://api.vercel.com" + path);
-  if (process.env.VERCEL_TEAM_ID) url.searchParams.set("teamId", process.env.VERCEL_TEAM_ID);
+  url.searchParams.set("teamId", process.env.VERCEL_TEAM_ID || "team_qv75Y71xEv7r4xjPQ2NohHtQ");
   return url;
 }
 
@@ -28,8 +28,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const result = await domainRecord(storeId, body.domainId, supabase);
   if (!result.ok) return result.response;
   const token = process.env.VERCEL_API_TOKEN;
-  const projectId = process.env.VERCEL_PROJECT_ID;
-  if (!token || !projectId) return NextResponse.json({ error: "Custom-domain activation is not configured. Add VERCEL_API_TOKEN and VERCEL_PROJECT_ID to the Hub deployment environment." }, { status: 503 });
+  const projectId = process.env.VERCEL_PROJECT_ID || "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs";
+  if (!token) return NextResponse.json({ error: "Custom-domain activation needs a Vercel API token. Add VERCEL_API_TOKEN to the Hub deployment environment." }, { status: 503 });
 
   const response = await fetch(vercelUrl("/v10/projects/" + encodeURIComponent(projectId) + "/domains"), {
     method: "POST",
@@ -59,7 +59,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ stor
   if (!result.ok) return result.response;
   const token = process.env.VERCEL_API_TOKEN;
   const projectId = process.env.VERCEL_PROJECT_ID;
-  if (!token || !projectId) return NextResponse.json({ error: "Custom-domain activation is not configured." }, { status: 503 });
+  if (!token) return NextResponse.json({ error: "Custom-domain activation needs a Vercel API token. Add VERCEL_API_TOKEN to the Hub deployment environment." }, { status: 503 });
+  const projectId = process.env.VERCEL_PROJECT_ID || "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs";
 
   const config = await fetch(vercelUrl("/v9/projects/" + encodeURIComponent(projectId) + "/domains/" + encodeURIComponent(result.domain.domain)), {
     headers: { Authorization: "Bearer " + token },
