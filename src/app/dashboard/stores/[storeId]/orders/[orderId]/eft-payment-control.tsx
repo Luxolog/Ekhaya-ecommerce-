@@ -9,10 +9,12 @@ export default function EftPaymentControl({orderId,storeId,initialPaid}:{orderId
  async function confirm(){
   if(!window.confirm("Confirm that the EFT deposit is visible and cleared in the store bank account? Do not rely on proof of payment alone."))return;
   setBusy(true);setError("");setMessage("");
-  const supabase=createClient();
-  const {data,error}=await supabase.rpc("confirm_store_eft_payment",{p_order_id:orderId,p_store_id:storeId});
-  if(error||data!==true)setError(error?.message||"Payment could not be verified.");
-  else{setPaid(true);setMessage("EFT payment verified and recorded.");}
+  try {
+   const response=await fetch(`/api/stores/${storeId}/orders/${orderId}/confirm-eft`,{method:"POST"});
+   const result=await response.json();
+   if(!response.ok||result.success!==true)setError(result.error||"Payment could not be verified.");
+   else{setPaid(true);setMessage(result.emailSent?"EFT payment verified; customer notified.":"EFT payment verified. Customer email could not be sent.");}
+  } catch { setError("Payment confirmation service is temporarily unavailable."); }
   setBusy(false);
  }
  if(paid)return <p role="status">EFT payment has been verified.</p>;
