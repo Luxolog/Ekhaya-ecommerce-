@@ -71,12 +71,15 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
 
 export function StorefrontHero({ store }: { store: PublicStore }) {
   const theme = getStoreTheme(store.storefront_theme_id);
+  const website = store.website_content && typeof store.website_content === "object" ? store.website_content : {};
+  const websiteHeadline = typeof website.headline === "string" ? website.headline : "";
+  const websiteIntro = typeof website.introduction === "string" ? website.introduction : "";
   return (
     <section className="public-store-hero">
       <div className="public-store-hero-copy">
         <span className="public-store-eyebrow">{store.site_type === "store" ? theme.heroEyebrow ?? "THE OFFICIAL ONLINE STORE" : "WELCOME TO OUR BUSINESS"}</span>
-        <h1>{getStorefrontHeadline(store)}</h1>
-        <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
+        <h1>{store.site_type !== "store" && websiteHeadline ? websiteHeadline : getStorefrontHeadline(store)}</h1>
+        <p>{store.site_type !== "store" && websiteIntro ? websiteIntro : store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
         <Link className="public-store-button" href={store.site_type === "store" ? `/s/${store.slug}/collections` : "#contact"}>{store.site_type === "store" ? theme.heroCta ?? "Explore the collection" : "Contact our team"} <span>→</span></Link>
       </div>
       <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
