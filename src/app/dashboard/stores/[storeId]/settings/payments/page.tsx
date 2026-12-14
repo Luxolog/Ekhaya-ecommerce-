@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
-import {createAdminClient} from "@/lib/supabase/admin";
 import {savePaymentCredentials,saveOfflinePaymentDetails,saveEftPaymentDetails} from "./actions";
 function paymentEnvironment(value: unknown): "sandbox" | "live" { if (value && typeof value === "object" && !Array.isArray(value)) return (value as Record<string, unknown>).environment === "live" ? "live" : "sandbox"; return "sandbox"; }
 export default async function PaymentsSettings({params,searchParams}:{params:Promise<{storeId:string}>;searchParams:Promise<{saved?:string}>}) {
@@ -11,9 +10,8 @@ export default async function PaymentsSettings({params,searchParams}:{params:Pro
   s.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
  ]);
  if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))notFound();
- const admin=createAdminClient();
  const [{data:subscription},{data:connections}]=await Promise.all([
-  admin.from("store_subscriptions").select("plan_code").eq("user_id",store.owner_user_id).in("status",["active","trialing","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+  s.from("store_subscriptions").select("plan_code").eq("user_id",store.owner_user_id).in("status",["active","trialing","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle(),
   s.from("payment_provider_connections").select("provider,status,public_config").eq("store_id",storeId)
  ]);
  const planCode=subscription?.plan_code??"free"; const canConnectGateway=["growth","business","scale"].includes(planCode);
