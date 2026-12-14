@@ -29,7 +29,7 @@ export default function DeliveryQuoteControl({ storeId, orderId, currency, initi
     <p>This order is waiting for a delivery quote. Confirm the charge and choose the payment method the customer will use. The order stays unpaid until payment is verified.</p>
     <div className="product-form-grid">
       <label>Delivery fee ({currency})<input type="number" min="0" max="100000" step="0.01" value={fee} onChange={e => setFee(e.target.value)} /></label>
-      <label>Payment method<select value={method} onChange={e => setMethod(e.target.value as "payfast" | "eft")}>{availableMethods.includes("payfast") && <option value="payfast">PayFast</option>}{availableMethods.includes("eft") && <option value="eft">EFT</option>}</select></label>
+      {availableMethods.length > 0 ? <label>Payment method<select value={method} onChange={e => setMethod(e.target.value as "payfast" | "eft")}>{availableMethods.includes("payfast") && <option value="payfast">PayFast</option>}{availableMethods.includes("eft") && <option value="eft">EFT</option>}</select></label> : <p className="form-error">Enable verified PayFast or complete the store EFT bank details before confirming this quote.</p>}
     </div>
     <p className="pricing-footnote">Items: {formatStorePrice(subtotal, currency)} · New total: {formatStorePrice(subtotal + Math.max(0, Number(fee) || 0), currency)}</p>
     <button type="button" className="button button-primary" disabled={busy || availableMethods.length===0 || fee.trim() === "" || !Number.isFinite(Number(fee)) || Number(fee) < 0} onClick={confirm}>{busy ? "Confirming…" : "Confirm fee and notify customer"}</button>
