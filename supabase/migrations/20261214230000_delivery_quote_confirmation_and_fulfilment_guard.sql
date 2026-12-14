@@ -24,7 +24,7 @@ create or replace function public.claim_store_order_email_event(
 language plpgsql
 security definer
 set search_path=public
-as $
+as $claim$
 declare
   v_claimed_id uuid;
 begin
@@ -43,7 +43,7 @@ begin
 
   return v_claimed_id is not null;
 end;
-$;
+$claim$;
 revoke all on function public.claim_store_order_email_event(uuid,text) from public,anon,authenticated;
 grant execute on function public.claim_store_order_email_event(uuid,text) to service_role;
 
