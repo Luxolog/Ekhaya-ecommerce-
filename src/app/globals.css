@@ -474,3 +474,5 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .business-contact-section p{font-size:12px;line-height:1.7;opacity:.7}
 .business-contact-actions{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:700px){.business-service-grid{grid-template-columns:1fr}.business-contact-section{margin:0 18px 40px;padding:28px 20px;align-items:flex-start;flex-direction:column}.business-content-section{padding:42px 20px}.website-editor-actions{align-items:stretch;flex-direction:column}.website-editor-actions .button{width:100%}}
+
+.store-form select{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:#fff;color:#24372c;font:12px inherit}
