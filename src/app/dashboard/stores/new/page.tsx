@@ -15,9 +15,9 @@ export default async function NewStorePage() {
         <Link className="signout-button" href="/dashboard">← Dashboard</Link>
       </header>
       <section className="dashboard-content narrow-content">
-        <div className="eyebrow">STORE SETUP / STEP 01</div>
-        <h1>Create your store.</h1>
-        <p className="dashboard-lead">Start with the free plan, create your storefront, then add products and customise your design. You can connect a custom domain on an eligible plan.</p>
+        <div className="eyebrow">BUSINESS SETUP / STEP 01</div>
+        <h1>Bring your business online.</h1>
+        <p className="dashboard-lead">Create a professional business website or an online store. Choose the format that fits your business — you do not need products or checkout to publish a website.</p>
         <NewStoreForm />
       </section>
     </main>
