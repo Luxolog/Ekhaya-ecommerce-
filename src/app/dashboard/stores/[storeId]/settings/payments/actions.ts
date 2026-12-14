@@ -17,7 +17,7 @@ export async function saveOfflineEftSettings(storeId:string,fd:FormData){
  const instructions=String(fd.get("payment_instructions")??"").trim();
  if(enabled&&(!bankName||!accountName||!accountNumber||!branchCode||!accountType))throw new Error("Complete all bank details before enabling EFT.");
  if(bankName.length>80||accountName.length>120||accountNumber.length>40||branchCode.length>20||accountType.length>40||instructions.length>500)throw new Error("One or more EFT fields are too long.");
- const {error}=await s.from("store_eft_settings").upsert({store_id:storeId,enabled,bank_name:bankName,account_name:accountName,account_number:accountNumber,branch_code:branchCode,account_type:accountType,payment_instructions:instructions},{onConflict:"store_id"});
+ const {error}=await (s as any).from("store_eft_settings").upsert({store_id:storeId,enabled,bank_name:bankName,account_name:accountName,account_number:accountNumber,branch_code:branchCode,account_type:accountType,payment_instructions:instructions},{onConflict:"store_id"});
  if(error)throw new Error("Could not save EFT settings: "+error.message);
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
 }
