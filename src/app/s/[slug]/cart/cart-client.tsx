@@ -23,7 +23,7 @@ export default function CartClient({storeSlug,currency,isFree,previewMode=false,
   </article>)}</div>
   <div className="public-cart-total"><span>Subtotal</span><strong>{formatStorePrice(total,currency)}</strong></div>
   <p className="public-cart-note">{isFree?"Free stores can accept customer orders using offline EFT or another arrangement agreed directly with the merchant. No online gateway is required.":"Delivery and final order totals are recalculated securely at checkout."}</p>
-  {previewMode?<p className="public-cart-note">Checkout is disabled in preview. Publish your store to test the live ordering process.</p>:<Link className="public-store-button" href={`/s/${storeSlug}/checkout`}>Proceed to checkout →</Link>}
+  {previewMode?<Link className="public-store-button" href={`${previewBasePath??`/dashboard/stores/${storeSlug}/preview`}/checkout`}>Test checkout →</Link>:<Link className="public-store-button" href={`/s/${storeSlug}/checkout`}>Proceed to checkout →</Link>}
   <p><Link href={previewMode?(previewBasePath??`/dashboard/stores/${storeSlug}/preview`):`/s/${storeSlug}`}>Continue shopping</Link></p>
  </div>;
 }
