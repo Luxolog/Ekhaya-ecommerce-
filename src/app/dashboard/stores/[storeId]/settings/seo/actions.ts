@@ -10,7 +10,7 @@ export async function saveStoreSeo(storeId: string, formData: FormData) {
   if (!user) redirect("/login");
 
   const [{ data: store }, { data: member }] = await Promise.all([
-    supabase.from("stores").select("id,owner_user_id,settings").eq("id", storeId).maybeSingle(),
+    supabase.from("stores").select("id,slug,owner_user_id,settings").eq("id", storeId).maybeSingle(),
     supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle(),
   ]);
   if (!store || (store.owner_user_id !== user.id && !["owner", "admin", "manager"].includes(member?.role ?? ""))) {
