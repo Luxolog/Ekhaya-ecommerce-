@@ -57,7 +57,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setError("");
   if(!items.length){setError("Your shopping bag is empty.");return;}
-  if(fulfillmentMethod==="delivery"&&(!addressLine1.trim()||!city.trim()||!postalCode.trim()||!country.trim())){setError("Complete your delivery address before continuing.");return;}
+  if(fulfillmentMethod==="delivery"&&shipping.enabled&&shipping.method==="quote"){setError("This store has not configured a fixed delivery fee yet. Please choose Collection or contact the merchant.");return;}
+  if(fulfillmentMethod==="delivery"&&(!addressLine1.trim()||!city.trim()||!province.trim()||!postalCode.trim()||!country.trim())){setError("Complete your delivery address before continuing.");return;}
   setBusy(true);
   try{
    const supabase=createClient();
@@ -118,8 +119,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    <label>Postal code<input required maxLength={16} autoComplete="postal-code" value={postalCode} onChange={e=>setPostalCode(e.target.value)}/></label>
    <label>Country<input required maxLength={80} autoComplete="country-name" value={country} onChange={e=>setCountry(e.target.value)}/></label>
   </div></section>}
-  <div className="checkout-payment-note"><strong>Secure payment with PayFast.</strong><p>You will be redirected to PayFast to complete your payment. {shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store's current delivery settings.":"The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} PayFast will confirm your payment securely before the order is marked as paid.</p></div>
+  <div className="checkout-payment-note"><strong>Secure payment with PayFast.</strong><p>You will be redirected to PayFast to complete your payment. {fulfillmentMethod==="collection"?"Collection has no delivery charge.":shipping.enabled&&shipping.method==="flat_rate"?"The merchant delivery fee is included in your order total.":"Delivery has no additional charge configured."} PayFast will confirm your payment securely before the order is marked as paid.</p></div>
   {error&&<div className="form-error" role="alert">{error}</div>}
-  <button className="public-store-button" disabled={busy}>{busy?"Placing order…": "Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
+  <button className="public-store-button" disabled={busy||(fulfillmentMethod==="delivery"&&shipping.enabled&&shipping.method==="quote")}>{busy?"Placing order…":fulfillmentMethod==="delivery"&&shipping.enabled&&shipping.method==="quote"?"Delivery fee not configured":"Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
  </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}<div className="checkout-summary-item"><span>{fulfillmentMethod==="collection"?"Collection":(shipping.delivery_name||"Delivery")}{shipping.enabled&&shipping.method==="quote"?" · fee to be confirmed":shipping.enabled&&shipping.method==="flat_rate"&&shipping.free_threshold!==null&&subtotal>=shipping.free_threshold?" · free":""}</span><strong>{fulfillmentMethod==="collection"?"Free":shipping.enabled&&shipping.method==="quote"?"To be confirmed":formatStorePrice(estimatedShipping,currency)}</strong></div>{fulfillmentMethod==="delivery"&&shipping.enabled&&shipping.notes&&<p className="public-cart-note">{shipping.notes}</p>}<div className="checkout-summary-total"><span>Estimated total</span><strong>{formatStorePrice(estimatedTotal,currency)}</strong></div></aside></div>;
 }
