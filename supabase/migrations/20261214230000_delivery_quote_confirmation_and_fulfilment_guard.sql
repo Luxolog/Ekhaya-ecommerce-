@@ -13,6 +13,40 @@ alter table public.store_order_email_events enable row level security;
 revoke all on public.store_order_email_events from public,anon,authenticated;
 grant all on public.store_order_email_events to service_role;
 
+
+-- Atomically claim an order email event so failed or interrupted delivery can be retried.
+-- Each recipient has its own event, preventing a failed merchant email from duplicating
+-- a customer email that was already sent successfully.
+create or replace function public.claim_store_order_email_event(
+  p_order_id uuid,
+  p_event_key text
+) returns boolean
+language plpgsql
+security definer
+set search_path=public
+as $
+declare
+  v_claimed_id uuid;
+begin
+  if p_event_key not in ('placed_customer','placed_merchant') then
+    raise exception 'Unsupported order email event.';
+  end if;
+
+  insert into public.store_order_email_events(order_id,event_key,status,updated_at)
+  values(p_order_id,p_event_key,'pending',now())
+  on conflict(order_id,event_key) do update
+    set status='pending',last_error=null,updated_at=now()
+    where public.store_order_email_events.status='failed'
+       or (public.store_order_email_events.status='pending'
+           and public.store_order_email_events.updated_at < now()-interval '5 minutes')
+  returning id into v_claimed_id;
+
+  return v_claimed_id is not null;
+end;
+$;
+revoke all on function public.claim_store_order_email_event(uuid,text) from public,anon,authenticated;
+grant execute on function public.claim_store_order_email_event(uuid,text) to service_role;
+
 -- Merchant confirmation of delivery quotes and fulfilment/payment safeguards.
 create or replace function public.confirm_store_delivery_quote(
   p_order_id uuid,
