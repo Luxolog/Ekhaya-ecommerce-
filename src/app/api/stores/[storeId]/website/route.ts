@@ -27,7 +27,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ stor
     if (value.length > limit) return NextResponse.json({ error: `${field} is too long.` }, { status: 400 });
     content[field] = value.trim();
   }
-  if (!content.headline || !content.introduction)
+  if (!content.headline || !content.introduction || !content.services)
     return NextResponse.json({ error: "Add a homepage headline and introduction." }, { status: 400 });
 
   const { error } = await supabase.from("stores").update({ website_content: content } as never).eq("id", storeId);
