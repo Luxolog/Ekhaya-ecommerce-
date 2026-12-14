@@ -58,7 +58,6 @@ export async function POST(request: Request) {
     if (!tx || !tx.order_id) return new NextResponse("Unknown payment reference", { status: 404 });
     const { data: order } = await admin.from("orders").select("id,grand_total,currency,payment_status").eq("id", tx.order_id).maybeSingle();
     if (!order) return new NextResponse("Order not found", { status: 404 });
-    if (order.payment_status === "paid") return new NextResponse("OK", { status: 200 });
     if (order.currency !== "ZAR" || Math.abs(Number(order.grand_total) - Number(tx.amount)) > 0.01) {
       return new NextResponse("Stored transaction does not match the order total", { status: 409 });
     }
@@ -83,6 +82,7 @@ export async function POST(request: Request) {
     if (!Number.isFinite(amount) || Math.abs(amount - Number(tx.amount)) > 0.01) {
       return new NextResponse("Payment amount mismatch", { status: 400 });
     }
+    if (order.payment_status === "paid") return new NextResponse("OK", { status: 200 });
     if (data.payment_status === "FAILED" || data.payment_status === "CANCELLED") {
       const { data: failed, error: failError } = await admin.rpc("fail_payfast_payment", {
         p_transaction_id: tx.id,
