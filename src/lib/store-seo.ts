@@ -7,7 +7,7 @@ export type PublicStoreSeo = {
   socialImageUrl?: string | null;
 };
 
-const HUB_ORIGIN = (process.env.NEXT_PUBLIC_APP_URL || "https://hub.ekhayatech.co.za").replace(/\/$/, "");
+const HUB_ORIGIN = "https://hub.ekhayatech.co.za";
 
 export function getStoreBaseUrl(slug: string) {
   return HUB_ORIGIN + "/s/" + encodeURIComponent(slug);

@@ -33,9 +33,12 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
   const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
   const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping) ? settings.shipping as Record<string, unknown> : {};
   const offline = settings.offline_payment && typeof settings.offline_payment === "object" && !Array.isArray(settings.offline_payment) ? settings.offline_payment as Record<string, unknown> : {};
+  const payment = settings.payment && typeof settings.payment === "object" && !Array.isArray(settings.payment) ? settings.payment as Record<string, unknown> : {};
+  const eft = payment.eft && typeof payment.eft === "object" && !Array.isArray(payment.eft) ? payment.eft as Record<string, unknown> : {};
+  const bankDetails = Object.keys(eft).length ? eft : offline;
   const hasLivePayment = (paymentConnections ?? []).some(connection => connection.status === "verified" && (connection.public_config as {environment?:string}|null)?.environment === "live");
   const shippingReady = shipping.enabled === true && (shipping.method === "free_shipping" || shipping.method === "quote" || (shipping.method === "flat_rate" && Number.isFinite(Number(shipping.fee)) && Number(shipping.fee) >= 0));
-  const paymentReady = isFree ? Boolean(String(offline.bank_name ?? "").trim() && String(offline.account_name ?? "").trim() && String(offline.account_number ?? "").trim() && String(offline.branch_code ?? "").trim()) : hasLivePayment;
+  const paymentReady = Boolean(String(bankDetails.bank_name ?? "").trim() && String(bankDetails.account_name ?? "").trim() && String(bankDetails.account_number ?? "").trim()) && (isFree ? Boolean(String(bankDetails.branch_code ?? "").trim()) : (appearance.eft_enabled === true || hasLivePayment));
   const readiness = isWebsite ? [
     {label:"Business details",detail:"Add your business name and description",href:null,done:Boolean(store.name?.trim() && store.description?.trim())},
     {label:"Homepage content",detail:"Add a headline and introduction",href:"/dashboard/stores/"+storeId+"/website",done:Boolean(String(websiteContent.headline ?? "").trim() && String(websiteContent.introduction ?? "").trim())},
@@ -60,7 +63,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
         <div className="eyebrow">YOUR CUSTOMER-FACING WEBSITE</div>
         <h2>{store.name} {isWebsite ? "website" : "online store"}</h2>
         <p className="dashboard-lead">Share this link with customers. It opens your public website—not your private dashboard.</p>
-        <StoreLinkActions url={publicStoreUrl} isPublished={store.status === "published"} />
+        <div className="store-publish-row"><Link className="button button-primary" href={`/dashboard/stores/${storeId}/preview`} target="_blank">Preview store ↗</Link><StoreLinkActions url={publicStoreUrl} isPublished={store.status === "published"} /></div>
       </section>
       <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status} canPublish={readyCount===readiness.length}/>{store.status==="published"?<><Link className="text-link" href={publicStoreUrl} target="_blank" rel="noopener noreferrer">View live storefront ↗</Link></>:<span className="field-hint">{readyCount===readiness.length?"All checks passed. Your store is ready to publish.":(readiness.length-readyCount)+" item(s) still need attention before publishing."}</span>}</div>
       <section className="store-settings-grid"><article><div className="eyebrow">YOUR NEXT STEPS</div><h2>Store readiness · {readyCount}/{readiness.length}</h2>
