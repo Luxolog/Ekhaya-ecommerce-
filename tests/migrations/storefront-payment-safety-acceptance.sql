@@ -76,10 +76,12 @@ declare
  v_store uuid := '10000000-0000-4000-8000-000000000001';
  v_owner uuid := '20000000-0000-4000-8000-000000000001';
  v_quote_order uuid := '30000000-0000-4000-8000-000000000003';
+ v_cancel_order uuid := '30000000-0000-4000-8000-000000000005';
  v_total numeric;
  v_shipping numeric;
  v_method text;
  v_status text;
+ v_stock integer;
 begin
  update public.store_eft_settings
  set enabled=true, bank_name='Test Bank', account_name='Test Merchant', account_number='12345678'
@@ -112,6 +114,17 @@ begin
  perform public.update_store_order_fulfillment(v_quote_order,'dispatched',null,null,null);
  select status into v_status from public.orders where id=v_quote_order;
  if v_status<>'dispatched' then raise exception 'Paid order was not allowed to dispatch'; end if;
+
+ update public.products set inventory_quantity=7 where id='40000000-0000-4000-8000-000000000001';
+ insert into public.orders(id,store_id,grand_total,subtotal,payment_status,fulfilment_method)
+ values(v_cancel_order,v_store,30,30,'unpaid','collection');
+ insert into public.order_stock_reservations(order_id,order_item_id,product_id,store_id,quantity,status)
+ values(v_cancel_order,gen_random_uuid(),'40000000-0000-4000-8000-000000000001',v_store,3,'reserved');
+ perform public.update_store_order_fulfillment(v_cancel_order,'cancelled',null,null,null);
+ select inventory_quantity into v_stock from public.products where id='40000000-0000-4000-8000-000000000001';
+ if v_stock<>10 then raise exception 'Cancelled unpaid order did not release stock exactly once: %',v_stock; end if;
+ if not exists(select 1 from public.order_stock_reservations where order_id=v_cancel_order and status='released') then raise exception 'Cancelled order reservation not released'; end if;
+ if not exists(select 1 from public.orders where id=v_cancel_order and payment_status='failed' and status='cancelled') then raise exception 'Cancelled unpaid order state not updated'; end if;
 
  insert into public.orders(
    id,store_id,grand_total,subtotal,payment_status,fulfilment_method
