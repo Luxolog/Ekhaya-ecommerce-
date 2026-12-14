@@ -32,6 +32,8 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const maxProducts = currentPlan?.max_products ?? 5;
   const products = productCount ?? 0;
   const productPercent = Math.min(100, Math.round((products / Math.max(1, maxProducts)) * 100));
+  const { data: revenueStatusRows } = await supabase.rpc("get_my_plan_revenue_status");
+  const revenueStatus = revenueStatusRows?.[0] ?? null;
   const { data: managedDemos } = isDemoMerchant ? { data: [] } : await supabase.rpc("list_demo_stores");
   const canManageDemoPreview = !isDemoMerchant && (managedDemos ?? []).some((item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active");
   const storeUrl = `/s/${store.slug}`;
@@ -90,6 +92,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
           </div>
           {notice && <p className="field-hint" role="status">{notice}</p>}
           {isDemoMerchant && <div className="hub-notice"><b>Private evaluation workspace</b><p>Your store remains private while you evaluate Ekhaya Hub. Publishing and ownership transfer remain under Ekhaya platform control.</p></div>}
+          {revenueStatus?.revenue_limit_zar !== null && revenueStatus?.revenue_limit_zar !== undefined && Number(revenueStatus.average_monthly_revenue_zar) > Number(revenueStatus.revenue_limit_zar) && <section className="hub-notice" role="status"><b>{revenueStatus.upgrade_required ? "Plan upgrade required to accept new orders" : "Your store is above its plan revenue threshold"}</b><p>Your rolling three-month average is R{Number(revenueStatus.average_monthly_revenue_zar).toLocaleString("en-ZA")} per month, above the R{Number(revenueStatus.revenue_limit_zar).toLocaleString("en-ZA")} limit for your {currentPlan?.name ?? "current"} plan. {revenueStatus.upgrade_required ? "New orders are paused until you upgrade." : "Please upgrade within the seven-day grace period ending " + new Date(revenueStatus.grace_ends_at).toLocaleDateString("en-ZA") + "."}</p><Link href="/#pricing">View upgrade plans →</Link></section>}
           <div className="hub-dashboard-grid">
             <div className="hub-left-column">
               <div className="hub-stat-grid">
