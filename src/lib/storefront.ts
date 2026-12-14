@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { Json, Tables } from "@/types/database";
 import { getStoreTheme, type ThemeId } from "@/lib/store-themes";
 
-export type PublicStore = Tables<"storefront_stores"> & { site_type?: "website" | "service" | "store"; website_content?: Record<string, unknown> | null };
+export type PublicStore = Tables<"storefront_stores"> & { site_type?: "website" | "service" | "store"; industry?: string; website_content?: Record<string, unknown> | null };
 export type PublicProduct = Tables<"storefront_products">;
 export type PublicImage = Tables<"storefront_product_images">;
 export type PublicCollection = Tables<"storefront_collections">;
