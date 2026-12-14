@@ -201,3 +201,39 @@ begin
    raise exception 'Stock reservations must be private to service_role and privileged functions';
  end if;
 end $$;
+
+-- Successful PayFast confirmation commits stock reservations without restoring inventory.
+do $$
+declare
+ v_store uuid := '10000000-0000-4000-8000-000000000001';
+ v_product uuid := '40000000-0000-4000-8000-000000000001';
+ v_order uuid := '30000000-0000-4000-8000-000000000011';
+ v_tx uuid := '50000000-0000-4000-8000-000000000011';
+ v_stock integer;
+begin
+ update public.products set inventory_quantity=8 where id=v_product;
+ insert into public.orders(id,store_id,grand_total,subtotal,payment_status,status,payment_method)
+ values(v_order,v_store,50,50,'unpaid','pending','payfast');
+ insert into public.payment_transactions(id,store_id,order_id,provider,amount,status,provider_payload)
+ values(v_tx,v_store,v_order,'payfast',50,'pending','{}');
+ insert into public.order_stock_reservations(order_id,order_item_id,product_id,store_id,quantity,status)
+ values(v_order,gen_random_uuid(),v_product,v_store,2,'reserved');
+
+ if not public.confirm_payfast_payment(v_tx,'PF-TEST-SETTLED',50,'{"status":"COMPLETE"}'::jsonb) then
+   raise exception 'Successful PayFast confirmation was rejected';
+ end if;
+ if not public.confirm_payfast_payment(v_tx,'PF-TEST-SETTLED',50,'{"status":"COMPLETE"}'::jsonb) then
+   raise exception 'Repeated successful PayFast confirmation should be idempotent';
+ end if;
+ if not exists(select 1 from public.orders where id=v_order and payment_status='paid' and status='paid') then
+   raise exception 'Successful PayFast order was not marked paid';
+ end if;
+ if not exists(select 1 from public.payment_transactions where id=v_tx and status='succeeded') then
+   raise exception 'Successful PayFast transaction was not settled';
+ end if;
+ if not exists(select 1 from public.order_stock_reservations where order_id=v_order and status='committed') then
+   raise exception 'Successful PayFast stock reservation was not committed';
+ end if;
+ select inventory_quantity into v_stock from public.products where id=v_product;
+ if v_stock<>8 then raise exception 'PayFast success must not restore reserved stock; got %',v_stock; end if;
+end $$;
