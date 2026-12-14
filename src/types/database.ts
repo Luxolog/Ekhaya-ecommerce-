@@ -946,6 +946,12 @@ export type Database = {
           storefront_appearance: Json
           support_email: string | null
           support_phone: string | null
+          collection_instructions: string | null
+          collection_address: string | null
+          public_business_address: string | null
+          public_whatsapp: string | null
+          public_contact_phone: string | null
+          public_contact_email: string | null
           timezone: string
           updated_at: string
         }
@@ -966,6 +972,12 @@ export type Database = {
           storefront_appearance?: Json
           support_email?: string | null
           support_phone?: string | null
+          collection_instructions?: string | null
+          collection_address?: string | null
+          public_business_address?: string | null
+          public_whatsapp?: string | null
+          public_contact_phone?: string | null
+          public_contact_email?: string | null
           timezone?: string
           updated_at?: string
         }
@@ -1005,6 +1017,16 @@ export type Database = {
           country_code: string
           storefront_theme_id: string
           storefront_appearance: Json
+          seo: Json
+          site_type: string | null
+          website_content: Json
+          industry: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          public_whatsapp: string | null
+          public_business_address: string | null
+          collection_address: string | null
+          collection_instructions: string | null
         }
         Relationships: []
       }
@@ -1068,6 +1090,10 @@ export type Database = {
       }
     }
     Functions: {
+      place_storefront_order_v2: {
+        Args: { p_store_slug: string; p_customer: Json; p_items: Json; p_customer_note?: string | null; p_shipping_address?: Json | null; p_fulfilment_method?: string; p_payment_method?: string | null }
+        Returns: { order_id: string; order_number: number; grand_total: number; shipping_total: number }[]
+      }
       resolve_demo_username: {
         Args: { p_username: string }
         Returns: string | null
