@@ -1165,6 +1165,14 @@ export type Database = {
           isSetofReturn: false
         }
       },
+      confirm_store_eft_payment: {
+        Args: { p_order_id: string; p_store_id: string }
+        Returns: boolean
+      }
+      record_storefront_eft_order: {
+        Args: { p_order_id: string; p_store_slug: string }
+        Returns: boolean
+      }
       update_store_order_fulfillment: {
         Args: {
           p_order_id: string
