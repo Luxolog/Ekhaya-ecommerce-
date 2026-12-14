@@ -14,13 +14,18 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const isDemoMerchant = user.app_metadata?.account_type === "demo_merchant";
   const { data: store } = await supabase.from("stores").select("*").eq("id", storeId).maybeSingle();
   if (!store) notFound();
-  const [{ count: productCount }, { count: orderCount }, { data: domains }, { data: subscription }, { data: plan }] = await Promise.all([
+  const [{ count: productCount }, { count: orderCount }, { count: customerCount }, { data: domains }, { data: subscription }, { data: plan }, { data: analyticsProperty }] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }).eq("store_id", storeId),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("store_id", storeId),
+    supabase.from("customers").select("id", { count: "exact", head: true }).eq("store_id", storeId),
     supabase.from("store_domains").select("domain,verification_status,is_primary").eq("store_id", storeId),
     supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("plans").select("name,max_products").eq("code", "free").maybeSingle(),
+    supabase.from("analytics_properties").select("id,tracking_status").eq("store_id", storeId).eq("property_kind", "hub_store").maybeSingle(),
   ]);
+  const { count: storeVisitCount } = analyticsProperty?.tracking_status === "active"
+    ? await supabase.from("website_analytics_events").select("id", { count: "exact", head: true }).eq("property_id", analyticsProperty.id).eq("event_type", "page_view")
+    : { count: null };
   const planCode = subscription?.plan_code ?? "free";
   const { data: currentPlan } = planCode === "free" ? { data: plan } : await supabase.from("plans").select("name,max_products").eq("code", planCode).maybeSingle();
   const maxProducts = currentPlan?.max_products ?? 5;
@@ -37,6 +42,8 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
     { label: "Business Details", href: `/dashboard/stores/${storeId}/settings/profile`, icon: "▣" },
     { label: "Products", href: `/dashboard/stores/${storeId}/products`, icon: "◇" },
     { label: "Orders", href: `/dashboard/stores/${storeId}/orders`, icon: "🛒" },
+    { label: "Customers", href: `/dashboard/stores/${storeId}/customers`, icon: "♧" },
+    { label: "Analytics", href: `/dashboard/stores/${storeId}/analytics`, icon: "▥" },
     { label: "Payments", href: `/dashboard/stores/${storeId}/settings/payments`, icon: "▤" },
     { label: "Delivery & Fulfilment", href: `/dashboard/stores/${storeId}/settings/shipping`, icon: "⇢" },
     { label: "SEO (Search Engine)", href: `/dashboard/stores/${storeId}/settings/seo`, icon: "⌕" },
@@ -47,6 +54,8 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
     { title: "Design & Theme", desc: "Choose a theme and customise your store look and feel.", href: `/dashboard/stores/${storeId}/design`, icon: "◉", tone: "green" },
     { title: "Products", desc: "Add, edit and manage your products and inventory.", href: `/dashboard/stores/${storeId}/products`, icon: "◇", tone: "gold" },
     { title: "Orders", desc: "View and manage customer orders.", href: `/dashboard/stores/${storeId}/orders`, icon: "🛒", tone: "green" },
+    { title: "Customers", desc: "View customer contacts and order relationships.", href: `/dashboard/stores/${storeId}/customers`, icon: "♧", tone: "purple" },
+    { title: "Analytics", desc: "Review store visitors and page views when tracking is enabled.", href: `/dashboard/stores/${storeId}/analytics`, icon: "▥", tone: "gold" },
     { title: "Payments", desc: "Connect PayFast, Paystack or use EFT where available.", href: `/dashboard/stores/${storeId}/settings/payments`, icon: "▤", tone: "blue" },
     { title: "Delivery & Fulfilment", desc: "Set delivery fees, collection options and fulfilment notes.", href: `/dashboard/stores/${storeId}/settings/shipping`, icon: "⇢", tone: "blue" },
     { title: "SEO (Search Engine)", desc: "Manage search titles, descriptions and social sharing details.", href: `/dashboard/stores/${storeId}/settings/seo`, icon: "⌕", tone: "pink" },
@@ -85,8 +94,8 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
               <div className="hub-stat-grid">
                 <article className="hub-stat-card"><span className="hub-stat-icon blue">▣</span><small>Products</small><strong>{products} / {maxProducts}</strong><div className="hub-progress-track"><i style={{ width: `${productPercent}%` }} /></div></article>
                 <article className="hub-stat-card"><span className="hub-stat-icon green">🛒</span><small>Orders</small><strong>{orderCount ?? 0}</strong><em>All time</em></article>
-                <article className="hub-stat-card"><span className="hub-stat-icon purple">♙</span><small>Customers</small><strong>—</strong><em>Customer reporting not yet connected</em></article>
-                <article className="hub-stat-card"><span className="hub-stat-icon gold">▥</span><small>Store Visits</small><strong>—</strong><em>Visitor reporting not yet connected</em></article>
+                <article className="hub-stat-card"><span className="hub-stat-icon purple">♙</span><small>Customers</small><strong>{customerCount ?? 0}</strong><em>Saved store customers</em></article>
+                <article className="hub-stat-card"><span className="hub-stat-icon gold">▥</span><small>Store Visits</small><strong>{storeVisitCount ?? "—"}</strong><em>{analyticsProperty?.tracking_status === "active" ? "Recorded page views" : "Analytics consent/tracking not active"}</em></article>
               </div>
               <section className="hub-manage-section"><h2>Manage Your Store</h2><div className="hub-feature-grid">{cards.map((card) => <Link className="hub-feature-card" href={card.href} key={card.title}><span className={`hub-feature-icon ${card.tone}`}>{card.icon}</span><span className="hub-feature-copy"><b>{card.title}</b><small>{card.desc}</small></span><span className="hub-feature-arrow">›</span></Link>)}</div></section>
               {canManageDemoPreview && <section className="hub-demo-tools"><b>Private sales preview</b><p>Create a private link for a prospective merchant. It expires after seven days.</p><div className="hub-demo-actions"><form action={createDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-primary" type="submit">Generate private preview →</button></form><form action={revokeDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-secondary" type="submit">Revoke preview links</button></form></div>{preview && <p>Preview link: <Link href={`/preview/${preview}`} target="_blank">Open private preview ↗</Link></p>}</section>}
