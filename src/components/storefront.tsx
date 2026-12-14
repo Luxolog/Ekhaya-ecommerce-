@@ -71,7 +71,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
 
 export function StorefrontHero({ store }: { store: PublicStore }) {
   const theme = getStoreTheme(store.storefront_theme_id);
-  const website = store.website_content && typeof store.website_content === "object" ? store.website_content : {};
+  const website = store.website_content && typeof store.website_content === "object" && !Array.isArray(store.website_content) ? store.website_content as Record<string, unknown> : {};
   const websiteHeadline = typeof website.headline === "string" ? website.headline : "";
   const websiteIntro = typeof website.introduction === "string" ? website.introduction : "";
   return (
@@ -107,7 +107,7 @@ export function ProductCard({ store, product, imageUrl }: ProductCardProps) {
 }
 
 export function BusinessWebsite({ store }: { store: PublicStore }) {
-  const content = store.website_content && typeof store.website_content === "object" ? store.website_content : {};
+  const content = store.website_content && typeof store.website_content === "object" && !Array.isArray(store.website_content) ? store.website_content as Record<string, unknown> : {};
   const services = typeof content.services === "string" ? content.services.split(/\r?\n/).map(item => item.trim()).filter(Boolean) : [];
   const aboutBody = typeof content.aboutBody === "string" ? content.aboutBody : "";
   const aboutTitle = typeof content.aboutTitle === "string" && content.aboutTitle ? content.aboutTitle : "About our business";
