@@ -1,6 +1,10 @@
 -- Storefront order placement and order email queue.
 -- Payment is intentionally not collected here. New orders remain unpaid.
 
+-- Ensure notification idempotency key exists on fresh installs as well as upgrades.
+alter table public.notification_queue
+  add column if not exists dedupe_key text;
+
 create unique index if not exists notification_queue_dedupe_key_uidx
   on public.notification_queue(dedupe_key)
   where dedupe_key is not null;
@@ -123,7 +127,7 @@ begin
     values (
       v_order_id,v_product.id,v_product.name,v_product.sku,v_quantity,
       v_product.price,v_line_total,
-      jsonb_build_object('slug',v_product.slug,'product_type',v_product.product_type,'category',v_product.category)
+      jsonb_build_object('slug',v_product.slug,'product_type',v_product.product_type)
     );
 
     if v_product.track_inventory and not v_product.allow_backorder then

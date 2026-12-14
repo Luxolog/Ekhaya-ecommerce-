@@ -47,7 +47,7 @@ begin
   select * into v_product from public.products where id=(v_item->>'product_id')::uuid and store_id=v_store.id and status='published' for update;
   v_line_total:=round(v_product.price*v_quantity,2);
   insert into public.order_items(order_id,product_id,product_name,sku,quantity,unit_price,line_total,product_snapshot)
-  values(v_order_id,v_product.id,v_product.name,v_product.sku,v_quantity,v_product.price,v_line_total,jsonb_build_object('slug',v_product.slug,'product_type',v_product.product_type,'category',v_product.category));
+  values(v_order_id,v_product.id,v_product.name,v_product.sku,v_quantity,v_product.price,v_line_total,jsonb_build_object('slug',v_product.slug,'product_type',v_product.product_type));
   if v_product.track_inventory and not v_product.allow_backorder then update public.products set inventory_quantity=inventory_quantity-v_quantity where id=v_product.id; end if;
  end loop;
  return query select v_order_id,v_order_number,v_subtotal;
