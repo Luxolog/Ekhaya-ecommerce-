@@ -6,10 +6,10 @@ export const runtime = "nodejs";
 async function domainRecord(storeId: string, domainId: string, supabase: Awaited<ReturnType<typeof createClient>>) {
   const { data: store } = await supabase.from("stores").select("id,owner_user_id").eq("id", storeId).maybeSingle();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { response: NextResponse.json({ error: "Please sign in first." }, { status: 401 }) };
-  if (!store || store.owner_user_id !== user.id) return { response: NextResponse.json({ error: "Store not found or access denied." }, { status: 404 }) };
+  if (!user) return { ok: false as const, response: NextResponse.json({ error: "Please sign in first." }, { status: 401 }) };
+  if (!store || store.owner_user_id !== user.id) return { ok: false as const, response: NextResponse.json({ error: "Store not found or access denied." }, { status: 404 }) };
   const { data: domain, error } = await supabase.from("store_domains").select("id,domain,verification_status,ssl_status").eq("id", domainId).eq("store_id", storeId).maybeSingle();
-  if (error || !domain) return { response: NextResponse.json({ error: "Domain record not found." }, { status: 404 }) };
+  if (error || !domain) return { ok: false as const, response: NextResponse.json({ error: "Domain record not found." }, { status: 404 }) };
   if (domain.verification_status !== "verified" && domain.verification_status !== "active") return { response: NextResponse.json({ error: "Verify domain ownership before activation." }, { status: 409 }) };
   return { domain };
 }
@@ -26,7 +26,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   if (!body?.domainId) return NextResponse.json({ error: "A domain record is required." }, { status: 400 });
   const supabase = await createClient();
   const result = await domainRecord(storeId, body.domainId, supabase);
-  if (result.response) return result.response;
+  if (!result.ok) return result.response;
   const token = process.env.VERCEL_API_TOKEN;
   const projectId = process.env.VERCEL_PROJECT_ID;
   if (!token || !projectId) return NextResponse.json({ error: "Custom-domain activation is not configured. Add VERCEL_API_TOKEN and VERCEL_PROJECT_ID to the Hub deployment environment." }, { status: 503 });
