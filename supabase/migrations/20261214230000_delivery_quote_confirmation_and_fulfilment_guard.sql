@@ -115,14 +115,14 @@ begin
      update public.order_stock_reservations set status='released',settled_at=now() where id=v_reservation.id and status='reserved';
    end loop;
  end if;
- update public.orders set status=p_status,
-   payment_status=case when p_status='cancelled' and payment_status in ('unpaid','pending') then 'failed' else payment_status end,
- courier_name=case when p_courier_name is null then courier_name else nullif(left(trim(p_courier_name),100),'') end,
- tracking_number=case when p_tracking_number is null then tracking_number else nullif(left(trim(p_tracking_number),120),'') end,
- tracking_url=case when p_tracking_url is null then tracking_url else nullif(left(trim(p_tracking_url),500),'') end,
- dispatched_at=case when p_status='dispatched' then coalesce(dispatched_at,now()) else dispatched_at end,
- delivered_at=case when p_status='delivered' then coalesce(delivered_at,now()) else delivered_at end,updated_at=now()
- where id=p_order_id;
+ update public.orders as o set status=p_status,
+   payment_status=case when p_status='cancelled' and o.payment_status in ('unpaid','pending') then 'failed' else o.payment_status end,
+ courier_name=case when p_courier_name is null then o.courier_name else nullif(left(trim(p_courier_name),100),'') end,
+ tracking_number=case when p_tracking_number is null then o.tracking_number else nullif(left(trim(p_tracking_number),120),'') end,
+ tracking_url=case when p_tracking_url is null then o.tracking_url else nullif(left(trim(p_tracking_url),500),'') end,
+ dispatched_at=case when p_status='dispatched' then coalesce(o.dispatched_at,now()) else o.dispatched_at end,
+ delivered_at=case when p_status='delivered' then coalesce(o.delivered_at,now()) else o.delivered_at end,updated_at=now()
+ where o.id=p_order_id;
  return query select o.id,o.status,o.courier_name,o.tracking_number,o.tracking_url,o.dispatched_at,o.delivered_at from public.orders o where o.id=p_order_id;
 end $$;
 revoke all on function public.update_store_order_fulfillment(uuid,text,text,text,text) from public,anon;
