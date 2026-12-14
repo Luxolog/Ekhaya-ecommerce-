@@ -16,7 +16,9 @@ alter table public.orders
   add column if not exists fulfilment_details jsonb not null default '{}'::jsonb;
 
 -- Expose only customer-facing merchant profile fields in the public storefront view.
-create or replace view public.storefront_stores with (security_invoker = true) as
+-- Keep the existing owner-executed view model: the SEO projection reads private stores.settings,
+-- which must not be granted to anon. The view exposes only the explicit published-store fields below.
+create or replace view public.storefront_stores as
 select id, name, slug, description, logo_url, favicon_url, currency,
        country_code, storefront_theme_id, storefront_appearance,
        jsonb_build_object(
