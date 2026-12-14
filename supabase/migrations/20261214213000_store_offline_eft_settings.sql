@@ -32,6 +32,7 @@ with check (private.is_store_manager(store_id));
 create or replace view public.storefront_eft_settings as
 select store_id, bank_name, account_name, account_number, branch_code,
        account_type, payment_instructions
-from public.store_eft_settings
-where enabled = true;
+from public.store_eft_settings e
+join public.stores s on s.id = e.store_id
+where e.enabled = true and s.status = 'published';
 grant select on public.storefront_eft_settings to anon, authenticated;
