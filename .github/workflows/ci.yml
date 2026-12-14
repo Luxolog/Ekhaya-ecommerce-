@@ -111,3 +111,31 @@ jobs:
           done
       - name: Verify demo creation, login, throttling, manager isolation and verified ownership claim
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_demo_test -v ON_ERROR_STOP=1 -f tests/migrations/demo-store-acceptance.sql
+
+  storefront-payment-safety:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_payment_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_payment_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated payment safety schema
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-payment-safety-bootstrap.sql
+      - name: Apply EFT recording and confirmation migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214220000_secure_eft_payment_confirmation.sql
+      - name: Apply fulfilment and failed PayFast hardening migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214223000_harden_order_fulfillment_and_failed_payment.sql
+      - name: Verify EFT idempotency, authorization, settlement and failed PayFast stock release
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-payment-safety-acceptance.sql
