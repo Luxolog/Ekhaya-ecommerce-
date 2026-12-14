@@ -77,7 +77,7 @@ create or replace function public.update_store_order_fulfillment(
 returns table(order_id uuid,status text,courier_name text,tracking_number text,tracking_url text,dispatched_at timestamptz,delivered_at timestamptz)
 language plpgsql security definer set search_path=public,private,auth
 as $$
-declare v_order public.orders%rowtype; v_uid uuid:=auth.uid();
+declare v_order public.orders%rowtype; v_uid uuid:=auth.uid(); v_reservation public.order_stock_reservations%rowtype;
 begin
  if v_uid is null then raise exception 'Sign in to update order fulfilment.'; end if;
  if p_status not in ('pending','processing','dispatched','delivered','cancelled') then raise exception 'Choose a valid fulfilment status.'; end if;
@@ -88,7 +88,20 @@ begin
  if p_status in ('dispatched','delivered') and v_order.payment_status<>'paid' then
    raise exception 'Payment must be confirmed before an order can be dispatched or marked delivered.';
  end if;
+ if p_status='cancelled' and v_order.payment_status='paid' then
+   raise exception 'A paid order cannot be cancelled here. Process the refund first.';
+ end if;
+ if p_status='cancelled' and v_order.payment_status in ('unpaid','pending') then
+   update public.payment_transactions set status='failed', provider_payload=coalesce(provider_payload,'{}'::jsonb)||jsonb_build_object('reason','order_cancelled'), updated_at=now()
+   where order_id=p_order_id and store_id=v_order.store_id and status='pending';
+   for v_reservation in select * from public.order_stock_reservations where order_id=p_order_id and status='reserved' for update loop
+     update public.products set inventory_quantity=inventory_quantity+v_reservation.quantity,updated_at=now()
+     where id=v_reservation.product_id and store_id=v_reservation.store_id;
+     update public.order_stock_reservations set status='released',settled_at=now() where id=v_reservation.id and status='reserved';
+   end loop;
+ end if;
  update public.orders set status=p_status,
+   payment_status=case when p_status='cancelled' and payment_status in ('unpaid','pending') then 'failed' else payment_status end,
  courier_name=case when p_courier_name is null then courier_name else nullif(left(trim(p_courier_name),100),'') end,
  tracking_number=case when p_tracking_number is null then tracking_number else nullif(left(trim(p_tracking_number),120),'') end,
  tracking_url=case when p_tracking_url is null then tracking_url else nullif(left(trim(p_tracking_url),500),'') end,
