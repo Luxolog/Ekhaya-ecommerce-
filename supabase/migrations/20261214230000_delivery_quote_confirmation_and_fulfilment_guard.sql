@@ -19,7 +19,7 @@ begin
   if p_delivery_fee is null or p_delivery_fee < 0 or p_delivery_fee > 100000 then
     raise exception 'Enter a valid delivery fee.';
   end if;
-  if p_payment_method not in ('payfast','eft') then
+  if p_payment_method is null or p_payment_method not in ('payfast','eft') then
     raise exception 'Choose an available payment method.';
   end if;
 
