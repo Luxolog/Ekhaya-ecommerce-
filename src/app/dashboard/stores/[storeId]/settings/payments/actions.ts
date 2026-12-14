@@ -1,6 +1,7 @@
 "use server";
 import "server-only";
 import {revalidatePath} from "next/cache";
+import {redirect} from "next/navigation";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/lib/supabase/server";
 import {createAdminClient} from "@/lib/supabase/admin";
@@ -103,4 +104,5 @@ export async function saveEftPaymentDetails(storeId:string,fd:FormData){
  if(error||!updated)throw new Error("Could not save EFT details. Refresh the page and try again.");
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
  revalidatePath(`/s/${store.slug}/checkout`);
+  redirect(`/dashboard/stores/${storeId}/settings/payments?saved=1`);
 }
