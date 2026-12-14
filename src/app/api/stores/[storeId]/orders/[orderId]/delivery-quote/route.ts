@@ -30,7 +30,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const admin = createAdminClient();
   const [{ data: order }, { data: store }] = await Promise.all([
-    admin.from("orders").select("id,order_number,customer_email,grand_total,currency").eq("id", orderId).eq("store_id", storeId).maybeSingle(),
+    admin.from("orders").select("id,order_number,customer_email,grand_total,shipping_total,currency").eq("id", orderId).eq("store_id", storeId).maybeSingle(),
     admin.from("stores").select("name,slug").eq("id", storeId).maybeSingle(),
   ]);
   if (!order || !store) return NextResponse.json({ error: "The order was updated, but its payment link could not be prepared." }, { status: 500 });
