@@ -1,3 +1,18 @@
+-- Idempotency ledger for customer and merchant order emails.
+create table if not exists public.store_order_email_events (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete cascade,
+  event_key text not null,
+  status text not null default 'pending' check (status in ('pending','sent','failed')),
+  last_error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique(order_id,event_key)
+);
+alter table public.store_order_email_events enable row level security;
+revoke all on public.store_order_email_events from public,anon,authenticated;
+grant all on public.store_order_email_events to service_role;
+
 -- Merchant confirmation of delivery quotes and fulfilment/payment safeguards.
 create or replace function public.confirm_store_delivery_quote(
   p_order_id uuid,
