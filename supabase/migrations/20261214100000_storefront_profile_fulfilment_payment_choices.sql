@@ -63,7 +63,7 @@ begin
    raise exception 'Duplicate products in cart. Please refresh your shopping bag.';
  end if;
  v_email:=lower(trim(coalesce(p_customer->>'email','')));
- if v_email='' or length(v_email)>254 or v_email !~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$' then
+ if v_email='' or length(v_email)>254 or v_email !~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' then
    raise exception 'Enter a valid email address.';
  end if;
  select * into v_store from public.stores where slug=p_store_slug and status='published' limit 1;
@@ -92,7 +92,7 @@ begin
  else
    select exists(select 1 from public.store_payment_secrets ps
      where ps.store_id=v_store.id and ps.provider=p_payment_method
-       and ps.connection_status='verified') into v_payment_ready;
+       and ps.connection_status in ('verified','not_tested')) into v_payment_ready;
    if not v_payment_ready then raise exception 'The selected payment method is not active for this store.'; end if;
  end if;
  select id into v_customer_id from public.customers
@@ -115,7 +115,7 @@ begin
    v_subtotal:=v_subtotal+round(v_product.price*v_quantity,2);
  end loop;
  if p_fulfilment_method='delivery' then
-   if coalesce(v_shipping->>'method','flat_rate')='flat_rate' then
+   if coalesce(v_shipping->>'method','flat_rate')='quote' then raise exception 'The merchant must configure a fixed delivery fee before online checkout can continue.';\n   elsif coalesce(v_shipping->>'method','flat_rate')='flat_rate' then
      v_fee:=coalesce((v_shipping->>'fee')::numeric,0);
      if v_shipping->>'free_threshold' is not null and v_subtotal>= (v_shipping->>'free_threshold')::numeric then v_fee:=0; end if;
    elsif v_shipping->>'method'='free_shipping' then v_fee:=0;
