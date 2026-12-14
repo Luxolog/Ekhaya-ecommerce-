@@ -16,7 +16,7 @@ async function notifyOnce(args: {
   text: string;
 }) {
   const { admin, orderId, eventKey, to, replyTo, subject, text } = args;
-  const { data: claimed, error: claimError } = await admin.rpc("claim_store_order_email_event", {
+  const { data: claimed, error: claimError } = await (admin as any).rpc("claim_store_order_email_event", {
     p_order_id: orderId,
     p_event_key: eventKey,
   });
@@ -26,7 +26,7 @@ async function notifyOnce(args: {
   }
 
   if (claimed !== true) {
-    const { data: existing } = await admin.from("store_order_email_events")
+    const { data: existing } = await (admin as any).from("store_order_email_events")
       .select("status")
       .eq("order_id", orderId)
       .eq("event_key", eventKey)
