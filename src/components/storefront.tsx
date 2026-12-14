@@ -108,7 +108,7 @@ export function ProductCard({ store, product, imageUrl }: ProductCardProps) {
 
 export function BusinessWebsite({ store }: { store: PublicStore }) {
   const content = store.website_content && typeof store.website_content === "object" ? store.website_content : {};
-  const services = typeof content.services === "string" ? content.services.split("\\n").map(item => item.trim()).filter(Boolean) : [];
+  const services = typeof content.services === "string" ? content.services.split(/\r?\n/).map(item => item.trim()).filter(Boolean) : [];
   const aboutBody = typeof content.aboutBody === "string" ? content.aboutBody : "";
   const aboutTitle = typeof content.aboutTitle === "string" && content.aboutTitle ? content.aboutTitle : "About our business";
   const action = typeof content.callToAction === "string" && content.callToAction ? content.callToAction : "Get in touch";
@@ -126,7 +126,7 @@ export function BusinessWebsite({ store }: { store: PublicStore }) {
         <div><span className="public-store-eyebrow">LET'S TALK</span><h2>{action}</h2><p>Speak to our team about your needs. We would love to hear from you.</p></div>
         <div className="business-contact-actions">
           {contact.email ? <a className="public-store-button" href={`mailto:${contact.email}`}>Email us →</a> : null}
-          {contact.phone ? <a className="public-store-button" href={`tel:${contact.phone.replace(/[^+\\d]/g, "")}`}>Call us →</a> : null}
+          {contact.phone ? <a className="public-store-button" href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>Call us →</a> : null}
           {contact.whatsapp && whatsappDigits ? <a className="public-store-button" href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp us →</a> : null}
         </div>
       </section>
