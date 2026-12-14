@@ -1183,6 +1183,10 @@ export type Database = {
           delivered_at: string | null
         }[]
       },
+      get_public_store_shipping_settings: {
+        Args: { p_store_slug: string }
+        Returns: Json
+      }
       place_storefront_order: {
         Args: {
           p_store_slug: string
@@ -1190,13 +1194,13 @@ export type Database = {
           p_items: Json
           p_customer_note?: string | null
           p_shipping_address?: Json | null
+          p_fulfillment_method: string
         }
         Returns: {
           order_id: string
           order_number: number
-          subtotal: number
-          shipping_total: number
           grand_total: number
+          shipping_total: number
         }[]
       }
     }
