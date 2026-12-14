@@ -38,12 +38,12 @@ export default async function StorePreviewPage({ params }: { params: Promise<{ s
         <span><strong>Store preview</strong> · Only you can see this draft preview.</span>
         <Link href={`/dashboard/stores/${storeId}`} style={{color:"#fff",fontWeight:700}}>← Back to dashboard</Link>
       </div>
-      <StorefrontShell store={publicStore}>
+      <StorefrontShell store={publicStore} previewBasePath={`/dashboard/stores/${storeId}/preview`}>
         {store.site_type && store.site_type !== "store" ? <BusinessWebsite store={publicStore} /> : <>
           <StorefrontHero store={publicStore} />
           {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">BROWSE BY CATEGORY</span><h2>Explore collections</h2></div></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><article className="public-collection-card" key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></article>)}</div></section> : null}
           <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{theme.heroEyebrow ?? "YOUR CATALOGUE"}</span><h2>Products and services</h2></div></div>
-            {publicProducts.length ? <div className="public-product-grid">{publicProducts.map(product=><ProductCard key={product.id} store={publicStore} product={product} imageUrl={imageByProduct.get(product.id)}/>)}</div> : <div className="public-store-empty">Your products will appear here when you add them.</div>}
+            {publicProducts.length ? <div className="public-product-grid">{publicProducts.map(product=><ProductCard key={product.id} store={publicStore} product={product} imageUrl={imageByProduct.get(product.id)} hrefPrefix={`/dashboard/stores/${storeId}/preview`}/>)}</div> : <div className="public-store-empty">Your products will appear here when you add them.</div>}
           </section>
         </>}
       </StorefrontShell>
