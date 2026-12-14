@@ -28,8 +28,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
     if (siteType !== "store") {
       const website = websiteContent && typeof websiteContent === "object" && !Array.isArray(websiteContent)
         ? websiteContent : {};
-      if (!String(website.headline ?? "").trim() || !String(website.introduction ?? "").trim()) {
-        return NextResponse.json({error:"Add your website headline and introduction before publishing."},{status:400});
+      if (!String(website.headline ?? "").trim() || !String(website.introduction ?? "").trim() || !String(website.services ?? "").trim()) {
+        return NextResponse.json({error:"Add your website headline, introduction and services before publishing."},{status:400});
       }
       const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance)
         ? store.storefront_appearance as Record<string, unknown> : {};
