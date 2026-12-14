@@ -7,7 +7,8 @@ import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem={productId:string;name:string;price:number;quantity:number};
 type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};
-export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:string;currency:string;shipping:ShippingSettings}){
+type EftSettings={bank_name:string;account_name:string;account_number:string;branch_code:string;account_type:string;payment_instructions:string}|null;
+export default function CheckoutClient({storeSlug,currency,shipping,eft}:{storeSlug:string;currency:string;shipping:ShippingSettings;eft:EftSettings}){
  const [items,setItems]=useState<CartItem[]>([]);
  const [ready,setReady]=useState(false);
  const [firstName,setFirstName]=useState("");
@@ -25,6 +26,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
  const [busy,setBusy]=useState(false);
+ const [paymentMethod,setPaymentMethod]=useState<"payfast"|"eft">("payfast");
+ const [eftOrder,setEftOrder]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
  const key=`ekhaya-cart:${storeSlug}`;
@@ -68,6 +71,13 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    if(rpcError)throw rpcError;
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
+   if(paymentMethod==="eft"&&eft){
+    localStorage.removeItem(key);
+    setEftOrder(true);
+    setPaymentStartMessage("Your order is recorded as unpaid. Make an EFT using the order number as your payment reference. The merchant must verify the deposit before dispatch.");
+    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Math.max(0,Number(order.grand_total)-subtotal)});
+    return;
+   }
    const paymentResponse = await fetch("/api/payments/payfast/start", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -96,7 +106,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
- if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">PAYMENT NOT COMPLETED</span><h2>Your order has not been paid.</h2><p>Order reference <strong>#{complete.number}</strong> has been created, but it is not a completed purchase.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order remains unpaid until the payment provider confirms payment."}</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
+ if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">PAYMENT NOT COMPLETED</span><h2>Your order has not been paid.</h2><p>Order reference <strong>#{complete.number}</strong> has been created, but it is not a completed purchase.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div>{eftOrder&&eft&&<section className="product-form-section"><h3>Pay by EFT</h3><p><strong>Bank:</strong> {eft.bank_name}</p><p><strong>Account holder:</strong> {eft.account_name}</p><p><strong>Account number:</strong> {eft.account_number}</p><p><strong>Branch code:</strong> {eft.branch_code}</p><p><strong>Account type:</strong> {eft.account_type}</p><p><strong>Payment reference:</strong> ORDER-{complete.number}</p>{eft.payment_instructions&&<p>{eft.payment_instructions}</p>}</section>}<p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order remains unpaid until the payment provider confirms payment."}</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
  if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p></>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
@@ -114,8 +124,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    <label>Postal code<input required maxLength={16} autoComplete="postal-code" value={postalCode} onChange={e=>setPostalCode(e.target.value)}/></label>
    <label>Country<input required maxLength={80} autoComplete="country-name" value={country} onChange={e=>setCountry(e.target.value)}/></label>
   </div></section>
-  <div className="checkout-payment-note"><strong>Secure payment with PayFast.</strong><p>You will be redirected to PayFast to complete your payment. {shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store's current delivery settings.":"The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} PayFast will confirm your payment securely before the order is marked as paid.</p></div>
+  <section className="product-form-section"><h2>Payment method</h2><label><input type="radio" name="payment_method" value="payfast" checked={paymentMethod==="payfast"} onChange={()=>setPaymentMethod("payfast")}/> Pay online with PayFast</label>{eft&&<label><input type="radio" name="payment_method" value="eft" checked={paymentMethod==="eft"} onChange={()=>setPaymentMethod("eft")}/> Offline EFT (bank transfer)</label>}<p className="public-cart-note">{paymentMethod==="eft"?"Your order will remain unpaid until the merchant verifies your bank deposit.":"You will be redirected to PayFast. Payment is confirmed by the provider before the order is marked as paid."}</p></section>
   {error&&<div className="form-error" role="alert">{error}</div>}
-  <button className="public-store-button" disabled={busy||(shipping.enabled&&shipping.method==="quote")}>{shipping.enabled&&shipping.method==="quote"?"Contact store to confirm delivery":busy?"Placing order…":"Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
+  <button className="public-store-button" disabled={busy||(shipping.enabled&&shipping.method==="quote")}>{shipping.enabled&&shipping.method==="quote"?"Contact store to confirm delivery":busy?"Placing order…":paymentMethod==="eft"?"Place unpaid EFT order":"Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
  </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}<div className="checkout-summary-item"><span>{shipping.delivery_name||"Delivery"}{shipping.enabled&&shipping.method==="quote"?" · fee to be confirmed":shipping.enabled&&shipping.method==="flat_rate"&&shipping.free_threshold!==null&&subtotal>=shipping.free_threshold?" · free":""}</span><strong>{shipping.enabled&&shipping.method==="quote"?"To be confirmed":formatStorePrice(shippingFee,currency)}</strong></div>{shipping.enabled&&shipping.notes&&<p className="public-cart-note">{shipping.notes}</p>}<div className="checkout-summary-total"><span>Estimated total</span><strong>{formatStorePrice(estimatedTotal,currency)}</strong></div></aside></div>;
 }
