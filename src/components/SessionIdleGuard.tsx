@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 const IDLE_LIMIT_MS = 5 * 60 * 1000;
 
 export default function SessionIdleGuard() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
 
   useEffect(() => {
@@ -41,7 +40,7 @@ export default function SessionIdleGuard() {
       if (timeout) clearTimeout(timeout);
       activityEvents.forEach((event) => window.removeEventListener(event, reset));
     };
-  }, [pathname, router, searchParams]);
+  }, [pathname, router]);
 
   return null;
 }
