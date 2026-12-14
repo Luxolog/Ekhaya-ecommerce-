@@ -38,8 +38,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
     cache: "no-store",
   });
   const payload = await response.json().catch(() => ({})) as { name?: string; error?: { message?: string } };
-  if (!response.ok && response.status !== 409) {
-    return NextResponse.json({ error: payload.error?.message || "Vercel could not attach this domain to the Hub project." }, { status: 502 });
+  if (!response.ok) {
+    if (response.status !== 409) return NextResponse.json({ error: payload.error?.message || "Vercel could not attach this domain to the Hub project." }, { status: 502 });
+    const existing = await fetch(vercelUrl("/v9/projects/" + encodeURIComponent(projectId) + "/domains/" + encodeURIComponent(result.domain.domain)), {
+      headers: { Authorization: "Bearer " + token }, cache: "no-store",
+    });
+    if (!existing.ok) return NextResponse.json({ error: "This domain is already assigned elsewhere and could not be attached to the Hub project." }, { status: 409 });
   }
   const { error: updateError } = await supabase.from("store_domains").update({ ssl_status: "pending" }).eq("id", body.domainId).eq("store_id", storeId);
   if (updateError) return NextResponse.json({ error: "The domain was attached, but its status could not be saved." }, { status: 500 });
