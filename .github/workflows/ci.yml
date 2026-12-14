@@ -137,5 +137,7 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214220000_secure_eft_payment_confirmation.sql
       - name: Apply fulfilment and failed PayFast hardening migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214223000_harden_order_fulfillment_and_failed_payment.sql
-      - name: Verify EFT idempotency, authorization, settlement and failed PayFast stock release
+      - name: Apply delivery quote and fulfilment guard migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql
+      - name: Verify EFT idempotency, delivery quote totals, authorization and stock release
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-payment-safety-acceptance.sql
