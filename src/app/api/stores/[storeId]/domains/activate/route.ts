@@ -10,7 +10,7 @@ async function domainRecord(storeId: string, domainId: string, supabase: Awaited
   if (!store || store.owner_user_id !== user.id) return { ok: false as const, response: NextResponse.json({ error: "Store not found or access denied." }, { status: 404 }) };
   const { data: domain, error } = await supabase.from("store_domains").select("id,domain,verification_status,ssl_status").eq("id", domainId).eq("store_id", storeId).maybeSingle();
   if (error || !domain) return { ok: false as const, response: NextResponse.json({ error: "Domain record not found." }, { status: 404 }) };
-  if (domain.verification_status !== "verified" && domain.verification_status !== "active") return { response: NextResponse.json({ error: "Verify domain ownership before activation." }, { status: 409 }) };
+  if (domain.verification_status !== "verified" && domain.verification_status !== "active") return { ok: false as const, response: NextResponse.json({ error: "Verify domain ownership before activation." }, { status: 409 }) };
   return { domain };
 }
 
