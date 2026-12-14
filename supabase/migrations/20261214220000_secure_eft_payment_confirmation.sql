@@ -24,7 +24,8 @@ begin
     and e.enabled = true
   for update of o;
 
-  if not found or v_order.payment_status <> 'unpaid' then
+  if not found or v_order.payment_status <> 'unpaid'
+     or v_order.payment_method <> 'eft' then
     return false;
   end if;
 
@@ -35,6 +36,11 @@ begin
   )
   on conflict (order_id) where provider = 'manual' and status = 'pending' and order_id is not null
   do nothing;
+
+  -- Manual EFT needs a longer settlement window than a card checkout.
+  update public.order_stock_reservations
+  set expires_at = now() + interval '24 hours'
+  where order_id = v_order.id and status = 'reserved';
 
   return true;
 end;
@@ -71,8 +77,17 @@ begin
   for update;
 
   if not found then raise exception 'Order not found.'; end if;
-  if v_order.payment_status = 'paid' then return true; end if;
-  if v_order.payment_status <> 'unpaid' then
+
+  if v_order.payment_status = 'paid' then
+    return exists (
+      select 1 from public.payment_transactions
+      where order_id = p_order_id and store_id = p_store_id
+        and provider = 'manual' and status = 'succeeded'
+        and provider_payload->>'method' = 'eft'
+    );
+  end if;
+
+  if v_order.payment_status <> 'unpaid' or v_order.payment_method <> 'eft' then
     raise exception 'This order is not awaiting EFT payment.';
   end if;
 
@@ -82,6 +97,7 @@ begin
     and store_id = p_store_id
     and provider = 'manual'
     and status = 'pending'
+    and provider_payload->>'method' = 'eft'
   for update;
 
   if not found or round(v_tx.amount,2) <> round(v_order.grand_total,2) then
@@ -94,6 +110,10 @@ begin
         jsonb_build_object('verified_by',v_uid,'verified_at',now()),
       updated_at = now()
   where id = v_tx.id;
+
+  update public.order_stock_reservations
+  set status = 'committed', settled_at = now()
+  where order_id = p_order_id and status = 'reserved';
 
   update public.orders
   set payment_status = 'paid', status = 'paid', updated_at = now()
