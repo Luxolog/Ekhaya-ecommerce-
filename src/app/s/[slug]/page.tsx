@@ -6,12 +6,11 @@ import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/store
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 
-import type { Metadata } from "next";
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: store } = await supabase.from("storefront_stores").select("name,slug,seo").eq("slug", slug).maybeSingle();
+  const storefrontDb = supabase as any;
+  const { data: store } = await storefrontDb.from("storefront_stores").select("name,slug,seo").eq("slug", slug).maybeSingle();
   if (!store) return { title: "Store not found" };
   const rawSeo = store.seo && typeof store.seo === "object" && !Array.isArray(store.seo)
     ? store.seo as Record<string, unknown>
