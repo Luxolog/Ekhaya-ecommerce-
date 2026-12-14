@@ -39,7 +39,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
   const readiness = isWebsite ? [
     {label:"Business details",detail:"Add your business name and description",href:null,done:Boolean(store.name?.trim() && store.description?.trim())},
     {label:"Homepage content",detail:"Add a headline and introduction",href:"/dashboard/stores/"+storeId+"/website",done:Boolean(String(websiteContent.headline ?? "").trim() && String(websiteContent.introduction ?? "").trim())},
-    {label:"Services or offerings",detail:"Tell visitors what your business provides",href:"/dashboard/stores/"+storeId+"/website",done:Boolean(String(websiteContent.services ?? "").trim())},
+         <article><span>SERVICES</span><strong>{String(websiteContent.services ?? "").split(/\r?\n/).filter(Boolean).length}</strong><small>Listed on your website</small></article>
     {label:"Contact details",detail:"Add an email, phone number or WhatsApp number",href:"/dashboard/stores/"+storeId+"/settings/contact",done:Boolean(String(contact.email ?? "").trim() || String(contact.phone ?? "").trim() || String(contact.whatsapp ?? "").trim())}
   ] : [
     {label:"Store details",detail:"Add your store name and a short description",href:null,done:Boolean(store.name?.trim() && store.description?.trim())},
@@ -70,7 +70,7 @@ export default async function StoreOverviewPage({ params }: { params: Promise<{ 
        {isWebsite ? <>
          <article><span>WEBSITE</span><strong>{store.status==="published"?"Live":"Draft"}</strong><small>Public business website</small></article>
          <article><span>BUSINESS TYPE</span><strong>{siteType==="service"?"Services":"Website"}</strong><small>{industryLabels[industry] ?? "General business"}</small></article>
-         <article><span>SERVICES</span><strong>{String(websiteContent.services ?? "").split(/\\r?\\n/).filter(Boolean).length}</strong><small>Listed on your website</small></article>
+         <article><span>SERVICES</span><strong>{String(websiteContent.services ?? "").split(/\r?\n/).filter(Boolean).length}</strong><small>Listed on your website</small></article>
          <article><span>ACCOUNT</span><strong>Active</strong><small>Business workspace</small></article>
        </> : <>
          <article><span>PRODUCTS</span><strong>{productCount??0}</strong><small>In your catalogue</small></article>
