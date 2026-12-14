@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
+import { sendStoreCustomerEmail } from "@/lib/store-email";
 
 export const runtime = "nodejs";
 function ipv4ToInt(ip: string): number | null {
@@ -99,6 +100,18 @@ export async function POST(request: Request) {
       p_payload: data
     });
     if (error || confirmed !== true) return new NextResponse("Payment could not be confirmed", { status: 409 });
+    try {
+      const [{ data: paidOrder }, { data: store }] = await Promise.all([
+        admin.from("orders").select("order_number,customer_email,grand_total,currency").eq("id", tx.order_id).maybeSingle(),
+        admin.from("stores").select("name,support_email").eq("id", tx.store_id).maybeSingle(),
+      ]);
+      if (paidOrder && store) await sendStoreCustomerEmail({
+        to: paidOrder.customer_email,
+        replyTo: store.support_email || undefined,
+        subject: `Payment received — Order #${paidOrder.order_number}`,
+        text: `Your PayFast payment for order #${paidOrder.order_number} from ${store.name} has been confirmed. Amount received: ${paidOrder.currency} ${Number(paidOrder.grand_total).toFixed(2)}. The store will continue processing your order.`,
+      });
+    } catch (mailError) { console.error("PayFast payment confirmation email failed", mailError); }
     return new NextResponse("OK", { status: 200 });
   } catch (error) {
     console.error("PayFast ITN failed", error);
