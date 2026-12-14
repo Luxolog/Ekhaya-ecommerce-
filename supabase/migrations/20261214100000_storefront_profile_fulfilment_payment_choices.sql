@@ -115,7 +115,8 @@ begin
    v_subtotal:=v_subtotal+round(v_product.price*v_quantity,2);
  end loop;
  if p_fulfilment_method='delivery' then
-   if coalesce(v_shipping->>'method','flat_rate')='quote' then raise exception 'The merchant must configure a fixed delivery fee before online checkout can continue.';\n   elsif coalesce(v_shipping->>'method','flat_rate')='flat_rate' then
+   if coalesce(v_shipping->>'method','flat_rate')='quote' then raise exception 'The merchant must configure a fixed delivery fee before online checkout can continue.';
+   elsif coalesce(v_shipping->>'method','flat_rate')='flat_rate' then
      v_fee:=coalesce((v_shipping->>'fee')::numeric,0);
      if v_shipping->>'free_threshold' is not null and v_subtotal>= (v_shipping->>'free_threshold')::numeric then v_fee:=0; end if;
    elsif v_shipping->>'method'='free_shipping' then v_fee:=0;
