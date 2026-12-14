@@ -172,3 +172,32 @@ begin
    raise exception 'Order email claim must be restricted to service_role';
  end if;
 end $$;
+
+
+-- Verify the production stock-reservation migration creates reservations from checkout order items.
+do $$
+declare
+ v_store uuid := '10000000-0000-4000-8000-000000000001';
+ v_product uuid := '40000000-0000-4000-8000-000000000010';
+ v_order uuid := '30000000-0000-4000-8000-000000000010';
+ v_item uuid := '60000000-0000-4000-8000-000000000010';
+begin
+ insert into public.products(id,store_id,name,inventory_quantity,track_inventory,allow_backorder)
+ values(v_product,v_store,'Tracked product',5,true,false);
+ insert into public.orders(id,store_id,grand_total,payment_status,status)
+ values(v_order,v_store,50,'unpaid','pending');
+ insert into public.order_items(id,order_id,product_id,quantity,product_name,unit_price,line_total)
+ values(v_item,v_order,v_product,2,'Tracked product',25,50);
+ if not exists(
+   select 1 from public.order_stock_reservations
+   where order_id=v_order and order_item_id=v_item and product_id=v_product
+     and store_id=v_store and quantity=2 and status='reserved'
+ ) then
+   raise exception 'Tracked checkout line did not create a stock reservation';
+ end if;
+ if has_table_privilege('anon','public.order_stock_reservations','SELECT')
+    or has_table_privilege('authenticated','public.order_stock_reservations','SELECT')
+    or not has_table_privilege('service_role','public.order_stock_reservations','SELECT') then
+   raise exception 'Stock reservations must be private to service_role and privileged functions';
+ end if;
+end $$;
