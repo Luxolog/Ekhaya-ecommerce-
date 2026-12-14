@@ -46,8 +46,11 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
         </Link>
         <nav aria-label="Store navigation">
           <Link href={`/s/${store.slug}`}>Home</Link>
-          <Link href={`/s/${store.slug}/collections`}>Collections</Link>
-          <Link href={`/s/${store.slug}/cart`}>Cart</Link>
+          {store.site_type === "store" ? <>
+            <Link href={`/s/${store.slug}/collections`}>Collections</Link>
+            <Link href={`/s/${store.slug}/cart`}>Cart</Link>
+          </> : <a href="#services">Services</a>}
+          {store.site_type !== "store" ? <a href="#contact">Contact</a> : null}
         </nav>
       </header>
       {children}
@@ -71,10 +74,10 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
   return (
     <section className="public-store-hero">
       <div className="public-store-hero-copy">
-        <span className="public-store-eyebrow">{theme.heroEyebrow ?? "THE OFFICIAL ONLINE STORE"}</span>
+        <span className="public-store-eyebrow">{store.site_type === "store" ? theme.heroEyebrow ?? "THE OFFICIAL ONLINE STORE" : "WELCOME TO OUR BUSINESS"}</span>
         <h1>{getStorefrontHeadline(store)}</h1>
         <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
-        <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
+        <Link className="public-store-button" href={store.site_type === "store" ? `/s/${store.slug}/collections` : "#contact"}>{store.site_type === "store" ? theme.heroCta ?? "Explore the collection" : "Contact our team"} <span>→</span></Link>
       </div>
       <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
@@ -97,5 +100,34 @@ export function ProductCard({ store, product, imageUrl }: ProductCardProps) {
         </div>
       </div>
     </article>
+  );
+}
+
+export function BusinessWebsite({ store }: { store: PublicStore }) {
+  const content = store.website_content && typeof store.website_content === "object" ? store.website_content : {};
+  const services = typeof content.services === "string" ? content.services.split("\\n").map(item => item.trim()).filter(Boolean) : [];
+  const aboutBody = typeof content.aboutBody === "string" ? content.aboutBody : "";
+  const intro = typeof content.introduction === "string" ? content.introduction : store.description;
+  const aboutTitle = typeof content.aboutTitle === "string" && content.aboutTitle ? content.aboutTitle : "About our business";
+  const action = typeof content.callToAction === "string" && content.callToAction ? content.callToAction : "Get in touch";
+  const contact = getStoreContact(store);
+  const whatsappDigits = (contact.whatsapp ?? "").replace(/\\D/g, "");
+  return (
+    <>
+      <StorefrontHero store={store} />
+      {aboutBody ? <section className="business-content-section"><span className="public-store-eyebrow">OUR STORY</span><h2>{aboutTitle}</h2><p>{aboutBody}</p></section> : null}
+      <section className="business-content-section" id="services">
+        <span className="public-store-eyebrow">HOW WE CAN HELP</span><h2>Our services</h2>
+        {services.length ? <div className="business-service-grid">{services.map((service, index) => <article key={service}><span>0{index + 1}</span><h3>{service}</h3></article>)}</div> : <p>Contact us to find out how we can help.</p>}
+      </section>
+      <section className="business-contact-section" id="contact">
+        <div><span className="public-store-eyebrow">LET'S TALK</span><h2>{action}</h2><p>Speak to our team about your needs. We would love to hear from you.</p></div>
+        <div className="business-contact-actions">
+          {contact.email ? <a className="public-store-button" href={`mailto:${contact.email}`}>Email us →</a> : null}
+          {contact.phone ? <a className="public-store-button" href={`tel:${contact.phone.replace(/[^+\\d]/g, "")}`}>Call us →</a> : null}
+          {contact.whatsapp && whatsappDigits ? <a className="public-store-button" href={`https://wa.me/${whatsappDigits}`} target="_blank" rel="noopener noreferrer">WhatsApp us →</a> : null}
+        </div>
+      </section>
+    </>
   );
 }
