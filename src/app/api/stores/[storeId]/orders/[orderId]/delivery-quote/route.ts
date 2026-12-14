@@ -36,7 +36,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   if (!order || !store) return NextResponse.json({ error: "The order was updated, but its payment link could not be prepared." }, { status: 500 });
 
   if (paymentMethod === "eft") {
-    const { data: recorded, error: recordError } = await admin.rpc("record_storefront_eft_order", {
+    const { data: recorded, error: recordError } = await supabase.rpc("record_storefront_eft_order", {
       p_order_id: orderId,
       p_store_slug: store.slug,
     });
