@@ -47,7 +47,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const configuredBase = process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin;
   const baseUrl = new URL(configuredBase);
-  const appBase = baseUrl.origin + baseUrl.pathname.replace(/\\/+$/, "");
+  const appBase = baseUrl.origin + baseUrl.pathname.replace(/\/+$/, "");
   const paymentUrl = `${appBase}/s/${store.slug}/pay/${orderId}`;
   const host = process.env.CONTACT_SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
   const smtpUser = process.env.CONTACT_SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
