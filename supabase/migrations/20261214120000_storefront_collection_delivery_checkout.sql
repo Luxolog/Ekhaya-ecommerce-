@@ -46,13 +46,14 @@ declare
   v_fee numeric(12,2) := 0;
   v_subtotal numeric(12,2);
 begin
-  if p_fulfillment_method not in ('collection','delivery') then
+  if p_fulfillment_method is null or p_fulfillment_method not in ('collection','delivery') then
     raise exception 'Choose collection or delivery.';
   end if;
   if p_fulfillment_method='delivery' then
     if p_shipping_address is null
        or length(trim(coalesce(p_shipping_address->>'address_line1','')))<3
        or length(trim(coalesce(p_shipping_address->>'city','')))<2
+       or length(trim(coalesce(p_shipping_address->>'province','')))<2
        or length(trim(coalesce(p_shipping_address->>'postal_code','')))<3
        or length(trim(coalesce(p_shipping_address->>'country','')))<2 then
       raise exception 'Complete the required delivery address fields.';
@@ -95,6 +96,14 @@ begin
         else jsonb_build_object('fulfillment_method','collection')
       end
   where id=v_order.order_id;
+
+  -- The AFTER INSERT trigger queued both customer and merchant emails earlier in
+  -- this same transaction. Keep their payload totals consistent with the final
+  -- persisted order before the transaction becomes visible to queue workers.
+  update public.notification_queue
+  set payload=jsonb_set(payload,'{grand_total}',to_jsonb(v_subtotal+v_fee),true)
+  where payload->>'order_id'=v_order.order_id::text
+    and template_key in ('order_received_customer','new_order_merchant');
 
   return query select v_order.order_id,v_order.order_number,v_subtotal+v_fee,v_fee;
 end;
