@@ -1,4 +1,9 @@
 -- Public checkout reads only the merchant's public delivery settings.
+
+-- notification_queue uses the shared updated_at trigger; ensure the column exists
+-- before the checkout wrapper updates queued totals after order creation.
+alter table public.notification_queue
+  add column if not exists updated_at timestamptz not null default now();
 create or replace function public.get_public_store_shipping_settings(p_store_slug text)
 returns jsonb
 language sql
