@@ -64,7 +64,7 @@ export default function WebsiteEditor({ storeId, initial }: { storeId: string; i
       <section className="product-form-section">
         <div className="eyebrow">SERVICES</div>
         <h2>What you offer</h2>
-        <label>Services or offerings<textarea rows={5} maxLength={2500} value={content.services} onChange={e => update("services", e.target.value)} placeholder={"Driving lessons\nCode 8 lessons\nLearner test preparation"} /></label>
+        <label>Services or offerings<textarea required rows={5} maxLength={2500} value={content.services} onChange={e => update("services", e.target.value)} placeholder={"Driving lessons\nCode 8 lessons\nLearner test preparation"} /></label>
         <small className="field-hint">Add one service per line. No products, stock, delivery or checkout are required.</small>
       </section>
       <section className="product-form-section">
