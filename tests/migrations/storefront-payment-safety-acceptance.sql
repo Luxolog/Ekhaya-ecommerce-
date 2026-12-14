@@ -138,3 +138,37 @@ begin
    if sqlerrm='Unpaid order unexpectedly dispatched' then raise; end if;
  end;
 end $$;
+
+
+-- Order email delivery claims are independently idempotent and retry failed/stale sends.
+do $$
+declare
+ v_order uuid := '30000000-0000-4000-8000-000000000003';
+begin
+ if not public.claim_store_order_email_event(v_order,'placed_customer') then
+   raise exception 'First customer email claim should succeed';
+ end if;
+ if public.claim_store_order_email_event(v_order,'placed_customer') then
+   raise exception 'A recent pending customer email claim must not be duplicated';
+ end if;
+ update public.store_order_email_events
+ set status='failed',last_error='simulated SMTP failure'
+ where order_id=v_order and event_key='placed_customer';
+ if not public.claim_store_order_email_event(v_order,'placed_customer') then
+   raise exception 'Failed customer email should be retryable';
+ end if;
+ update public.store_order_email_events
+ set status='sent',last_error=null
+ where order_id=v_order and event_key='placed_customer';
+ if public.claim_store_order_email_event(v_order,'placed_customer') then
+   raise exception 'A sent customer email must not be duplicated';
+ end if;
+ if not public.claim_store_order_email_event(v_order,'placed_merchant') then
+   raise exception 'Merchant notification should have an independent event claim';
+ end if;
+ if has_function_privilege('anon','public.claim_store_order_email_event(uuid,text)','EXECUTE')
+    or has_function_privilege('authenticated','public.claim_store_order_email_event(uuid,text)','EXECUTE')
+    or not has_function_privilege('service_role','public.claim_store_order_email_event(uuid,text)','EXECUTE') then
+   raise exception 'Order email claim must be restricted to service_role';
+ end if;
+end $$;
