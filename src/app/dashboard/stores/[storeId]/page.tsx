@@ -8,6 +8,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const { storeId } = await params;
   const { preview, notice } = await searchParams;
   const supabase = await createClient();
+  const analyticsDb = supabase as any;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
@@ -21,10 +22,10 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
     supabase.from("store_domains").select("domain,verification_status,is_primary").eq("store_id", storeId),
     supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("plans").select("name,max_products").eq("code", "free").maybeSingle(),
-    supabase.from("analytics_properties").select("id,tracking_status").eq("store_id", storeId).eq("property_kind", "hub_store").maybeSingle(),
+    analyticsDb.from("analytics_properties").select("id,tracking_status").eq("store_id", storeId).eq("property_kind", "hub_store").maybeSingle(),
   ]);
   const { count: storeVisitCount } = analyticsProperty?.tracking_status === "active"
-    ? await supabase.from("website_analytics_events").select("id", { count: "exact", head: true }).eq("property_id", analyticsProperty.id).eq("event_type", "page_view")
+    ? await analyticsDb.from("website_analytics_events").select("id", { count: "exact", head: true }).eq("property_id", analyticsProperty.id).eq("event_type", "page_view")
     : { count: null };
   const planCode = subscription?.plan_code ?? "free";
   const { data: currentPlan } = planCode === "free" ? { data: plan } : await supabase.from("plans").select("name,max_products").eq("code", planCode).maybeSingle();
