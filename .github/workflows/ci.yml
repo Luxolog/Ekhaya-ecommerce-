@@ -111,3 +111,39 @@ jobs:
           done
       - name: Verify demo creation, login, throttling, manager isolation and verified ownership claim
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_demo_test -v ON_ERROR_STOP=1 -f tests/migrations/demo-store-acceptance.sql
+
+  storefront-collection-delivery-migration-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_checkout_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_checkout_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated Hub checkout database
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-collection-delivery-bootstrap.sql
+      - name: Apply base ecommerce schema
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261126192423_initial_ecommerce_platform_schema.sql
+      - name: Apply storefront order and address migrations
+        run: |
+          set -e
+          for migration in \
+            supabase/migrations/20261130110000_storefront_orders_and_notification_queue.sql \
+            supabase/migrations/20261130113000_capture_storefront_delivery_address.sql \
+            supabase/migrations/20261130114000_remove_legacy_order_rpc_overload.sql \
+            supabase/migrations/20261214120000_storefront_collection_delivery_checkout.sql; do
+            PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Verify collection, delivery fees, threshold, address validation and notification totals
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-collection-delivery-acceptance.sql
