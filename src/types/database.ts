@@ -365,6 +365,9 @@ export type Database = {
           subtotal?: number
           tax_total?: number
           updated_at?: string
+          fulfilment_details?: Json
+          payment_method?: string | null
+          fulfilment_method?: string
         }
         Relationships: [
           {
