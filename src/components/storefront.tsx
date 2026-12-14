@@ -110,7 +110,6 @@ export function BusinessWebsite({ store }: { store: PublicStore }) {
   const content = store.website_content && typeof store.website_content === "object" ? store.website_content : {};
   const services = typeof content.services === "string" ? content.services.split("\\n").map(item => item.trim()).filter(Boolean) : [];
   const aboutBody = typeof content.aboutBody === "string" ? content.aboutBody : "";
-  const intro = typeof content.introduction === "string" ? content.introduction : store.description;
   const aboutTitle = typeof content.aboutTitle === "string" && content.aboutTitle ? content.aboutTitle : "About our business";
   const action = typeof content.callToAction === "string" && content.callToAction ? content.callToAction : "Get in touch";
   const contact = getStoreContact(store);
