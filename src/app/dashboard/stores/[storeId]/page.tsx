@@ -32,8 +32,8 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const maxProducts = currentPlan?.max_products ?? 5;
   const products = productCount ?? 0;
   const productPercent = Math.min(100, Math.round((products / Math.max(1, maxProducts)) * 100));
-  const { data: revenueStatusRows } = await supabase.rpc("get_my_plan_revenue_status");
-  const revenueStatus = revenueStatusRows?.[0] ?? null;
+  const { data: revenueStatusRows } = await analyticsDb.rpc("get_my_plan_revenue_status");
+  const revenueStatus = (revenueStatusRows?.[0] ?? null) as { revenue_limit_zar: number | null; average_monthly_revenue_zar: number; upgrade_required: boolean; grace_ends_at: string | null } | null;
   const { data: managedDemos } = isDemoMerchant ? { data: [] } : await supabase.rpc("list_demo_stores");
   const canManageDemoPreview = !isDemoMerchant && (managedDemos ?? []).some((item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active");
   const storeUrl = `/s/${store.slug}`;
