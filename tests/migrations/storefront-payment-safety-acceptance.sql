@@ -68,3 +68,60 @@ begin
    raise exception 'Failed PayFast order was not marked failed';
  end if;
 end $$;
+
+
+-- Delivery quote confirmation, EFT collection and unpaid fulfilment guard.
+do $$
+declare
+ v_store uuid := '10000000-0000-4000-8000-000000000001';
+ v_owner uuid := '20000000-0000-4000-8000-000000000001';
+ v_quote_order uuid := '30000000-0000-4000-8000-000000000003';
+ v_total numeric;
+ v_shipping numeric;
+ v_method text;
+ v_status text;
+begin
+ update public.store_eft_settings
+ set enabled=true, bank_name='Test Bank', account_name='Test Merchant', account_number='12345678'
+ where store_id=v_store;
+
+ insert into public.orders(
+   id,store_id,grand_total,subtotal,discount_total,tax_total,shipping_total,
+   payment_method,fulfilment_method,fulfilment_details
+ ) values (
+   v_quote_order,v_store,90,100,10,0,0,null,'delivery','{"fee_to_be_confirmed":true}'::jsonb
+ );
+
+ perform set_config('request.jwt.claim.sub',v_owner::text,true);
+ select grand_total,shipping_total,payment_method
+ into v_total,v_shipping,v_method
+ from public.confirm_store_delivery_quote(v_quote_order,v_store,25,'eft');
+ if v_total<>115 or v_shipping<>25 or v_method<>'eft' then
+   raise exception 'Delivery quote totals or payment method incorrect: total %, shipping %, method %',v_total,v_shipping,v_method;
+ end if;
+ if exists(select 1 from public.orders where id=v_quote_order and fulfilment_details->>'fee_to_be_confirmed'='true') then
+   raise exception 'Delivery quote should be marked confirmed';
+ end if;
+
+ if not public.record_storefront_eft_order(v_quote_order,'test-store') then
+   raise exception 'EFT recording after quote confirmation failed';
+ end if;
+ if not public.confirm_store_eft_payment(v_quote_order,v_store) then
+   raise exception 'EFT settlement after quote confirmation failed';
+ end if;
+ perform public.update_store_order_fulfillment(v_quote_order,'dispatched',null,null,null);
+ select status into v_status from public.orders where id=v_quote_order;
+ if v_status<>'dispatched' then raise exception 'Paid order was not allowed to dispatch'; end if;
+
+ insert into public.orders(
+   id,store_id,grand_total,subtotal,payment_status,fulfilment_method
+ ) values (
+   '30000000-0000-4000-8000-000000000004',v_store,20,20,'unpaid','collection'
+ );
+ begin
+   perform public.update_store_order_fulfillment('30000000-0000-4000-8000-000000000004','dispatched',null,null,null);
+   raise exception 'Unpaid order unexpectedly dispatched';
+ exception when others then
+   if sqlerrm='Unpaid order unexpectedly dispatched' then raise; end if;
+ end;
+end $$;
