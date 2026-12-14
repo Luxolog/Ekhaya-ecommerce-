@@ -30,7 +30,7 @@ export default function NewStoreForm() {
       if (createError) throw createError;
       const store = Array.isArray(data) ? data[0] : data;
       if (!store?.id) throw new Error("The website was created but its details could not be loaded.");
-      const { error: typeError } = await supabase.from("stores").update({ site_type: siteType }).eq("id", store.id);
+      const { error: typeError } = await supabase.from("stores").update({ site_type: siteType } as never).eq("id", store.id);
       if (typeError) throw new Error("Your workspace was created, but its business format could not be saved. Please contact support before publishing.");
       router.push(`/dashboard/stores/${store.id}`);
       router.refresh();
