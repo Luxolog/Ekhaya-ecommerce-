@@ -58,7 +58,7 @@ begin
    raise exception 'Invalid checkout details.';
  end if;
  if p_fulfilment_method not in ('delivery','collection') then raise exception 'Choose delivery or collection.'; end if;
- if p_payment_method not in ('payfast','eft','paystack') then raise exception 'Choose an available payment method.'; end if;
+ if p_payment_method is not null and p_payment_method not in ('payfast','eft','paystack') then raise exception 'Choose an available payment method.'; end if;
  if (select count(distinct value->>'product_id') from jsonb_array_elements(p_items))<>jsonb_array_length(p_items) then
    raise exception 'Duplicate products in cart. Please refresh your shopping bag.';
  end if;
@@ -82,7 +82,7 @@ begin
  elsif length(trim(coalesce(v_store.collection_address,'')))<3 then
    raise exception 'The store has not configured collection details. Please contact the merchant.';
  end if;
- if p_payment_method='eft' then
+ if p_fulfilment_method='delivery' and v_shipping->>'method'='quote' then\n   if p_payment_method is not null then raise exception 'Payment is collected after the merchant confirms the delivery fee.'; end if;\n elsif p_payment_method='eft' then
    if coalesce((v_eft->>'enabled')::boolean,false)=false
      or length(trim(coalesce(v_eft->>'account_name','')))<2
      or length(trim(coalesce(v_eft->>'bank_name','')))<2
