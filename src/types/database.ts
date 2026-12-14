@@ -1075,6 +1075,9 @@ export type Database = {
           status: string
           storefront_theme_id: string
           storefront_appearance: Json
+          site_type: string
+          industry: string
+          website_content: Json
           support_email: string | null
           support_phone: string | null
           timezone: string
@@ -1095,6 +1098,9 @@ export type Database = {
           status?: string
           storefront_theme_id?: string
           storefront_appearance?: Json
+          site_type?: string
+          industry?: string
+          website_content?: Json
           support_email?: string | null
           support_phone?: string | null
           timezone?: string
@@ -1115,6 +1121,9 @@ export type Database = {
           status?: string
           storefront_theme_id?: string
           storefront_appearance?: Json
+          site_type?: string
+          industry?: string
+          website_content?: Json
           support_email?: string | null
           support_phone?: string | null
           timezone?: string
@@ -1137,6 +1146,9 @@ export type Database = {
           storefront_theme_id: string
           storefront_appearance: Json
           seo: Json
+          site_type: string
+          website_content: Json
+          industry: string
         }
         Relationships: []
       }
@@ -1237,6 +1249,9 @@ export type Database = {
           status: string
           storefront_theme_id: string
           storefront_appearance: Json
+          site_type: string
+          industry: string
+          website_content: Json
           support_email: string | null
           support_phone: string | null
           timezone: string

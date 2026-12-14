@@ -8,11 +8,13 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
   if (!user) return NextResponse.json({error:"Please sign in first."},{status:401});
 
   const {data:store,error:storeError} = await supabase.from("stores")
-    .select("id,owner_user_id,status,name,description,settings").eq("id",storeId).maybeSingle();
+    .select("id,owner_user_id,status,name,description,settings,site_type,website_content,storefront_appearance").eq("id",storeId).maybeSingle();
   if (storeError || !store) return NextResponse.json({error:"Store not found or access denied."},{status:404});
   if (store.owner_user_id !== user.id) return NextResponse.json({error:"Only the store owner can publish this storefront."},{status:403});
   if (!user.email_confirmed_at) return NextResponse.json({error:"Verify your email address before publishing your store."},{status:403});
 
+  const siteType = (store as typeof store & { site_type?: string }).site_type ?? "store";
+  const websiteContent = (store as typeof store & { website_content?: Record<string, unknown> | null }).website_content;
   const nextStatus = store.status === "published" ? "draft" : "published";
   if (nextStatus === "published") {
     const {data:subscription,error:subscriptionError} = await supabase.from("store_subscriptions")
@@ -23,6 +25,20 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
     const isFree = subscription.plan_code === "free";
     if (!store.name?.trim() || !store.description?.trim())
       return NextResponse.json({error:"Complete your store name and description before publishing."},{status:400});
+    if (siteType !== "store") {
+      const website = websiteContent && typeof websiteContent === "object" && !Array.isArray(websiteContent)
+        ? websiteContent : {};
+      if (!String(website.headline ?? "").trim() || !String(website.introduction ?? "").trim() || !String(website.services ?? "").trim()) {
+        return NextResponse.json({error:"Add your website headline, introduction and services before publishing."},{status:400});
+      }
+      const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance)
+        ? store.storefront_appearance as Record<string, unknown> : {};
+      const contact = appearance.contact && typeof appearance.contact === "object" && !Array.isArray(appearance.contact)
+        ? appearance.contact as Record<string, unknown> : {};
+      if (![contact.email, contact.phone, contact.whatsapp].some(value => String(value ?? "").trim())) {
+        return NextResponse.json({error:"Add a business email, phone number or WhatsApp contact before publishing."},{status:400});
+      }
+    } else {
     const {data:products,error:productsError} = await supabase.from("products")
       .select("id,name,price").eq("store_id",storeId).eq("status","published");
     if (productsError) return NextResponse.json({error:"We could not validate your published products."},{status:400});
@@ -53,6 +69,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
       const live = (connections??[]).some(c=>c.status==="verified" &&
         (c.public_config as {environment?:string}|null)?.environment==="live");
       if (!live) return NextResponse.json({error:"Connect and verify a live payment gateway before publishing this paid-plan store."},{status:400});
+    }
     }
   }
   const {error} = await supabase.from("stores").update({status:nextStatus}).eq("id",storeId);
