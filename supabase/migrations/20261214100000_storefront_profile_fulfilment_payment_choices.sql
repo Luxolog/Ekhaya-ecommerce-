@@ -82,7 +82,9 @@ begin
  elsif length(trim(coalesce(v_store.collection_address,'')))<3 then
    raise exception 'The store has not configured collection details. Please contact the merchant.';
  end if;
- if p_fulfilment_method='delivery' and v_shipping->>'method'='quote' then\n   if p_payment_method is not null then raise exception 'Payment is collected after the merchant confirms the delivery fee.'; end if;
+ if p_fulfilment_method='delivery' and v_shipping->>'method'='quote' then
+   -- Quote orders are requests only; payment is selected after the merchant confirms delivery cost.
+   if p_payment_method is not null then raise exception 'Payment is collected after the merchant confirms the delivery fee.'; end if;
  elsif p_payment_method='eft' then
    if coalesce((v_eft->>'enabled')::boolean,false)=false
      or length(trim(coalesce(v_eft->>'account_name','')))<2
@@ -116,7 +118,9 @@ begin
    v_subtotal:=v_subtotal+round(v_product.price*v_quantity,2);
  end loop;
  if p_fulfilment_method='delivery' then
-   if coalesce(v_shipping->>'method','flat_rate')='quote' then raise exception 'The merchant must configure a fixed delivery fee before online checkout can continue.';
+   if coalesce(v_shipping->>'method','flat_rate')='quote' then
+     -- The merchant confirms the fee later; the order remains unpaid with a zero provisional fee.
+     v_fee:=0;
    elsif coalesce(v_shipping->>'method','flat_rate')='flat_rate' then
      v_fee:=coalesce((v_shipping->>'fee')::numeric,0);
      if v_shipping->>'free_threshold' is not null and v_subtotal>= (v_shipping->>'free_threshold')::numeric then v_fee:=0; end if;
