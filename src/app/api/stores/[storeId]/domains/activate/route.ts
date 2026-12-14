@@ -58,9 +58,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ stor
   const result = await domainRecord(storeId, domainId, supabase);
   if (!result.ok) return result.response;
   const token = process.env.VERCEL_API_TOKEN;
-  const projectId = process.env.VERCEL_PROJECT_ID;
-  if (!token) return NextResponse.json({ error: "Custom-domain activation needs a Vercel API token. Add VERCEL_API_TOKEN to the Hub deployment environment." }, { status: 503 });
   const projectId = process.env.VERCEL_PROJECT_ID || "prj_DdPuHd84pQb2A0X82pGBIbSZ4RVs";
+  if (!token) return NextResponse.json({ error: "Custom-domain activation needs a Vercel API token. Add VERCEL_API_TOKEN to the Hub deployment environment." }, { status: 503 });
 
   const config = await fetch(vercelUrl("/v9/projects/" + encodeURIComponent(projectId) + "/domains/" + encodeURIComponent(result.domain.domain)), {
     headers: { Authorization: "Bearer " + token },
