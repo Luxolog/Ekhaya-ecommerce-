@@ -4,7 +4,6 @@ import {revalidatePath} from "next/cache";
 import {redirect} from "next/navigation";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {createClient} from "@/lib/supabase/server";
-import {createAdminClient} from "@/lib/supabase/admin";
 import {encryptSmtpPassword} from "@/lib/smtp-vault";
 async function check(storeId:string){
  const s=await createClient();
@@ -15,8 +14,7 @@ async function check(storeId:string){
   s.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
  ]);
  if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))throw new Error("You cannot manage this store's payments.");
- const admin=createAdminClient();
- const {data:subscription}=await admin.from("store_subscriptions").select("plan_code").eq("user_id",store.owner_user_id).in("status",["active","trialing","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+ const {data:subscription}=await s.from("store_subscriptions").select("plan_code").eq("user_id",store.owner_user_id).in("status",["active","trialing","past_due"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
  return {s,planCode:subscription?.plan_code??"free"};
 }
 export async function savePaymentCredentials(storeId:string,fd:FormData){
@@ -99,8 +97,7 @@ export async function saveEftPaymentDetails(storeId:string,fd:FormData){
  const appearance=store.storefront_appearance&&typeof store.storefront_appearance==="object"&&!Array.isArray(store.storefront_appearance)?store.storefront_appearance as Record<string,unknown>:{};
  const nextSettings={...settings,offline_payment:enabled?{bank_name:details.bank_name,account_name:details.account_name,account_number:details.account_number,branch_code:details.branch_code,account_type:details.account_type,reference_instruction:details.reference,additional_instructions:details.instructions}:null,payment:{...payment,eft:enabled?details:null}};
  const nextAppearance={...appearance,eft_enabled:enabled};
- const admin=createAdminClient();
- const {data:updated,error}=await admin.from("stores").update({settings:nextSettings,storefront_appearance:nextAppearance}).eq("id",storeId).select("id").maybeSingle();
+ const {data:updated,error}=await s.from("stores").update({settings:nextSettings,storefront_appearance:nextAppearance}).eq("id",storeId).select("id").maybeSingle();
  if(error||!updated)throw new Error("Could not save EFT details. Refresh the page and try again.");
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
  revalidatePath(`/s/${store.slug}/checkout`);
