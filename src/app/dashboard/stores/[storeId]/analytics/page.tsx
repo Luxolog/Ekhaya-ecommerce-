@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 export default async function StoreAnalyticsPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
   const supabase = await createClient();
+  const analyticsDb = supabase as any;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const [{ data: store }, { data: member }] = await Promise.all([
@@ -12,12 +13,12 @@ export default async function StoreAnalyticsPage({ params }: { params: Promise<{
     supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle(),
   ]);
   if (!store || (store.owner_user_id !== user.id && !["owner", "admin", "manager"].includes(member?.role ?? ""))) notFound();
-  const { data: property } = await supabase.from("analytics_properties").select("id,tracking_status,consent_required,canonical_url").eq("store_id", storeId).eq("property_kind", "hub_store").maybeSingle();
+  const { data: property } = await analyticsDb.from("analytics_properties").select("id,tracking_status,consent_required,canonical_url").eq("store_id", storeId).eq("property_kind", "hub_store").maybeSingle();
   const { count: views, error: viewsError } = property?.tracking_status === "active"
-    ? await supabase.from("website_analytics_events").select("id", { count: "exact", head: true }).eq("property_id", property.id).eq("event_type", "page_view")
+    ? await analyticsDb.from("website_analytics_events").select("id", { count: "exact", head: true }).eq("property_id", property.id).eq("event_type", "page_view")
     : { count: null, error: null };
   const { data: recentEvents, error: eventsError } = property?.tracking_status === "active"
-    ? await supabase.from("website_analytics_events").select("page_path,created_at,visitor_id").eq("property_id", property.id).eq("event_type", "page_view").order("created_at", { ascending: false }).limit(50)
+    ? await analyticsDb.from("website_analytics_events").select("page_path,created_at,visitor_id").eq("property_id", property.id).eq("event_type", "page_view").order("created_at", { ascending: false }).limit(50)
     : { data: [], error: null };
   const uniqueVisitors = new Set((recentEvents ?? []).map((event) => event.visitor_id)).size;
   const trackingActive = property?.tracking_status === "active" && !viewsError && !eventsError;
