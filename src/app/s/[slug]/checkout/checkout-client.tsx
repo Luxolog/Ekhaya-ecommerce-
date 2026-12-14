@@ -88,8 +88,9 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     form.submit();
     return;
    }
-   localStorage.removeItem(key);
-   setPaymentStartMessage(payment.error || "Your order was saved, but PayFast could not be started. Please contact the store before placing another order.");
+   // Keep the cart intact when payment initiation fails. The order exists but remains unpaid;
+   // clearing the cart here would make recovery difficult for the customer.
+   setPaymentStartMessage(payment.error || "Your order was saved but payment has not started. Your cart has been kept. Please contact the store before placing another order.");
    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
   }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
   finally{setBusy(false);}
