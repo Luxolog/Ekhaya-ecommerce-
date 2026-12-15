@@ -105,7 +105,8 @@ begin
  else
    select exists(select 1 from public.store_payment_secrets ps
      where ps.store_id=v_store.id and ps.provider=p_payment_method
-       and ps.connection_status='verified') into v_payment_ready;
+       and (ps.connection_status='verified'
+         or (ps.provider='payfast' and ps.environment='sandbox'))) into v_payment_ready;
    if not v_payment_ready then raise exception 'The selected payment method is not active for this store.'; end if;
  end if;
  select id into v_customer_id from public.customers
