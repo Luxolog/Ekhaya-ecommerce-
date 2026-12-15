@@ -16,7 +16,7 @@ async function validPayFastSource(request: Request, sandbox: boolean): Promise<b
   return resolved.flat().includes(ip);
 }
 function encode(value: string) {
-  return encodeURIComponent(value).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  return encodeURIComponent(value.trim()).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 }
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a.toLowerCase());
