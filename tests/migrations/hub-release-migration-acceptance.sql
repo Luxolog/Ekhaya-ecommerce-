@@ -19,8 +19,11 @@ create trigger enforce_product_plan_limits before insert or update on public.pro
 for each row execute function private.enforce_product_plan_limits();
 create trigger enforce_product_image_limit before insert or update on public.product_images
 for each row execute function private.enforce_product_image_limit();
-insert into public.products(store_id,name,slug,price,track_inventory,inventory_quantity)
-select '10000000-0000-4000-8000-000000000001','Plan Product '||g,'plan-product-'||g,10,false,0
+insert into public.products(id,store_id,name,slug,sku,product_type,status,price,inventory_quantity,track_inventory,allow_backorder)
+select case when g=1 then '40000000-0000-4000-8000-000000000001'::uuid else gen_random_uuid() end,
+       '10000000-0000-4000-8000-000000000001','Plan Product '||g,'plan-product-'||g,
+       case when g=1 then 'SKU-1' else null end,'physical','published',
+       case when g=1 then 50 else 10 end,case when g=1 then 8 else 0 end,g=1,false
 from generate_series(1,5) g;
 do $$ begin
  insert into public.products(store_id,name,slug,price)
@@ -43,9 +46,6 @@ exception when others then
 end $$;
 
 -- Server-calculated flat-rate shipping and stock reservation/decrement.
-insert into public.products(id,store_id,name,slug,sku,product_type,status,price,inventory_quantity,track_inventory,allow_backorder)
-values ('40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',
-        'Checkout Item','checkout-item','SKU-1','physical','published',50,8,true,false);
 do $$ declare r record; begin
  select * into r from public.place_storefront_order(
   'release-test',
