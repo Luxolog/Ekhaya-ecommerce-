@@ -237,3 +237,57 @@ begin
  select inventory_quantity into v_stock from public.products where id=v_product;
  if v_stock<>8 then raise exception 'PayFast success must not restore reserved stock; got %',v_stock; end if;
 end $$;
+
+
+-- Expired unpaid reservations are released once, including across bounded worker batches.
+do $$
+declare
+ v_store uuid := '10000000-0000-4000-8000-000000000001';
+ v_product uuid := '40000000-0000-4000-8000-000000000001';
+ v_order uuid := '30000000-0000-4000-8000-000000000012';
+ v_tx uuid := '50000000-0000-4000-8000-000000000012';
+ v_stock integer;
+ v_released integer;
+begin
+ update public.products set inventory_quantity=5 where id=v_product;
+ insert into public.orders(id,store_id,grand_total,subtotal,payment_status,status,payment_method)
+ values(v_order,v_store,125,125,'unpaid','pending','eft');
+ insert into public.payment_transactions(id,store_id,order_id,provider,amount,status,provider_payload)
+ values(v_tx,v_store,v_order,'manual',125,'pending','{"method":"eft"}');
+ insert into public.order_stock_reservations(order_id,order_item_id,product_id,store_id,quantity,status,expires_at)
+ values
+  (v_order,gen_random_uuid(),v_product,v_store,2,'reserved',now()-interval '2 hours'),
+  (v_order,gen_random_uuid(),v_product,v_store,3,'reserved',now()-interval '2 hours');
+
+ select public.release_expired_order_stock_reservations(1) into v_released;
+ if v_released<>1 then raise exception 'First expiry batch should release one reservation, got %',v_released; end if;
+ select inventory_quantity into v_stock from public.products where id=v_product;
+ if v_stock<>7 then raise exception 'First expiry batch restored incorrect stock: %',v_stock; end if;
+ if not exists(select 1 from public.orders where id=v_order and payment_status='unpaid') then
+   raise exception 'Order must remain unpaid until every reservation is released';
+ end if;
+ if not exists(select 1 from public.payment_transactions where id=v_tx and status='pending') then
+   raise exception 'Payment must remain pending until every reservation is released';
+ end if;
+
+ select public.release_expired_order_stock_reservations(1) into v_released;
+ if v_released<>1 then raise exception 'Second expiry batch should release the remaining reservation, got %',v_released; end if;
+ select inventory_quantity into v_stock from public.products where id=v_product;
+ if v_stock<>10 then raise exception 'Second expiry batch restored incorrect stock: %',v_stock; end if;
+ if not exists(select 1 from public.orders where id=v_order and payment_status='failed') then
+   raise exception 'Expired order was not marked failed after all reservations released';
+ end if;
+ if not exists(select 1 from public.payment_transactions where id=v_tx and status='failed') then
+   raise exception 'Expired payment transaction was not marked failed';
+ end if;
+
+ select public.release_expired_order_stock_reservations(100) into v_released;
+ if v_released<>0 then raise exception 'Repeated expiry worker must not release stock twice'; end if;
+ select inventory_quantity into v_stock from public.products where id=v_product;
+ if v_stock<>10 then raise exception 'Repeated expiry worker changed stock unexpectedly: %',v_stock; end if;
+ if has_function_privilege('anon','public.release_expired_order_stock_reservations(integer)','EXECUTE')
+    or has_function_privilege('authenticated','public.release_expired_order_stock_reservations(integer)','EXECUTE')
+    or not has_function_privilege('service_role','public.release_expired_order_stock_reservations(integer)','EXECUTE') then
+   raise exception 'Expired stock release must be restricted to service_role';
+ end if;
+end $$;
