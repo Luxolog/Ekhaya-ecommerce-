@@ -29,7 +29,6 @@ create table public.stores(
  status text not null default 'published',settings jsonb not null default '{}',
  description text,logo_url text,favicon_url text,country_code text,
  storefront_theme_id text,storefront_appearance jsonb not null default '{}',
- site_type text,website_content jsonb not null default '{}',industry text,
  public_contact_email text,public_contact_phone text,public_whatsapp text,public_business_address text,
  collection_address text,collection_instructions text
 );
