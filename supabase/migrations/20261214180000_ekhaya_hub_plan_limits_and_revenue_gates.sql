@@ -75,7 +75,7 @@ as $$
     and o.payment_status='paid'
     and o.status not in ('cancelled','refunded')
     and o.placed_at >= now() - interval '3 months'
-    and o.placed_at < now();
+    and o.placed_at <= now();
 $$;
 
 create or replace function private.refresh_account_revenue_gate(target_user_id uuid)
