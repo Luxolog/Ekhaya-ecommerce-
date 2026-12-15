@@ -11,33 +11,48 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Please sign in to change your store design." }, { status: 401 });
 
-  const body = await request.json().catch(() => null) as { themeId?: string; appearance?: Record<string, unknown> } | null;
-  if (!body || typeof body.themeId !== "string" || !STORE_THEMES.some((theme) => theme.id === body.themeId)) {
+  const body = await request.json().catch(() => null) as { themeId?: string; appearance?: Record<string, unknown>; billboardPath?: string | null } | null;
+  if (!body || (body.themeId !== undefined && (typeof body.themeId !== "string" || !STORE_THEMES.some((theme) => theme.id === body.themeId)))) {
     return NextResponse.json({ error: "Choose a valid storefront theme." }, { status: 400 });
+  }
+  if (body.billboardPath !== undefined && body.billboardPath !== null &&
+      (typeof body.billboardPath !== "string" || !body.billboardPath.startsWith(`${storeId}/billboard/`) || body.billboardPath.length > 500)) {
+    return NextResponse.json({ error: "Invalid billboard image path." }, { status: 400 });
   }
 
   const { data: store } = await supabase.from("stores").select("id,owner_user_id,settings").eq("id", storeId).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found or you do not have access." }, { status: 404 });
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (!subscription) return NextResponse.json({ error: "An active subscription is required to save a storefront theme." }, { status: 403 });
-  const { data: plan } = await supabase.from("plans").select("theme_access,advanced_theme_customization").eq("code", subscription.plan_code).maybeSingle();
-  const allowed = (plan?.theme_access ?? ["minimal", "retail"]) as string[];
-  if (!allowed.includes(body.themeId)) return NextResponse.json({ error: "This theme is not included in your current plan." }, { status: 403 });
-
-  const incoming = body.appearance ?? {};
-  const appearance: Record<string, string> = {};
-  if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
-  // Every plan can apply its primary brand colour. Advanced controls remain plan-gated.
-  if (isHex(incoming.accent)) appearance.accent = incoming.accent;
-  if (plan?.advanced_theme_customization) {
-    if (isHex(incoming.background)) appearance.background = incoming.background;
-    if (isHex(incoming.text)) appearance.text = incoming.text;
+  const { data: plan } = subscription
+    ? await supabase.from("plans").select("theme_access,advanced_theme_customization").eq("code", subscription.plan_code).maybeSingle()
+    : { data: null };
+  if (body.themeId !== undefined) {
+    if (!subscription) return NextResponse.json({ error: "An active subscription is required to save a storefront theme." }, { status: 403 });
+    const allowed = (plan?.theme_access ?? ["minimal", "retail"]) as string[];
+    if (!allowed.includes(body.themeId)) return NextResponse.json({ error: "This theme is not included in your current plan." }, { status: 403 });
   }
 
   const current = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, Json> : {};
-  const nextSettings = { ...current, storefront: { themeId: body.themeId, appearance } } as Json;
-  const { error } = await supabase.from("stores").update({ settings: nextSettings, storefront_theme_id: body.themeId, storefront_appearance: appearance }).eq("id", storeId);
+  const currentStorefront = current.storefront && typeof current.storefront === "object" && !Array.isArray(current.storefront) ? current.storefront as Record<string, Json> : {};
+  const updates: Record<string, unknown> = {};
+  let nextStorefront: Record<string, Json> = { ...currentStorefront };
+  if (body.themeId !== undefined) {
+    const incoming = body.appearance ?? {};
+    const appearance: Record<string, string> = {};
+    if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
+    if (isHex(incoming.accent)) appearance.accent = incoming.accent;
+    if (plan?.advanced_theme_customization) {
+      if (isHex(incoming.background)) appearance.background = incoming.background;
+      if (isHex(incoming.text)) appearance.text = incoming.text;
+    }
+    nextStorefront = { ...nextStorefront, themeId: body.themeId, appearance: appearance as unknown as Json };
+    updates.storefront_theme_id = body.themeId;
+    updates.storefront_appearance = appearance;
+  }
+  if (body.billboardPath !== undefined) nextStorefront.billboardPath = body.billboardPath;
+  updates.settings = { ...current, storefront: nextStorefront } as Json;
+  const { error } = await supabase.from("stores").update(updates).eq("id", storeId);
   if (error) return NextResponse.json({ error: "We could not save the design. Please try again." }, { status: 400 });
-  return NextResponse.json({ success: true, themeId: body.themeId as ThemeId });
+  return NextResponse.json({ success: true, themeId: body.themeId as ThemeId | undefined, billboardPath: body.billboardPath });
 }
