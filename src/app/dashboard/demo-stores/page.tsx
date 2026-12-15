@@ -46,6 +46,18 @@ export default async function DemoStoresPage({
           <article><span>ACTIVE</span><strong>{stores.filter((s) => s.demo_status === "active").length}</strong><small>Available for setup and review</small></article>
           <article><span>SUSPENDED</span><strong>{stores.filter((s) => s.demo_status === "suspended").length}</strong><small>Disabled showcase stores</small></article>
         </div>
+        {user.email?.toLowerCase() === "luxolog@ekhayatech.co.za" && <section className="store-settings-grid" style={{ marginBottom: 28 }}>
+          <article>
+            <div className="eyebrow">ACTIVE PILOT · OWNER-MANAGED</div>
+            <h2>Premium Touch Cleaners</h2>
+            <p>East London · Includes the separate Black Race Sneaker Wash service brand. This existing Hub store is managed as a pilot and is intentionally not registered as a transferable demo-store account.</p>
+            <div className="store-publish-row">
+              <Link className="button button-primary" href="/dashboard/stores/615f3b33-49b6-49bd-b2e1-30bf76a2d9c1">Manage Premium Touch →</Link>
+              <Link className="button button-outline" href="/showcase/premium-touch" target="_blank">Open customer preview ↗</Link>
+            </div>
+            <small className="field-hint">Store remains unpublished. Online booking calendar and customer booking acceptance are not active until the final storefront activation.</small>
+          </article>
+        </section>}
         <div className="dashboard-section-title"><div><div className="eyebrow">CREATE A SHOWCASE</div><h2>New demo store</h2></div></div>
         <form className="store-form" action={createDemoStoreAction}>
           <label>Business / store name<input name="name" required minLength={2} maxLength={80} placeholder="e.g. Zipho’s Toilet Paper Supply" /></label>
