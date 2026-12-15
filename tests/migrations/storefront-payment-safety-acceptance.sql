@@ -334,3 +334,61 @@ begin
    raise exception 'An order with a live reservation must retain all reservations';
  end if;
 end $$;
+
+
+-- Public EFT display must use invoker permissions and narrow, RLS-filtered access.
+do $$
+begin
+  if not exists (
+    select 1 from pg_class c
+    where c.oid='public.storefront_eft_settings'::regclass
+      and coalesce(c.reloptions,'{}'::text[]) @> array['security_invoker=true']
+  ) then
+    raise exception 'Public EFT view must use security_invoker=true';
+  end if;
+
+  if not (
+    select relrowsecurity from pg_class
+    where oid='public.store_eft_settings'::regclass
+  ) then
+    raise exception 'EFT settings must retain row-level security';
+  end if;
+
+  if has_table_privilege('anon','public.store_eft_settings','SELECT') then
+    raise exception 'Anonymous users must not receive unrestricted EFT table SELECT';
+  end if;
+  if not has_column_privilege('anon','public.store_eft_settings','bank_name','SELECT')
+     or not has_column_privilege('anon','public.store_eft_settings','enabled','SELECT')
+     or has_column_privilege('anon','public.store_eft_settings','updated_at','SELECT') then
+    raise exception 'Anonymous EFT column grants are not restricted to storefront display fields';
+  end if;
+
+  if has_table_privilege('anon','public.stores','SELECT')
+     or not has_column_privilege('anon','public.stores','id','SELECT')
+     or not has_column_privilege('anon','public.stores','status','SELECT') then
+    raise exception 'Anonymous store grants must be limited to the published-store join columns';
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='public'
+      and tablename='store_eft_settings'
+      and policyname='Public can read enabled EFT settings for published stores'
+      and qual ilike '%enabled%'
+      and qual ilike '%published%'
+  ) then
+    raise exception 'Public EFT policy must filter enabled settings on published stores';
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid='public.order_stock_reservations'::regclass
+      and conname='order_stock_reservations_order_item_id_key'
+      and contype='u'
+  ) then
+    raise exception 'Stock reservation order_item_id uniqueness constraint must remain';
+  end if;
+  if to_regclass('public.order_stock_reservations_order_item_uidx') is not null then
+    raise exception 'Redundant stock reservation unique index was not removed';
+  end if;
+end $$;
