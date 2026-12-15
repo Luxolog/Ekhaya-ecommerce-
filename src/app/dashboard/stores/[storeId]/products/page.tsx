@@ -57,6 +57,7 @@ export default async function ProductsPage({ params, searchParams }: { params: P
           <div><h1>Products</h1><p className="dashboard-lead">Manage the products and services your customers can buy.</p></div>
           <Link className="button button-primary" href={`/dashboard/stores/${storeId}/products/new`}>Add product <span>＋</span></Link>
         </div>
+        {saved ? <div className="hub-notice" role="status"><strong>Product saved successfully</strong><p>{saved} has been saved to your catalogue.</p><Link href={`/dashboard/stores/${storeId}`}>Return to store overview →</Link></div> : null}
         <div className="catalogue-stats">
           <article><span>THIS STORE</span><strong>{storeProductCount}</strong></article>
           <article><span>ACCOUNT PRODUCTS</span><strong>{accountProductCount ?? 0}{plan ? <small> / {plan.max_products}</small> : null}</strong></article>
