@@ -1,7 +1,19 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard, StorefrontShell } from "@/components/storefront";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
+import { buildStoreMetadata } from "@/lib/store-seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; collectionSlug: string }> }): Promise<Metadata> {
+ const {slug,collectionSlug}=await params;
+ const supabase=await createClient();
+ const {data:store}=await supabase.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();
+ if(!store) return {title:"Collection not found"};
+ const {data:collection}=await supabase.from("storefront_collections").select("*").eq("store_id",store.id).eq("slug",collectionSlug).maybeSingle();
+ if(!collection) return {title:"Collection not found"};
+ return buildStoreMetadata({storeName:store.name,storeSlug:slug,description:store.description,pageTitle:collection.name,pageDescription:collection.description,path:"/collections/"+collectionSlug,image:store.logo_url});
+}
 
 export default async function CollectionPage({params}:{params:Promise<{slug:string;collectionSlug:string}>}) {
  const {slug,collectionSlug}=await params; const supabase=await createClient();
