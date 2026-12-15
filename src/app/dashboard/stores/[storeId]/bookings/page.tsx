@@ -1,9 +1,22 @@
+"use client";
 import Link from "next/link";
-import { notFound,redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-export default async function BookingsPage({params}:{params:Promise<{storeId:string}>}){
- const {storeId}=await params;const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
- const {data:store}=await db.from("stores").select("id,name").eq("id",storeId).maybeSingle();if(!store)notFound();
- const {data:rows,error}=await (db as any).from("service_bookings").select("*,store_services(name,category)").eq("store_id",storeId).order("requested_start",{ascending:true}).limit(200);if(error)throw new Error("Unable to load bookings.");
- return <main className="dashboard-shell"><header className="dashboard-header"><Link className="brand" href={`/dashboard/stores/${storeId}`}>Ekhaya<span className="brand-light"> Hub</span></Link><Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store dashboard</Link></header><section className="dashboard-content"><div className="eyebrow">{store.name.toUpperCase()} / BOOKINGS</div><h1>Bookings & appointments</h1><p className="dashboard-lead">Review requests, confirm appointments and track service work.</p>{rows?.length?<div className="orders-list">{rows.map((b:any)=><article className="merchant-order-card" key={b.id}><div className="merchant-order-top"><div><span className="eyebrow">{b.booking_reference}</span><h2>{b.customer_name} · {b.store_services?.name}</h2><small>{new Date(b.requested_start).toLocaleString("en-ZA",{dateStyle:"medium",timeStyle:"short"})} – {new Date(b.requested_end).toLocaleTimeString("en-ZA",{timeStyle:"short"})}</small><p>{b.customer_phone}{b.customer_email?" · "+b.customer_email:""}</p><p>{b.customer_notes}</p></div><div className="order-list-actions"><span className={`status-pill status-${b.status}`}>{b.status}</span><strong>{b.quoted_price==null?"Price to confirm":"R "+Number(b.quoted_price).toFixed(2)}</strong></div></div></article>)}</div>:<div className="empty-state"><h3>No booking requests yet</h3><p>When customers request a service appointment, it will appear here.</p></div>}</section></main>;
+import {useState} from "react";
+import {createClient} from "@/lib/supabase/client";
+type Booking=any;
+export default function BookingManager({storeId,initialRows}:{storeId:string;initialRows:Booking[]}){
+ const [rows,setRows]=useState(initialRows);const [busy,setBusy]=useState<string|null>(null);const [error,setError]=useState("");
+ async function update(row:Booking,status:string){
+  setBusy(row.id);setError("");
+  try{
+   const db=createClient();
+   const patch:any={status,updated_at:new Date().toISOString()};
+   if(status==="confirmed")patch.confirmed_at=new Date().toISOString();
+   if(status==="completed")patch.completed_at=new Date().toISOString();
+   const {error}=await (db as any).from("service_bookings").update(patch).eq("id",row.id).eq("store_id",storeId);
+   if(error)throw error;
+   setRows(current=>current.map(item=>item.id===row.id?{...item,...patch}:item));
+  }catch(e){setError(e instanceof Error?e.message:"Unable to update booking.");}
+  finally{setBusy(null);}
+ }
+ return <div className="orders-list">{error&&<p className="form-error" role="alert">{error}</p>}{rows.map((b:Booking)=><article className="merchant-order-card" key={b.id}><div className="merchant-order-top"><div><span className="eyebrow">{b.booking_reference}</span><h2>{b.customer_name} · {b.store_services?.name}</h2><small>{new Date(b.requested_start).toLocaleString("en-ZA",{dateStyle:"medium",timeStyle:"short"})} – {new Date(b.requested_end).toLocaleTimeString("en-ZA",{timeStyle:"short"})}</small><p>{b.customer_phone}{b.customer_email?" · "+b.customer_email:""}</p><p>{b.customer_notes}</p><p>{b.service_address}</p></div><div className="order-list-actions"><span className={`status-pill status-${b.status}`}>{b.status}</span><strong>{b.quoted_price==null?"Price to confirm":"R "+Number(b.quoted_price).toFixed(2)}</strong>{b.status==="requested"&&<><button className="button button-primary" disabled={busy===b.id} onClick={()=>update(b,"confirmed")}>Confirm booking</button><button className="button button-outline" disabled={busy===b.id} onClick={()=>update(b,"declined")}>Decline</button></>}{b.status==="confirmed"&&<button className="button button-primary" disabled={busy===b.id} onClick={()=>update(b,"in_progress")}>Start job</button>}{b.status==="in_progress"&&<button className="button button-primary" disabled={busy===b.id} onClick={()=>update(b,"completed")}>Mark completed</button>}{["requested","confirmed","in_progress"].includes(b.status)&&<button className="button button-outline" disabled={busy===b.id} onClick={()=>update(b,"cancelled")}>Cancel</button>}</div></div></article>)}</div>;
 }
