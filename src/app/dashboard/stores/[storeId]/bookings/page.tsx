@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import BookingStatusControl from "./booking-status-control";
 
 type Booking = {
   id: string;
@@ -71,7 +72,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ store
                   <article className="merchant-order-card" key={booking.id}>
                     <div className="merchant-order-top">
                       <div><span className="eyebrow">{booking.booking_reference} · {booking.brand_code.replaceAll("_", " ")}</span><h2>{booking.service_name}</h2><small>{booking.customer_name} · {booking.customer_email}{booking.customer_phone ? ` · ${booking.customer_phone}` : ""}</small></div>
-                      <div className="order-list-actions"><strong>{new Date(booking.starts_at).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" })}</strong><span className="status-pill">{statusLabel(booking.status)}</span></div>
+                      <div className="order-list-actions"><strong>{new Date(booking.starts_at).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" })}</strong><BookingStatusControl storeId={storeId} bookingId={booking.id} initialStatus={booking.status}/></div>
                     </div>
                     {booking.customer_note && <p className="merchant-order-note">Customer note: {booking.customer_note}</p>}
                   </article>
