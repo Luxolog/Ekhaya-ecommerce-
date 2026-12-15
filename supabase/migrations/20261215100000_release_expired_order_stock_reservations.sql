@@ -25,7 +25,6 @@ begin
     limit p_limit
     for update of r skip locked
   loop
-    -- Restore stock only while this reservation is still active.
     update public.products
     set inventory_quantity=inventory_quantity+v_reservation.quantity,
         updated_at=now()
@@ -46,20 +45,27 @@ begin
       where order_id=v_reservation.order_id
         and store_id=v_reservation.store_id
         and status='pending';
-
-      update public.orders
-      set payment_status='failed', updated_at=now()
-      where id=v_reservation.order_id
-        and store_id=v_reservation.store_id
-        and payment_status in ('unpaid','pending')
-        and not exists (
-          select 1 from public.payment_transactions tx
-          where tx.order_id=v_reservation.order_id
-            and tx.store_id=v_reservation.store_id
-            and tx.status='succeeded'
-        );
     end if;
   end loop;
+
+  -- Do not fail an order until all its reservations have been processed.
+  -- This remains correct when an order spans multiple worker batches.
+  update public.orders o
+  set payment_status='failed', updated_at=now()
+  where o.payment_status in ('unpaid','pending')
+    and exists (
+      select 1 from public.order_stock_reservations r
+      where r.order_id=o.id and r.store_id=o.store_id
+        and r.status='released' and r.settled_at >= now() - interval '1 hour'
+    )
+    and not exists (
+      select 1 from public.order_stock_reservations r
+      where r.order_id=o.id and r.store_id=o.store_id and r.status='reserved'
+    )
+    and not exists (
+      select 1 from public.payment_transactions tx
+      where tx.order_id=o.id and tx.store_id=o.store_id and tx.status='succeeded'
+    );
 
   return v_released;
 end;
