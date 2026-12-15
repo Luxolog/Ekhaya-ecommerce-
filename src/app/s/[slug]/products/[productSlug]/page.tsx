@@ -4,6 +4,7 @@ import { StorefrontShell } from "@/components/storefront";
 import { formatStorePrice } from "@/lib/storefront";
 import AddToCartButton from "./add-to-cart-button";
 import TravelEstimate from "./travel-estimate";
+import ServiceBookingForm from "./service-booking-form";
 
 export default async function PublicProductPage({ params }: { params: Promise<{ slug: string; productSlug: string }> }) {
   const { slug, productSlug } = await params;
@@ -24,7 +25,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
         <h1 style={{font:"clamp(36px,5vw,58px)/1.05 'Playfair Display',serif",margin:"15px 0"}}>{product.name}</h1>
         <div className="public-detail-price"><strong>{formatStorePrice(Number(product.price),store.currency)}</strong>{product.compare_at_price && product.compare_at_price>product.price?<del>{formatStorePrice(Number(product.compare_at_price),store.currency)}</del>:null}</div>
         {product.description?<p className="public-product-description">{product.description}</p>:null}
-        {product.product_type === "service" || product.product_type === "booking" ? <><p className="public-product-description">Contact the store for availability and booking details.</p><TravelEstimate storeSlug={slug}/></>:null}
+        {product.product_type === "service" || product.product_type === "booking" ? <><p className="public-product-description">Contact the store for availability and booking details.</p><TravelEstimate storeSlug={slug}/><ServiceBookingForm storeSlug={slug} serviceProductId={product.id} serviceName={product.name}/></>:null}
         <AddToCartButton storeSlug={slug} product={{id:product.id,slug:product.slug,name:product.name,price:Number(product.price),imageUrl:primaryImage}} />
         <p className="public-product-category" style={{marginTop:18}}>Secure checkout will be available when this store enables payments.</p>
       </div>
