@@ -21,9 +21,17 @@ create table public.stores (
  currency char(3) not null default 'ZAR', status text not null default 'published',
  settings jsonb not null default '{}'
 );
+alter table public.stores enable row level security;
+grant select on public.stores to authenticated;
+create policy "Public can view published stores" on public.stores
+for select to anon, authenticated using (status = 'published');
+
 create table public.store_eft_settings (
  store_id uuid primary key references public.stores(id), enabled boolean not null default false,
- bank_name text, account_name text, account_number text
+ bank_name text not null default '', account_name text not null default '',
+ account_number text not null default '', branch_code text not null default '',
+ account_type text not null default '', payment_instructions text not null default '',
+ updated_at timestamptz not null default now()
 );
 create table public.store_payment_secrets (
  store_id uuid not null references public.stores(id), provider text not null,
