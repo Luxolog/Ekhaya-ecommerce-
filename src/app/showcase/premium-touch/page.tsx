@@ -31,11 +31,19 @@ export default async function PremiumTouchShowcasePage() {
   // This route is an intentionally public showcase for one business. Read only the store settings server-side
   // so its owner-supplied billboard can be previewed while the underlying store remains a draft.
   const supabase = createAdminClient();
-  const { data: store } = await supabase.from("stores").select("settings,status").eq("slug", "premium-touch-cleaners").maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,settings,status").eq("slug", "premium-touch-cleaners").maybeSingle();
+  const { data: publishedServices } = store
+    ? await supabase.from("products").select("id,name,metadata").eq("store_id", store.id).eq("status", "published").in("product_type", ["service", "booking"]).order("created_at", { ascending: true })
+    : { data: [] };
   const settings = store?.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as { storefront?: { billboardPath?: string | null } } : {};
   const billboardPath = settings.storefront?.billboardPath ?? null;
   const billboardUrl = billboardPath ? supabase.storage.from("store-assets").getPublicUrl(billboardPath).data.publicUrl : null;
-  const bookingReady = store?.status === "published";
+  const bookingServices = (publishedServices ?? []).map((item) => {
+    const metadata = item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata)
+      ? item.metadata as Record<string, unknown> : {};
+    return { id: item.id, name: item.name, brandCode: typeof metadata.brand_code === "string" ? metadata.brand_code : "premium_touch" };
+  });
+  const bookingReady = store?.status === "published" && bookingServices.length > 0;
   return (
     <main style={{ background: "#f7f7f5", color: "#101b2b", minHeight: "100vh" }}>
       <div style={{ background: "#08172a", color: "#fff", padding: "12px 6vw", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
@@ -116,7 +124,7 @@ export default async function PremiumTouchShowcasePage() {
         <div style={{ color: "#d52d25", fontSize: 11, fontWeight: 950, letterSpacing: ".24em" }}>ONLINE APPOINTMENTS</div>
         <h2 style={{ font: "clamp(38px,5vw,60px) Georgia,serif", margin: "14px 0" }}>Book directly with Premium Touch.</h2>
         <p style={{ color: "#596570", lineHeight: 1.7, maxWidth: 720, marginBottom: 24 }}>Choose your service, select a date and available time, then send your details and service address. Your request goes to Premium Touch for confirmation.</p>
-        {bookingReady ? <PremiumTouchBooking /> : <div style={{ border: "1px solid #e1e4e7", background: "#f7f7f5", borderRadius: 8, padding: 24, maxWidth: 900 }}><strong>Online bookings are being prepared.</strong><p style={{ color: "#596570", lineHeight: 1.7, marginBottom: 0 }}>The business storefront and service listings must be published before customers can see real appointment availability. The merchant can continue setting up opening hours and services in the dashboard.</p></div>}
+        {bookingReady ? <PremiumTouchBooking services={bookingServices} /> : <div style={{ border: "1px solid #e1e4e7", background: "#f7f7f5", borderRadius: 8, padding: 24, maxWidth: 900 }}><strong>Online bookings are being prepared.</strong><p style={{ color: "#596570", lineHeight: 1.7, marginBottom: 0 }}>The business storefront and at least one service listing must be published before customers can see real appointment availability. The merchant can publish the store and service listings from the dashboard when ready.</p></div>}
       </section>
 
       <section id="hub" style={{ padding: "78px 7vw", background: "#eef0f2" }}>
