@@ -58,19 +58,6 @@ export async function POST(request: Request) {
     });
     const validationText = (await validation.text()).trim();
     if (!validation.ok || validationText !== "VALID") return new NextResponse("PayFast server validation failed", { status: 400 });
-    // A valid signed ITN accepted by PayFast's matching environment verifies the saved credentials.
-    const verifiedAt = new Date().toISOString();
-    const [{ error: secretUpdateError }, { error: connectionUpdateError }] = await Promise.all([
-      admin.from("store_payment_secrets").update({
-        connection_status: "verified", last_tested_at: verifiedAt, last_error: null,
-      }).eq("store_id", tx.store_id).eq("provider", "payfast"),
-      admin.from("payment_provider_connections").update({
-        status: "connected", last_verified_at: verifiedAt,
-        public_config: { environment: secret.environment },
-      }).eq("store_id", tx.store_id).eq("provider", "payfast"),
-    ]);
-    if (secretUpdateError) console.error("Could not save PayFast verification status", secretUpdateError);
-    if (connectionUpdateError) console.error("Could not update PayFast connection status", connectionUpdateError);
     const amount = Number(data.amount_gross);
     if (!Number.isFinite(amount) || Math.abs(amount - Number(tx.amount)) > 0.01) {
       return new NextResponse("Payment amount mismatch", { status: 400 });
@@ -104,6 +91,22 @@ export async function POST(request: Request) {
       p_payload: data
     });
     if (error || confirmed !== true) return new NextResponse("Payment could not be confirmed", { status: 409 });
+
+    // Mark the merchant connection verified only after a COMPLETE, signed,
+    // PayFast-validated callback has passed the stored amount checks and the
+    // database has accepted the matching payment transaction.
+    const verifiedAt = new Date().toISOString();
+    const [{ error: secretUpdateError }, { error: connectionUpdateError }] = await Promise.all([
+      admin.from("store_payment_secrets").update({
+        connection_status: "verified", last_tested_at: verifiedAt, last_error: null,
+      }).eq("store_id", tx.store_id).eq("provider", "payfast"),
+      admin.from("payment_provider_connections").update({
+        status: "connected", last_verified_at: verifiedAt,
+        public_config: { environment: secret.environment },
+      }).eq("store_id", tx.store_id).eq("provider", "payfast"),
+    ]);
+    if (secretUpdateError) console.error("Could not save PayFast verification status", secretUpdateError);
+    if (connectionUpdateError) console.error("Could not update PayFast connection status", connectionUpdateError);
     try {
       const [{ data: paidOrder }, { data: store }] = await Promise.all([
         admin.from("orders").select("order_number,customer_email,grand_total,currency").eq("id", tx.order_id).maybeSingle(),
