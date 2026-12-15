@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 type BookingBody = {
   storeSlug?: string; serviceProductId?: string; brandCode?: string;
   customerName?: string; customerEmail?: string; customerPhone?: string;
-  startAt?: string; customerNote?: string;
+  startAt?: string; customerNote?: string; customerAddress?: string;
 };
 
 function mailTransport() {
@@ -31,7 +31,8 @@ export async function GET(request: Request) {
     p_store_slug: storeSlug, p_service_product_id: serviceProductId, p_date: date,
   });
   if (error) return NextResponse.json({ error: "Booking availability is not available yet." }, { status: 503 });
-  return NextResponse.json({ slots: data ?? [] });
+  const { data: travel } = await (db as any).rpc("get_public_service_booking_origin", { p_store_slug: storeSlug });
+  return NextResponse.json({ slots: data ?? [], travelEnabled: Boolean(travel?.enabled), originLabel: travel?.origin_label ?? "Office / business address" });
 }
 
 export async function POST(request: Request) {
@@ -40,11 +41,46 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Complete your name, email, service and appointment time." }, { status: 400 });
 
   const db = await createClient();
+  let routeSnapshot: { originAddress: string; customerAddress: string; distanceKm: number; driveMinutes: number } | null = null;
+  const { data: travelConfig, error: travelConfigError } = await (db as any).rpc("get_public_service_booking_origin", { p_store_slug: body.storeSlug });
+  if (travelConfigError) return NextResponse.json({ error: "Could not verify the business booking settings." }, { status: 503 });
+  if (travelConfig?.enabled) {
+    const address = body.customerAddress?.trim();
+    if (!address || address.length < 8 || address.length > 300)
+      return NextResponse.json({ error: "Enter the customer service address." }, { status: 400 });
+    try {
+      const geocode = async (query: string) => {
+        const u = new URL("https://nominatim.openstreetmap.org/search");
+        u.searchParams.set("format", "jsonv2"); u.searchParams.set("limit", "1");
+        u.searchParams.set("countrycodes", "za"); u.searchParams.set("q", query);
+        const response = await fetch(u, { headers: { "User-Agent": "EkhayaHub-Pilot/1.0 (service booking)" }, cache: "no-store" });
+        if (!response.ok) throw new Error("Address lookup is unavailable.");
+        const rows = await response.json() as { lat: string; lon: string; display_name: string }[];
+        return rows[0] ?? null;
+      };
+      const [origin, destination] = await Promise.all([geocode(travelConfig.origin_address), geocode(address)]);
+      if (!origin || !destination) return NextResponse.json({ error: "We could not locate the office or customer address. Add street, suburb and city details." }, { status: 422 });
+      const routeUrl = `https://router.project-osrm.org/route/v1/driving/${origin.lon},${origin.lat};${destination.lon},${destination.lat}?overview=false&alternatives=false&steps=false`;
+      const response = await fetch(routeUrl, { headers: { "User-Agent": "EkhayaHub-Pilot/1.0" }, cache: "no-store" });
+      if (!response.ok) throw new Error("Driving route service is unavailable.");
+      const route = await response.json() as { code: string; routes?: { distance: number; duration: number }[] };
+      const best = route.routes?.[0];
+      if (route.code !== "Ok" || !best) return NextResponse.json({ error: "A driving route could not be calculated for this address." }, { status: 422 });
+      routeSnapshot = { originAddress: travelConfig.origin_address, customerAddress: destination.display_name,
+        distanceKm: Math.round(best.distance / 100) / 10, driveMinutes: Math.max(1, Math.ceil(best.duration / 60)) };
+    } catch (e) {
+      return NextResponse.json({ error: e instanceof Error ? e.message : "Could not calculate travel." }, { status: 503 });
+    }
+  }
+
   const { data, error } = await (db as any).rpc("create_public_service_booking", {
     p_store_slug: body.storeSlug, p_service_product_id: body.serviceProductId,
     p_brand_code: body.brandCode ?? null, p_customer_name: body.customerName,
     p_customer_email: body.customerEmail, p_customer_phone: body.customerPhone ?? null,
     p_start_at: body.startAt, p_customer_note: body.customerNote ?? null,
+    p_customer_address: routeSnapshot?.customerAddress ?? null,
+    p_travel_distance_km: routeSnapshot?.distanceKm ?? null,
+    p_travel_drive_minutes: routeSnapshot?.driveMinutes ?? null,
   });
   if (error) return NextResponse.json({ error: error.message || "We could not create this booking." }, { status: 409 });
   const booking = Array.isArray(data) ? data[0] : data;
@@ -63,14 +99,23 @@ export async function POST(request: Request) {
   const textBody = [
     `Hello ${body.customerName},`, "", "We have received your service booking request.",
     `Reference: ${booking.booking_reference}`, `Appointment: ${dateLabel}`,
-    "Status: Requested — the business will contact you to confirm.", "",
+    "Status: Requested — the business will contact you to confirm.",
+    ...(routeSnapshot ? [`Service address: ${routeSnapshot.customerAddress}`, `Office: ${routeSnapshot.originAddress}`, `Driving distance: ${routeSnapshot.distanceKm} km`, `Estimated drive: ${routeSnapshot.driveMinutes} minutes + 15-minute allowance`] : []), "",
     "Thank you for choosing the business.",
   ].join("\n");
   try {
+    const merchantEmail = process.env.BOOKING_NOTIFICATION_EMAIL;
     await transport.sendMail({ from, to: body.customerEmail, subject, text: textBody });
+    if (merchantEmail) {
+      await transport.sendMail({ from, to: merchantEmail, subject: `New booking ${booking.booking_reference}`,
+        text: [`New booking request: ${booking.booking_reference}`, `Customer: ${body.customerName}`,
+          `Email: ${body.customerEmail}`, `Phone: ${body.customerPhone ?? "Not provided"}`,
+          `Service: ${dateLabel}`, ...(routeSnapshot ? [`Customer address: ${routeSnapshot.customerAddress}`,
+            `Office origin: ${routeSnapshot.originAddress}`, `Travel: ${routeSnapshot.distanceKm} km, ${routeSnapshot.driveMinutes} min + 15 min allowance`] : [])].join("\\n") });
+    }
     return NextResponse.json({
       success: true, bookingReference: booking.booking_reference, status: booking.booking_status,
-      emailStatus: "sent", message: "Your booking request was saved and an email confirmation was sent.",
+      emailStatus: "sent", merchantEmailStatus: process.env.BOOKING_NOTIFICATION_EMAIL ? "sent" : "not_configured", message: "Your booking request was saved and an email confirmation was sent.",
     }, { status: 201 });
   } catch {
     return NextResponse.json({
