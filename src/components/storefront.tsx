@@ -27,7 +27,14 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
       </header>
       {children}
       <footer className="public-store-footer">
-        <strong>{store.name}</strong><span>Powered by Ekhaya Ecommerce</span>
+        <strong>{store.name}</strong>
+        <div className="public-store-contact" aria-label="Store contact details">
+          {store.contact_email ? <a href={`mailto:${store.contact_email}`}>{store.contact_email}</a> : null}
+          {store.contact_phone ? <a href={`tel:${store.contact_phone}`}>{store.contact_phone}</a> : null}
+          {store.public_whatsapp ? <a href={`https://wa.me/${store.public_whatsapp.replace(/\\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a> : null}
+          {store.public_business_address ? <span>{store.public_business_address}</span> : null}
+        </div>
+        <span>Powered by Ekhaya Hub</span>
       </footer>
     </main>
   );
