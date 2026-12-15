@@ -199,5 +199,9 @@ jobs:
           done
       - name: Replay storefront profile and checkout base migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214100000_storefront_profile_fulfilment_payment_choices.sql
+      - name: Apply PayFast sandbox first-test migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215074000_allow_payfast_sandbox_first_test.sql
+      - name: Replay PayFast sandbox first-test migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215074000_allow_payfast_sandbox_first_test.sql
       - name: Verify plan limits, revenue gates, checkout totals, stock, EFT, PayFast callback contracts and order email claims
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f tests/migrations/hub-release-migration-acceptance.sql
