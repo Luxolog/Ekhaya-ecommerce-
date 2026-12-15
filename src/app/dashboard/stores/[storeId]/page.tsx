@@ -38,6 +38,18 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
         {notice && <p role="status" className="field-hint">{notice}</p>}
         <p className="dashboard-lead">Store URL path: <code>/s/{store.slug}</code> · <span className={`status-pill status-${store.status}`}>{store.status}</span></p>
         {isDemoMerchant ? <div className="empty-state"><strong>Private evaluation mode</strong><p>You can customise your catalogue and store settings while you test Ekhaya Hub. The store is not publicly accessible. Publishing and ownership transfer remain under Ekhaya platform control until your evaluation is complete.</p></div> : <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status}/>{store.status === "published" ? <Link className="text-link" href={`/s/${store.slug}`} target="_blank">View live storefront ↗</Link> : <span className="field-hint">This store remains unpublished.</span>}</div>}
+        {isPlatformOwner && store.id === "615f3b33-49b6-49bd-b2e1-30bf76a2d9c1" && <section className="store-settings-grid" style={{ marginBottom: 24 }}>
+          <article>
+            <div className="eyebrow">PREMIUM TOUCH · CUSTOMER STOREFRONT</div>
+            <h2>Customer preview and publishing</h2>
+            <p>Open the custom Premium Touch customer-facing storefront, review the booking journey, Black Race Sneaker Wash and Shop Detergents. This preview is separate from the standard Hub theme preview.</p>
+            <div className="store-publish-row">
+              <Link className="button button-primary" href="/showcase/premium-touch" target="_blank">View Premium Touch customer preview →</Link>
+              <Link className="text-link" href="/s/premium-touch-cleaners" target="_blank">Open Hub storefront URL ↗</Link>
+            </div>
+            <p className="field-hint">The customer preview is a design showcase. The Hub storefront publishing control below publishes the store's standard Hub storefront; it does not automatically publish this separate showcase route.</p>
+          </article>
+        </section>}
         {canManageDemoPreview && <section className="store-settings-grid"><article><div className="eyebrow">PRIVATE SALES PREVIEW</div><h2>Show the prospect</h2><p>Create a private link that displays draft products without publishing the storefront. The link expires after seven days.</p><div className="store-publish-row"><form action={createDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-primary" type="submit">Generate private preview →</button></form><form action={revokeDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-secondary" type="submit">Revoke all preview links</button></form></div>{preview && <p className="field-hint">Share this private link with the intended prospect: <Link className="text-link" href={`/preview/${preview}`} target="_blank">Open private preview ↗</Link></p>}</article></section>}
         <div className="dashboard-summary">
           <article><span>PRODUCTS</span><strong>{productCount ?? 0}</strong><small>In your catalogue</small></article>
