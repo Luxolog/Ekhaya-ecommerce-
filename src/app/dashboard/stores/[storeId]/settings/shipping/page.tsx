@@ -3,15 +3,15 @@ import { notFound,redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { saveShippingSettings } from "./actions";
 
-export default async function ShippingSettingsPage({params}:{params:Promise<{storeId:string}>}){
- const {storeId}=await params;const supabase=await createClient();
+export default async function ShippingSettingsPage({params,searchParams}:{params:Promise<{storeId:string}>;searchParams:Promise<{saved?:string}>}){
+ const {storeId}=await params;const {saved}=await searchParams;const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const {data:store}=await supabase.from("stores").select("id,name,settings").eq("id",storeId).maybeSingle();
  if(!store)notFound();
  const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const shipping=settings.shipping&&typeof settings.shipping==="object"&&!Array.isArray(settings.shipping)?settings.shipping as Record<string,unknown>:{};
  return <main className="dashboard-shell"><header className="dashboard-header"><Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></Link><Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store overview</Link></header>
- <section className="dashboard-content"><div className="eyebrow">{store.name.toUpperCase()} / STORE SETTINGS</div><h1>Delivery & shipping</h1><p className="dashboard-lead">Choose how delivery charges are handled for customer orders. These settings apply to new orders.</p>
+ <section className="dashboard-content"><div className="eyebrow">{store.name.toUpperCase()} / STORE SETTINGS</div><h1>Delivery & shipping</h1>{saved==="1"?<div className="hub-notice" role="status"><strong>Delivery settings saved successfully.</strong><p>Your new delivery rules will apply to future checkout orders.</p></div>:null}<p className="dashboard-lead">Choose how delivery charges are handled for customer orders. These settings apply to new orders.</p>
  <form action={saveShippingSettings.bind(null,storeId)} className="shipping-settings-form">
  <label className="shipping-toggle"><input type="checkbox" name="enabled" defaultChecked={shipping.enabled===true}/><span><strong>Enable delivery charges</strong><small>When disabled, orders are submitted without a delivery charge. You can still arrange delivery separately.</small></span></label>
  <section className="product-form-section"><h2>Delivery method</h2><label className="shipping-field">How do you charge for delivery?<select name="method" defaultValue={String(shipping.method??"flat_rate")}><option value="flat_rate">Flat delivery fee</option><option value="free_shipping">Free delivery</option><option value="quote">Merchant confirms delivery fee</option></select></label>
