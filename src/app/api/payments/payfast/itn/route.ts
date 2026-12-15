@@ -62,19 +62,6 @@ export async function POST(request: Request) {
     if (!Number.isFinite(amount) || Math.abs(amount - Number(tx.amount)) > 0.01) {
       return new NextResponse("Payment amount mismatch", { status: 400 });
     }
-    if (order.payment_status === "paid") {
-      const [{ data: paidOrder }, { data: store }] = await Promise.all([
-        admin.from("orders").select("order_number,customer_email,grand_total,currency").eq("id", tx.order_id).maybeSingle(),
-        admin.from("stores").select("name,support_email").eq("id", tx.store_id).maybeSingle(),
-      ]);
-      if (paidOrder && store) await sendStoreOrderEmailOnce({
-        orderId: tx.order_id, eventKey: "payment_confirmed_customer",
-        to: paidOrder.customer_email, replyTo: store.support_email || undefined,
-        subject: `Payment received — Order #${paidOrder.order_number}`,
-        text: `Your PayFast payment for order #${paidOrder.order_number} from ${store.name} has been confirmed. Amount received: ${paidOrder.currency} ${Number(paidOrder.grand_total).toFixed(2)}. The store will continue processing your order.`,
-      });
-      return new NextResponse("OK", { status: 200 });
-    }
     if (data.payment_status === "FAILED" || data.payment_status === "CANCELLED") {
       const { data: failed, error: failError } = await admin.rpc("fail_payfast_payment", {
         p_transaction_id: tx.id,
