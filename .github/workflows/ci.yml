@@ -144,10 +144,13 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215213000_expose_public_booking_travel_origin.sql
       - name: Apply travel-aware booking submission
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261216000000_add_travel_aware_booking_submission.sql
+      - name: Preserve customer service address when travel estimates are disabled
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261216040000_preserve_service_booking_customer_address.sql
       - name: Verify travel migrations are safely repeatable
         run: |
           PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215210000_add_booking_travel_address_snapshots.sql
           PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215213000_expose_public_booking_travel_origin.sql
           PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261216000000_add_travel_aware_booking_submission.sql
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261216040000_preserve_service_booking_customer_address.sql
       - name: Verify booking creation, availability locking and tenant isolation
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f tests/migrations/service-booking-acceptance.sql
