@@ -14,7 +14,11 @@ exception when others then
  if sqlerrm='Free plan unexpectedly allowed a second store' then raise; end if;
 end $$;
 
--- Free plan product and image caps.
+-- Free plan product and image caps. These triggers are part of the existing Hub baseline schema.
+create trigger enforce_product_plan_limits before insert or update on public.products
+for each row execute function private.enforce_product_plan_limits();
+create trigger enforce_product_image_limit before insert or update on public.product_images
+for each row execute function private.enforce_product_image_limit();
 insert into public.products(store_id,name,slug,price,track_inventory,inventory_quantity)
 select '10000000-0000-4000-8000-000000000001','Plan Product '||g,'plan-product-'||g,10,false,0
 from generate_series(1,5) g;
