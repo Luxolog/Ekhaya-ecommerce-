@@ -62,25 +62,25 @@ alter table public.service_bookings enable row level security;
 drop policy if exists "Store managers manage booking hours" on public.service_booking_hours;
 create policy "Store managers manage booking hours"
   on public.service_booking_hours for all to authenticated
-  using (private.is_store_manager(store_id))
-  with check (private.is_store_manager(store_id));
+  using (public.is_store_manager(store_id))
+  with check (public.is_store_manager(store_id));
 
 drop policy if exists "Store managers manage booking blackouts" on public.service_booking_blackouts;
 create policy "Store managers manage booking blackouts"
   on public.service_booking_blackouts for all to authenticated
-  using (private.is_store_manager(store_id))
-  with check (private.is_store_manager(store_id));
+  using (public.is_store_manager(store_id))
+  with check (public.is_store_manager(store_id));
 
 drop policy if exists "Store managers read bookings" on public.service_bookings;
 create policy "Store managers read bookings"
   on public.service_bookings for select to authenticated
-  using (private.is_store_manager(store_id));
+  using (public.is_store_manager(store_id));
 
 drop policy if exists "Store managers update bookings" on public.service_bookings;
 create policy "Store managers update bookings"
   on public.service_bookings for update to authenticated
-  using (private.is_store_manager(store_id))
-  with check (private.is_store_manager(store_id));
+  using (public.is_store_manager(store_id))
+  with check (public.is_store_manager(store_id));
 
 grant select, insert, update, delete on public.service_booking_hours to authenticated;
 grant select, insert, update, delete on public.service_booking_blackouts to authenticated;
