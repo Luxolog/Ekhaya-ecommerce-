@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getStorefrontStyle, getStorefrontHeadline, formatStorePrice } from "@/lib/storefront";
+import { getStorefrontStyle, getStorefrontHeadline } from "@/lib/storefront";
+import PreviewShoppingTest from "./preview-shopping-test";
 import { getStoreTheme } from "@/lib/store-themes";
 import type { PublicStore } from "@/lib/storefront";
 
@@ -14,15 +15,16 @@ export default async function MerchantStorePreview({ params }: { params: Promise
   if (!user) redirect("/login");
 
   const [{ data: store }, { data: member }] = await Promise.all([
-    supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance,owner_user_id,public_contact_email,public_contact_phone,public_whatsapp,public_business_address").eq("id", storeId).maybeSingle(),
+    supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance,owner_user_id,public_contact_email,public_contact_phone,public_whatsapp,public_business_address,collection_address,collection_instructions").eq("id", storeId).maybeSingle(),
     supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle(),
   ]);
   if (!store || (store.owner_user_id !== user.id && !["owner", "admin", "manager"].includes(member?.role ?? ""))) notFound();
 
-  const [{ data: products }, { data: images }, { data: collections }] = await Promise.all([
+  const [{ data: products }, { data: images }, { data: collections }, { data: shipping }] = await Promise.all([
     supabase.from("products").select("id,name,slug,description,product_type,status,price,compare_at_price,category").eq("store_id", storeId).in("status", ["published", "active", "draft"]).order("created_at", { ascending: false }).limit(60),
     supabase.from("product_images").select("id,product_id,storage_path,position").eq("store_id", storeId).order("position"),
     supabase.from("collections").select("id,name,description,is_published,position").eq("store_id", storeId).order("position"),
+    supabase.from("storefront_shipping_settings").select("enabled,method,fee,free_threshold,delivery_name,notes").eq("store_id", storeId).maybeSingle(),
   ]);
   const imageByProduct = new Map<string, string>();
   for (const image of images ?? []) {
@@ -60,10 +62,7 @@ export default async function MerchantStorePreview({ params }: { params: Promise
     </section> : null}
     <section className="public-store-section">
       <div className="public-store-section-heading"><div><span className="public-store-eyebrow">YOUR CATALOGUE</span><h2>Products & services</h2></div><span>{products?.length ?? 0} items</span></div>
-      {products?.length ? <div className="public-product-grid">{products.map((product) => <article className="public-product-card" key={product.id}>
-        <div className="public-product-image">{imageByProduct.get(product.id) ? <img src={imageByProduct.get(product.id)} alt={product.name} loading="lazy"/> : <span className="public-product-placeholder">◇</span>}<span className="public-sale-tag">{product.status === "draft" ? "DRAFT" : "PREVIEW"}</span></div>
-        <div className="public-product-info">{product.category ? <span className="public-product-category">{product.category}</span> : null}<h3>{product.name}</h3>{product.description ? <p>{product.description}</p> : null}<div className="public-product-price"><strong>{formatStorePrice(Number(product.price), store.currency || "ZAR")}</strong>{product.compare_at_price && product.compare_at_price > product.price ? <del>{formatStorePrice(Number(product.compare_at_price),store.currency || "ZAR")}</del> : null}</div></div>
-      </article>)}</div> : <div className="public-store-empty">Your products will appear here after you add them to your catalogue.</div>}
+      <PreviewShoppingTest storeSlug={store.slug} currency={store.currency || "ZAR"} products={(products ?? []).map((product) => ({...product,price:Number(product.price),compare_at_price:product.compare_at_price===null?null:Number(product.compare_at_price),imageUrl:imageByProduct.get(product.id)}))} shipping={shipping ?? {enabled:false,method:"quote",fee:0,free_threshold:null,delivery_name:"Delivery",notes:""}} collection={{address:store.collection_address ?? "",instructions:store.collection_instructions ?? ""}} />
     </section>
     <footer className="public-store-footer">
       <strong>{store.name}</strong>
