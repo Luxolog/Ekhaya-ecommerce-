@@ -17,7 +17,8 @@ create table public.stores (
   name text not null,
   slug text not null unique,
   timezone text not null default 'Africa/Johannesburg',
-  status text not null
+  status text not null,
+  settings jsonb not null default '{}'::jsonb
 );
 create table public.products (
   id uuid primary key,
