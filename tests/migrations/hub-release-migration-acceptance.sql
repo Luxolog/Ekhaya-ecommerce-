@@ -63,7 +63,7 @@ do $$ declare r record; begin
  if not exists(select 1 from public.order_stock_reservations where order_id=r.order_id and quantity=2 and status='reserved') then
   raise exception 'Checkout did not create stock reservation';
  end if;
- perform set_config('test.release_order_id',r.order_id::text,true);
+ perform set_config('test.release_order_id',r.order_id::text,false);
 end $$;
 
 -- Merchant-owned EFT settings, payment confirmation, duplicate callback protection and audit.
