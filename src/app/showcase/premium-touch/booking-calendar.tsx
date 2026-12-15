@@ -8,8 +8,8 @@ type Slot = { slot_start: string; slot_end: string };
 const inputStyle = { width: "100%", padding: "13px 14px", border: "1px solid #cbd1d8", borderRadius: 4, background: "#fff", color: "#101b2b", marginTop: 7, boxSizing: "border-box" as const };
 const labelStyle = { display: "block", color: "#263445", fontSize: 13, fontWeight: 750, marginBottom: 15 };
 
-export default function PremiumTouchBooking() {
-  const [serviceId, setServiceId] = useState(services[0].id);
+export default function PremiumTouchBooking({ services }: { services: Service[] }) {
+  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
   const [date, setDate] = useState("");
   const [slots, setSlots] = useState<Slot[]>([]);
   const [slot, setSlot] = useState("");
