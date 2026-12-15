@@ -53,6 +53,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
   const [allowBackorder, setAllowBackorder] = useState(initialProduct?.allow_backorder ?? false);
   const [weight, setWeight] = useState(initialProduct?.weight_grams == null ? "" : String(initialProduct.weight_grams));
   const [status, setStatus] = useState(initialProduct?.status ?? "draft");
+  const [durationMinutes, setDurationMinutes] = useState(() => { const metadata = initialProduct?.metadata; const value = metadata && typeof metadata === "object" && !Array.isArray(metadata) ? (metadata as Record<string, unknown>).duration_minutes : null; return typeof value === "number" || (typeof value === "string" && /^\\d+$/.test(value)) ? String(value) : "60"; });
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [digitalFile, setDigitalFile] = useState<File | null>(null);
   const [existingImages, setExistingImages] = useState(initialImages);
@@ -111,6 +112,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if ((productType === "service" || productType === "booking") && (!Number.isInteger(Number(durationMinutes)) || Number(durationMinutes) < 15 || Number(durationMinutes) > 480)) { setError("Set a service duration between 15 and 480 minutes."); return; }
     if (!name.trim() || !finalSlug.trim() || Number(price) < 0 || !Number.isFinite(Number(price))) {
       setError("Enter a product name, valid store URL and price.");
       return;
@@ -163,6 +165,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
         allow_backorder: productType === "physical" ? allowBackorder : false,
         weight_grams: productType === "physical" && weight ? Math.max(0, Number(weight) || 0) : null,
         status,
+        metadata: { ...((initialProduct?.metadata && typeof initialProduct.metadata === "object" && !Array.isArray(initialProduct.metadata)) ? initialProduct.metadata as Record<string, unknown> : {}), ...(productType === "service" || productType === "booking" ? { duration_minutes: Number(durationMinutes) } : {}) },
         digital_asset_path: productType === "digital" ? (initialProduct?.digital_asset_path ?? null) : null,
       };
 
@@ -257,6 +260,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
           <label className="field-wide">Product URL<div className="slug-input"><span>your-store/</span><input required value={finalSlug} onChange={(event) => { setSlugEdited(true); setSlug(makeSlug(event.target.value)); }} placeholder="product-name" /></div></label>
           <label>Product type<select value={productType} onChange={(event) => setProductType(event.target.value)}><option value="physical">Physical product</option><option value="digital">Digital product</option><option value="service">Service</option><option value="booking">Bookable service</option></select></label>
           <label>Category<input maxLength={80} value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Home fragrance" /></label>
+          {(productType === "service" || productType === "booking") && <label>Service completion time (minutes)<input type="number" min="15" max="480" step="5" required value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} /><small>How long this service occupies your schedule. Choose 15–480 minutes.</small></label>}
           <label className="field-wide">Description<textarea rows={5} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe the product, what makes it useful and what customers receive." /></label>
           <label>SKU<input maxLength={80} value={sku} onChange={(event) => setSku(event.target.value)} placeholder="Optional stock code" /></label>
           <label>Barcode<input maxLength={80} value={barcode} onChange={(event) => setBarcode(event.target.value)} placeholder="EAN / UPC / barcode" /></label>
