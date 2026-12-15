@@ -89,28 +89,50 @@ do $ declare oid uuid:=current_setting('test.release_order_id')::uuid; begin
  end if;
 end $$;
 
--- PayFast sandbox callback contract: successful and failed callback handlers, idempotency and stock safety.
+-- First PayFast sandbox checkout is permitted while credentials are not yet verified.
+-- A valid sandbox ITN then settles the order and the merchant connection can be marked verified by the API route.
 do $$ declare
- v_order uuid:='30000000-0000-4000-8000-000000000021';
+ v_order uuid;
  v_failed_order uuid:='30000000-0000-4000-8000-000000000022';
  v_tx uuid:='50000000-0000-4000-8000-000000000021';
  v_failed_tx uuid:='50000000-0000-4000-8000-000000000022';
+ v_checkout record;
  v_stock integer;
 begin
+ insert into public.store_payment_secrets(
+  store_id,provider,credentials_ciphertext,credentials_iv,credentials_auth_tag,environment,connection_status
+ ) values (
+  '10000000-0000-4000-8000-000000000001','payfast','test-ciphertext','test-iv','test-tag','sandbox','not_tested'
+ );
+
+ select * into v_checkout from public.place_storefront_order_v2(
+  'release-test',
+  '{"email":"payfast-buyer@example.com","first_name":"Sandbox","last_name":"Buyer"}'::jsonb,
+  '[{"product_id":"40000000-0000-4000-8000-000000000001","quantity":1}]'::jsonb,
+  null,
+  '{"address_line1":"1 Test Street","city":"Pretoria","postal_code":"0001","country":"South Africa"}'::jsonb,
+  'delivery',
+  'payfast'
+ );
+ v_order:=v_checkout.order_id;
+ if v_checkout.shipping_total<>25 or v_checkout.grand_total<>75 then
+  raise exception 'Sandbox storefront checkout total mismatch: shipping %, grand %',v_checkout.shipping_total,v_checkout.grand_total;
+ end if;
+ insert into public.payment_transactions(id,store_id,order_id,provider,amount,status,provider_payload)
+ values(v_tx,'10000000-0000-4000-8000-000000000001',v_order,'payfast',75,'pending','{"merchant_payment_id":"sandbox-test-order"}');
+
  insert into public.orders(id,store_id,grand_total,subtotal,payment_status,status,payment_method)
- values(v_order,'10000000-0000-4000-8000-000000000001',50,50,'unpaid','pending','payfast'),
-       (v_failed_order,'10000000-0000-4000-8000-000000000001',50,50,'unpaid','pending','payfast');
+ values(v_failed_order,'10000000-0000-4000-8000-000000000001',50,50,'unpaid','pending','payfast');
  insert into public.payment_transactions(id,store_id,order_id,provider,amount,status)
- values(v_tx,'10000000-0000-4000-8000-000000000001',v_order,'payfast',50,'pending'),
-       (v_failed_tx,'10000000-0000-4000-8000-000000000001',v_failed_order,'payfast',50,'pending');
- update public.products set inventory_quantity=inventory_quantity-2 where id='40000000-0000-4000-8000-000000000001';
+ values(v_failed_tx,'10000000-0000-4000-8000-000000000001',v_failed_order,'payfast',50,'pending');
+ update public.products set inventory_quantity=inventory_quantity-1 where id='40000000-0000-4000-8000-000000000001';
  insert into public.order_stock_reservations(order_id,order_item_id,product_id,store_id,quantity,status)
- values(v_order,gen_random_uuid(),'40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',1,'reserved'),
-       (v_failed_order,gen_random_uuid(),'40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',1,'reserved');
- if not public.confirm_payfast_payment(v_tx,'PF-SANDBOX-SUCCESS',50,'{"payment_status":"COMPLETE","test":true}'::jsonb) then
+ values(v_failed_order,gen_random_uuid(),'40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',1,'reserved');
+
+ if not public.confirm_payfast_payment(v_tx,'PF-SANDBOX-SUCCESS',75,'{"payment_status":"COMPLETE","test":true}'::jsonb) then
   raise exception 'PayFast successful callback contract failed';
  end if;
- if not public.confirm_payfast_payment(v_tx,'PF-SANDBOX-SUCCESS',50,'{"payment_status":"COMPLETE","test":true}'::jsonb) then
+ if not public.confirm_payfast_payment(v_tx,'PF-SANDBOX-SUCCESS',75,'{"payment_status":"COMPLETE","test":true}'::jsonb) then
   raise exception 'PayFast duplicate success callback was not idempotent';
  end if;
  if not public.fail_payfast_payment(v_failed_tx,'{"payment_status":"FAILED","test":true}'::jsonb) then
@@ -121,7 +143,7 @@ begin
  end if;
  if not exists(select 1 from public.orders where id=v_order and payment_status='paid')
   or not exists(select 1 from public.order_stock_reservations where order_id=v_order and status='committed') then
-  raise exception 'PayFast success did not settle order and stock';
+  raise exception 'PayFast success did not settle the sandbox checkout and stock';
  end if;
  if not exists(select 1 from public.orders where id=v_failed_order and payment_status='failed')
   or not exists(select 1 from public.order_stock_reservations where order_id=v_failed_order and status='released') then
