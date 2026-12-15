@@ -43,6 +43,22 @@ where e.enabled = true
 
 grant select on public.storefront_eft_settings to anon, authenticated;
 
--- The constraint already creates this unique index. Remove only the duplicate
--- standalone index; the UNIQUE constraint and its backing index remain intact.
+-- Ensure ON CONFLICT (order_item_id) has a constraint-backed unique index.
+-- Some existing databases already have this constraint; others only had the
+-- standalone index. Add the constraint where missing, then remove the duplicate.
+do $
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.order_stock_reservations'::regclass
+      and conname = 'order_stock_reservations_order_item_id_key'
+      and contype = 'u'
+  ) then
+    alter table public.order_stock_reservations
+      add constraint order_stock_reservations_order_item_id_key unique (order_item_id);
+  end if;
+end
+$;
+
 drop index if exists public.order_stock_reservations_order_item_uidx;
