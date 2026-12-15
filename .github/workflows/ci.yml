@@ -143,3 +143,57 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql
       - name: Verify EFT idempotency, delivery quote totals, authorization and stock release
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-payment-safety-acceptance.sql
+
+  hub-release-migration-replay:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_hub_release_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_hub_release_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated Hub release schema
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f tests/migrations/hub-release-migration-bootstrap.sql
+      - name: Apply all nine Hub release migrations in production order
+        run: |
+          set -e
+          for migration in \
+            supabase/migrations/20261214180000_ekhaya_hub_plan_limits_and_revenue_gates.sql \
+            supabase/migrations/20261214183000_merchant_revenue_status_rpc.sql \
+            supabase/migrations/20261214184500_enforce_hub_store_plan_limits.sql \
+            supabase/migrations/20261214190000_order_stock_reservations.sql \
+            supabase/migrations/20261214210000_apply_server_side_storefront_shipping.sql \
+            supabase/migrations/20261214213000_store_offline_eft_settings.sql \
+            supabase/migrations/20261214220000_secure_eft_payment_confirmation.sql \
+            supabase/migrations/20261214223000_harden_order_fulfillment_and_failed_payment.sql \
+            supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql; do
+            PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Replay all nine migrations to verify safe repeatability
+        run: |
+          set -e
+          for migration in \
+            supabase/migrations/20261214180000_ekhaya_hub_plan_limits_and_revenue_gates.sql \
+            supabase/migrations/20261214183000_merchant_revenue_status_rpc.sql \
+            supabase/migrations/20261214184500_enforce_hub_store_plan_limits.sql \
+            supabase/migrations/20261214190000_order_stock_reservations.sql \
+            supabase/migrations/20261214210000_apply_server_side_storefront_shipping.sql \
+            supabase/migrations/20261214213000_store_offline_eft_settings.sql \
+            supabase/migrations/20261214220000_secure_eft_payment_confirmation.sql \
+            supabase/migrations/20261214223000_harden_order_fulfillment_and_failed_payment.sql \
+            supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql; do
+            PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Verify plan limits, revenue gates, checkout totals, stock, EFT, PayFast callback contracts and order email claims
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f tests/migrations/hub-release-migration-acceptance.sql
