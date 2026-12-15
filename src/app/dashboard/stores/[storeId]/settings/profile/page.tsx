@@ -33,6 +33,7 @@ export default async function StoreProfilePage({ params, searchParams }: { param
         <div className="eyebrow">{store.name.toUpperCase()} / STOREFRONT</div>
         <h1>Store profile & contact</h1>
         <p className="dashboard-lead">Add your business identity and the details customers need to contact you or collect their orders.</p>
+        {saved === "1" ? <div className="hub-notice" role="status"><strong>Store profile saved</strong><p>Your logo and customer contact details have been updated.</p></div> : null}
         {migrationPending && (
           <div className="form-error" role="alert">
             Store profile setup is temporarily unavailable because the database update has not yet been applied. Your store and products are safe. Please try again after the database update is approved and completed.
