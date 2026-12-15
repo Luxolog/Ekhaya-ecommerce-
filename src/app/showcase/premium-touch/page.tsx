@@ -40,7 +40,7 @@ export default function PremiumTouchShowcasePage() {
           PREMIUM TOUCH <span style={{ color: "#d52d25" }}>CLEANERS</span>
         </Link>
         <nav style={{ display: "flex", gap: 20, flexWrap: "wrap", fontSize: 13, fontWeight: 750 }}>
-          <a href="#services" style={{ color: "inherit" }}>Services</a><a href="#sneakers" style={{ color: "inherit" }}>Sneaker care</a><a href="#shop" style={{ color: "inherit" }}>Retail</a><a href="#hub" style={{ color: "inherit" }}>Business tools</a>
+          <a href="#services" style={{ color: "inherit" }}>Services</a><a href="#sneakers" style={{ color: "inherit" }}>Sneaker care</a><a href="#shop" style={{ color: "inherit" }}>Shop Detergents</a><a href="#hub" style={{ color: "inherit" }}>Business tools</a>
         </nav>
       </header>
 
@@ -82,8 +82,8 @@ export default function PremiumTouchShowcasePage() {
       </section>
 
       <section id="shop" style={{ padding: "76px 7vw", background: "#fff" }}>
-        <div style={{ color: "#d52d25", fontSize: 11, fontWeight: 950, letterSpacing: ".24em" }}>PREMIUM TOUCH RETAIL</div>
-        <h2 style={{ font: "clamp(38px,5vw,60px) Georgia,serif", margin: "14px 0" }}>The clean-up shop.</h2>
+        <div style={{ color: "#d52d25", fontSize: 11, fontWeight: 950, letterSpacing: ".24em" }}>SHOP DETERGENTS</div>
+        <h2 style={{ font: "clamp(38px,5vw,60px) Georgia,serif", margin: "14px 0" }}>Shop detergents.</h2>
         <p style={{ maxWidth: 700, color: "#5c6772", lineHeight: 1.7 }}>The same storefront can sell physical cleaning products as well as services. Stock, product images, prices and availability are managed from the merchant workspace.</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 14, marginTop: 28 }}>
           {retailExamples.map(([name,category],i)=><article key={name} style={{ background: "#f7f7f5", border: "1px solid #e5e6e5", padding: 20, borderRadius: 6 }}><div style={{ background: "#e9ecef", height: 112, display: "grid", placeItems: "center", color: "#a1a9b2", fontSize: 32 }}>✳</div><div style={{ color: "#d52d25", fontSize: 10, letterSpacing: ".14em", fontWeight: 900, marginTop: 15 }}>{category}</div><h3 style={{ margin: "8px 0" }}>{name}</h3><div style={{ fontSize: 11, color: "#78828c" }}>DEMO CATALOGUE EXAMPLE</div></article>)}
