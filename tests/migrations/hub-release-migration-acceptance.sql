@@ -186,8 +186,8 @@ end $$;
 -- Revenue gate and merchant-facing status RPC.
 do $$ declare oid uuid:='30000000-0000-4000-8000-000000000025'; r record; begin
  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
- insert into public.orders(id,store_id,grand_total,subtotal,payment_status,status)
- values(oid,'10000000-0000-4000-8000-000000000001',15003,15003,'unpaid','pending');
+ insert into public.orders(id,store_id,grand_total,subtotal,payment_status,status,placed_at)
+ values(oid,'10000000-0000-4000-8000-000000000001',15003,15003,'unpaid','pending',now());
  update public.orders set payment_status='paid',status='paid' where id=oid;
  select * into r from public.get_my_plan_revenue_status();
  if r.plan_code<>'free' or r.average_monthly_revenue_zar<=5000 or r.upgrade_required then
