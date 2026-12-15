@@ -225,7 +225,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
         await supabase.storage.from("product-downloads").remove([previousDigitalPath]);
       }
 
-      router.push(`/dashboard/stores/${storeId}/products`);
+      router.push(`/dashboard/stores/${storeId}/products?saved=${encodeURIComponent(name.trim())}`);
       router.refresh();
     } catch (err) {
       if (insertedImageIds.length) await supabase.from("product_images").delete().in("id", insertedImageIds);
