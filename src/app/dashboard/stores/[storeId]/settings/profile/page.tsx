@@ -42,9 +42,9 @@ export default async function StoreProfilePage({ params, searchParams }: { param
         {store.logo_url && <p><img src={store.logo_url} alt="Current store logo" style={{ maxWidth: 160, maxHeight: 100, objectFit: "contain" }} /></p>}
         <form action={saveStoreProfile.bind(null, storeId)} encType="multipart/form-data" className="shipping-settings-form">
           <input type="hidden" name="slug" value={store.slug} />
-          <label>Store logo<input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/avif" /><small>JPG, PNG, WebP or AVIF. Maximum 5 MB.</small></label>
-          <section className="product-form-section">
-            <h2>Customer contact details</h2>
+          <label id="store-logo">Store logo<input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/avif" /><small>JPG, PNG, WebP or AVIF. Maximum 5 MB.</small></label>
+          <section className="product-form-section" id="business-details">
+            <h2>Business details & customer contact</h2>
             <label>Contact email<input name="email" type="email" defaultValue={profile?.public_contact_email ?? ""} placeholder="orders@yourbusiness.co.za" /></label>
             <label>Phone number<input name="phone" type="tel" defaultValue={profile?.public_contact_phone ?? ""} /></label>
             <label>WhatsApp number<input name="whatsapp" type="tel" defaultValue={profile?.public_whatsapp ?? ""} /></label>
