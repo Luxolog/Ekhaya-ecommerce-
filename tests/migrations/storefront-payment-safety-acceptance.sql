@@ -397,17 +397,26 @@ end $$;
 -- Legacy checkout and trigger functions must not be directly executable by public roles.
 do $$
 begin
-  if has_function_privilege('anon','public.place_storefront_order(text,jsonb,jsonb,text,jsonb)','EXECUTE')
-     or has_function_privilege('authenticated','public.place_storefront_order(text,jsonb,jsonb,text,jsonb)','EXECUTE')
-  then
+  if to_regprocedure('public.place_storefront_order(text,jsonb,jsonb,text,jsonb)') is not null
+     and (
+       has_function_privilege('anon','public.place_storefront_order(text,jsonb,jsonb,text,jsonb)','EXECUTE')
+       or has_function_privilege('authenticated','public.place_storefront_order(text,jsonb,jsonb,text,jsonb)','EXECUTE')
+     ) then
     raise exception 'Legacy place_storefront_order RPC must be retired';
   end if;
 
-  if has_function_privilege('anon','public.set_updated_at()','EXECUTE')
-     or has_function_privilege('authenticated','public.set_updated_at()','EXECUTE')
-     or has_function_privilege('anon','public.touch_elevate_conversion_updated_at()','EXECUTE')
-     or has_function_privilege('authenticated','public.touch_elevate_conversion_updated_at()','EXECUTE') then
-    raise exception 'Trigger functions must not be directly executable by application roles';
+  if to_regprocedure('public.set_updated_at()') is not null and (
+       has_function_privilege('anon','public.set_updated_at()','EXECUTE')
+       or has_function_privilege('authenticated','public.set_updated_at()','EXECUTE')
+     ) then
+    raise exception 'set_updated_at trigger function must not be directly executable by application roles';
+  end if;
+
+  if to_regprocedure('public.touch_elevate_conversion_updated_at()') is not null and (
+       has_function_privilege('anon','public.touch_elevate_conversion_updated_at()','EXECUTE')
+       or has_function_privilege('authenticated','public.touch_elevate_conversion_updated_at()','EXECUTE')
+     ) then
+    raise exception 'Elevate trigger function must not be directly executable by application roles';
   end if;
 
   if not has_function_privilege('anon','public.place_storefront_order_v2(text,jsonb,jsonb,text,jsonb,text,text)','EXECUTE') then
