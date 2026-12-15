@@ -117,7 +117,8 @@ export async function POST(request: Request) {
         admin.from("orders").select("order_number,customer_email,grand_total,currency").eq("id", tx.order_id).maybeSingle(),
         admin.from("stores").select("name,support_email").eq("id", tx.store_id).maybeSingle(),
       ]);
-      if (paidOrder && store) await sendStoreCustomerEmail({
+      if (paidOrder && store) await sendStoreOrderEmailOnce({
+        orderId: tx.order_id, eventKey: "payment_confirmed_customer",
         to: paidOrder.customer_email,
         replyTo: store.support_email || undefined,
         subject: `Payment received — Order #${paidOrder.order_number}`,
