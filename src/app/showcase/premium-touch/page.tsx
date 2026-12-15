@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PremiumTouchBooking from "./booking-calendar";
+import { createClient } from "@/lib/supabase/server";
 
 const services = [
   { number: "01", name: "Upholstery cleaning", copy: "Refresh sofas, chairs and fabric furniture with careful, detail-led cleaning.", tag: "HOME & BUSINESS" },
@@ -26,7 +27,12 @@ const retailExamples = [
   ["Cleaning accessories", "Tools & supplies"],
 ];
 
-export default function PremiumTouchShowcasePage() {
+export default async function PremiumTouchShowcasePage() {
+  const supabase = await createClient();
+  const { data: store } = await supabase.from("stores").select("settings").eq("slug", "premium-touch-cleaners").maybeSingle();
+  const settings = store?.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as { storefront?: { billboardPath?: string | null } } : {};
+  const billboardPath = settings.storefront?.billboardPath ?? null;
+  const billboardUrl = billboardPath ? supabase.storage.from("store-assets").getPublicUrl(billboardPath).data.publicUrl : null;
   return (
     <main style={{ background: "#f7f7f5", color: "#101b2b", minHeight: "100vh" }}>
       <div style={{ background: "#08172a", color: "#fff", padding: "12px 6vw", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
