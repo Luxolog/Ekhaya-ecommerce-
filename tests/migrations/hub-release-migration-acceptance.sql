@@ -96,6 +96,7 @@ begin
  insert into public.payment_transactions(id,store_id,order_id,provider,amount,status)
  values(v_tx,'10000000-0000-4000-8000-000000000001',v_order,'payfast',50,'pending'),
        (v_failed_tx,'10000000-0000-4000-8000-000000000001',v_failed_order,'payfast',50,'pending');
+ update public.products set inventory_quantity=inventory_quantity-2 where id='40000000-0000-4000-8000-000000000001';
  insert into public.order_stock_reservations(order_id,order_item_id,product_id,store_id,quantity,status)
  values(v_order,gen_random_uuid(),'40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',1,'reserved'),
        (v_failed_order,gen_random_uuid(),'40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',1,'reserved');
