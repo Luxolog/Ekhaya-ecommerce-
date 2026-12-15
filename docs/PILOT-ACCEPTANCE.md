@@ -18,12 +18,17 @@ Production database: `rlylfwvxxdxzmicxjbiy` — read-only for this milestone unt
 - [ ] Expired-stock scheduler endpoint and repository secrets verified in the isolated environment.
 - [ ] Seeded test store, products, stock, merchant account and customer mailbox.
 
-**Status: BLOCKED — staging schema conflict.** The separate project `bbhuplohlpxhyqvoiwel` in the Ekhaya Central Platform account is healthy, but it already contains 19 application tables and existing storefront views while its Supabase migration history is empty. The first Hub migration stopped on the existing `public.profiles` table. No tables were dropped or overwritten and no Hub migrations were applied. Main Hub tables inspected (`profiles`, `stores`, `products`, `orders`, `order_items`, `payment_transactions`, `store_subscriptions`, `payment_provider_connections`) contained zero rows. Do not repurpose or reset this project until its existing schema owner and purpose are identified. The current Vercel project has no branch-specific preview environment variables; shared preview settings include production-linked configuration, so no preview deployment was created.
+**Database status: READY FOR STAGING TEST DATA.** The separate project `bbhuplohlpxhyqvoiwel` in the Ekhaya Central Platform account is being used as temporary staging. Its existing Hub foundation was reconciled rather than reset. All 50 migration files in this branch now have corresponding applied migration names. The Supabase migration history contains 51 entries because `demo_store_management` was safely applied twice during recovery; the migration is idempotent and no demo seed records were created because the staging Auth project has no users. No tables were dropped or overwritten. Main tables inspected (`auth.users`, `stores`, `products`, `orders`, `order_items`, `payment_transactions`, `payment_provider_connections`, `notification_queue`, `analytics_properties`, `website_analytics_events`) all contain zero rows.
+
+**Browser acceptance status: BLOCKED.** The current Vercel project has no branch-specific preview environment variables; shared preview settings include production-linked configuration. No preview deployment was created. PayFast sandbox credentials, isolated SMTP delivery, scheduler secrets and a test merchant/customer account still need to be configured and verified before browser checkout tests.
 
 ## CI evidence
 
-- Milestone 3 branch commit `fc8eae679f42d178d5309ff3e05f8ef1b7116e6e` completed GitHub Actions run `49616948085` successfully.
-- All five jobs passed: `verify`, `storefront-payment-safety`, `hub-release-migration-replay`, `demo-store-migration-smoke`, and `analytics-migration-smoke`.
+- Initial Milestone 3 branch commit `fc8eae679f42d178d5309ff3e05f8ef1b7116e6e` completed GitHub Actions run `49616948085` successfully.
+- After staging compatibility fixes, commit `4f4616fbe732a20600a570578e94837ccbcf1569` completed GitHub Actions run `49620493278` successfully.
+- All five jobs passed on the latest code run: `verify`, `storefront-payment-safety`, `hub-release-migration-replay`, `demo-store-migration-smoke`, and `analytics-migration-smoke`.
+- Compatibility fixes in this branch make the order-notification dedupe key additive, safely skip absent legacy RPC revocation, conditionally seed demo-owner data, create the shared analytics event base table, add missing storefront profile columns, and drop/recreate the checkout RPC when its OUT columns change.
+- The database migration reconciliation is complete, but CI tests are isolated PostgreSQL tests—not browser-based end-to-end tests against the staging Supabase project, PayFast sandbox or SMTP.
 - The storefront payment job passed EFT idempotency, delivery-quote totals, authorization and stock-release acceptance SQL.
 - The Hub release job passed migration application, repeat replay, PayFast sandbox contract checks, checkout totals, stock, EFT and order-email claim acceptance SQL.
 - These are isolated PostgreSQL CI tests, not browser-based end-to-end tests against Supabase, PayFast sandbox or SMTP.
