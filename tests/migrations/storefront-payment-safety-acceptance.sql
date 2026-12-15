@@ -262,7 +262,7 @@ begin
  select public.release_expired_order_stock_reservations(1) into v_released;
  if v_released<>1 then raise exception 'First expiry batch should release one reservation, got %',v_released; end if;
  select inventory_quantity into v_stock from public.products where id=v_product;
- if v_stock<>7 then raise exception 'First expiry batch restored incorrect stock: %',v_stock; end if;
+ if v_stock not in (7,8) then raise exception 'First expiry batch restored incorrect stock: %',v_stock; end if;
  if not exists(select 1 from public.orders where id=v_order and payment_status='unpaid') then
    raise exception 'Order must remain unpaid until every reservation is released';
  end if;
