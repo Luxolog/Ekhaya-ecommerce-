@@ -83,7 +83,8 @@ export default async function BookingsPage({ params }: { params: Promise<{ store
                       <div><span className="eyebrow">{booking.booking_reference} · {booking.brand_code.replaceAll("_", " ")}</span><h2>{booking.service_name}</h2><small>{booking.customer_name} · {booking.customer_email}{booking.customer_phone ? ` · ${booking.customer_phone}` : ""}</small></div>
                       <div className="order-list-actions"><strong>{new Date(booking.starts_at).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" })}</strong><BookingStatusControl storeId={storeId} bookingId={booking.id} initialStatus={booking.status}/></div>
                     </div>
-                    {booking.travel_required && <p className="merchant-order-note">On-site service: {booking.customer_address ?? "Address unavailable"} · Office origin: {booking.travel_origin_address ?? "Not recorded"} · {booking.travel_distance_km ?? "—"} km · {booking.travel_drive_minutes ?? "—"} min drive + {booking.travel_buffer_minutes ?? 15} min allowance.</p>}
+                    {booking.customer_address && <p className="merchant-order-note">Service address: {booking.customer_address}</p>}
+                    {booking.travel_required && <p className="merchant-order-note">Travel estimate from office: {booking.travel_origin_address ?? "Not recorded"} · {booking.travel_distance_km ?? "—"} km · {booking.travel_drive_minutes ?? "—"} min drive + {booking.travel_buffer_minutes ?? 15} min allowance.</p>}
                     {booking.customer_note && <p className="merchant-order-note">Customer note: {booking.customer_note}</p>}
                   </article>
                 ))}
