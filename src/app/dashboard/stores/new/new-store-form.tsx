@@ -42,7 +42,7 @@ export default function NewStoreForm() {
       const store = Array.isArray(data) ? data[0] : data;
       if (!store?.id) throw new Error("The store was created but its details could not be loaded.");
 
-      const { error: setupError } = await supabase.from("stores").update({
+      const { error: setupError } = await (supabase as any).from("stores").update({
         industry: selectedIndustry.id,
         site_type: selectedIndustry.id,
         storefront_theme_id: selectedIndustry.theme,
