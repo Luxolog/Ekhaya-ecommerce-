@@ -65,7 +65,16 @@ export default async function MerchantStorePreview({ params }: { params: Promise
         <div className="public-product-info">{product.category ? <span className="public-product-category">{product.category}</span> : null}<h3>{product.name}</h3>{product.description ? <p>{product.description}</p> : null}<div className="public-product-price"><strong>{formatStorePrice(Number(product.price), store.currency || "ZAR")}</strong>{product.compare_at_price && product.compare_at_price > product.price ? <del>{formatStorePrice(Number(product.compare_at_price),store.currency || "ZAR")}</del> : null}</div></div>
       </article>)}</div> : <div className="public-store-empty">Your products will appear here after you add them to your catalogue.</div>}
     </section>
-    <footer className="public-store-footer"><strong>{store.name}</strong><span>Private preview · Powered by Ekhaya Hub</span></footer>
+    <footer className="public-store-footer">
+      <strong>{store.name}</strong>
+      <div className="public-store-contact" aria-label="Store contact details">
+        {store.public_contact_email ? <a href={`mailto:${store.public_contact_email}`}>{store.public_contact_email}</a> : null}
+        {store.public_contact_phone ? <a href={`tel:${store.public_contact_phone}`}>{store.public_contact_phone}</a> : null}
+        {store.public_whatsapp ? <a href={`https://wa.me/${store.public_whatsapp.replace(/\\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a> : null}
+        {store.public_business_address ? <span>{store.public_business_address}</span> : null}
+      </div>
+      <span>Private preview · Powered by Ekhaya Hub</span>
+    </footer>
     <p style={{maxWidth:"1100px",margin:"0 auto",padding:"0 24px 32px",fontSize:"12px",opacity:.7}}>This is a private visual preview. It does not accept orders, collect payments or expose a public store URL. Product details and images shown here are available to authorised members of this store.</p>
   </main>;
 }
