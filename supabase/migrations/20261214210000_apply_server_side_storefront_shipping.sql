@@ -1,4 +1,7 @@
 -- Apply merchant-configured shipping fees on the server. Client-supplied totals are never trusted.
+-- PostgreSQL cannot change a table-returning function's OUT columns with CREATE OR REPLACE.
+drop function if exists public.place_storefront_order(text,jsonb,jsonb,text,jsonb);
+
 create or replace function public.place_storefront_order(
  p_store_slug text,
  p_customer jsonb,
