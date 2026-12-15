@@ -169,7 +169,7 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f tests/migrations/hub-release-migration-bootstrap.sql
       - name: Apply storefront profile and checkout base migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214100000_storefront_profile_fulfilment_payment_choices.sql
-      - name: Apply all nine Hub release migrations in production order
+      - name: Apply all Hub release migrations in production order
         run: |
           set -e
           for migration in \
@@ -181,7 +181,8 @@ jobs:
             supabase/migrations/20261214213000_store_offline_eft_settings.sql \
             supabase/migrations/20261214220000_secure_eft_payment_confirmation.sql \
             supabase/migrations/20261214223000_harden_order_fulfillment_and_failed_payment.sql \
-            supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql \\\n            supabase/migrations/20261215100000_release_expired_order_stock_reservations.sql; do
+            supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql \
+            supabase/migrations/20261215100000_release_expired_order_stock_reservations.sql; do
             PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f "$migration"
           done
       - name: Replay all nine migrations to verify safe repeatability
