@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import BookingStatusControl from "./booking-status-control";
 import BookingHoursSettings from "./booking-hours-settings";
+import BookingTravelSettings from "./booking-travel-settings";
 
 type Booking = {
   id: string;
@@ -55,6 +56,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ store
         <div className="eyebrow">{store.name.toUpperCase()} / SERVICE MANAGEMENT</div>
         <h1>Bookings</h1>
         <BookingHoursSettings storeId={storeId}/>
+        <BookingTravelSettings storeId={storeId}/>
         <p className="dashboard-lead">Review customer appointments for your cleaning services and sneaker-care brands.</p>
         {migrationPending ? (
           <div className="empty-state">
