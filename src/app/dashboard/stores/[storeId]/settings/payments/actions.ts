@@ -21,4 +21,5 @@ export async function saveOfflineEftSettings(storeId:string,fd:FormData){
  const {error}=await (s as any).from("store_eft_settings").upsert({store_id:storeId,enabled,bank_name:bankName,account_name:accountName,account_number:accountNumber,branch_code:branchCode,account_type:accountType,payment_instructions:instructions},{onConflict:"store_id"});
  if(error)throw new Error("Could not save EFT settings: "+error.message);
  revalidatePath(`/dashboard/stores/${storeId}/settings/payments`);
+ redirect(`/dashboard/stores/${storeId}/settings/payments?saved=eft`);
 }
