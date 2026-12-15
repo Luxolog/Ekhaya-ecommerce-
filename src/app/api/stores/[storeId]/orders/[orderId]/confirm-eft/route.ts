@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendStoreCustomerEmail } from "@/lib/store-email";
+import { sendStoreOrderEmailOnce } from "@/lib/store-email";
 
 export const runtime = "nodejs";
 export async function POST(_request: Request, { params }: { params: Promise<{ storeId: string; orderId: string }> }) {
@@ -18,13 +18,12 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
   ]);
   let emailSent = false;
   if (order && store) {
-    try {
-      emailSent = await sendStoreCustomerEmail({
-        to: order.customer_email, replyTo: store.support_email || undefined,
-        subject: `Payment received — Order #${order.order_number}`,
-        text: `Your EFT payment for order #${order.order_number} from ${store.name} has been confirmed. Amount received: ${order.currency} ${Number(order.grand_total).toFixed(2)}. The store will continue processing your order.`,
-      });
-    } catch (mailError) { console.error("EFT confirmation email failed", mailError); }
+    emailSent = await sendStoreOrderEmailOnce({
+      orderId, eventKey: "payment_confirmed_customer",
+      to: order.customer_email, replyTo: store.support_email || undefined,
+      subject: `Payment received — Order #${order.order_number}`,
+      text: `Your EFT payment for order #${order.order_number} from ${store.name} has been confirmed. Amount received: ${order.currency} ${Number(order.grand_total).toFixed(2)}. The store will continue processing your order.`,
+    });
   }
   return NextResponse.json({ success: true, emailSent });
 }
