@@ -275,26 +275,18 @@ begin
   (v_order,gen_random_uuid(),v_product,v_store,3,'reserved',now()-interval '2 hours');
 
  select public.release_expired_order_stock_reservations(1) into v_released;
- if v_released<>1 then raise exception 'First expiry batch should release one reservation, got %',v_released; end if;
+ if v_released<>2 then raise exception 'One order expiry batch must release all two reservations atomically, got %',v_released; end if;
  select inventory_quantity into v_stock from public.products where id=v_product;
- if v_stock<>7 then raise exception 'First expiry batch restored incorrect stock: %',v_stock; end if;
- if not exists(select 1 from public.orders where id=v_order and payment_status='unpaid') then
-   raise exception 'Order must remain unpaid until every reservation is released';
- end if;
- if not exists(select 1 from public.payment_transactions where id=v_tx and status='pending') then
-   raise exception 'Payment must remain pending until every reservation is released';
- end if;
-
- select public.release_expired_order_stock_reservations(1) into v_released;
- if v_released<>1 then raise exception 'Second expiry batch should release the remaining reservation, got %',v_released; end if;
- select inventory_quantity into v_stock from public.products where id=v_product;
- if v_stock<>10 then raise exception 'Second expiry batch restored incorrect stock: %',v_stock; end if;
+ if v_stock<>10 then raise exception 'Atomic order expiry restored incorrect stock: %',v_stock; end if;
  if not exists(select 1 from public.orders where id=v_order and payment_status='failed') then
    raise exception 'Expired order was not marked failed after all reservations released';
  end if;
  if not exists(select 1 from public.payment_transactions where id=v_tx and status='failed') then
    raise exception 'Expired payment transaction was not marked failed';
  end if;
+
+ select public.release_expired_order_stock_reservations(1) into v_released;
+ if v_released<>0 then raise exception 'Repeated expiry worker must not release an order twice, got %',v_released; end if;
 
  select public.release_expired_order_stock_reservations(100) into v_released;
  if v_released<>0 then raise exception 'Repeated expiry worker must not release stock twice'; end if;
