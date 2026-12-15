@@ -4,13 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 
 type Service = { id: string; name: string; brandCode: string };
 type Slot = { slot_start: string; slot_end: string };
-const services: Service[] = [
-  { id: "5b8ee5ee-9c15-4a34-8dbd-899b95589c18", name: "Upholstery Cleaning", brandCode: "premium_touch" },
-  { id: "4ba3c8ab-acbc-4bf6-9451-d27ab8b3b950", name: "Carpet Cleaning", brandCode: "premium_touch" },
-  { id: "927b832f-b3b6-41b8-8195-4304c9c28a29", name: "Domestic Cleaning", brandCode: "premium_touch" },
-  { id: "0798ea05-bbac-4dc8-9fd3-fb879801c856", name: "Commercial Cleaning", brandCode: "premium_touch" },
-  { id: "3d67df4e-bddf-42e0-90f1-e58bb8561585", name: "Black Race Sneaker Wash", brandCode: "black_race" },
-];
 
 const inputStyle = { width: "100%", padding: "13px 14px", border: "1px solid #cbd1d8", borderRadius: 4, background: "#fff", color: "#101b2b", marginTop: 7, boxSizing: "border-box" as const };
 const labelStyle = { display: "block", color: "#263445", fontSize: 13, fontWeight: 750, marginBottom: 15 };
@@ -30,7 +23,7 @@ export default function PremiumTouchBooking() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  const service = useMemo(() => services.find((item) => item.id === serviceId) ?? services[0], [serviceId]);
+  const service = useMemo(() => services.find((item) => item.id === serviceId) ?? services[0], [services, serviceId]);
   const minDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   useEffect(() => {
