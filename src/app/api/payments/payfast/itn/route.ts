@@ -79,6 +79,19 @@ export async function POST(request: Request) {
     });
     const validationText = (await validation.text()).trim();
     if (!validation.ok || validationText !== "VALID") return new NextResponse("PayFast server validation failed", { status: 400 });
+    // A valid signed ITN accepted by PayFast's matching environment verifies the saved credentials.
+    const verifiedAt = new Date().toISOString();
+    const [{ error: secretUpdateError }, { error: connectionUpdateError }] = await Promise.all([
+      admin.from("store_payment_secrets").update({
+        connection_status: "verified", last_tested_at: verifiedAt, last_error: null,
+      }).eq("store_id", tx.store_id).eq("provider", "payfast"),
+      admin.from("payment_provider_connections").update({
+        status: "connected", last_verified_at: verifiedAt,
+        public_config: { environment: secret.environment },
+      }).eq("store_id", tx.store_id).eq("provider", "payfast"),
+    ]);
+    if (secretUpdateError) console.error("Could not save PayFast verification status", secretUpdateError);
+    if (connectionUpdateError) console.error("Could not update PayFast connection status", connectionUpdateError);
     const amount = Number(data.amount_gross);
     if (!Number.isFinite(amount) || Math.abs(amount - Number(tx.amount)) > 0.01) {
       return new NextResponse("Payment amount mismatch", { status: 400 });
