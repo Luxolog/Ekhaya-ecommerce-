@@ -7,9 +7,16 @@ declare
   v_start timestamptz;
   v_booking uuid;
   v_count integer;
+  v_origin text;
 begin
-  insert into public.stores(id,owner_user_id,name,slug,timezone,status)
-  values(v_store,v_owner,'Pilot Cleaners','pilot-cleaners','Africa/Johannesburg','published');
+  insert into public.stores(id,owner_user_id,name,slug,timezone,status,settings)
+  values(v_store,v_owner,'Pilot Cleaners','pilot-cleaners','Africa/Johannesburg','published',
+    '{"booking_travel":{"enabled":true,"origin_address":"12 Main Road, East London, South Africa","origin_label":"Office / business address"}}'::jsonb);
+  select origin_address into v_origin from public.get_public_service_booking_origin('pilot-cleaners');
+  if v_origin <> '12 Main Road, East London, South Africa' then
+    raise exception 'Public booking origin did not return the merchant office address';
+  end if;
+
   insert into public.products(id,store_id,name,product_type,status,metadata)
   values(v_product,v_store,'Sneaker deep clean','service','published','{"duration_minutes":60,"brand_code":"black_race"}');
   insert into public.service_booking_hours(store_id,weekday,opens_at,closes_at,slot_interval_minutes)
