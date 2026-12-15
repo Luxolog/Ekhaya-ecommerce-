@@ -87,7 +87,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
         </header>
         <div className="hub-dashboard-content">
           <div className="hub-page-heading">
-            <div><h1>Store Dashboard</h1><p>Manage your online store, products, orders and grow your business.</p></div>
+            <div><h1>Store Dashboard</h1><p>Manage your online store, products, orders and grow your business.</p><div className="hub-top-actions"><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/profile`}>Add logo & contact details</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/payments`}>Set up payments</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/products`}>Manage products</Link></div></div>
             {!isDemoMerchant && <PublishStoreButton storeId={store.id} status={store.status} />}
           </div>
           {notice && <p className="field-hint" role="status">{notice}</p>}
