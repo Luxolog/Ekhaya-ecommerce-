@@ -37,14 +37,6 @@ begin
 
     if found then
       v_released := v_released + 1;
-      update public.payment_transactions
-      set status='failed',
-          provider_payload=coalesce(provider_payload,'{}'::jsonb)||
-            jsonb_build_object('reason','payment_window_expired','expired_at',now()),
-          updated_at=now()
-      where order_id=v_reservation.order_id
-        and store_id=v_reservation.store_id
-        and status='pending';
     end if;
   end loop;
 
