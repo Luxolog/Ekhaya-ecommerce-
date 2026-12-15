@@ -11,6 +11,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const isDemoMerchant = user.app_metadata?.account_type === "demo_merchant";
+  const isPlatformOwner = user.email?.toLowerCase() === "luxolog@ekhayatech.co.za";
   const { data: managedDemos } = isDemoMerchant ? { data: [] } : await supabase.rpc("list_demo_stores");
 
   const { data: store } = await supabase.from("stores").select("*").eq("id", storeId).maybeSingle();
