@@ -105,10 +105,7 @@ declare
   v_closing timestamptz;
   v_interval integer;
 begin
-  if p_date is null or p_date < (now() at time zone 'Africa/Johannesburg')::date
-     or p_date > (now() at time zone 'Africa/Johannesburg')::date + 90 then
-    return;
-  end if;
+  if p_date is null then return; end if;
 
   select s.id, coalesce(nullif(s.timezone, ''), 'Africa/Johannesburg')
     into v_store_id, v_timezone
@@ -117,6 +114,11 @@ begin
     and s.status = 'published';
 
   if v_store_id is null then return; end if;
+
+  if p_date < (now() at time zone v_timezone)::date
+     or p_date > (now() at time zone v_timezone)::date + 90 then
+    return;
+  end if;
 
   select case
       when coalesce(p.metadata->>'duration_minutes', '') ~ '^[0-9]{1,3}$'
@@ -248,7 +250,7 @@ begin
   end if;
 
   v_end_at := p_start_at + make_interval(mins => v_duration);
-  v_reference := 'PTC-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+  v_reference := 'BK-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
 
   insert into public.service_bookings (
     store_id, product_id, booking_reference, brand_code, service_name,
