@@ -37,32 +37,20 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const { data: managedDemos } = isDemoMerchant ? { data: [] } : await supabase.rpc("list_demo_stores");
   const canManageDemoPreview = !isDemoMerchant && (managedDemos ?? []).some((item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active");
   const storeUrl = `/s/${store.slug}`;
+  const steps = [
+    { number: "01", title: "Set up your store", description: "Add your store name, logo and business contact details.", href: `/dashboard/stores/${storeId}/settings/profile#store-logo`, action: "Set up store details", complete: Boolean(store.logo_url) },
+    { number: "02", title: "Choose how it looks", description: "Pick a design and make the storefront feel like your brand.", href: `/dashboard/stores/${storeId}/design`, action: "Choose a store design", complete: Boolean(store.theme) },
+    { number: "03", title: "Add your products", description: "Add the products customers will browse and buy.", href: `/dashboard/stores/${storeId}/products`, action: `Manage products (${products}/${maxProducts})`, complete: products > 0 },
+    { number: "04", title: "Set up payments and delivery", description: "Choose how customers pay and how they receive their orders.", href: `/dashboard/stores/${storeId}/settings/payments`, action: "Set up payments and delivery", complete: false },
+    { number: "05", title: "Preview and publish", description: "Check your store carefully, then publish when you are ready.", href: `/dashboard/stores/${storeId}/preview`, action: "Preview my store", complete: store.status === "published" },
+  ];
+  const completedSteps = steps.filter((step) => step.complete).length;
+  const nextStep = steps.find((step) => !step.complete);
   const nav = [
-    { label: "Dashboard", href: `/dashboard/stores/${storeId}`, icon: "⌂", active: true },
-    { label: "Store Profile", href: `/dashboard/stores/${storeId}/settings/profile#store-logo`, icon: "♙" },
-    { label: "Design & Theme", href: `/dashboard/stores/${storeId}/design`, icon: "✎" },
-    { label: "Domain", href: `/dashboard/stores/${storeId}/settings/domain`, icon: "◎" },
-    { label: "Business Details", href: `/dashboard/stores/${storeId}/settings/profile#business-details`, icon: "▣" },
+    { label: "Overview", href: `/dashboard/stores/${storeId}`, icon: "⌂", active: true },
+    { label: "Store setup", href: `/dashboard/stores/${storeId}/settings/profile`, icon: "✓" },
     { label: "Products", href: `/dashboard/stores/${storeId}/products`, icon: "◇" },
     { label: "Orders", href: `/dashboard/stores/${storeId}/orders`, icon: "🛒" },
-    { label: "Customers", href: `/dashboard/stores/${storeId}/customers`, icon: "♧" },
-    { label: "Analytics", href: `/dashboard/stores/${storeId}/analytics`, icon: "▥" },
-    { label: "Payments", href: `/dashboard/stores/${storeId}/settings/payments`, icon: "▤" },
-    { label: "Delivery & Fulfilment", href: `/dashboard/stores/${storeId}/settings/shipping`, icon: "⇢" },
-    { label: "SEO (Search Engine)", href: `/dashboard/stores/${storeId}/settings/seo`, icon: "⌕" },
-    { label: "Email Notifications", href: `/dashboard/stores/${storeId}/settings/email`, icon: "✉" },
-  ];
-  const cards = [
-    { title: "Design & Theme", desc: "Choose a theme and customise your store look and feel.", href: `/dashboard/stores/${storeId}/design`, icon: "◉", tone: "green" },
-    { title: "Products", desc: "Add, edit and manage your products and inventory.", href: `/dashboard/stores/${storeId}/products`, icon: "◇", tone: "gold" },
-    { title: "Orders", desc: "View and manage customer orders.", href: `/dashboard/stores/${storeId}/orders`, icon: "🛒", tone: "green" },
-    { title: "Customers", desc: "View customer contacts and order relationships.", href: `/dashboard/stores/${storeId}/customers`, icon: "♧", tone: "purple" },
-    { title: "Analytics", desc: "Review store visitors and page views when tracking is enabled.", href: `/dashboard/stores/${storeId}/analytics`, icon: "▥", tone: "gold" },
-    { title: "Payments", desc: "Connect PayFast, Paystack or use EFT where available.", href: `/dashboard/stores/${storeId}/settings/payments`, icon: "▤", tone: "blue" },
-    { title: "Delivery & Fulfilment", desc: "Set delivery fees, collection options and fulfilment notes.", href: `/dashboard/stores/${storeId}/settings/shipping`, icon: "⇢", tone: "blue" },
-    { title: "SEO (Search Engine)", desc: "Manage search titles, descriptions and social sharing details.", href: `/dashboard/stores/${storeId}/settings/seo`, icon: "⌕", tone: "pink" },
-    { title: "Email Notifications", desc: "Configure branded order emails for your store.", href: `/dashboard/stores/${storeId}/settings/email`, icon: "✉", tone: "gold" },
-    { title: "Domain", desc: "Connect a custom domain and verify ownership.", href: `/dashboard/stores/${storeId}/settings/domain`, icon: "◎", tone: "blue" },
   ];
   return (
     <main className="hub-admin">
@@ -92,24 +80,31 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
           {notice && <p className="field-hint" role="status">{notice}</p>}
           {isDemoMerchant && <div className="hub-notice"><b>Private evaluation workspace</b><p>Your store remains private while you evaluate Ekhaya Hub. Publishing and ownership transfer remain under Ekhaya platform control.</p></div>}
           {revenueStatus?.revenue_limit_zar !== null && revenueStatus?.revenue_limit_zar !== undefined && Number(revenueStatus.average_monthly_revenue_zar) > Number(revenueStatus.revenue_limit_zar) && <section className="hub-notice" role="status"><b>{revenueStatus.upgrade_required ? "Plan upgrade required to accept new orders" : "Your store is above its plan revenue threshold"}</b><p>Your rolling three-month average is R{Number(revenueStatus.average_monthly_revenue_zar).toLocaleString("en-ZA")} per month, above the R{Number(revenueStatus.revenue_limit_zar).toLocaleString("en-ZA")} limit for your {currentPlan?.name ?? "current"} plan. {revenueStatus.upgrade_required ? "New orders are paused until you upgrade." : "Please upgrade within the seven-day grace period ending " + (revenueStatus.grace_ends_at ? new Date(revenueStatus.grace_ends_at).toLocaleDateString("en-ZA") : "date to be confirmed") + "."}</p><Link href="/#pricing">View upgrade plans →</Link></section>}
-          <div className="hub-dashboard-grid">
-            <div className="hub-left-column">
-              <div className="hub-stat-grid">
-                <article className="hub-stat-card"><span className="hub-stat-icon blue">▣</span><small>Products</small><strong>{products} / {maxProducts}</strong><div className="hub-progress-track"><i style={{ width: `${productPercent}%` }} /></div></article>
-                <article className="hub-stat-card"><span className="hub-stat-icon green">🛒</span><small>Orders</small><strong>{orderCount ?? 0}</strong><em>All time</em></article>
-                <article className="hub-stat-card"><span className="hub-stat-icon purple">♙</span><small>Customers</small><strong>{customerCount ?? 0}</strong><em>Saved store customers</em></article>
-                <article className="hub-stat-card"><span className="hub-stat-icon gold">▥</span><small>Store Visits</small><strong>{storeVisitCount ?? "—"}</strong><em>{analyticsProperty?.tracking_status === "active" ? "Recorded page views" : "Analytics consent/tracking not active"}</em></article>
-              </div>
-              <section className="hub-manage-section"><h2>Manage Your Store</h2><div className="hub-feature-grid">{cards.map((card) => <Link className="hub-feature-card" href={card.href} key={card.title}><span className={`hub-feature-icon ${card.tone}`}>{card.icon}</span><span className="hub-feature-copy"><b>{card.title}</b><small>{card.desc}</small></span><span className="hub-feature-arrow">›</span></Link>)}</div></section>
-              {canManageDemoPreview && <section className="hub-demo-tools"><b>Private sales preview</b><p>Create a private link for a prospective merchant. It expires after seven days.</p><div className="hub-demo-actions"><form action={createDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-primary" type="submit">Generate private preview →</button></form><form action={revokeDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-secondary" type="submit">Revoke preview links</button></form></div>{preview && <p>Preview link: <Link href={`/preview/${preview}`} target="_blank">Open private preview ↗</Link></p>}</section>}
+          <section className="hub-onboarding">
+            <div className="hub-onboarding-intro">
+              <span className="hub-onboarding-kicker">YOUR STORE, STEP BY STEP</span>
+              <h2>Let’s get your store ready.</h2>
+              <p>Follow these five simple steps. Save your progress and come back whenever you need.</p>
+              <div className="hub-onboarding-progress"><div><strong>{completedSteps} of 5 steps completed</strong><span>{Math.round((completedSteps / 5) * 100)}%</span></div><div className="hub-onboarding-track"><i style={{width:`${(completedSteps / 5) * 100}%`}} /></div></div>
             </div>
-            <aside className="hub-right-column">
-              <section className="hub-plan-card"><div className="hub-plan-heading"><span>♕</span><div><b>Current Plan: {currentPlan?.name ?? "Free"}</b><small>{maxProducts} product allowance · plan features</small></div><Link href="/#pricing">Manage Plan</Link></div><Link href="/#pricing" className="hub-upgrade-button">♕ Upgrade Plan <span>→</span></Link></section>
-              <section className="hub-setup-card"><div className="hub-setup-heading"><b>Store Setup Progress</b><strong>Review checklist</strong></div><div className="hub-setup-list"><span className="done">✓</span><span>Store created</span><span className={store.logo_url ? "done" : "pending"}>{store.logo_url ? "✓" : "○"}</span><span>Upload store logo</span><span className={products > 0 ? "done" : "pending"}>{products > 0 ? "✓" : "○"}</span><span>Add products ({products} / {maxProducts})</span><span className={store.status === "published" ? "done" : "pending"}>{store.status === "published" ? "✓" : "○"}</span><span>Publish your store</span><span className={domains?.length ? "done" : "pending"}>{domains?.length ? "✓" : "○"}</span><span>Connect a custom domain (optional)</span></div><p className="hub-setup-footnote">Payment setup and delivery settings can be completed from the cards on this page.</p></section>
-              <section className="hub-help-card"><b>ⓘ &nbsp; Need Help?</b><p>Get guidance on setting up your store, payments, shipping and more.</p><Link href="/#help">Visit Help Centre ↗</Link></section>
-              <section className="hub-domain-summary"><b>Your store address</b><p>{domains?.find((domain) => domain.is_primary)?.domain ?? `hub.ekhayatech.co.za/s/${store.slug}`}</p><small>{domains?.some((domain) => domain.verification_status === "verified") ? "Domain verified" : "Custom domain not verified"}</small></section>
-            </aside>
-          </div>
+            <div className="hub-onboarding-steps">
+              {steps.map((step) => <article className={step.complete ? "hub-onboarding-step is-complete" : "hub-onboarding-step"} key={step.number}>
+                <span className="hub-step-number">{step.complete ? "✓" : step.number}</span>
+                <div className="hub-step-copy"><h3>{step.title}</h3><p>{step.description}</p></div>
+                <Link href={step.href} className="hub-step-action">{step.complete ? "Review" : step.action} <span>→</span></Link>
+              </article>)}
+            </div>
+            {store.status !== "published" && <div className="hub-onboarding-next"><div><strong>Your next step</strong><p>{nextStep ? nextStep.title + " — " + nextStep.description : "Your store is ready to publish."}</p></div>{nextStep && <Link href={nextStep.href}>Continue setup →</Link>}</div>}
+            {store.status === "published" && <div className="hub-onboarding-next"><div><strong>Your store is live!</strong><p>Your customers can now visit your online store.</p></div><Link href={storeUrl} target="_blank">View live store →</Link></div>}
+          </section>
+          <section className="hub-after-setup">
+            <div><h2>More store tools</h2><p>Use these whenever you need them. They are not required to get started.</p></div>
+            <div className="hub-tool-links">
+              <Link href={`/dashboard/stores/${storeId}/customers`}>Customers</Link><Link href={`/dashboard/stores/${storeId}/analytics`}>Analytics</Link><Link href={`/dashboard/stores/${storeId}/settings/domain`}>Custom domain</Link><Link href={`/dashboard/stores/${storeId}/settings/seo`}>Search & SEO</Link><Link href={`/dashboard/stores/${storeId}/settings/email`}>Email notifications</Link><Link href={`/dashboard/stores/${storeId}/settings/shipping`}>Delivery settings</Link>
+            </div>
+          </section>
+          <section className="hub-quick-summary"><div><span>Products</span><strong>{products} / {maxProducts}</strong></div><div><span>Orders</span><strong>{orderCount ?? 0}</strong></div><div><span>Customers</span><strong>{customerCount ?? 0}</strong></div><div><span>Store visits</span><strong>{storeVisitCount ?? "—"}</strong></div></section>
+          {canManageDemoPreview && <section className="hub-demo-tools"><b>Private sales preview</b><p>Create a private link for a prospective merchant. It expires after seven days.</p><div className="hub-demo-actions"><form action={createDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-primary" type="submit">Generate private preview →</button></form><form action={revokeDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-secondary" type="submit">Revoke preview links</button></form></div>{preview && <p>Preview link: <Link href={`/preview/${preview}`} target="_blank">Open private preview ↗</Link></p>}</section>}
         </div>
       </section>
     </main>
