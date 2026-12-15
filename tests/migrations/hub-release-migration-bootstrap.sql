@@ -89,7 +89,9 @@ create table public.payment_transactions(
 );
 create table public.store_payment_secrets(
  store_id uuid not null references public.stores(id),provider text not null,
- connection_status text not null default 'pending',primary key(store_id,provider)
+ credentials_ciphertext text,credentials_iv text,credentials_auth_tag text,
+ environment text not null default 'live',connection_status text not null default 'pending',
+ primary key(store_id,provider)
 );
 create table public.audit_logs(
  id bigserial primary key,store_id uuid,actor_user_id uuid,action text not null,
