@@ -33,7 +33,7 @@ export async function sendStoreOrderEmailOnce(args: {
   text: string;
   replyTo?: string;
 }) {
-  const admin = createAdminClient();
+  const admin = createAdminClient() as any;
   const { orderId, eventKey, to, subject, text, replyTo } = args;
   const { error: insertError } = await admin.from("store_order_email_events").insert({
     order_id: orderId, event_key: eventKey, status: "pending",
