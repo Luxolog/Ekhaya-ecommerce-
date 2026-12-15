@@ -18,7 +18,15 @@ Production database: `rlylfwvxxdxzmicxjbiy` — read-only for this milestone unt
 - [ ] Expired-stock scheduler endpoint and repository secrets verified in the isolated environment.
 - [ ] Seeded test store, products, stock, merchant account and customer mailbox.
 
-**Status: BLOCKED.** The existing Hub Supabase project is production. The current Vercel project has no branch-specific preview environment variables; shared preview settings include production-linked configuration. The separate project `bbhuplohlpxhyqvoiwel` is not configured as Hub staging and must not be repurposed without explicit confirmation.
+**Status: BLOCKED — staging schema conflict.** The separate project `bbhuplohlpxhyqvoiwel` in the Ekhaya Central Platform account is healthy, but it already contains 19 application tables and existing storefront views while its Supabase migration history is empty. The first Hub migration stopped on the existing `public.profiles` table. No tables were dropped or overwritten and no Hub migrations were applied. Main Hub tables inspected (`profiles`, `stores`, `products`, `orders`, `order_items`, `payment_transactions`, `store_subscriptions`, `payment_provider_connections`) contained zero rows. Do not repurpose or reset this project until its existing schema owner and purpose are identified. The current Vercel project has no branch-specific preview environment variables; shared preview settings include production-linked configuration, so no preview deployment was created.
+
+## CI evidence
+
+- Milestone 3 branch commit `fc8eae679f42d178d5309ff3e05f8ef1b7116e6e` completed GitHub Actions run `49616948085` successfully.
+- All five jobs passed: `verify`, `storefront-payment-safety`, `hub-release-migration-replay`, `demo-store-migration-smoke`, and `analytics-migration-smoke`.
+- The storefront payment job passed EFT idempotency, delivery-quote totals, authorization and stock-release acceptance SQL.
+- The Hub release job passed migration application, repeat replay, PayFast sandbox contract checks, checkout totals, stock, EFT and order-email claim acceptance SQL.
+- These are isolated PostgreSQL CI tests, not browser-based end-to-end tests against Supabase, PayFast sandbox or SMTP.
 
 ## Acceptance cases
 
