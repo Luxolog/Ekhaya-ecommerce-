@@ -399,7 +399,7 @@ do $$
 begin
   if has_function_privilege('anon','public.place_storefront_order(text,jsonb,jsonb,text,jsonb)','EXECUTE')
      or has_function_privilege('authenticated','public.place_storefront_order(text,jsonb,jsonb,text,jsonb)','EXECUTE')
-     or has_function_privilege('public','public.place_storefront_order(text,jsonb,jsonb,text,jsonb)','EXECUTE') then
+  then
     raise exception 'Legacy place_storefront_order RPC must be retired';
   end if;
 
