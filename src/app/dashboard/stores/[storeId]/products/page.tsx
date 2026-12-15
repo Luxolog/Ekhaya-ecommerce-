@@ -17,8 +17,12 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
     supabase.from("stores").select("id").eq("owner_user_id", store.owner_user_id),
   ]);
 
+  const isPlatformOwner = user.email?.toLowerCase() === "luxolog@ekhayatech.co.za";
   const effectivePlanCode = subscription?.plan_code ?? "free";
   const { data: plan } = await supabase.from("plans").select("name,max_products,max_product_images,max_digital_products").eq("code", effectivePlanCode).maybeSingle();
+  const catalogueLimits = isPlatformOwner
+    ? { name: "Platform Owner — Unlimited", max_products: 999999, max_product_images: 50, max_digital_products: 999999 }
+    : plan;
 
   const productIds = (products ?? []).map((product) => product.id);
   const { data: images } = productIds.length
@@ -41,8 +45,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
     : [{ count: 0 }, { count: 0 }];
   const storeProductCount = products?.length ?? 0;
   const lockedProducts = (products ?? []).filter((product) => (typeof product.metadata === "object" && product.metadata !== null && !Array.isArray(product.metadata) && product.metadata.plan_locked === true));
-  const availableProductSlots = Math.max(0, (plan?.max_products ?? 5) - (accountProductCount ?? 0));
-  const planName = plan?.name ?? "Free";
+  const availableProductSlots = Math.max(0, (catalogueLimits?.max_products ?? 5) - (accountProductCount ?? 0));
+  const planName = catalogueLimits?.name ?? "Free";
 
   return (
     <main className="dashboard-shell">
@@ -58,8 +62,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
         </div>
         <div className="catalogue-stats">
           <article><span>THIS STORE</span><strong>{storeProductCount}</strong></article>
-          <article><span>ACCOUNT PRODUCTS</span><strong>{accountProductCount ?? 0}{plan ? <small> / {plan.max_products}</small> : null}</strong></article>
-          <article><span>DIGITAL PRODUCTS</span><strong>{accountDigitalCount ?? 0}{plan ? <small> / {plan.max_digital_products}</small> : null}</strong></article>
+          <article><span>ACCOUNT PRODUCTS</span><strong>{accountProductCount ?? 0}{catalogueLimits ? <small> / {isPlatformOwner ? "∞" : catalogueLimits.max_products}</small> : null}</strong></article>
+          <article><span>DIGITAL PRODUCTS</span><strong>{accountDigitalCount ?? 0}{catalogueLimits ? <small> / {isPlatformOwner ? "∞" : catalogueLimits.max_digital_products}</small> : null}</strong></article>
         </div>
         <div className="catalogue-plan-panel">
           <div>
