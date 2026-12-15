@@ -52,7 +52,14 @@ export async function sendStoreOrderEmailOnce(args: {
     console.error("Could not claim transactional email", insertError);
   }
 
-  if (!claimed) return false;
+  if (!claimed) {
+    const { data: existing } = await admin.from("store_order_email_events")
+      .select("status")
+      .eq("order_id", orderId)
+      .eq("event_key", eventKey)
+      .maybeSingle();
+    return existing?.status === "sent";
+  }
 
   let sent = false;
   let lastError: string | null = null;
