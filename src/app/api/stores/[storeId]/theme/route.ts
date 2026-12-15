@@ -35,7 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const current = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, Json> : {};
   const currentStorefront = current.storefront && typeof current.storefront === "object" && !Array.isArray(current.storefront) ? current.storefront as Record<string, Json> : {};
-  const updates: Record<string, unknown> = {};
+  const updates: { settings?: Json; storefront_theme_id?: string; storefront_appearance?: Json } = {};
   let nextStorefront: Record<string, Json> = { ...currentStorefront };
   if (body.themeId !== undefined) {
     const incoming = body.appearance ?? {};
@@ -48,7 +48,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
     }
     nextStorefront = { ...nextStorefront, themeId: body.themeId, appearance: appearance as unknown as Json };
     updates.storefront_theme_id = body.themeId;
-    updates.storefront_appearance = appearance;
+    updates.storefront_appearance = appearance as unknown as Json;
   }
   if (body.billboardPath !== undefined) nextStorefront.billboardPath = body.billboardPath;
   updates.settings = { ...current, storefront: nextStorefront } as Json;
