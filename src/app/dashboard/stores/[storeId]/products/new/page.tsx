@@ -8,6 +8,7 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const isPlatformOwner = user.email?.toLowerCase() === "luxolog@ekhayatech.co.za";
 
   const { data: store } = await supabase.from("stores").select("id,name,owner_user_id").eq("id", storeId).maybeSingle();
   if (!store) notFound();
@@ -27,6 +28,10 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
       ])
     : [{ count: 0 }, { count: 0 }];
 
+  const catalogueLimits = isPlatformOwner
+    ? { max_products: 999999, max_product_images: 50, max_digital_products: 999999 }
+    : plan;
+
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
@@ -37,8 +42,8 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
         <div className="eyebrow">{store.name.toUpperCase()} / ADD PRODUCT</div>
         <h1>Add a product.</h1>
         <p className="dashboard-lead">Add the details customers need to understand and buy what you offer.</p>
-        {plan ? (
-          <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} />
+        {catalogueLimits ? (
+          <ProductForm storeId={storeId} maxImages={catalogueLimits.max_product_images} productCount={productCount ?? 0} maxProducts={catalogueLimits.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={catalogueLimits.max_digital_products} />
         ) : (
           <div className="empty-state"><h3>Plan details are temporarily unavailable.</h3><p>Please refresh this page. Your existing products remain safe.</p><Link className="button button-outline" href={`/dashboard/stores/${storeId}/products`}>Back to products →</Link></div>
         )}
