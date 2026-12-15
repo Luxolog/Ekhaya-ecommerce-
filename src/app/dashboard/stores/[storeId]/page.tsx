@@ -78,7 +78,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
         <header className="hub-topbar">
           <div className="hub-store-picker"><span>My Store:</span><strong>▣ {store.name}</strong><span className={store.status === "published" ? "hub-published" : "hub-draft"}>{store.status === "published" ? "Published" : "Draft"}</span></div>
           <div className="hub-top-actions">
-            <Link className="hub-preview" href={storeUrl} target="_blank">◉ Preview Store</Link>
+            <Link className="hub-preview" href={`/dashboard/stores/${storeId}/preview`} target="_blank">◉ Private Preview</Link>
             <Link className="hub-visit" href={storeUrl} target="_blank">Visit Store ↗</Link>
             <span className="hub-avatar">{(user.email ?? "U").slice(0, 1).toUpperCase()}</span>
             <span className="hub-user-name">{user.email}<small>Store Owner</small></span>
