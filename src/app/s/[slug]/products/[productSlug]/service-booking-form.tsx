@@ -8,7 +8,7 @@ export default function ServiceBookingForm({storeSlug,serviceProductId,serviceNa
   const [startAt,setStartAt]=useState(""); const [name,setName]=useState("");
   const [email,setEmail]=useState(""); const [phone,setPhone]=useState("");
   const [note,setNote]=useState(""); const [loading,setLoading]=useState(false);
-  const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [travelEnabled,setTravelEnabled]=useState(false); const [customerAddress,setCustomerAddress]=useState("");
+  const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [travelEnabled,setTravelEnabled]=useState(false); const [customerAddress,setCustomerAddress]=useState(""); const [travelSummary,setTravelSummary]=useState<{officeAddress:string;distanceKm:number;driveMinutes:number;bufferMinutes:number}|null>(null);
   useEffect(()=>{ if(!date)return; let active=true; setSlots([]);setStartAt("");
     fetch(`/api/public/service-bookings?storeSlug=${encodeURIComponent(storeSlug)}&serviceProductId=${encodeURIComponent(serviceProductId)}&date=${date}`)
       .then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load availability.");return d;})
@@ -18,7 +18,7 @@ export default function ServiceBookingForm({storeSlug,serviceProductId,serviceNa
   async function submit(e:React.FormEvent){e.preventDefault();setLoading(true);setError("");setMessage("");
     try{const r=await fetch("/api/public/service-bookings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({storeSlug,serviceProductId,customerName:name,customerEmail:email,customerPhone:phone,startAt,customerNote:note,customerAddress})});
       const d=await r.json();if(!r.ok)throw new Error(d.error||"Booking could not be submitted.");
-      setMessage(`${d.message} Reference: ${d.bookingReference}`);setStartAt("");
+      setMessage(`${d.message} Reference: ${d.bookingReference}`);setTravelSummary(d.travel??null);setStartAt("");
     }catch(e){setError(e instanceof Error?e.message:"Booking could not be submitted.");}finally{setLoading(false);}
   }
   return <form onSubmit={submit} className="public-product-description" style={{border:"1px solid currentColor",padding:16,borderRadius:12,marginTop:18}}>
@@ -31,6 +31,6 @@ export default function ServiceBookingForm({storeSlug,serviceProductId,serviceNa
     <label style={{display:"block",marginTop:10}}>Phone number<input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} /></label>
     <label style={{display:"block",marginTop:10}}>Additional details<textarea maxLength={1000} value={note} onChange={e=>setNote(e.target.value)} /></label>
     <button className="public-store-button" type="submit" disabled={loading||!startAt||(travelEnabled&&customerAddress.trim().length<8)} style={{marginTop:12}}>{loading?"Submitting…":"Request booking"}</button>
-    {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
+    {error&&<p role="alert">{error}</p>}{message&&<div role="status"><p>{message}</p>{travelSummary&&<p>Travel estimate saved with your request: {travelSummary.distanceKm} km from {travelSummary.officeAddress}; approximately {travelSummary.driveMinutes} minutes driving plus a {travelSummary.bufferMinutes}-minute allowance.</p>}</div>}
   </form>;
 }
