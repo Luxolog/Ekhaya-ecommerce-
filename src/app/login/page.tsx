@@ -11,6 +11,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,10 +55,10 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="auth-form">
             <label>Email address or username<input type="text" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Your email or store username" /></label>
             <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" /></label>
-            {error && <div className="form-error" role="alert">{error}</div>}
+            {error && <div className="form-error" role="alert">{error}</div>}\n            {resendMessage && <div className="success-panel" role="status">{resendMessage}</div>}
             <button className="button button-primary auth-submit" disabled={loading}>{loading ? "Signing in…" : "Sign in"} <span>→</span></button>
           </form>
-          <div className="auth-switch"><Link href="/forgot-password">Forgot your password?</Link></div>
+          <div className="auth-switch"><Link href="/forgot-password">Forgot your password?</Link></div>\n          <div className="auth-switch"><button type="button" className="text-button" onClick={resendConfirmation} disabled={resending}>{resending ? "Requesting link…" : "Resend confirmation email"}</button></div>
           <div className="auth-switch">New to Ekhaya? <Link href="/signup">Create your account</Link></div>
         </div>
         <div className="auth-foot">© {new Date().getFullYear()} Ekhaya Hub</div>
