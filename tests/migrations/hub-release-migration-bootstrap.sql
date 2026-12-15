@@ -26,7 +26,12 @@ create table public.store_subscriptions(
 create table public.stores(
  id uuid primary key default gen_random_uuid(),owner_user_id uuid not null references auth.users(id),
  name text not null,slug text not null unique,currency char(3) not null default 'ZAR',
- status text not null default 'published',settings jsonb not null default '{}'
+ status text not null default 'published',settings jsonb not null default '{}',
+ description text,logo_url text,favicon_url text,country_code text,
+ storefront_theme_id text,storefront_appearance jsonb not null default '{}',
+ site_type text,website_content jsonb not null default '{}',industry text,
+ public_contact_email text,public_contact_phone text,public_whatsapp text,public_business_address text,
+ collection_address text,collection_instructions text
 );
 create table public.store_members(
  id uuid primary key default gen_random_uuid(),store_id uuid not null references public.stores(id),
