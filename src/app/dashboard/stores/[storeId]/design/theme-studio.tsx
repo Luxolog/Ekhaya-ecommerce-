@@ -15,7 +15,7 @@ type Props = {
 
 const validHex = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
 
-export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization }: Props) {
+export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes }: Props) {
   const [selected, setSelected] = useState<ThemeId>(initialTheme);
   const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
   const [saving, setSaving] = useState(false);
