@@ -14,4 +14,5 @@ export async function saveStoreProfile(storeId:string,fd:FormData){
  const file=fd.get("logo");if(file instanceof File&&file.size>0){if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type)||file.size>5*1024*1024)throw new Error("Upload a JPG, PNG, WebP or AVIF logo under 5 MB.");const ext=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];const path=`${storeId}/store-logo.${ext}`;const {error:uploadError}=await s.storage.from("store-assets").upload(path,file,{upsert:true,contentType:file.type});if(uploadError)throw new Error("Logo upload failed. Please try again.");const {data}=s.storage.from("store-assets").getPublicUrl(path);update.logo_url=data.publicUrl;}
  const {error}=await s.from("stores").update(update).eq("id",storeId);if(error)throw new Error("Could not save store profile.");
  revalidatePath(`/dashboard/stores/${storeId}`);revalidatePath(`/s/${String(fd.get("slug")??"")}`);
+ redirect(`/dashboard/stores/${storeId}/settings/profile?saved=1`);
 }
