@@ -79,10 +79,10 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
         <div className="theme-customizer-grid">
           <label>Homepage headline<input value={appearance.headline ?? ""} maxLength={90} placeholder="A great headline for your store" onChange={(event) => setAppearance((current) => ({ ...current, headline: event.target.value }))} /></label>
           <label>Primary brand colour<input type="color" value={accent} onChange={(event) => setAppearance((current) => ({ ...current, accent: event.target.value }))} /></label>
-          <label>Page background<input type="color" value={background} disabled={!advancedCustomization} onChange={(event) => setAppearance((current) => ({ ...current, background: event.target.value }))} /></label>
-          <label>Text colour<input type="color" value={text} disabled={!advancedCustomization} onChange={(event) => setAppearance((current) => ({ ...current, text: event.target.value }))} /></label>
+          <label>Page background<input type="color" value={background} onChange={(event) => setAppearance((current) => ({ ...current, background: event.target.value }))} /></label>
+          <label>Text colour<input type="color" value={text} onChange={(event) => setAppearance((current) => ({ ...current, text: event.target.value }))} /></label>
         </div>
-        {!advancedCustomization && <p className="theme-upgrade-note">Your primary brand colour and homepage headline are available on every plan. Business and Growth also unlock page background and text colour controls.</p>}
+        <p className="theme-upgrade-note">All merchants can choose their own primary brand colour, page background and text colour. Your brand palette is never locked to a subscription plan.</p>
         <div className="theme-save-row"><span role="status">{message}</span><button className="button button-primary" type="button" onClick={saveTheme} disabled={saving}>{saving ? "Saving…" : "Save storefront design"}</button></div>
       </section>
       <aside className="theme-live-preview" style={{ background, color: text, borderColor: accent }}>
