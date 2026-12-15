@@ -125,7 +125,8 @@ begin
 end $$;
 
 -- Merchant-confirmed delivery quote must recompute totals and refuse an unconfigured payment method.
-do $$ declare oid uuid:='30000000-0000-4000-8000-000000000023'; v_total numeric; v_ship numeric; begin
+do $ declare oid uuid:='30000000-0000-4000-8000-000000000023'; v_total numeric; v_ship numeric; begin
+ perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
  insert into public.orders(id,store_id,grand_total,subtotal,discount_total,tax_total,shipping_total,
   payment_status,fulfilment_method,fulfilment_details)
  values(oid,'10000000-0000-4000-8000-000000000001',100,100,0,0,0,'unpaid','delivery','{"fee_to_be_confirmed":true}');
@@ -135,7 +136,8 @@ do $$ declare oid uuid:='30000000-0000-4000-8000-000000000023'; v_total numeric;
 end $$;
 
 -- An unpaid order cannot be dispatched; email claims cannot be duplicated and failed sends can retry.
-do $$ declare oid uuid:='30000000-0000-4000-8000-000000000024'; begin
+do $ declare oid uuid:='30000000-0000-4000-8000-000000000024'; begin
+ perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
  insert into public.orders(id,store_id,grand_total,subtotal,payment_status,fulfilment_method)
  values(oid,'10000000-0000-4000-8000-000000000001',20,20,'unpaid','collection');
  begin
@@ -153,7 +155,8 @@ do $$ declare oid uuid:='30000000-0000-4000-8000-000000000024'; begin
 end $$;
 
 -- Revenue gate and merchant-facing status RPC.
-do $$ declare oid uuid:='30000000-0000-4000-8000-000000000025'; r record; begin
+do $ declare oid uuid:='30000000-0000-4000-8000-000000000025'; r record; begin
+ perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
  insert into public.orders(id,store_id,grand_total,subtotal,payment_status,status)
  values(oid,'10000000-0000-4000-8000-000000000001',15003,15003,'unpaid','pending');
  update public.orders set payment_status='paid',status='paid' where id=oid;
