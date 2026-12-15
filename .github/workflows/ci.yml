@@ -135,6 +135,8 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-payment-safety-bootstrap.sql
       - name: Apply production stock reservation migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214190000_order_stock_reservations.sql
+      - name: Apply merchant EFT settings migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214213000_store_offline_eft_settings.sql
       - name: Apply EFT recording and confirmation migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214220000_secure_eft_payment_confirmation.sql
       - name: Apply fulfilment and failed PayFast hardening migration
@@ -147,6 +149,10 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql
       - name: Apply delivery quote retry recovery migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215120000_delivery_quote_retry_recovery.sql
+      - name: Apply public EFT view and duplicate index hardening migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215140000_harden_public_eft_view_and_indexes.sql
+      - name: Apply legacy checkout and trigger RPC permission migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215150000_revoke_legacy_checkout_and_trigger_rpc_grants.sql
       - name: Verify EFT idempotency, delivery quote totals, authorization and stock release
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-payment-safety-acceptance.sql
 
@@ -188,7 +194,9 @@ jobs:
             supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql \
             supabase/migrations/20261215100000_release_expired_order_stock_reservations.sql \
             supabase/migrations/20261215120000_delivery_quote_retry_recovery.sql \
-            supabase/migrations/20261215130000_atomic_order_stock_expiry.sql; do
+            supabase/migrations/20261215130000_atomic_order_stock_expiry.sql \
+            supabase/migrations/20261215140000_harden_public_eft_view_and_indexes.sql \
+            supabase/migrations/20261215150000_revoke_legacy_checkout_and_trigger_rpc_grants.sql; do
             PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f "$migration"
           done
       - name: Replay all Hub migrations to verify safe repeatability
@@ -206,7 +214,9 @@ jobs:
             supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql \
             supabase/migrations/20261215100000_release_expired_order_stock_reservations.sql \
             supabase/migrations/20261215120000_delivery_quote_retry_recovery.sql \
-            supabase/migrations/20261215130000_atomic_order_stock_expiry.sql; do
+            supabase/migrations/20261215130000_atomic_order_stock_expiry.sql \
+            supabase/migrations/20261215140000_harden_public_eft_view_and_indexes.sql \
+            supabase/migrations/20261215150000_revoke_legacy_checkout_and_trigger_rpc_grants.sql; do
             PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f "$migration"
           done
       - name: Replay storefront profile and checkout base migration
