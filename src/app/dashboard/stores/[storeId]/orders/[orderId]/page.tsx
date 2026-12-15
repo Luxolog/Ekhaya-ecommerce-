@@ -12,7 +12,7 @@ export default async function OrderDetailPage({params}:{params:Promise<{storeId:
  const {storeId,orderId}=await params;const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const {data:store}=await supabase.from("stores").select("id,name,currency").eq("id",storeId).maybeSingle();if(!store)notFound();
- const {data:order,error}=await supabase.from("orders").select("id,order_number,status,payment_status,customer_email,grand_total,currency,subtotal,discount_total,shipping_total,tax_total,placed_at,customer_note,shipping_address,billing_address,fulfilment_method,fulfilment_details,courier_name,tracking_number,tracking_url,dispatched_at,delivered_at,order_items(id,product_name,sku,quantity,unit_price,line_total,product_snapshot)").eq("id",orderId).eq("store_id",storeId).maybeSingle();
+ const {data:order,error}=await supabase.from("orders").select("id,order_number,status,payment_status,payment_method,customer_email,grand_total,currency,subtotal,discount_total,shipping_total,tax_total,placed_at,customer_note,shipping_address,billing_address,fulfilment_method,fulfilment_details,courier_name,tracking_number,tracking_url,dispatched_at,delivered_at,order_items(id,product_name,sku,quantity,unit_price,line_total,product_snapshot)").eq("id",orderId).eq("store_id",storeId).maybeSingle();
  if(error||!order)notFound();
  const admin=createAdminClient();
  const [{data:payfast},{data:eftSettings}]=await Promise.all([
