@@ -6,7 +6,10 @@ alter table public.stores
   add column if not exists public_whatsapp text,
   add column if not exists public_business_address text,
   add column if not exists collection_address text,
-  add column if not exists collection_instructions text;
+  add column if not exists collection_instructions text,
+  add column if not exists site_type text,
+  add column if not exists website_content jsonb not null default '{}'::jsonb,
+  add column if not exists industry text;
 
 alter table public.orders
   add column if not exists fulfilment_method text not null default 'delivery'
