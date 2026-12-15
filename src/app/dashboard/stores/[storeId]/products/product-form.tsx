@@ -53,7 +53,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
   const [allowBackorder, setAllowBackorder] = useState(initialProduct?.allow_backorder ?? false);
   const [weight, setWeight] = useState(initialProduct?.weight_grams == null ? "" : String(initialProduct.weight_grams));
   const [status, setStatus] = useState(initialProduct?.status ?? "draft");
-  const [durationMinutes, setDurationMinutes] = useState(() => { const metadata = initialProduct?.metadata; const value = metadata && typeof metadata === "object" && !Array.isArray(metadata) ? (metadata as Record<string, unknown>).duration_minutes : null; return typeof value === "number" || (typeof value === "string" && /^\\d+$/.test(value)) ? String(value) : "60"; });
+  const [durationMinutes, setDurationMinutes] = useState(() => { const metadata = initialProduct?.metadata; const value = metadata && typeof metadata === "object" && !Array.isArray(metadata) ? (metadata as Record<string, unknown>).duration_minutes : null; return typeof value === "number" || (typeof value === "string" && /^\d+$/.test(value)) ? String(value) : "60"; });
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [digitalFile, setDigitalFile] = useState<File | null>(null);
   const [existingImages, setExistingImages] = useState(initialImages);
