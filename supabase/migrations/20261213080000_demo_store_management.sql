@@ -18,7 +18,9 @@ create table if not exists private.demo_store_admins (
 
 -- Initial master operator: the existing verified merchant account selected by the owner.
 insert into private.demo_store_admins(user_id)
-values ((select u.id from auth.users u where lower(u.email) = lower('luxolog@ekhayatech.co.za') limit 1))
+select u.id
+from auth.users u
+where lower(u.email) = lower('luxolog@ekhayatech.co.za')
 on conflict (user_id) do nothing;
 
 revoke all on private.demo_store_admins from public, anon, authenticated;
@@ -169,53 +171,38 @@ grant execute on function public.list_demo_stores() to authenticated;
 -- Seed the two owner-requested showcase stores. They remain unpublished drafts.
 -- Only the pack sizes explicitly confirmed for Zipho are seeded below. Prices and stock
 -- remain unconfirmed; Menos product/service records are intentionally not fabricated.
-with seeded_stores as (
-  insert into public.stores (
-    owner_user_id, name, slug, description, status, currency, country_code,
-    timezone, settings, storefront_theme_id, storefront_appearance
-  )
-  values
-    (
-      (select u.id from auth.users u where lower(u.email) = lower('luxolog@ekhayatech.co.za') limit 1),
-      'Zipho''s Toilet Paper Supply',
-      'ziphos-toilet-paper-supply',
-      'Toilet paper and paper hygiene supplies for households, offices and bulk buyers. Pack sizes, stock and pricing are to be confirmed.',
-      'draft', 'ZAR', 'ZA', 'Africa/Johannesburg',
-      jsonb_build_object('demo_store', true, 'demo_notice', 'Demonstration store. Not a live merchant account.'),
-      'retail',
-      jsonb_build_object(
-        'headline', 'Everyday paper essentials, supplied with care.',
-        'accent', '#28765A',
-        'background', '#F5F8F5',
-        'text', '#1C3028'
-      )
-    ),
-    (
-      (select u.id from auth.users u where lower(u.email) = lower('luxolog@ekhayatech.co.za') limit 1),
-      'Menos Detergents & Cleaning Services',
-      'menos-detergents',
-      'Detergent products and professional cleaning services for homes and businesses. Product catalogue and service details will be confirmed with the owners.',
-      'draft', 'ZAR', 'ZA', 'Africa/Johannesburg',
-      jsonb_build_object(
-        'demo_store', true,
-        'demo_notice', 'Demonstration store. Not a live merchant account.',
-        'reference_site', 'https://www.menos.co.za/'
-      ),
-      'retail',
-      jsonb_build_object(
-        'headline', 'Detergents and cleaning services for a cleaner space.',
-        'accent', '#2476A8',
-        'background', '#F3F7FA',
-        'text', '#1D2D3B'
-      )
-    )
-  on conflict (slug) do nothing
-  returning id, owner_user_id
+insert into public.stores (
+  owner_user_id, name, slug, description, status, currency, country_code,
+  timezone, settings, storefront_theme_id, storefront_appearance
 )
+select
+  u.id, seed.name, seed.slug, seed.description, 'draft', 'ZAR', 'ZA',
+  'Africa/Johannesburg', seed.settings, 'retail', seed.appearance
+from auth.users u
+cross join (values
+  (
+    'Zipho''s Toilet Paper Supply',
+    'ziphos-toilet-paper-supply',
+    'Toilet paper and paper hygiene supplies for households, offices and bulk buyers. Pack sizes, stock and pricing are to be confirmed.',
+    jsonb_build_object('demo_store', true, 'demo_notice', 'Demonstration store. Not a live merchant account.'),
+    jsonb_build_object('headline', 'Everyday paper essentials, supplied with care.', 'accent', '#28765A', 'background', '#F5F8F5', 'text', '#1C3028')
+  ),
+  (
+    'Menos Detergents & Cleaning Services',
+    'menos-detergents',
+    'Detergent products and professional cleaning services for homes and businesses. Product catalogue and service details will be confirmed with the owners.',
+    jsonb_build_object('demo_store', true, 'demo_notice', 'Demonstration store. Not a live merchant account.', 'reference_site', 'https://www.menos.co.za/'),
+    jsonb_build_object('headline', 'Detergents and cleaning services for a cleaner space.', 'accent', '#2476A8', 'background', '#F3F7FA', 'text', '#1D2D3B')
+  )
+) as seed(name, slug, description, settings, appearance)
+where lower(u.email) = lower('luxolog@ekhayatech.co.za')
+on conflict (slug) do nothing;
+
 insert into public.demo_store_registry (store_id, created_by, status, notes)
 select s.id, s.owner_user_id, 'active', 'Owner-requested showcase store'
 from public.stores s
 where s.slug in ('ziphos-toilet-paper-supply', 'menos-detergents')
+  and s.owner_user_id is not null
 on conflict (store_id) do nothing;
 
 
