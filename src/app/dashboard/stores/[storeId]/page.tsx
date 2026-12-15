@@ -39,7 +39,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const storeUrl = `/s/${store.slug}`;
   const steps = [
     { number: "01", title: "Set up your store", description: "Add your store name, logo and business contact details.", href: `/dashboard/stores/${storeId}/settings/profile#store-logo`, action: "Set up store details", complete: Boolean(store.logo_url) },
-    { number: "02", title: "Choose how it looks", description: "Pick a design and make the storefront feel like your brand.", href: `/dashboard/stores/${storeId}/design`, action: "Choose a store design", complete: Boolean(store.theme) },
+    { number: "02", title: "Choose how it looks", description: "Pick a design and make the storefront feel like your brand.", href: `/dashboard/stores/${storeId}/design`, action: "Choose a store design", complete: Boolean((store.settings as { storefront?: { themeId?: string } } | null)?.storefront?.themeId) },
     { number: "03", title: "Add your products", description: "Add the products customers will browse and buy.", href: `/dashboard/stores/${storeId}/products`, action: `Manage products (${products}/${maxProducts})`, complete: products > 0 },
     { number: "04", title: "Set up payments and delivery", description: "Choose how customers pay and how they receive their orders.", href: `/dashboard/stores/${storeId}/settings/payments`, action: "Set up payments and delivery", complete: false },
     { number: "05", title: "Preview and publish", description: "Check your store carefully, then publish when you are ready.", href: `/dashboard/stores/${storeId}/preview`, action: "Preview my store", complete: store.status === "published" },
