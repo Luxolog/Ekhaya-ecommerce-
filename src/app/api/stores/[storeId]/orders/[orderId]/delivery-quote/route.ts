@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendStoreOrderEmailOnce } from "@/lib/store-email";
 
 export const runtime = "nodejs";
 
@@ -30,10 +30,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const admin = createAdminClient();
   const [{ data: order }, { data: store }] = await Promise.all([
-    admin.from("orders").select("id,order_number,customer_email,grand_total,shipping_total,currency").eq("id", orderId).eq("store_id", storeId).maybeSingle(),
-    admin.from("stores").select("name,slug").eq("id", storeId).maybeSingle(),
+    admin.from("orders").select("id,order_number,customer_email,grand_total,shipping_total,currency,payment_method,payment_status,fulfilment_details").eq("id", orderId).eq("store_id", storeId).maybeSingle(),
+    admin.from("stores").select("name,slug,support_email").eq("id", storeId).maybeSingle(),
   ]);
-  if (!order || !store) return NextResponse.json({ error: "The order was updated, but its payment link could not be prepared." }, { status: 500 });
+  if (!order || !store) return NextResponse.json({ error: "The order was updated, but its payment instructions could not be prepared. Retry this same quote from the order page." }, { status: 500 });
+  if (order.payment_status !== "unpaid" || order.payment_method !== paymentMethod) {
+    return NextResponse.json({ error: "The order is no longer awaiting payment for this quote." }, { status: 409 });
+  }
 
   if (paymentMethod === "eft") {
     const { data: recorded, error: recordError } = await supabase.rpc("record_storefront_eft_order", {
@@ -41,7 +44,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
       p_store_slug: store.slug,
     });
     if (recordError || recorded !== true) {
-      return NextResponse.json({ error: "The delivery fee was saved, but EFT instructions could not be prepared. Please retry from the order page." }, { status: 500 });
+      return NextResponse.json({ error: "The delivery fee is saved, but EFT instructions could not be prepared. Retry this same quote from the order page." }, { status: 503 });
     }
   }
 
@@ -49,41 +52,29 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const baseUrl = new URL(configuredBase);
   const appBase = baseUrl.origin + baseUrl.pathname.replace(/\/+$/, "");
   const paymentUrl = `${appBase}/s/${store.slug}/pay/${orderId}`;
-  const host = process.env.CONTACT_SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
-  const smtpUser = process.env.CONTACT_SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
-  const pass = process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
-  const port = Number(process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
-  const from = process.env.CONTACT_FROM_EMAIL || "hello@ekhayatech.co.za";
-  let emailSent = false;
+  const emailSent = await sendStoreOrderEmailOnce({
+    orderId,
+    eventKey: "delivery_quote_payment_instructions_customer",
+    to: order.customer_email,
+    replyTo: store.support_email || undefined,
+    subject: `Delivery fee confirmed — Order #${order.order_number}`,
+    text: [
+      "Hello,",
+      `${store.name} has confirmed the delivery fee for order #${order.order_number}.`,
+      `Delivery fee: ${order.currency} ${Number(order.shipping_total).toFixed(2)}`,
+      `Total due: ${order.currency} ${Number(order.grand_total).toFixed(2)}`,
+      "",
+      `Complete your payment securely here: ${paymentUrl}`,
+      "",
+      "Your order remains unpaid until payment is confirmed.",
+    ].join("\n"),
+  });
 
-  if (host && smtpUser && pass && Number.isInteger(port)) {
-    try {
-      const transporter = nodemailer.createTransport({
-        host, port, secure: port === 465, requireTLS: port !== 465,
-        auth: { user: smtpUser, pass },
-        connectionTimeout: 12000, greetingTimeout: 12000, socketTimeout: 20000,
-      });
-      await transporter.sendMail({
-        from: { name: store.name, address: from },
-        to: order.customer_email,
-        replyTo: from,
-        subject: `Delivery fee confirmed — Order #${order.order_number}`,
-        text: [
-          `Hello,`,
-          `${store.name} has confirmed the delivery fee for order #${order.order_number}.`,
-          `Delivery fee: ${order.currency} ${Number(order.shipping_total).toFixed(2)}`,
-          `Total due: ${order.currency} ${Number(order.grand_total).toFixed(2)}`,
-          "",
-          `Complete your payment securely here: ${paymentUrl}`,
-          "",
-          "Your order remains unpaid until payment is confirmed.",
-        ].join("\n"),
-      });
-      emailSent = true;
-    } catch (mailError) {
-      console.error("Delivery quote email failed", mailError);
-    }
-  }
-
-  return NextResponse.json({ success: true, emailSent, paymentUrl, orderNumber: order.order_number });
+  return NextResponse.json({
+    success: true,
+    emailSent,
+    paymentUrl,
+    orderNumber: order.order_number,
+    retryable: !emailSent,
+  });
 }
