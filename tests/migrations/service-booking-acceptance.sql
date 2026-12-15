@@ -5,6 +5,7 @@ declare
   v_product uuid := '33333333-3333-4333-8333-333333333333';
   v_date date := (now() at time zone 'Africa/Johannesburg')::date + 1;
   v_start timestamptz;
+  v_travel_start timestamptz;
   v_booking uuid;
   v_count integer;
   v_origin text;
@@ -53,10 +54,33 @@ begin
     if sqlerrm = 'Duplicate booking unexpectedly succeeded' then raise; end if;
   end;
 
+  -- Travel-aware booking persists immutable customer and office address snapshots.
+  select slot_start into v_travel_start
+  from public.get_public_service_booking_slots('pilot-cleaners',v_product,v_date)
+  where slot_start > v_start + interval '2 hours'
+  order by slot_start limit 1;
+  if v_travel_start is null then raise exception 'Expected a later slot for travel booking'; end if;
+
+  select booking_id into v_booking
+  from public.create_public_service_booking(
+    'pilot-cleaners',v_product,'black_race','Travel Customer','travel@example.com','0811111111',
+    v_travel_start,'Travel snapshot test','45 Oxford Street, East London, South Africa',12.4,22
+  );
+  if not exists (
+    select 1 from public.service_bookings b
+    where b.id=v_booking
+      and b.customer_address='45 Oxford Street, East London, South Africa'
+      and b.travel_origin_address='12 Main Road, East London, South Africa'
+      and b.travel_distance_km=12.4
+      and b.travel_drive_minutes=22
+      and b.travel_buffer_minutes=15
+      and b.travel_required=true
+  ) then raise exception 'Travel booking snapshot was not persisted correctly'; end if;
+
   perform set_config('request.jwt.claim.sub',v_owner::text,true);
   execute 'set local role authenticated';
   select count(*) into v_count from public.service_bookings where store_id=v_store;
-  if v_count <> 1 then raise exception 'Store owner cannot read own booking'; end if;
+  if v_count <> 2 then raise exception 'Store owner cannot read own bookings'; end if;
 
   perform set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
   select count(*) into v_count from public.service_bookings where store_id=v_store;
