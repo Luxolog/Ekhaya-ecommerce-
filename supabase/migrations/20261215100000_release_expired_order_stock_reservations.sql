@@ -48,6 +48,22 @@ begin
     end if;
   end loop;
 
+  update public.payment_transactions tx
+  set status='failed',
+      provider_payload=coalesce(tx.provider_payload,'{}'::jsonb)||
+        jsonb_build_object('reason','payment_window_expired','expired_at',now()),
+      updated_at=now()
+  where tx.status='pending'
+    and exists (
+      select 1 from public.order_stock_reservations r
+      where r.order_id=tx.order_id and r.store_id=tx.store_id
+        and r.status='released' and r.settled_at >= now() - interval '1 hour'
+    )
+    and not exists (
+      select 1 from public.order_stock_reservations r
+      where r.order_id=tx.order_id and r.store_id=tx.store_id and r.status='reserved'
+    );
+
   -- Do not fail an order until all its reservations have been processed.
   -- This remains correct when an order spans multiple worker batches.
   update public.orders o
