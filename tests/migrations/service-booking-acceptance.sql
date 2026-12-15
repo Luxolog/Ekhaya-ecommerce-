@@ -1,0 +1,54 @@
+do $$
+declare
+  v_store uuid := '11111111-1111-4111-8111-111111111111';
+  v_owner uuid := '22222222-2222-4222-8222-222222222222';
+  v_product uuid := '33333333-3333-4333-8333-333333333333';
+  v_date date := (now() at time zone 'Africa/Johannesburg')::date + 1;
+  v_start timestamptz;
+  v_booking uuid;
+  v_count integer;
+begin
+  insert into public.stores(id,owner_user_id,name,slug,timezone,status)
+  values(v_store,v_owner,'Pilot Cleaners','pilot-cleaners','Africa/Johannesburg','published');
+  insert into public.products(id,store_id,name,product_type,status,metadata)
+  values(v_product,v_store,'Sneaker deep clean','service','published','{"duration_minutes":60,"brand_code":"black_race"}');
+  insert into public.service_booking_hours(store_id,weekday,opens_at,closes_at,slot_interval_minutes)
+  values(v_store,extract(dow from v_date)::smallint,'00:00','23:59',30);
+
+  select slot_start into v_start
+  from public.get_public_service_booking_slots('pilot-cleaners',v_product,v_date)
+  order by slot_start limit 1;
+  if v_start is null then raise exception 'Expected an available future slot'; end if;
+
+  select booking_id into v_booking
+  from public.create_public_service_booking(
+    'pilot-cleaners',v_product,'black_race','Pilot Customer','pilot@example.com','0800000000',
+    v_start,'Test booking'
+  );
+  if v_booking is null then raise exception 'Booking was not created'; end if;
+
+  select count(*) into v_count
+  from public.get_public_service_booking_slots('pilot-cleaners',v_product,v_date)
+  where slot_start=v_start;
+  if v_count <> 0 then raise exception 'Booked slot was not removed from availability'; end if;
+
+  begin
+    perform * from public.create_public_service_booking(
+      'pilot-cleaners',v_product,'black_race','Second Customer','second@example.com',null,
+      v_start,null
+    );
+    raise exception 'Duplicate booking unexpectedly succeeded';
+  exception when others then
+    if sqlerrm = 'Duplicate booking unexpectedly succeeded' then raise; end if;
+  end;
+
+  perform set_config('request.jwt.claim.sub',v_owner::text,true);
+  execute 'set local role authenticated';
+  select count(*) into v_count from public.service_bookings where store_id=v_store;
+  if v_count <> 1 then raise exception 'Store owner cannot read own booking'; end if;
+
+  perform set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
+  select count(*) into v_count from public.service_bookings where store_id=v_store;
+  if v_count <> 0 then raise exception 'Unrelated tenant can read booking'; end if;
+  execute 'reset role';
+end $$;
