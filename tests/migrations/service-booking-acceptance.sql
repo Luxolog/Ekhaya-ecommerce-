@@ -6,6 +6,7 @@ declare
   v_date date := (now() at time zone 'Africa/Johannesburg')::date + 1;
   v_start timestamptz;
   v_travel_start timestamptz;
+  v_nontravel_start timestamptz;
   v_booking uuid;
   v_count integer;
   v_origin text;
@@ -77,10 +78,35 @@ begin
       and b.travel_required=true
   ) then raise exception 'Travel booking snapshot was not persisted correctly'; end if;
 
+  -- Customer service addresses must also be retained when route estimates are disabled.
+  update public.stores
+  set settings=jsonb_set(settings,'{booking_travel,enabled}','false'::jsonb,true)
+  where id=v_store;
+  select slot_start into v_nontravel_start
+  from public.get_public_service_booking_slots('pilot-cleaners',v_product,v_date)
+  order by slot_start desc limit 1;
+  if v_nontravel_start is null then raise exception 'Expected an available non-travel test slot'; end if;
+
+  select booking_id into v_booking
+  from public.create_public_service_booking(
+    'pilot-cleaners',v_product,'black_race','Address Only Customer','address-only@example.com','0822222222',
+    v_nontravel_start,'Non-travel address retention test',
+    '77 Oxford Street, East London, South Africa',null,null
+  );
+  if not exists (
+    select 1 from public.service_bookings b
+    where b.id=v_booking
+      and b.customer_address='77 Oxford Street, East London, South Africa'
+      and b.travel_required=false
+      and b.travel_origin_address is null
+      and b.travel_distance_km is null
+      and b.travel_drive_minutes is null
+  ) then raise exception 'Customer address was not retained when travel estimates were disabled'; end if;
+
   perform set_config('request.jwt.claim.sub',v_owner::text,true);
   execute 'set local role authenticated';
   select count(*) into v_count from public.service_bookings where store_id=v_store;
-  if v_count <> 2 then raise exception 'Store owner cannot read own bookings'; end if;
+  if v_count <> 3 then raise exception 'Store owner cannot read own bookings'; end if;
 
   perform set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
   select count(*) into v_count from public.service_bookings where store_id=v_store;
