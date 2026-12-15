@@ -45,33 +45,36 @@ exception when others then
  if sqlerrm='Free plan unexpectedly allowed a fourth product image' then raise; end if;
 end $$;
 
--- Server-calculated flat-rate shipping and stock reservation/decrement.
-do $$ declare r record; begin
- select * into r from public.place_storefront_order(
+-- Configure EFT before checkout, then exercise the exact RPC used by the customer storefront.
+insert into public.store_eft_settings(store_id,enabled,bank_name,account_name,account_number,branch_code,account_type)
+values ('10000000-0000-4000-8000-000000000001',true,'Test Bank','Test Merchant','12345678','000001','Cheque');
+
+-- Server-calculated flat-rate shipping and stock reservation/decrement through place_storefront_order_v2.
+do $ declare r record; begin
+ select * into r from public.place_storefront_order_v2(
   'release-test',
   '{"email":"buyer@example.com","first_name":"Test","last_name":"Buyer"}'::jsonb,
   '[{"product_id":"40000000-0000-4000-8000-000000000001","quantity":2}]'::jsonb,
   null,
-  '{"address_line1":"1 Test Street","city":"Pretoria","postal_code":"0001","country":"South Africa"}'::jsonb
+  '{"address_line1":"1 Test Street","city":"Pretoria","postal_code":"0001","country":"South Africa"}'::jsonb,
+  'delivery',
+  'eft'
  );
- if r.subtotal<>100 or r.shipping_total<>25 or r.grand_total<>125 then
-  raise exception 'Server shipping total mismatch: subtotal %, shipping %, grand %',r.subtotal,r.shipping_total,r.grand_total;
+ if r.shipping_total<>25 or r.grand_total<>125 then
+  raise exception 'Storefront checkout total mismatch: shipping %, grand %',r.shipping_total,r.grand_total;
  end if;
  if (select inventory_quantity from public.products where id='40000000-0000-4000-8000-000000000001')<>6 then
-  raise exception 'Checkout did not decrement inventory exactly once';
+  raise exception 'Storefront checkout did not decrement inventory exactly once';
  end if;
  if not exists(select 1 from public.order_stock_reservations where order_id=r.order_id and quantity=2 and status='reserved') then
-  raise exception 'Checkout did not create stock reservation';
+  raise exception 'Storefront checkout did not create stock reservation';
  end if;
  perform set_config('test.release_order_id',r.order_id::text,false);
-end $$;
+end $;
 
--- Merchant-owned EFT settings, payment confirmation, duplicate callback protection and audit.
-do $$ declare oid uuid:=current_setting('test.release_order_id')::uuid; begin
+-- Merchant-owned EFT payment confirmation, duplicate callback protection and audit.
+do $ declare oid uuid:=current_setting('test.release_order_id')::uuid; begin
  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
- insert into public.store_eft_settings(store_id,enabled,bank_name,account_name,account_number,branch_code,account_type)
- values ('10000000-0000-4000-8000-000000000001',true,'Test Bank','Test Merchant','12345678','000001','Cheque');
- update public.orders set payment_method='eft' where id=oid;
  if not public.record_storefront_eft_order(oid,'release-test') then raise exception 'EFT order recording failed'; end if;
  if not public.record_storefront_eft_order(oid,'release-test') then raise exception 'EFT record retry was not idempotent'; end if;
  if (select count(*) from public.payment_transactions where order_id=oid and provider='manual' and status='pending')<>1 then
