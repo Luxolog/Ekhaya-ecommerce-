@@ -36,8 +36,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ store
   const { data: store } = await supabase.from("stores").select("id,name").eq("id", storeId).maybeSingle();
   if (!store) notFound();
 
-  // The booking migration is intentionally not applied to the shared database yet.
-  // RLS on the new tables restricts these records to store managers.
+  // Row-level security restricts booking records to authorised store managers.
   const db = supabase as any;
   const { data, error } = await db.from("service_bookings")
     .select("id,booking_reference,brand_code,service_name,customer_name,customer_email,customer_phone,starts_at,ends_at,status,customer_note,customer_address,travel_origin_address,travel_distance_km,travel_drive_minutes,travel_buffer_minutes,travel_required")
@@ -66,8 +65,8 @@ export default async function BookingsPage({ params }: { params: Promise<{ store
         <p className="dashboard-lead">Review customer appointments for your cleaning services and sneaker-care brands.</p>
         {migrationPending ? (
           <div className="empty-state">
-            <strong>Booking database is not connected yet.</strong>
-            <p>The reusable booking module is prepared on this preview branch. It will appear here after the migration is reviewed and applied to an approved test database. No production database has been changed.</p>
+            <strong>Booking records could not be loaded.</strong>
+            <p>The booking tables are installed, but this account could not read the records. Check store-manager access and the latest database response before accepting customer bookings.</p>
           </div>
         ) : (
           <>
