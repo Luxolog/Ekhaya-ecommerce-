@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { sendStoreCustomerEmail } from "@/lib/store-email";
+import { sendStoreOrderEmailOnce } from "@/lib/store-email";
 
 export const runtime = "nodejs";
 export async function POST(request: Request, { params }: { params: Promise<{ storeId: string; orderId: string }> }) {
@@ -19,6 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   const updated = Array.isArray(data) ? data[0] : data;
+  if (!updated) return NextResponse.json({ error: "Order fulfilment update returned no order." }, { status: 500 });
   const admin = createAdminClient();
   const [{ data: order }, { data: store }] = await Promise.all([
     admin.from("orders").select("order_number,customer_email,payment_status").eq("id", orderId).eq("store_id", storeId).maybeSingle(),
@@ -26,23 +27,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   ]);
   let emailSent = false;
   if (order && store) {
-    try {
-      emailSent = await sendStoreCustomerEmail({
-        to: order.customer_email,
-        replyTo: store.support_email || undefined,
-        subject: `Order #${order.order_number} update — ${store.name}`,
-        text: [
-          `Your order #${order.order_number} from ${store.name} has been updated.`,
-          `Fulfilment status: ${updated.status}`,
-          updated.courier_name ? `Courier: ${updated.courier_name}` : "",
-          updated.tracking_number ? `Tracking number: ${updated.tracking_number}` : "",
-          updated.tracking_url ? `Track your order: ${updated.tracking_url}` : "",
-          `Payment status: ${order.payment_status}`,
-          "",
-          "Please contact the store if you need help with your order.",
-        ].filter(Boolean).join("\n"),
-      });
-    } catch (mailError) { console.error("Order fulfilment email failed", mailError); }
+    emailSent = await sendStoreOrderEmailOnce({
+      orderId,
+      eventKey: `fulfillment_${updated.status}`,
+      to: order.customer_email,
+      replyTo: store.support_email || undefined,
+      subject: `Order #${order.order_number} update — ${store.name}`,
+      text: [
+        `Your order #${order.order_number} from ${store.name} has been updated.`,
+        `Fulfilment status: ${updated.status}`,
+        updated.courier_name ? `Courier: ${updated.courier_name}` : "",
+        updated.tracking_number ? `Tracking number: ${updated.tracking_number}` : "",
+        updated.tracking_url ? `Track your order: ${updated.tracking_url}` : "",
+        `Payment status: ${order.payment_status}`,
+        "",
+        "Please contact the store if you need help with your order.",
+      ].filter(Boolean).join("\n"),
+    });
   }
   return NextResponse.json({ success: true, emailSent, order: updated });
 }
