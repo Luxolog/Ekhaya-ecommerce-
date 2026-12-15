@@ -50,7 +50,7 @@ insert into public.store_eft_settings(store_id,enabled,bank_name,account_name,ac
 values ('10000000-0000-4000-8000-000000000001',true,'Test Bank','Test Merchant','12345678','000001','Cheque');
 
 -- Server-calculated flat-rate shipping and stock reservation/decrement through place_storefront_order_v2.
-do $ declare r record; begin
+do $$ declare r record; begin
  select * into r from public.place_storefront_order_v2(
   'release-test',
   '{"email":"buyer@example.com","first_name":"Test","last_name":"Buyer"}'::jsonb,
@@ -70,10 +70,10 @@ do $ declare r record; begin
   raise exception 'Storefront checkout did not create stock reservation';
  end if;
  perform set_config('test.release_order_id',r.order_id::text,false);
-end $;
+end $$;
 
 -- Merchant-owned EFT payment confirmation, duplicate callback protection and audit.
-do $ declare oid uuid:=current_setting('test.release_order_id')::uuid; begin
+do $$ declare oid uuid:=current_setting('test.release_order_id')::uuid; begin
  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
  if not public.record_storefront_eft_order(oid,'release-test') then raise exception 'EFT order recording failed'; end if;
  if not public.record_storefront_eft_order(oid,'release-test') then raise exception 'EFT record retry was not idempotent'; end if;
@@ -154,7 +154,7 @@ begin
 end $$;
 
 -- Merchant-confirmed delivery quote must recompute totals and refuse an unconfigured payment method.
-do $ declare oid uuid:='30000000-0000-4000-8000-000000000023'; v_total numeric; v_ship numeric; begin
+do $$ declare oid uuid:='30000000-0000-4000-8000-000000000023'; v_total numeric; v_ship numeric; begin
  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
  insert into public.orders(id,store_id,grand_total,subtotal,discount_total,tax_total,shipping_total,
   payment_status,fulfilment_method,fulfilment_details)
@@ -165,7 +165,7 @@ do $ declare oid uuid:='30000000-0000-4000-8000-000000000023'; v_total numeric; 
 end $$;
 
 -- An unpaid order cannot be dispatched; email claims cannot be duplicated and failed sends can retry.
-do $ declare oid uuid:='30000000-0000-4000-8000-000000000024'; begin
+do $$ declare oid uuid:='30000000-0000-4000-8000-000000000024'; begin
  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
  insert into public.orders(id,store_id,grand_total,subtotal,payment_status,fulfilment_method)
  values(oid,'10000000-0000-4000-8000-000000000001',20,20,'unpaid','collection');
@@ -184,7 +184,7 @@ do $ declare oid uuid:='30000000-0000-4000-8000-000000000024'; begin
 end $$;
 
 -- Revenue gate and merchant-facing status RPC.
-do $ declare oid uuid:='30000000-0000-4000-8000-000000000025'; r record; begin
+do $$ declare oid uuid:='30000000-0000-4000-8000-000000000025'; r record; begin
  perform set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
  insert into public.orders(id,store_id,grand_total,subtotal,payment_status,status)
  values(oid,'10000000-0000-4000-8000-000000000001',15003,15003,'unpaid','pending');
