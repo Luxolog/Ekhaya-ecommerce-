@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ThemeStudio from "./theme-studio";
+import BillboardManager from "./billboard-manager";
 import { createClient } from "@/lib/supabase/server";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
 
-type Settings = { storefront?: { themeId?: string; appearance?: { accent?: string; background?: string; text?: string; headline?: string } } };
+type Settings = { storefront?: { themeId?: string; billboardPath?: string | null; appearance?: { accent?: string; background?: string; text?: string; headline?: string } } };
 
 export default async function StoreDesignPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
@@ -37,6 +38,7 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
         <p className="dashboard-lead">Choose and customise the storefront for {store.name}.</p>
         <div className="theme-plan-note"><strong>{(plan as { name?: string } | null)?.name?.toUpperCase() ?? subscription?.plan_code?.toUpperCase() ?? "FREE"} PLAN</strong><span>{STORE_THEMES.filter((theme) => allowedThemes.includes(theme.id)).length} themes available on your plan</span></div>
         <ThemeStudio storeId={storeId} initialTheme={selectedTheme} initialAppearance={storefront.appearance ?? {}} allowedThemes={allowedThemes} advancedCustomization={plan?.advanced_theme_customization ?? false} />
+        <BillboardManager storeId={storeId} initialPath={storefront.billboardPath ?? null} />
       </section>
     </main>
   );
