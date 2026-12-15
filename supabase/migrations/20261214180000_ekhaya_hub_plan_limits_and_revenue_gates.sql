@@ -62,10 +62,12 @@ $$;
 create or replace function private.account_average_monthly_revenue(target_user_id uuid)
 returns numeric
 language sql
-stable
+volatile
 security definer
 set search_path = ''
-as $$
+as $
+  -- VOLATILE is required because this function is called from an AFTER UPDATE trigger.
+  -- A STABLE function would retain the statement snapshot and miss the order just marked paid.
   select coalesce(round(sum(o.grand_total) / 3.0, 2), 0)
   from public.orders o
   join public.stores s on s.id=o.store_id
