@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
 import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
+import AddToCartButton from "@/app/s/[slug]/products/[productSlug]/add-to-cart-button";
 
 type ProductCardProps = {
   store: PublicStore;
@@ -69,6 +70,7 @@ export function ProductCard({ store, product, imageUrl }: ProductCardProps) {
           <strong>{formatStorePrice(Number(product.price), store.currency)}</strong>
           {product.compare_at_price && product.compare_at_price > product.price ? <del>{formatStorePrice(Number(product.compare_at_price), store.currency)}</del> : null}
         </div>
+        <AddToCartButton storeSlug={store.slug} product={{id:product.id,slug:product.slug,name:product.name,price:Number(product.price),imageUrl}} />
       </div>
     </article>
   );
