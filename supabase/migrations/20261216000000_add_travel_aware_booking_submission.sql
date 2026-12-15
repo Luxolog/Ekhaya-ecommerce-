@@ -125,3 +125,6 @@ $$;
 
 revoke all on function public.create_public_service_booking(text,uuid,text,text,text,text,timestamptz,text,text,numeric,integer) from public;
 grant execute on function public.create_public_service_booking(text,uuid,text,text,text,text,timestamptz,text,text,numeric,integer) to anon, authenticated;
+
+-- Disable the legacy public signature so travel-enabled stores cannot bypass address capture.
+revoke all on function public.create_public_service_booking(text,uuid,text,text,text,text,timestamptz,text) from public, anon, authenticated;
