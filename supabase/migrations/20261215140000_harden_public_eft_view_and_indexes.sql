@@ -46,7 +46,7 @@ grant select on public.storefront_eft_settings to anon, authenticated;
 -- Ensure ON CONFLICT (order_item_id) has a constraint-backed unique index.
 -- Some existing databases already have this constraint; others only had the
 -- standalone index. Add the constraint where missing, then remove the duplicate.
-do $
+do $block$
 begin
   if not exists (
     select 1
@@ -59,6 +59,6 @@ begin
       add constraint order_stock_reservations_order_item_id_key unique (order_item_id);
   end if;
 end
-$;
+$block$;
 
 drop index if exists public.order_stock_reservations_order_item_uidx;
