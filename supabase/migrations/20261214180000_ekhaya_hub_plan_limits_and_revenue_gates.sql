@@ -65,7 +65,7 @@ language sql
 volatile
 security definer
 set search_path = ''
-as $
+as $$
   -- VOLATILE is required because this function is called from an AFTER UPDATE trigger.
   -- A STABLE function would retain the statement snapshot and miss the order just marked paid.
   select coalesce(round(sum(o.grand_total) / 3.0, 2), 0)
