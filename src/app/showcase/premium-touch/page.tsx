@@ -50,6 +50,18 @@ export default async function PremiumTouchShowcasePage() {
         </nav>
       </header>
 
+      {billboardUrl && (
+        <section aria-label="Premium Touch Cleaners storefront billboard" style={{ width: "100%", background: "#e9ecef", borderBottom: "1px solid #e1e4e7" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={billboardUrl}
+            alt="Premium Touch Cleaners promotional billboard"
+            loading="eager"
+            style={{ display: "block", width: "100%", height: "auto", maxHeight: 520, objectFit: "contain", margin: "0 auto" }}
+          />
+        </section>
+      )}
+
       <section style={{ padding: "clamp(56px,9vw,112px) 7vw", background: "linear-gradient(115deg,#fff 0%,#f1f2f0 65%,#e5eaf0 100%)", display: "grid", gridTemplateColumns: "minmax(0,1.25fr) minmax(260px,.75fr)", gap: 44, alignItems: "center" }}>
         <div>
           <div style={{ color: "#d52d25", fontSize: 12, letterSpacing: ".25em", fontWeight: 950 }}>DOMESTIC · COMMERCIAL · UPHOLSTERY · CARPET CARE</div>
