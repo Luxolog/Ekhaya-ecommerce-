@@ -20,6 +20,10 @@ begin
   order by slot_start limit 1;
   if v_start is null then raise exception 'Expected an available future slot'; end if;
 
+  if (select count(*) from public.get_public_service_booking_slots('pilot-cleaners',v_product,v_date)) < 10 then
+    raise exception 'Expected service availability to reflect the configured 60-minute duration';
+  end if;
+
   select booking_id into v_booking
   from public.create_public_service_booking(
     'pilot-cleaners',v_product,'black_race','Pilot Customer','pilot@example.com','0800000000',
