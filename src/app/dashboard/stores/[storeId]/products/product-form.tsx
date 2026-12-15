@@ -259,7 +259,14 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
           <label className="field-wide">Product name<input required maxLength={140} value={name} onChange={(event) => { setName(event.target.value); if (!slugEdited) setSlug(makeSlug(event.target.value)); }} placeholder="e.g. Signature Linen Spray" /></label>
           <label className="field-wide">Product URL<div className="slug-input"><span>your-store/</span><input required value={finalSlug} onChange={(event) => { setSlugEdited(true); setSlug(makeSlug(event.target.value)); }} placeholder="product-name" /></div></label>
           <label>Product type<select value={productType} onChange={(event) => setProductType(event.target.value)}><option value="physical">Physical product</option><option value="digital">Digital product</option><option value="service">Service</option><option value="booking">Bookable service</option></select></label>
-          <label>Category<input maxLength={80} value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Home fragrance" /></label>
+          <label>Category<input list="premium-touch-categories" maxLength={80} value={category} onChange={(event) => setCategory(event.target.value)} placeholder="Choose or enter a category" />
+            <datalist id="premium-touch-categories">
+              <option value="Upholstery Cleaning" /><option value="Carpet Cleaning" />
+              <option value="Commercial Cleaning" /><option value="Domestic Cleaning" />
+              <option value="Sneaker Care" /><option value="Cleaning Detergents" />
+              <option value="Cleaning Accessories" />
+            </datalist>
+          </label>
           {(productType === "service" || productType === "booking") && <label>Service completion time (minutes)<input type="number" min="15" max="480" step="5" required value={durationMinutes} onChange={(event) => setDurationMinutes(event.target.value)} /><small>How long this service occupies your schedule. Choose 15–480 minutes.</small></label>}
           <label className="field-wide">Description<textarea rows={5} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe the product, what makes it useful and what customers receive." /></label>
           <label>SKU<input maxLength={80} value={sku} onChange={(event) => setSku(event.target.value)} placeholder="Optional stock code" /></label>
@@ -268,7 +275,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
       </section>
 
       <section className="product-form-section">
-        <div className="product-section-heading"><span>02</span><div><h2>Pricing</h2><p>Set your selling price and optional reference costs.</p></div></div>
+        <div className="product-section-heading"><span>02</span><div><h2>Pricing</h2><p>Set your selling price and optional reference costs. For unconfirmed services, save as draft and add the agreed price before publishing.</p></div></div>
         <div className="product-form-grid">
           <label>Selling price (ZAR)<input type="number" min="0" step="0.01" required value={price} onChange={(event) => setPrice(event.target.value)} placeholder="0.00" /></label>
           <label>Original price (ZAR)<input type="number" min="0" step="0.01" value={compareAtPrice} onChange={(event) => setCompareAtPrice(event.target.value)} placeholder="Optional sale comparison" /></label>
