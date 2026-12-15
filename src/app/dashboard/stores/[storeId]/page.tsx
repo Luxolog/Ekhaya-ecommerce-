@@ -39,10 +39,10 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const storeUrl = `/s/${store.slug}`;
   const nav = [
     { label: "Dashboard", href: `/dashboard/stores/${storeId}`, icon: "⌂", active: true },
-    { label: "Store Profile", href: `/dashboard/stores/${storeId}/settings/profile`, icon: "♙" },
+    { label: "Store Profile", href: `/dashboard/stores/${storeId}/settings/profile#store-logo`, icon: "♙" },
     { label: "Design & Theme", href: `/dashboard/stores/${storeId}/design`, icon: "✎" },
     { label: "Domain", href: `/dashboard/stores/${storeId}/settings/domain`, icon: "◎" },
-    { label: "Business Details", href: `/dashboard/stores/${storeId}/settings/profile`, icon: "▣" },
+    { label: "Business Details", href: `/dashboard/stores/${storeId}/settings/profile#business-details`, icon: "▣" },
     { label: "Products", href: `/dashboard/stores/${storeId}/products`, icon: "◇" },
     { label: "Orders", href: `/dashboard/stores/${storeId}/orders`, icon: "🛒" },
     { label: "Customers", href: `/dashboard/stores/${storeId}/customers`, icon: "♧" },
@@ -53,8 +53,6 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
     { label: "Email Notifications", href: `/dashboard/stores/${storeId}/settings/email`, icon: "✉" },
   ];
   const cards = [
-    { title: "Store Profile & Logo", desc: "Add your store logo, brand identity and storefront details.", href: `/dashboard/stores/${storeId}/settings/profile#store-logo`, icon: "♙", tone: "blue" },
-    { title: "Business Details", desc: "Manage customer email, phone, WhatsApp, business address and collection information.", href: `/dashboard/stores/${storeId}/settings/profile#business-details`, icon: "▣", tone: "purple" },
     { title: "Design & Theme", desc: "Choose a theme and customise your store look and feel.", href: `/dashboard/stores/${storeId}/design`, icon: "◉", tone: "green" },
     { title: "Products", desc: "Add, edit and manage your products and inventory.", href: `/dashboard/stores/${storeId}/products`, icon: "◇", tone: "gold" },
     { title: "Orders", desc: "View and manage customer orders.", href: `/dashboard/stores/${storeId}/orders`, icon: "🛒", tone: "green" },
@@ -73,14 +71,14 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
         <nav className="hub-side-nav" aria-label="Store management">
           {nav.map((item) => <Link key={item.label} href={item.href} className={item.active ? "hub-nav-link active" : "hub-nav-link"}><span className="hub-nav-icon">{item.icon}</span>{item.label}</Link>)}
         </nav>
-        <Link className="hub-side-store" href={storeUrl} target="_blank">View My Store ↗</Link>
+        <Link className="hub-side-store" href={store.status === "published" ? storeUrl : `/dashboard/stores/${storeId}/preview`} target="_blank">{store.status === "published" ? "View My Store ↗" : "Preview My Store ↗"}</Link>
       </aside>
       <section className="hub-main">
         <header className="hub-topbar">
           <div className="hub-store-picker"><span>My Store:</span><strong>▣ {store.name}</strong><span className={store.status === "published" ? "hub-published" : "hub-draft"}>{store.status === "published" ? "Published" : "Draft"}</span></div>
           <div className="hub-top-actions">
             <Link className="hub-preview" href={`/dashboard/stores/${storeId}/preview`} target="_blank">◉ Preview before publishing</Link>
-            <Link className="hub-visit" href={storeUrl} target="_blank">Visit Store ↗</Link>
+            <Link className="hub-visit" href={store.status === "published" ? storeUrl : `/dashboard/stores/${storeId}/preview`} target="_blank">{store.status === "published" ? "Visit Store ↗" : "Preview Store ↗"}</Link>
             <span className="hub-avatar">{(user.email ?? "U").slice(0, 1).toUpperCase()}</span>
             <span className="hub-user-name">{user.email}<small>Store Owner</small></span>
             <Link href="/dashboard" className="hub-account-link" aria-label="All stores">⌄</Link>
@@ -88,7 +86,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
         </header>
         <div className="hub-dashboard-content">
           <div className="hub-page-heading">
-            <div><h1>Store Dashboard</h1><p>Manage your online store, products, orders and grow your business.</p><div className="hub-top-actions"><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/profile#store-logo`}>Store Profile & Logo</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/profile#business-details`}>Business Details</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/payments`}>Set up payments</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/products`}>Manage products</Link></div></div>
+            <div><h1>Store Dashboard</h1><p>Manage your online store, products, orders and grow your business.</p></div>
             {!isDemoMerchant && <PublishStoreButton storeId={store.id} status={store.status} />}
           </div>
           {notice && <p className="field-hint" role="status">{notice}</p>}
