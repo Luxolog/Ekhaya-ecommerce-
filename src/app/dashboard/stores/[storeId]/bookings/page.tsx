@@ -17,6 +17,12 @@ type Booking = {
   ends_at: string;
   status: string;
   customer_note: string | null;
+  customer_address: string | null;
+  travel_origin_address: string | null;
+  travel_distance_km: number | null;
+  travel_drive_minutes: number | null;
+  travel_buffer_minutes: number | null;
+  travel_required: boolean;
 };
 
 const statusLabel = (value: string) => value.replaceAll("_", " ");
@@ -34,7 +40,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ store
   // RLS on the new tables restricts these records to store managers.
   const db = supabase as any;
   const { data, error } = await db.from("service_bookings")
-    .select("id,booking_reference,brand_code,service_name,customer_name,customer_email,customer_phone,starts_at,ends_at,status,customer_note")
+    .select("id,booking_reference,brand_code,service_name,customer_name,customer_email,customer_phone,starts_at,ends_at,status,customer_note,customer_address,travel_origin_address,travel_distance_km,travel_drive_minutes,travel_buffer_minutes,travel_required")
     .eq("store_id", storeId)
     .order("starts_at", { ascending: true })
     .limit(100);
@@ -78,6 +84,7 @@ export default async function BookingsPage({ params }: { params: Promise<{ store
                       <div><span className="eyebrow">{booking.booking_reference} · {booking.brand_code.replaceAll("_", " ")}</span><h2>{booking.service_name}</h2><small>{booking.customer_name} · {booking.customer_email}{booking.customer_phone ? ` · ${booking.customer_phone}` : ""}</small></div>
                       <div className="order-list-actions"><strong>{new Date(booking.starts_at).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" })}</strong><BookingStatusControl storeId={storeId} bookingId={booking.id} initialStatus={booking.status}/></div>
                     </div>
+                    {booking.travel_required && <p className="merchant-order-note">On-site service: {booking.customer_address ?? "Address unavailable"} · Office origin: {booking.travel_origin_address ?? "Not recorded"} · {booking.travel_distance_km ?? "—"} km · {booking.travel_drive_minutes ?? "—"} min drive + {booking.travel_buffer_minutes ?? 15} min allowance.</p>}
                     {booking.customer_note && <p className="merchant-order-note">Customer note: {booking.customer_note}</p>}
                   </article>
                 ))}
