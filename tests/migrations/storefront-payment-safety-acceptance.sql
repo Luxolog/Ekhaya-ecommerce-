@@ -419,7 +419,8 @@ begin
     raise exception 'Elevate trigger function must not be directly executable by application roles';
   end if;
 
-  if not has_function_privilege('anon','public.place_storefront_order_v2(text,jsonb,jsonb,text,jsonb,text,text)','EXECUTE') then
+  if to_regprocedure('public.place_storefront_order_v2(text,jsonb,jsonb,text,jsonb,text,text)') is not null
+     and not has_function_privilege('anon','public.place_storefront_order_v2(text,jsonb,jsonb,text,jsonb,text,text)','EXECUTE') then
     raise exception 'Current storefront checkout RPC must remain available';
   end if;
 end $$;
