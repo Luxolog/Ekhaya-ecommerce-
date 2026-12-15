@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -17,8 +17,12 @@ export default function BillboardManager({ storeId, initialPath }: Props) {
 
   const currentUrl = path ? supabase.storage.from("store-assets").getPublicUrl(path).data.publicUrl : null;
 
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
   async function save() {
     if (!file && !path) { setMessage("Choose a billboard image first."); return; }
+    if (file && file.size > 8 * 1024 * 1024) { setMessage("The billboard image must be 8 MB or smaller."); return; }
+    if (file && !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)) { setMessage("Choose a JPG, PNG, WebP or AVIF image."); return; }
     setBusy(true); setMessage("");
     let uploadedPath: string | null = null;
     try {
@@ -77,6 +81,14 @@ export default function BillboardManager({ storeId, initialPath }: Props) {
     <label style={{ display: "block", margin: "16px 0" }}>Choose billboard artwork
       <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => {
         const selected = event.target.files?.[0] ?? null;
+        if (selected && selected.size > 8 * 1024 * 1024) {
+          event.currentTarget.value = "";
+          setFile(null); setPreview(null); setMessage("The billboard image must be 8 MB or smaller."); return;
+        }
+        if (selected && !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(selected.type)) {
+          event.currentTarget.value = "";
+          setFile(null); setPreview(null); setMessage("Choose a JPG, PNG, WebP or AVIF image."); return;
+        }
         setFile(selected);
         setPreview(selected ? URL.createObjectURL(selected) : null);
         setMessage("");
