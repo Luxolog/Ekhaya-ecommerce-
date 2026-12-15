@@ -111,3 +111,32 @@ jobs:
           done
       - name: Verify demo creation, login, throttling, manager isolation and verified ownership claim
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_demo_test -v ON_ERROR_STOP=1 -f tests/migrations/demo-store-acceptance.sql
+
+
+  service-booking-migration-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_booking_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_booking_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated Hub booking schema
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f tests/migrations/service-booking-bootstrap.sql
+      - name: Apply reusable service booking migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215180000_create_reusable_service_booking_module.sql
+      - name: Verify migration is safely repeatable
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261215180000_create_reusable_service_booking_module.sql
+      - name: Verify booking creation, availability locking and tenant isolation
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_booking_test -v ON_ERROR_STOP=1 -f tests/migrations/service-booking-acceptance.sql
