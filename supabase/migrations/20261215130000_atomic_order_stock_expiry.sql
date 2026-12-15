@@ -124,7 +124,7 @@ begin
  for update;
  if not found or v_tx.order_id<>v_order.id or v_tx.store_id<>v_order.store_id then return false; end if;
  if v_tx.status='succeeded' then return true; end if;
- if v_tx.status<>'pending' or v_order.payment_status<>'unpaid' then return false; end if;
+ if v_tx.status<>'pending' or v_order.payment_status not in ('unpaid','pending') then return false; end if;
  if round(v_tx.amount,2)<>round(p_amount,2)
     or round(v_order.grand_total,2)<>round(p_amount,2) then return false; end if;
 
