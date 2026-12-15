@@ -165,6 +165,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Bootstrap isolated Hub release schema
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f tests/migrations/hub-release-migration-bootstrap.sql
+      - name: Apply storefront profile and checkout base migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214100000_storefront_profile_fulfilment_payment_choices.sql
       - name: Apply all nine Hub release migrations in production order
         run: |
           set -e
@@ -195,5 +197,7 @@ jobs:
             supabase/migrations/20261214230000_delivery_quote_confirmation_and_fulfilment_guard.sql; do
             PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f "$migration"
           done
+      - name: Replay storefront profile and checkout base migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214100000_storefront_profile_fulfilment_payment_choices.sql
       - name: Verify plan limits, revenue gates, checkout totals, stock, EFT, PayFast callback contracts and order email claims
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_hub_release_test -v ON_ERROR_STOP=1 -f tests/migrations/hub-release-migration-acceptance.sql
