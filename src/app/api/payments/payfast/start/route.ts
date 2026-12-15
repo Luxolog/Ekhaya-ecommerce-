@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       admin.from("stores").select("slug,name").eq("id", order.store_id).maybeSingle(),
       order.customer_id ? admin.from("customers").select("first_name,last_name").eq("id", order.customer_id).maybeSingle() : Promise.resolve({ data: null })
     ]);
-    if (!secret || !store || secret.connection_status !== "verified") return NextResponse.json({ error: "PayFast has not been verified for this store." }, { status: 409 });
+    if (!secret || !store || (secret.connection_status !== "verified" && secret.environment !== "sandbox")) return NextResponse.json({ error: "Verify the PayFast connection with a sandbox payment before using live payments." }, { status: 409 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id: string; merchant_key: string; passphrase: string };
     if (!credentials.merchant_id || !credentials.merchant_key || !credentials.passphrase) return NextResponse.json({ error: "PayFast credentials are incomplete. Save the merchant ID, merchant key and passphrase." }, { status: 409 });
     const amount = Number(order.grand_total);
