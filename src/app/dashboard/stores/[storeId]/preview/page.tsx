@@ -14,7 +14,7 @@ export default async function MerchantStorePreview({ params }: { params: Promise
   if (!user) redirect("/login");
 
   const [{ data: store }, { data: member }] = await Promise.all([
-    supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance,owner_user_id").eq("id", storeId).maybeSingle(),
+    supabase.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,status,storefront_theme_id,storefront_appearance,owner_user_id,public_contact_email,public_contact_phone,public_whatsapp,public_business_address").eq("id", storeId).maybeSingle(),
     supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle(),
   ]);
   if (!store || (store.owner_user_id !== user.id && !["owner", "admin", "manager"].includes(member?.role ?? ""))) notFound();
