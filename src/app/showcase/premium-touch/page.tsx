@@ -2,6 +2,8 @@ import Link from "next/link";
 import PremiumTouchBooking from "./booking-calendar";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+export const dynamic = "force-dynamic";
+
 const services = [
   { number: "01", name: "Upholstery cleaning", copy: "Refresh sofas, chairs and fabric furniture with careful, detail-led cleaning.", tag: "HOME & BUSINESS" },
   { number: "02", name: "Carpet cleaning", copy: "Bring carpets back to life with a service tailored to the space and fabric.", tag: "DEEP CLEAN" },
@@ -48,7 +50,7 @@ export default async function PremiumTouchShowcasePage() {
     <main style={{ background: "#f7f7f5", color: "#101b2b", minHeight: "100vh" }}>
       <div style={{ background: "#08172a", color: "#fff", padding: "12px 6vw", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: ".2em" }}>EKHAYA HUB · BUSINESS SHOWCASE</span>
-        <span style={{ fontSize: 11, color: "#d9e0e8" }}>CUSTOMER PREVIEW · ONLINE BOOKINGS ACTIVATING</span>
+        <span style={{ fontSize: 11, color: "#d9e0e8" }}>CUSTOMER PREVIEW · {bookingReady ? "ONLINE BOOKINGS OPEN" : "ONLINE BOOKINGS ACTIVATING"}</span>
       </div>
 
       <header style={{ padding: "24px 6vw", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 18, flexWrap: "wrap", borderBottom: "1px solid #e5e6e7", background: "#fff" }}>
