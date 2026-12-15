@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PremiumTouchBooking from "./booking-calendar";
 
 const services = [
   { number: "01", name: "Upholstery cleaning", copy: "Refresh sofas, chairs and fabric furniture with careful, detail-led cleaning.", tag: "HOME & BUSINESS" },
@@ -52,7 +53,7 @@ export default function PremiumTouchShowcasePage() {
             <a href="https://wa.me/27603932943?text=Hello%20Premium%20Touch%20Cleaners%2C%20I%20would%20like%20to%20request%20a%20booking." style={{ padding: "15px 22px", background: "#d52d25", color: "#fff", textDecoration: "none", fontWeight: 850, borderRadius: 4 }}>Request a booking ↗</a>
             <a href="#hub" style={{ padding: "15px 22px", border: "1px solid #101b2b", color: "#101b2b", textDecoration: "none", fontWeight: 850, borderRadius: 4 }}>Explore business features</a>
           </div>
-          <p style={{ color: "#707a85", fontSize: 12, marginTop: 16 }}>Booking requests are currently handled directly by the Premium Touch team on WhatsApp.</p>
+          <p style={{ color: "#707a85", fontSize: 12, marginTop: 16 }}>Use the online booking calendar below. WhatsApp remains available for general enquiries.</p>
         </div>
         <aside style={{ background: "#101b2b", color: "#fff", padding: 32, borderRadius: 8, boxShadow: "0 24px 70px #101b2b24" }}>
           <div style={{ color: "#f04438", letterSpacing: ".2em", fontSize: 11, fontWeight: 900 }}>THE PREMIUM TOUCH STANDARD</div>
@@ -93,11 +94,8 @@ export default function PremiumTouchShowcasePage() {
       <section id="booking" style={{ padding: "72px 7vw", background: "#fff", borderTop: "1px solid #e4e6e8" }}>
         <div style={{ color: "#d52d25", fontSize: 11, fontWeight: 950, letterSpacing: ".24em" }}>ONLINE APPOINTMENTS</div>
         <h2 style={{ font: "clamp(38px,5vw,60px) Georgia,serif", margin: "14px 0" }}>Book directly with Premium Touch.</h2>
-        <p style={{ color: "#596570", lineHeight: 1.7, maxWidth: 720 }}>Tell us which service you need and our team will help arrange a suitable appointment. Online calendar scheduling will be enabled after the business confirms its service prices, operating address and availability.</p>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 24 }}>
-          <a href="https://wa.me/27603932943?text=Hello%20Premium%20Touch%20Cleaners%2C%20I%20would%20like%20to%20request%20an%20appointment.%20Please%20share%20your%20available%20times." style={{ padding: "14px 18px", background: "#d52d25", color: "#fff", textDecoration: "none", fontWeight: 850, borderRadius: 4 }}>Request an appointment on WhatsApp ↗</a>
-          <a href="mailto:mabindaa@gmail.com?subject=Premium%20Touch%20booking%20enquiry" style={{ padding: "14px 18px", background: "#101b2b", color: "#fff", textDecoration: "none", fontWeight: 850, borderRadius: 4 }}>Email the team ↗</a>
-        </div>
+        <p style={{ color: "#596570", lineHeight: 1.7, maxWidth: 720, marginBottom: 24 }}>Choose your service, select a date and available time, then send your details and service address. Your request goes to Premium Touch for confirmation.</p>
+        <PremiumTouchBooking />
       </section>
 
       <section id="hub" style={{ padding: "78px 7vw", background: "#eef0f2" }}>
