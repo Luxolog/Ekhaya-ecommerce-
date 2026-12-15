@@ -28,7 +28,7 @@ export default async function MerchantStorePreview({ params }: { params: Promise
   for (const image of images ?? []) {
     if (!imageByProduct.has(image.product_id)) imageByProduct.set(image.product_id, supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl);
   }
-  const publicStore = store as PublicStore;
+  const publicStore = store as unknown as PublicStore;
   const theme = getStoreTheme(publicStore.storefront_theme_id);
 
   return <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(publicStore)}>
