@@ -459,3 +459,17 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 @media(max-width:1200px){.hub-admin{grid-template-columns:235px minmax(0,1fr)}.hub-dashboard-grid{grid-template-columns:minmax(0,1fr) 310px}.hub-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-topbar{padding:0 16px}.hub-dashboard-content{padding:20px 16px}}
 @media(max-width:820px){.hub-admin{grid-template-columns:1fr}.hub-sidebar{position:relative;height:auto;padding:12px}.hub-side-brand{padding-bottom:12px}.hub-side-nav{display:flex;overflow-x:auto;padding-bottom:5px}.hub-nav-link{white-space:nowrap;min-height:38px}.hub-side-store{display:none}.hub-topbar{position:relative;height:auto;min-height:65px;flex-wrap:wrap;padding:12px}.hub-dashboard-grid{grid-template-columns:1fr}.hub-right-column{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-plan-card,.hub-setup-card{grid-column:span 1}.hub-help-card,.hub-domain-summary{grid-column:span 1}}
 @media(max-width:560px){.hub-top-actions{width:100%;flex-wrap:wrap}.hub-user-name{display:none}.hub-preview,.hub-visit{flex:1;text-align:center}.hub-page-heading{align-items:flex-start;flex-direction:column}.hub-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-feature-grid{grid-template-columns:1fr}.hub-right-column{grid-template-columns:1fr}.hub-dashboard-content{padding:16px 12px}.hub-store-picker{flex-wrap:wrap}.hub-store-picker strong{max-width:220px}}
+
+
+/* Industry-first Hub onboarding */
+.industry-picker{border:0;padding:0;margin:0;min-width:0}
+.industry-picker legend{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.industry-picker>.field-hint{display:block;margin:0 0 15px;line-height:1.6}
+.industry-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.industry-option{display:flex!important;align-items:flex-start;gap:11px!important;padding:15px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;min-height:92px}
+.industry-option input{width:16px!important;height:16px;flex:0 0 16px;margin:2px 0 0;accent-color:#0757c8}
+.industry-option>span{display:grid;gap:6px}
+.industry-option strong{font-size:11px;line-height:1.45}
+.industry-option small{font-size:9px;line-height:1.5;color:var(--muted);font-weight:400}
+.industry-option-selected{border-color:#0757c8;background:#f1f7ff;box-shadow:0 0 0 2px #0757c81a}
+@media(max-width:600px){.industry-options{grid-template-columns:1fr}.industry-option{min-height:0}}
