@@ -11,11 +11,15 @@ type BookingBody = {
 };
 
 function mailTransport() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASSWORD || !SMTP_FROM) return null;
+  // Prefer booking-specific settings; fall back to the existing Ekhaya support mailbox transport.
+  const host = process.env.SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
+  const port = process.env.SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT;
+  const user = process.env.SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
+  const password = process.env.SMTP_PASSWORD || process.env.DEPLOYMENT_SMTP_PASSWORD;
+  if (!host || !port || !user || !password) return null;
   return nodemailer.createTransport({
-    host: SMTP_HOST, port: Number(SMTP_PORT), secure: Number(SMTP_PORT) === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASSWORD },
+    host, port: Number(port), secure: Number(port) === 465,
+    auth: { user, pass: password },
   });
 }
 
@@ -37,8 +41,21 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as BookingBody | null;
-  if (!body?.storeSlug || !body.serviceProductId || !body.customerName || !body.customerEmail || !body.startAt)
-    return NextResponse.json({ error: "Complete your name, email, service and appointment time." }, { status: 400 });
+  const validStart = typeof body?.startAt === "string" &&
+    /^\\d{4}-\\d{2}-\\d{2}T.*(?:Z|[+-]\\d{2}:\\d{2})$/.test(body.startAt) &&
+    Number.isFinite(Date.parse(body.startAt));
+  if (!body ||
+      typeof body.storeSlug !== "string" || !/^[a-z0-9-]{2,80}$/i.test(body.storeSlug) ||
+      typeof body.serviceProductId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.serviceProductId) ||
+      typeof body.customerName !== "string" || body.customerName.trim().length < 2 || body.customerName.trim().length > 120 ||
+      typeof body.customerEmail !== "string" || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(body.customerEmail) ||
+      !validStart ||
+      (body.customerPhone !== undefined && (typeof body.customerPhone !== "string" || body.customerPhone.length > 30)) ||
+      (body.customerNote !== undefined && (typeof body.customerNote !== "string" || body.customerNote.length > 1000)) ||
+      (body.customerAddress !== undefined && (typeof body.customerAddress !== "string" || body.customerAddress.trim().length > 300)) ||
+      (body.brandCode !== undefined && (typeof body.brandCode !== "string" || !/^[a-z0-9_-]{2,40}$/.test(body.brandCode)))) {
+    return NextResponse.json({ error: "Check your name, email, service, appointment time and contact details." }, { status: 400 });
+  }
 
   const db = await createClient();
   let routeSnapshot: { originAddress: string; customerAddress: string; distanceKm: number; driveMinutes: number } | null = null;
@@ -78,7 +95,7 @@ export async function POST(request: Request) {
     p_brand_code: body.brandCode ?? null, p_customer_name: body.customerName,
     p_customer_email: body.customerEmail, p_customer_phone: body.customerPhone ?? null,
     p_start_at: body.startAt, p_customer_note: body.customerNote ?? null,
-    p_customer_address: routeSnapshot?.customerAddress ?? null,
+    p_customer_address: routeSnapshot?.customerAddress ?? body.customerAddress?.trim() ?? null,
     p_travel_distance_km: routeSnapshot?.distanceKm ?? null,
     p_travel_drive_minutes: routeSnapshot?.driveMinutes ?? null,
   });
@@ -86,14 +103,20 @@ export async function POST(request: Request) {
   const booking = Array.isArray(data) ? data[0] : data;
   if (!booking?.booking_reference) return NextResponse.json({ error: "Booking was created but its confirmation could not be read. Please contact the business." }, { status: 502 });
 
+  const { data: storeContact } = await (db as any).from("stores")
+    .select("support_email,public_contact_email")
+    .eq("slug", body.storeSlug)
+    .maybeSingle();
+  const merchantEmail = process.env.BOOKING_NOTIFICATION_EMAIL?.trim() ||
+    storeContact?.support_email?.trim() || storeContact?.public_contact_email?.trim() || "mabindaa@gmail.com";
   const transport = mailTransport();
   if (!transport) return NextResponse.json({
     success: true, bookingReference: booking.booking_reference, status: booking.booking_status,
-    emailStatus: "not_configured",
-    message: "Your booking request was saved. Email confirmation is not configured yet, so please contact the business to confirm receipt.",
+    emailStatus: "not_configured", merchantEmailStatus: "not_configured",
+    message: "Your booking request was saved. Email delivery is not configured yet; the business can review it in the booking dashboard.",
   }, { status: 201 });
 
-  const from = process.env.SMTP_FROM!;
+  const from = process.env.SMTP_FROM || process.env.DEPLOYMENT_SMTP_USER || "support@ekhayatech.co.za";
   const dateLabel = new Date(body.startAt).toLocaleString("en-ZA", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Johannesburg" });
   const subject = `Booking request received — ${booking.booking_reference}`;
   const textBody = [
@@ -104,7 +127,7 @@ export async function POST(request: Request) {
     "Thank you for choosing the business.",
   ].join("\n");
   let customerEmailStatus: "sent" | "failed" = "failed";
-  let merchantEmailStatus: "sent" | "failed" | "not_configured" = process.env.BOOKING_NOTIFICATION_EMAIL ? "failed" : "not_configured";
+  let merchantEmailStatus: "sent" | "failed" = "failed";
 
   try {
     await transport.sendMail({ from, to: body.customerEmail, subject, text: textBody });
@@ -113,7 +136,6 @@ export async function POST(request: Request) {
     customerEmailStatus = "failed";
   }
 
-  const merchantEmail = process.env.BOOKING_NOTIFICATION_EMAIL;
   if (merchantEmail) {
     const merchantText = [
       `New booking request: ${booking.booking_reference}`, `Customer: ${body.customerName}`,
@@ -130,7 +152,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const allConfiguredEmailsSent = customerEmailStatus === "sent" && merchantEmailStatus !== "failed";
+  const allConfiguredEmailsSent = customerEmailStatus === "sent" && merchantEmailStatus === "sent";
   return NextResponse.json({
     success: true,
     bookingReference: booking.booking_reference,
@@ -146,6 +168,6 @@ export async function POST(request: Request) {
     } : null,
     message: allConfiguredEmailsSent
       ? "Your booking request was saved and the confirmation email was sent."
-      : "Your booking request was saved. One or more email notifications could not be sent; the business should follow up.",
+      : "Your booking request was saved. One or more email notifications could not be sent; the business can still review the request in its dashboard.",
   }, { status: 201 });
 }
