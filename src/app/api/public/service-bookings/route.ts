@@ -103,24 +103,49 @@ export async function POST(request: Request) {
     ...(routeSnapshot ? [`Service address: ${routeSnapshot.customerAddress}`, `Office: ${routeSnapshot.originAddress}`, `Driving distance: ${routeSnapshot.distanceKm} km`, `Estimated drive: ${routeSnapshot.driveMinutes} minutes + 15-minute allowance`] : []), "",
     "Thank you for choosing the business.",
   ].join("\n");
+  let customerEmailStatus: "sent" | "failed" = "failed";
+  let merchantEmailStatus: "sent" | "failed" | "not_configured" = process.env.BOOKING_NOTIFICATION_EMAIL ? "failed" : "not_configured";
+
   try {
-    const merchantEmail = process.env.BOOKING_NOTIFICATION_EMAIL;
     await transport.sendMail({ from, to: body.customerEmail, subject, text: textBody });
-    if (merchantEmail) {
-      await transport.sendMail({ from, to: merchantEmail, subject: `New booking ${booking.booking_reference}`,
-        text: [`New booking request: ${booking.booking_reference}`, `Customer: ${body.customerName}`,
-          `Email: ${body.customerEmail}`, `Phone: ${body.customerPhone ?? "Not provided"}`,
-          `Service: ${dateLabel}`, ...(routeSnapshot ? [`Customer address: ${routeSnapshot.customerAddress}`,
-            `Office origin: ${routeSnapshot.originAddress}`, `Travel: ${routeSnapshot.distanceKm} km, ${routeSnapshot.driveMinutes} min + 15 min allowance`] : [])].join("\\n") });
-    }
-    return NextResponse.json({
-      success: true, bookingReference: booking.booking_reference, status: booking.booking_status,
-      emailStatus: "sent", merchantEmailStatus: process.env.BOOKING_NOTIFICATION_EMAIL ? "sent" : "not_configured", message: "Your booking request was saved and an email confirmation was sent.",
-    }, { status: 201 });
+    customerEmailStatus = "sent";
   } catch {
-    return NextResponse.json({
-      success: true, bookingReference: booking.booking_reference, status: booking.booking_status,
-      emailStatus: "failed", message: "Your booking request was saved, but the confirmation email could not be sent. The business should follow up.",
-    }, { status: 201 });
+    customerEmailStatus = "failed";
   }
+
+  const merchantEmail = process.env.BOOKING_NOTIFICATION_EMAIL;
+  if (merchantEmail) {
+    const merchantText = [
+      `New booking request: ${booking.booking_reference}`, `Customer: ${body.customerName}`,
+      `Email: ${body.customerEmail}`, `Phone: ${body.customerPhone ?? "Not provided"}`,
+      `Appointment: ${dateLabel}`,
+      ...(routeSnapshot ? [`Customer address: ${routeSnapshot.customerAddress}`,
+        `Office origin: ${routeSnapshot.originAddress}`, `Travel: ${routeSnapshot.distanceKm} km, ${routeSnapshot.driveMinutes} min + 15 min allowance`] : []),
+    ].join("\n");
+    try {
+      await transport.sendMail({ from, to: merchantEmail, subject: `New booking ${booking.booking_reference}`, text: merchantText });
+      merchantEmailStatus = "sent";
+    } catch {
+      merchantEmailStatus = "failed";
+    }
+  }
+
+  const allConfiguredEmailsSent = customerEmailStatus === "sent" && merchantEmailStatus !== "failed";
+  return NextResponse.json({
+    success: true,
+    bookingReference: booking.booking_reference,
+    status: booking.booking_status,
+    emailStatus: customerEmailStatus,
+    merchantEmailStatus,
+    travel: routeSnapshot ? {
+      officeAddress: routeSnapshot.originAddress,
+      customerAddress: routeSnapshot.customerAddress,
+      distanceKm: routeSnapshot.distanceKm,
+      driveMinutes: routeSnapshot.driveMinutes,
+      bufferMinutes: 15,
+    } : null,
+    message: allConfiguredEmailsSent
+      ? "Your booking request was saved and the confirmation email was sent."
+      : "Your booking request was saved. One or more email notifications could not be sent; the business should follow up.",
+  }, { status: 201 });
 }
