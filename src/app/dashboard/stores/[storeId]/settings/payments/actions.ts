@@ -1,6 +1,7 @@
 "use server";
 import "server-only";
 import {revalidatePath} from "next/cache";
+import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import {encryptSmtpPassword} from "@/lib/smtp-vault";
 async function check(storeId:string){const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)throw new Error("Please sign in.");const [{data:store},{data:member}]=await Promise.all([s.from("stores").select("id,owner_user_id").eq("id",storeId).maybeSingle(),s.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()]);if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))throw new Error("You cannot manage this store's payments.");return s;}
