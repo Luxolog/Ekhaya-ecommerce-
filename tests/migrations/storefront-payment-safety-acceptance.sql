@@ -101,6 +101,21 @@ begin
  if v_total<>115 or v_shipping<>25 or v_method<>'eft' then
    raise exception 'Delivery quote totals or payment method incorrect: total %, shipping %, method %',v_total,v_shipping,v_method;
  end if;
+
+ -- A repeated request with the exact same fee and method must recover the
+ -- committed quote; a different fee or method must never overwrite it.
+ select grand_total,shipping_total,payment_method
+ into v_total,v_shipping,v_method
+ from public.confirm_store_delivery_quote(v_quote_order,v_store,25,'eft');
+ if v_total<>115 or v_shipping<>25 or v_method<>'eft' then
+   raise exception 'Idempotent quote retry changed the confirmed order values';
+ end if;
+ begin
+   perform public.confirm_store_delivery_quote(v_quote_order,v_store,30,'eft');
+   raise exception 'A retry unexpectedly changed the already confirmed delivery fee';
+ exception when others then
+   if sqlerrm='A retry unexpectedly changed the already confirmed delivery fee' then raise; end if;
+ end;
  if exists(select 1 from public.orders where id=v_quote_order and fulfilment_details->>'fee_to_be_confirmed'='true') then
    raise exception 'Delivery quote should be marked confirmed';
  end if;
