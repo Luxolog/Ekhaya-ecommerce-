@@ -42,13 +42,13 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as BookingBody | null;
   const validStart = typeof body?.startAt === "string" &&
-    /^\\d{4}-\\d{2}-\\d{2}T.*(?:Z|[+-]\\d{2}:\\d{2})$/.test(body.startAt) &&
+    /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(body.startAt) &&
     Number.isFinite(Date.parse(body.startAt));
   if (!body ||
       typeof body.storeSlug !== "string" || !/^[a-z0-9-]{2,80}$/i.test(body.storeSlug) ||
       typeof body.serviceProductId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.serviceProductId) ||
       typeof body.customerName !== "string" || body.customerName.trim().length < 2 || body.customerName.trim().length > 120 ||
-      typeof body.customerEmail !== "string" || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(body.customerEmail) ||
+      typeof body.customerEmail !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.customerEmail) ||
       !validStart ||
       (body.customerPhone !== undefined && (typeof body.customerPhone !== "string" || body.customerPhone.length > 30)) ||
       (body.customerNote !== undefined && (typeof body.customerNote !== "string" || body.customerNote.length > 1000)) ||
