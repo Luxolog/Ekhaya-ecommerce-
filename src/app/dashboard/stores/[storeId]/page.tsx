@@ -53,7 +53,8 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
     { label: "Email Notifications", href: `/dashboard/stores/${storeId}/settings/email`, icon: "✉" },
   ];
   const cards = [
-    { title: "Store Profile", desc: "Update your logo, contact details and business information.", href: `/dashboard/stores/${storeId}/settings/profile`, icon: "♙", tone: "blue" },
+    { title: "Store Profile & Logo", desc: "Add your store logo, brand identity and storefront details.", href: `/dashboard/stores/${storeId}/settings/profile#store-logo`, icon: "♙", tone: "blue" },
+    { title: "Business Details", desc: "Manage customer email, phone, WhatsApp, business address and collection information.", href: `/dashboard/stores/${storeId}/settings/profile#business-details`, icon: "▣", tone: "purple" },
     { title: "Design & Theme", desc: "Choose a theme and customise your store look and feel.", href: `/dashboard/stores/${storeId}/design`, icon: "◉", tone: "green" },
     { title: "Products", desc: "Add, edit and manage your products and inventory.", href: `/dashboard/stores/${storeId}/products`, icon: "◇", tone: "gold" },
     { title: "Orders", desc: "View and manage customer orders.", href: `/dashboard/stores/${storeId}/orders`, icon: "🛒", tone: "green" },
@@ -87,7 +88,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
         </header>
         <div className="hub-dashboard-content">
           <div className="hub-page-heading">
-            <div><h1>Store Dashboard</h1><p>Manage your online store, products, orders and grow your business.</p><div className="hub-top-actions"><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/profile`}>Add logo & contact details</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/payments`}>Set up payments</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/products`}>Manage products</Link></div></div>
+            <div><h1>Store Dashboard</h1><p>Manage your online store, products, orders and grow your business.</p><div className="hub-top-actions"><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/profile#store-logo`}>Store Profile & Logo</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/profile#business-details`}>Business Details</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/settings/payments`}>Set up payments</Link><Link className="hub-preview" href={`/dashboard/stores/${storeId}/products`}>Manage products</Link></div></div>
             {!isDemoMerchant && <PublishStoreButton storeId={store.id} status={store.status} />}
           </div>
           {notice && <p className="field-hint" role="status">{notice}</p>}
