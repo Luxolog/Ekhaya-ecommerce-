@@ -54,6 +54,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Bootstrap isolated Hub schema
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f tests/migrations/unified-analytics-properties-bootstrap.sql
+      - name: Apply base website analytics event migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213135000_website_analytics_events_base.sql
       - name: Apply unified analytics property migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261213140000_unified_analytics_properties.sql
       - name: Verify analytics migration is safely repeatable
