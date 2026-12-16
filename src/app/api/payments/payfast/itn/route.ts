@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { isPayFastSignatureValid, payFastEncode } from "@/lib/payfast-signature.mjs";
 import { resolve4 } from "node:dns/promises";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
@@ -14,14 +14,6 @@ async function validPayFastSource(request: Request, sandbox: boolean): Promise<b
     : ["www.payfast.co.za", "w1w.payfast.co.za", "w2w.payfast.co.za"];
   const resolved = await Promise.all(hosts.map(host => resolve4(host).catch(() => [] as string[])));
   return resolved.flat().includes(ip);
-}
-function encode(value: string) {
-  return encodeURIComponent(value.trim()).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-}
-function safeEqual(a: string, b: string) {
-  const left = Buffer.from(a.toLowerCase());
-  const right = Buffer.from(b.toLowerCase());
-  return left.length === right.length && timingSafeEqual(left, right);
 }
 export async function POST(request: Request) {
   try {
@@ -46,9 +38,9 @@ export async function POST(request: Request) {
     if (!(await validPayFastSource(request, secret.environment === "sandbox"))) return new NextResponse("Untrusted notification source", { status: 403 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id:string; passphrase:string };
     if (data.merchant_id !== credentials.merchant_id) return new NextResponse("Merchant mismatch", { status: 400 });
-    const unsigned = [...params.entries()].filter(([key]) => key !== "signature").map(([key,value]) => `${key}=${encode(value)}`).join("&");
-    const expected = createHash("md5").update(credentials.passphrase ? `${unsigned}&passphrase=${encode(credentials.passphrase)}` : unsigned).digest("hex");
-    if (!safeEqual(receivedSignature, expected)) return new NextResponse("Invalid ITN signature", { status: 400 });
+    const unsigned = [...params.entries()].filter(([key]) => key !== "signature").map(([key,value]) => `${key}=${payFastEncode(value)}`).join("&");
+    const expected = createPayFastPaymentSignature(Object.fromEntries([...params.entries()].filter(([key]) => key !== "signature")), credentials.passphrase);
+    if (!isPayFastSignatureValid(receivedSignature, expected)) return new NextResponse("Invalid ITN signature", { status: 400 });
     const validationHost = secret.environment === "sandbox" ? "sandbox.payfast.co.za" : "www.payfast.co.za";
     const validation = await fetch(`https://${validationHost}/eng/query/validate`, {
       method: "POST",
