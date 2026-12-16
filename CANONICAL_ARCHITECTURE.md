@@ -91,7 +91,8 @@ K53 acceptance must cover learner registration/login, verification and recovery,
 6. **Orders and sales:** Hub online orders remain Hub records; POS counter sales remain POS records. Share lifecycle summaries/events for reporting without copying whole transaction tables or creating duplicate invoices.
 7. **Bookings:** Hub owns service catalogue and booking workflows. POS may receive a confirmed billable service/sale reference, but does not become the booking system of record.
 8. **Owner reporting:** the Owner Portal obtains authorised summaries from each product's API or event-fed read model. It must not query product databases directly or become a second source of truth for transactions.
-9. **Subscriptions:** Hub, POS, Price Checker, Elevate and K53 entitlements remain product-scoped. Do not conflate a Hub subscription with a POS or K53 entitlement.\n10. **K53 learner data:** learner, school, enrolment, question, attempt and result data remain in K53's own Neon-backed application. The Owner Portal receives only authorised summaries through the K53 API/event contract.
+9. **Subscriptions:** Hub, POS, Price Checker, Elevate and K53 entitlements remain product-scoped. Do not conflate a Hub subscription with a POS or K53 entitlement.
+10. **K53 learner data:** learner, school, enrolment, question, attempt and result data remain in K53's own Neon-backed application. The Owner Portal receives only authorised summaries through the K53 API/event contract.
 
 ## 5. Canonical Hub booking evolution
 
@@ -121,9 +122,11 @@ Staging's normalized model is the candidate to validate, not a schema to copy wh
 3. **Booking compatibility design:** define the additive production upgrade from the legacy booking model to the normalized service/staff model.
 4. **Staging proof:** implement the candidate migration and API contracts in the preserved staging environment; run the full acceptance suite.
 5. **Production-schema rehearsal:** rehearse the exact migration against a faithful copy of production structure and representative data, without touching production.
-6. **POS integration proof:** validate account linking, business mapping, product mapping, stock authority, online-order reservations, POS sale events, idempotency, retries, and disconnected-system behaviour.\n7. **K53 integration and acceptance proof:** audit the K53 Neon schema and repository; verify learner/assessment workflows; define school/workspace linking, role boundaries, entitlement checks and authorised reporting. Preserve K53's independent runtime and database.\n8. **Industry-template alignment:** represent the six agreed Hub industry experiences independently from the K53 specialist application.
-7. **Release review:** publish schema diffs, test evidence, data reconciliation results, rollback plan, and remaining risks for owner review.
-8. **Production migration:** only after explicit approval. Keep existing production data and legacy compatibility intact.
+6. **POS integration proof:** validate account linking, business mapping, product mapping, stock authority, online-order reservations, POS sale events, idempotency, retries, and disconnected-system behaviour.
+7. **K53 integration and acceptance proof:** reconcile the K53 migration lineage and least-privilege runtime role; verify first-owner setup and learner/assessment workflows; define school/workspace linking, role boundaries, entitlement checks and authorised reporting. Preserve K53's independent Neon database and Cloudflare Pages Functions runtime.
+8. **Industry-template alignment:** represent the six agreed Hub industry experiences independently from the K53 specialist application.
+9. **Release review:** publish schema diffs, test evidence, data reconciliation results, rollback plan, and remaining risks for owner review.
+10. **Production migration:** only after explicit approval. Keep existing production data and legacy compatibility intact.
 
 ## 8. Explicit non-goals
 
