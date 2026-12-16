@@ -50,3 +50,11 @@ test("omits blank optional fields and includes the passphrase salt", () => {
   assert.equal(createPayFastPaymentSignature(fields, sandbox.passphrase), withoutBlank);
   assert.notEqual(createPayFastPaymentSignature(fields, ""), withoutBlank);
 });
+
+test("supports PayFast custom checkout when the optional passphrase is not configured", () => {
+  const fields = { merchant_id: sandbox.merchant_id, amount: "100.00", m_payment_id: "no-passphrase-1" };
+  const signatureWithoutPassphrase = createPayFastPaymentSignature(fields, "");
+  assert.match(signatureWithoutPassphrase, /^[a-f0-9]{32}$/);
+  assert.equal(signatureWithoutPassphrase, createPayFastPaymentSignature(fields, ""));
+  assert.notEqual(signatureWithoutPassphrase, createPayFastPaymentSignature(fields, sandbox.passphrase));
+});
