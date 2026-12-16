@@ -205,31 +205,45 @@ Retain Elevate as its own product/data boundary. Its integration into the Centra
 
 **Architecture classification:** Ekhaya K53 is a first-class specialist application in the Ekhaya Central ecosystem. It is not a Hub feature, not a generic website template, and not a seventh industry label. It must be represented explicitly in the central product registry and integration/ownership map while retaining its own operational application and database boundary.
 
-### Known implementation direction (to be revalidated in the dedicated K53 audit)
+### K53 technical audit results — 16 December 2026
 
-- Application/repository: Coki Driving School / Ekhaya K53, repository `Luxolog/coki-driving-school`.
-- Database: Neon PostgreSQL; retain the existing Neon project and data. Do not migrate K53 to Supabase.
-- Authentication: Neon Managed Auth.
-- Hosting direction: Cloudflare Pages and Cloudflare Workers.
-- Existing implementation branch: `implementation/neon-production-foundation`.
-- Existing implementation notes identify a K53 assessment bank of 132 questions and learner/assessment-related schema. These details are inherited project context and must be confirmed against the live repository and Neon project before being treated as current acceptance evidence.
+The dedicated read-only audit is recorded in [Ekhaya K53 Technical Audit](https://github.com/Luxolog/coki-driving-school/blob/implementation/neon-production-foundation/docs/EKHAYA-K53-TECHNICAL-AUDIT-2026-12-16.md).
+
+- Repository: `Luxolog/coki-driving-school`.
+- Current implementation branch: `implementation/neon-production-foundation`, 208 commits ahead and 1 behind `main`; draft PR #7 remains open, unmerged and reported not mergeable.
+- Neon project: `twilight-smoke-54931391`, PostgreSQL 17, region `aws-eu-central-1`.
+- Neon `main` branch contains Neon Auth system tables but no public K53 application tables. Neon `implementation` branch contains 11 public K53 tables and the Neon Auth schema.
+- Implementation database snapshot: 3 assessment definitions, 132 questions, 1 school-access settings row; zero Auth users, admin members, learners, attempts, answers, access allocations and payment records.
+- Demo (4 questions), Test 1 (64) and Test 2 (64) are configured for 60 minutes and a 90% pass mark. All remain unpublished.
+- 61 database diagram references were checked against the implementation repository; all 61 resolve to repository assets.
+- Learner portal source implements one question at a time, displays the current question's diagram and options, and provides Previous/Next navigation with server answer saves. Mobile/desktop visual acceptance remains outstanding.
+- The current runtime database role `coki_app` owns all 11 public tables and still has `CREATEDB` and `CREATEROLE`. It can also modify `admin_members`. No `coki_owner` role exists. RLS is disabled on the public application tables and no public policies were found. This is a release-blocking least-privilege issue.
+- Migration `0009_separate_runtime_and_owner_roles.sql` is present as reviewed preparation only and has not been applied. Do not run it without separate explicit `APPROVE` authorisation.
+- The K53 database has no discoverable migration ledger. The source contains duplicate one-active-attempt index migrations: numbered `0007` and `migrations/20261214_assessment_attempt_guards.sql`. The live index name matches the latter, not the former. Establish one canonical lineage without dropping or recreating the existing index.
+- The separate `cloudflare-pilot-foundation` branch is a stale D1 pilot scaffold (8 ahead/268 behind `main`), with only a health endpoint. It is not the current Neon implementation and must not be merged into it.
+- The Neon-backed implementation uses Cloudflare Pages Functions. The manual deployment workflow requires exact `APPROVE`. An existing Cloudflare Git integration attempted a PR build on draft PR #7; its bot reported **Failed / Not deployed**. Review that external automatic preview integration before further PR activity.
+- At the audited implementation commit, Coki CI and Ekhaya Security Scanning passed; the auxiliary Android APK workflow failed. PR notes also record a dependency-review API 403 permission failure. No successful hosted browser acceptance or Pages deployment was verified.
 
 ### K53 ownership and integration boundary
 
-K53 owns learner profiles, driving-school records, enrolments, question bank, assessment definitions, attempts, answers, scoring, results, progress and K53-specific access rules. The Central Platform may provide an authenticated business/workspace relationship, product registration, subscription/entitlement coordination and authorised owner-level reporting. It must not duplicate learner or assessment records into Hub or the Owner Portal.
+K53 owns school and learner records, enrolments, question bank, assessment definitions, attempts, answers, scoring, results, progress, payments/access allocations and K53-specific permissions in its Neon-backed application. The Central Platform may provide authenticated school/business-workspace mapping, product registration, entitlement coordination and authorised owner-level reporting. It must not duplicate learner or assessment records into Hub or the Owner Portal.
 
 Account linking must be explicit and authenticated, with stable external identifiers and auditable ownership proof. Never link a school or learner to a central account by email matching alone. Define school-admin, instructor and learner roles independently from merchant roles. K53 must remain usable for its core learner and assessment workflows if Hub or another Central product is unavailable.
 
-### K53 audit and acceptance work still required
+### K53 remaining acceptance and integration work
 
-- [ ] Read-only audit of the K53 repository, branches, migration files, Neon project/branches, migration history, schema, auth configuration, existing learner data and assessment content.
-- [ ] Reconcile the live implementation branch and source migration lineage; preserve all existing K53 data.
-- [ ] Verify learner registration/login, email verification and recovery, school/admin permissions and learner access management.
-- [ ] Verify image-based questions, one question per page, answer selection, next-question progression, randomisation, explanations, timed tests, scoring, pass marks, attempt history and progress.
-- [ ] Define the authenticated Central integration contract for school/business identity, workspace mapping, subscription entitlements and reporting without moving K53 operational data.
-- [ ] Verify Cloudflare test-environment readiness and document acceptance evidence; do not create or deploy previews/production without the required explicit approval.
+- [x] Read-only repository, branch, Neon project/branch, schema, auth and question-bank audit.
+- [x] Verify the 132-question bank, assessment settings, image references and one-question-at-a-time source implementation.
+- [ ] Reconcile the 208-ahead/1-behind implementation branch and draft PR #7 before any merge decision.
+- [ ] Establish one canonical migration lineage; document duplicate index migration and absence of a migration ledger.
+- [ ] Review and separately approve least-privilege runtime-role hardening; verify effective role/table grants before hosting real learner data.
+- [ ] Complete first-owner registration and OTP verification through the application, then use the guarded owner bootstrap on the implementation branch only.
+- [ ] Confirm SMTP inbox delivery and password-reset callback behaviour.
+- [ ] Verify Cloudflare Pages project/runtime variables and control the external automatic PR-preview integration.
+- [ ] Complete real browser acceptance for learner registration, profile approval, access allocation, image display, answer save/retry, Next/Previous, reload/resume, timed submission, scoring, answer review, results and school administration.
+- [ ] Define and test K53-to-Central school/workspace, entitlement and reporting contracts without moving K53 operational data.
 
-No K53 database or repository changes were performed as part of the read-only Hub/POS/Owner Portal audit summarised above. K53's dedicated technical audit remains outstanding.
+The K53 technical audit was read-only. No K53 SQL writes, migrations, role changes, Auth user creation, branch merges, deployments, preview publications, DNS changes or production changes were performed.
 
 ## 6. Six agreed industry experiences
 
@@ -293,6 +307,8 @@ Milestone 1 is **not yet complete**. It can be signed off only after:
 - [ ] POS production/preview/source migration reconciliation, including duplicate 0011 ordinals and approved scope.
 - [ ] Owner Portal account-linking and workspace-provisioning contract proof.
 - [ ] Six industry template registry alignment.
+- [x] Read-only K53 repository, Neon schema/data, auth configuration, question-bank and implementation branch audit recorded.
+- [ ] K53 migration-lineage reconciliation, least-privilege runtime role review, first-owner activation and browser acceptance.
 - [ ] API/event contract and ownership map for Hub, POS, Price Checker, Elevate and K53, including K53's independent Neon/Auth/Cloudflare boundary and explicit school/learner identity-linking rules.
 - [ ] Updated, current acceptance evidence and rollback/containment plan.
 
