@@ -36,7 +36,7 @@ export default function PayFastCredentialsForm({
         <select
           name="environment"
           value={selectedEnvironment}
-          onChange={(event) => setSelectedEnvironment(event.target.value)}
+          onChange={(event) => { const nextEnvironment = event.target.value; setSelectedEnvironment(nextEnvironment); if (nextEnvironment === "live") { setMerchantId(""); setMerchantKey(""); setPassphrase(""); } }}
         >
           <option value="sandbox">Sandbox / testing</option>
           <option value="live">Live</option>
