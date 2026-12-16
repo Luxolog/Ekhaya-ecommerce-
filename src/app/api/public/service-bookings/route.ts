@@ -52,7 +52,7 @@ export async function POST(request: Request) {
       !validStart ||
       (body.customerPhone !== undefined && (typeof body.customerPhone !== "string" || body.customerPhone.length > 30)) ||
       (body.customerNote !== undefined && (typeof body.customerNote !== "string" || body.customerNote.length > 1000)) ||
-      (body.customerAddress !== undefined && (typeof body.customerAddress !== "string" || body.customerAddress.trim().length > 300)) ||
+      (typeof body.customerAddress !== "string" || body.customerAddress.trim().length < 8 || body.customerAddress.trim().length > 300) ||
       (body.brandCode !== undefined && (typeof body.brandCode !== "string" || !/^[a-z0-9_-]{2,40}$/.test(body.brandCode)))) {
     return NextResponse.json({ error: "Check your name, email, service, appointment time and contact details." }, { status: 400 });
   }
