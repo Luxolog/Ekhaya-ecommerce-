@@ -1,16 +1,9 @@
 import { NextResponse } from "next/server";
-import { createHash } from "node:crypto";
+import { createPayFastPaymentSignature } from "@/lib/payfast-signature.mjs";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
 
 export const runtime = "nodejs";
-function urlEncode(value: string) {
-  return encodeURIComponent(value.trim()).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-}
-function signature(fields: Record<string,string>, passphrase: string) {
-  const body = Object.entries(fields).filter(([,v]) => v !== "").map(([k,v]) => `${k}=${urlEncode(v)}`).join("&");
-  return createHash("md5").update(`${body}&passphrase=${urlEncode(passphrase)}`).digest("hex");
-}
 function appUrl() {
   const value = process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
   if (!value) throw new Error("NEXT_PUBLIC_APP_URL is not configured.");
@@ -86,7 +79,7 @@ export async function POST(request: Request) {
       amount: amount.toFixed(2),
       item_name: `Order #${order.order_number} - ${store.name}`
     };
-    const signatureValue = signature(fields, credentials.passphrase);
+    const signatureValue = createPayFastPaymentSignature(fields, credentials.passphrase);
     const action = secret.environment === "sandbox" ? "https://sandbox.payfast.co.za/eng/process" : "https://www.payfast.co.za/eng/process";
     return NextResponse.json({ action, fields: { ...fields, signature: signatureValue } });
   } catch (error) {
