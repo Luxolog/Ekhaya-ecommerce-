@@ -201,7 +201,37 @@ The connected Neon project `polished-sky-43270479` (`ekhaya-elevate`) contains i
 
 Retain Elevate as its own product/data boundary. Its integration into the Central control plane is not yet represented by a configured `portal_integrations` record. Hub's `elevate-prospect-sites` function is an existing integration touchpoint, not proof of complete cross-product onboarding or lifecycle synchronization.
 
-## 5. Six agreed industry experiences
+## 5. Ekhaya K53 — specialist driving-school application
+
+**Architecture classification:** Ekhaya K53 is a first-class specialist application in the Ekhaya Central ecosystem. It is not a Hub feature, not a generic website template, and not a seventh industry label. It must be represented explicitly in the central product registry and integration/ownership map while retaining its own operational application and database boundary.
+
+### Known implementation direction (to be revalidated in the dedicated K53 audit)
+
+- Application/repository: Coki Driving School / Ekhaya K53, repository `Luxolog/coki-driving-school`.
+- Database: Neon PostgreSQL; retain the existing Neon project and data. Do not migrate K53 to Supabase.
+- Authentication: Neon Managed Auth.
+- Hosting direction: Cloudflare Pages and Cloudflare Workers.
+- Existing implementation branch: `implementation/neon-production-foundation`.
+- Existing implementation notes identify a K53 assessment bank of 132 questions and learner/assessment-related schema. These details are inherited project context and must be confirmed against the live repository and Neon project before being treated as current acceptance evidence.
+
+### K53 ownership and integration boundary
+
+K53 owns learner profiles, driving-school records, enrolments, question bank, assessment definitions, attempts, answers, scoring, results, progress and K53-specific access rules. The Central Platform may provide an authenticated business/workspace relationship, product registration, subscription/entitlement coordination and authorised owner-level reporting. It must not duplicate learner or assessment records into Hub or the Owner Portal.
+
+Account linking must be explicit and authenticated, with stable external identifiers and auditable ownership proof. Never link a school or learner to a central account by email matching alone. Define school-admin, instructor and learner roles independently from merchant roles. K53 must remain usable for its core learner and assessment workflows if Hub or another Central product is unavailable.
+
+### K53 audit and acceptance work still required
+
+- [ ] Read-only audit of the K53 repository, branches, migration files, Neon project/branches, migration history, schema, auth configuration, existing learner data and assessment content.
+- [ ] Reconcile the live implementation branch and source migration lineage; preserve all existing K53 data.
+- [ ] Verify learner registration/login, email verification and recovery, school/admin permissions and learner access management.
+- [ ] Verify image-based questions, one question per page, answer selection, next-question progression, randomisation, explanations, timed tests, scoring, pass marks, attempt history and progress.
+- [ ] Define the authenticated Central integration contract for school/business identity, workspace mapping, subscription entitlements and reporting without moving K53 operational data.
+- [ ] Verify Cloudflare test-environment readiness and document acceptance evidence; do not create or deploy previews/production without the required explicit approval.
+
+No K53 database or repository changes were performed as part of the read-only Hub/POS/Owner Portal audit summarised above. K53's dedicated technical audit remains outstanding.
+
+## 6. Six agreed industry experiences
 
 The agreed six experiences are:
 1. Retail.
@@ -222,7 +252,7 @@ The registry does not currently represent dedicated Salons & Beauty, Consultants
 
 Do not implement these as six cosmetic labels over a generic site. Each must have its own workflow needs and module composition, while sharing identity, permissions, billing and reusable infrastructure.
 
-## 6. Repository source-of-truth decisions
+## 7. Repository source-of-truth decisions
 
 ### Hub repository
 
@@ -236,7 +266,7 @@ Do not implement these as six cosmetic labels over a generic site. Each must hav
 
 Keep the POS production schema and preview schema as separate migration targets. The `development`, release and preview-feature branches are not interchangeable. Select a canonical POS source branch only after migration history, source files, CI evidence, current code and product scope have been reconciled.
 
-## 7. Canonical cross-product ownership rules
+## 8. Canonical cross-product ownership rules
 
 | Domain | System of record |
 |---|---|
@@ -251,7 +281,7 @@ Cross-product references must use stable external IDs with explicit mapping reco
 
 For merchants who explicitly link Hub and POS, POS remains the stock movement authority for POS sales. Hub online orders must coordinate stock reservations through a tested contract before a shared stock view is advertised. Hub-only merchants retain existing Hub stock behaviour. Hub orders and POS sales remain distinct transactions and must not issue duplicate invoices.
 
-## 8. Milestone 1 exit criteria
+## 9. Milestone 1 exit criteria
 
 Milestone 1 is **not yet complete**. It can be signed off only after:
 
@@ -263,10 +293,10 @@ Milestone 1 is **not yet complete**. It can be signed off only after:
 - [ ] POS production/preview/source migration reconciliation, including duplicate 0011 ordinals and approved scope.
 - [ ] Owner Portal account-linking and workspace-provisioning contract proof.
 - [ ] Six industry template registry alignment.
-- [ ] API/event contract and ownership map for Hub, POS, Price Checker, Elevate and K53.
+- [ ] API/event contract and ownership map for Hub, POS, Price Checker, Elevate and K53, including K53's independent Neon/Auth/Cloudflare boundary and explicit school/learner identity-linking rules.
 - [ ] Updated, current acceptance evidence and rollback/containment plan.
 
-## 9. Explicit safety boundary
+## 10. Explicit safety boundary
 
 This milestone was read-only. No SQL writes, migrations, data updates, branch merges, database resets, deployments, preview deployments or production deployments were performed.
 
