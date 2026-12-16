@@ -23,7 +23,7 @@ export default function PremiumTouchBooking({ services }: { services: Service[] 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState("");
-  const service = useMemo(() => services.find((item) => item.id === serviceId) ?? services[0], [services, serviceId]);
+  const service = useMemo(() => services.find((item) => item.id === serviceId) ?? services[0] ?? null, [services, serviceId]);
   const minDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
   useEffect(() => {
@@ -43,7 +43,9 @@ export default function PremiumTouchBooking({ services }: { services: Service[] 
   }, [date, serviceId]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setSubmitting(true); setError(""); setConfirmation("");
+    event.preventDefault();
+    if (!service) { setError("No published services are currently available."); return; }
+    setSubmitting(true); setError(""); setConfirmation("");
     try {
       const response = await fetch("/api/public/service-bookings", {
         method: "POST", headers: { "Content-Type": "application/json" },
