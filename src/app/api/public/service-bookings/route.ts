@@ -28,7 +28,7 @@ export async function GET(request: Request) {
   const storeSlug = url.searchParams.get("storeSlug")?.trim().toLowerCase();
   const serviceProductId = url.searchParams.get("serviceProductId");
   const date = url.searchParams.get("date");
-  if (!storeSlug || !/^[a-z0-9-]{2,80}$/.test(storeSlug) || !serviceProductId || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date))
+  if (!storeSlug || !/^[a-z0-9-]{2,80}$/.test(storeSlug) || !serviceProductId || !/^[0-9a-f-]{36}$/i.test(serviceProductId) || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date))
     return NextResponse.json({ error: "Choose a service and appointment date." }, { status: 400 });
   const db = await createClient();
   const { data, error } = await (db as any).rpc("get_public_service_booking_slots", {
