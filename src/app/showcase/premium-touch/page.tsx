@@ -35,7 +35,7 @@ export default async function PremiumTouchShowcasePage() {
   const supabase = createAdminClient();
   const { data: store } = await supabase.from("stores").select("id,settings,status").eq("slug", "premium-touch-cleaners").maybeSingle();
   const { data: publishedServices } = store
-    ? await supabase.from("products").select("id,name,metadata").eq("store_id", store.id).eq("status", "published").in("product_type", ["service", "booking"]).order("created_at", { ascending: true })
+    ? await supabase.from("products").select("id,name,metadata,price").eq("store_id", store.id).eq("status", "published").in("product_type", ["service", "booking"]).order("created_at", { ascending: true })
     : { data: [] };
   const settings = store?.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as { storefront?: { billboardPath?: string | null } } : {};
   const billboardPath = settings.storefront?.billboardPath ?? null;
@@ -46,6 +46,12 @@ export default async function PremiumTouchShowcasePage() {
     return { id: item.id, name: item.name, brandCode: typeof metadata.brand_code === "string" ? metadata.brand_code : "premium_touch" };
   });
   const bookingReady = store?.status === "published" && bookingServices.length > 0;
+  const formatServicePrice = (name: string) => {
+    const product = (publishedServices ?? []).find((item) => item.name.toLowerCase() === name.toLowerCase());
+    if (product?.price == null) return null;
+    return new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", maximumFractionDigits: 0 }).format(Number(product.price));
+  };
+  const sneakerWashPrice = (publishedServices ?? []).find((item) => item.name.toLowerCase().includes("sneaker"))?.price;
   return (
     <main style={{ background: "#f7f7f5", color: "#101b2b", minHeight: "100vh" }}>
       <div style={{ background: "#08172a", color: "#fff", padding: "12px 6vw", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
@@ -101,14 +107,14 @@ export default async function PremiumTouchShowcasePage() {
         <h2 style={{ font: "clamp(38px,5vw,60px) Georgia,serif", margin: "14px 0 34px" }}>Care for every space.</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 16 }}>
           {services.filter((s) => s.name !== "Sneaker care").map((s) => <article key={s.number} style={{ background: "#fff", border: "1px solid #e3e4e3", padding: 25, borderRadius: 6 }}>
-            <div style={{ color: "#d52d25", fontSize: 12, fontWeight: 900 }}>{s.number} / {s.tag}</div><h3 style={{ font: "27px Georgia,serif", margin: "22px 0 10px" }}>{s.name}</h3><p style={{ color: "#626d78", lineHeight: 1.7 }}>{s.copy}</p>
+            <div style={{ color: "#d52d25", fontSize: 12, fontWeight: 900 }}>{s.number} / {s.tag}</div><h3 style={{ font: "27px Georgia,serif", margin: "22px 0 10px" }}>{s.name}</h3><p style={{ color: "#626d78", lineHeight: 1.7 }}>{s.copy}</p>{formatServicePrice(s.name) && <div style={{ color: "#101b2b", fontSize: 20, fontWeight: 900, marginTop: 14 }}>{formatServicePrice(s.name)}</div>}
             <a href={`https://wa.me/27603932943?text=${encodeURIComponent(`Hello Premium Touch Cleaners, I would like to book ${s.name}.`)}`} style={{ display: "inline-block", color: "#c72b25", fontWeight: 850, marginTop: 12 }}>Request this service ↗</a>
           </article>)}
         </div>
       </section>
 
       <section id="sneakers" style={{ padding: "72px 7vw", background: "#101b2b", color: "#fff", display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(260px,.8fr)", gap: 36, alignItems: "center" }}>
-        <div><div style={{ color: "#f04438", fontWeight: 950, letterSpacing: ".22em", fontSize: 11 }}>A SPECIALIST BRAND</div><h2 style={{ font: "clamp(42px,6vw,68px) Georgia,serif", margin: "14px 0" }}>BLACK RACE<br/>SNEAKER WASH</h2><p style={{ color: "#d5dce5", lineHeight: 1.8, maxWidth: 620 }}>A dedicated sneaker-care identity within the Premium Touch business, with its own service menu, booking durations, pricing and customer instructions configured in Hub.</p><a href="https://wa.me/27603932943?text=Hello%20Black%20Race%20Sneaker%20Wash%2C%20I%20would%20like%20to%20book%20sneaker%20care." style={{ display: "inline-block", marginTop: 16, background: "#f04438", color: "#fff", textDecoration: "none", padding: "14px 20px", fontWeight: 850 }}>Request sneaker care ↗</a></div>
+        <div><div style={{ color: "#f04438", fontWeight: 950, letterSpacing: ".22em", fontSize: 11 }}>A SPECIALIST BRAND</div><h2 style={{ font: "clamp(42px,6vw,68px) Georgia,serif", margin: "14px 0" }}>BLACK RACE<br/>SNEAKER WASH</h2><p style={{ color: "#d5dce5", lineHeight: 1.8, maxWidth: 620 }}>A dedicated sneaker-care identity within the Premium Touch business, with its own service menu, booking durations, pricing and customer instructions configured in Hub.</p>{sneakerWashPrice != null && <div style={{ color: "#f5c52d", fontSize: 24, fontWeight: 900, marginTop: 12 }}>{new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", maximumFractionDigits: 0 }).format(Number(sneakerWashPrice))}</div>}<a href="https://wa.me/27603932943?text=Hello%20Black%20Race%20Sneaker%20Wash%2C%20I%20would%20like%20to%20book%20sneaker%20care." style={{ display: "inline-block", marginTop: 16, background: "#f04438", color: "#fff", textDecoration: "none", padding: "14px 20px", fontWeight: 850 }}>Request sneaker care ↗</a></div>
         <div style={{ border: "1px solid #ffffff44", borderRadius: 8, padding: 28 }}><div style={{ color: "#f04438", fontWeight: 900, fontSize: 12, letterSpacing: ".18em" }}>SERVICE MENU CONCEPT</div>{["Standard sneaker clean","Deep sneaker clean","Sneaker whitening","Premium restoration"].map((v,i)=><div key={v} style={{ padding: "17px 0", borderBottom: "1px solid #ffffff2a", display: "flex", justifyContent: "space-between", gap: 12 }}><span>{v}</span><span style={{ color: "#f5c52d" }}>0{i+1}</span></div>)}<p style={{ color: "#aeb9c5", fontSize: 12, marginTop: 16 }}>Illustrative service menu. Prices and turnaround times are confirmed with the business before activation.</p></div>
       </section>
 
