@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isPayFastSignatureValid, payFastEncode } from "@/lib/payfast-signature.mjs";
+import { createPayFastPaymentSignature, isPayFastSignatureValid, payFastEncode } from "@/lib/payfast-signature.mjs";
 import { resolve4 } from "node:dns/promises";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
