@@ -27,8 +27,8 @@ export async function POST(request: Request) {
       order.customer_id ? admin.from("customers").select("first_name,last_name").eq("id", order.customer_id).maybeSingle() : Promise.resolve({ data: null })
     ]);
     if (!secret || !store || (secret.connection_status !== "verified" && secret.environment !== "sandbox")) return NextResponse.json({ error: "Verify the PayFast connection with a sandbox payment before using live payments." }, { status: 409 });
-    const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id: string; merchant_key: string; passphrase: string };
-    if (!credentials.merchant_id || !credentials.merchant_key || !credentials.passphrase) return NextResponse.json({ error: "PayFast credentials are incomplete. Save the merchant ID, merchant key and passphrase." }, { status: 409 });
+    const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id: string; merchant_key: string; passphrase?: string };
+    if (!credentials.merchant_id || !credentials.merchant_key) return NextResponse.json({ error: "PayFast credentials are incomplete. Save the merchant ID and merchant key." }, { status: 409 });
     const amount = Number(order.grand_total);
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
     let tx = await admin.from("payment_transactions")
@@ -79,7 +79,7 @@ export async function POST(request: Request) {
       amount: amount.toFixed(2),
       item_name: `Order #${order.order_number} - ${store.name}`
     };
-    const signatureValue = createPayFastPaymentSignature(fields, credentials.passphrase);
+    const signatureValue = createPayFastPaymentSignature(fields, credentials.passphrase ?? "");
     const action = secret.environment === "sandbox" ? "https://sandbox.payfast.co.za/eng/process" : "https://www.payfast.co.za/eng/process";
     return NextResponse.json({ action, fields: { ...fields, signature: signatureValue } });
   } catch (error) {
