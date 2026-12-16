@@ -216,7 +216,9 @@ The dedicated read-only audit is recorded in [Ekhaya K53 Technical Audit](https:
 - Implementation database snapshot: 3 assessment definitions, 132 questions, 1 school-access settings row; zero Auth users, admin members, learners, attempts, answers, access allocations and payment records.
 - Demo (4 questions), Test 1 (64) and Test 2 (64) are configured for 60 minutes and a 90% pass mark. All remain unpublished.
 - 61 database diagram references were checked against the implementation repository; all 61 resolve to repository assets.
-- Learner portal source implements one question at a time, displays the current question's diagram and options, and provides Previous/Next navigation with server answer saves. Mobile/desktop visual acceptance remains outstanding.
+- Learner portal source implements one question at a time, displays the current question's diagram and options, and provides Previous/Next navigation with server answer saves. All 61 diagram references resolve in the repository. Mobile/desktop visual acceptance remains outstanding.
+- Two requested capabilities are not implemented in the audited path: question/answer randomisation (the API uses source order and stored option order) and explanations (the question schema has no explanation field and the answer-review API returns only the correct option).
+- The current K53 schema has no `schools` table or school/workspace foreign keys on learners/admins/assessments/access records. It is currently a single-school Coki implementation, not a proven multi-school SaaS tenancy model. This must be designed before onboarding independent driving schools.
 - The current runtime database role `coki_app` owns all 11 public tables and still has `CREATEDB` and `CREATEROLE`. It can also modify `admin_members`. No `coki_owner` role exists. RLS is disabled on the public application tables and no public policies were found. This is a release-blocking least-privilege issue.
 - Migration `0009_separate_runtime_and_owner_roles.sql` is present as reviewed preparation only and has not been applied. Do not run it without separate explicit `APPROVE` authorisation.
 - The K53 database has no discoverable migration ledger. The source contains duplicate one-active-attempt index migrations: numbered `0007` and `migrations/20261214_assessment_attempt_guards.sql`. The live index name matches the latter, not the former. Establish one canonical lineage without dropping or recreating the existing index.
@@ -240,6 +242,8 @@ Account linking must be explicit and authenticated, with stable external identif
 - [ ] Complete first-owner registration and OTP verification through the application, then use the guarded owner bootstrap on the implementation branch only.
 - [ ] Confirm SMTP inbox delivery and password-reset callback behaviour.
 - [ ] Verify Cloudflare Pages project/runtime variables and control the external automatic PR-preview integration.
+- [ ] Design and test multi-school tenancy and school/workspace ownership isolation before treating K53 as a multi-school SaaS product.
+- [ ] Implement and test question/answer randomisation and explanations if retained as required product criteria.
 - [ ] Complete real browser acceptance for learner registration, profile approval, access allocation, image display, answer save/retry, Next/Previous, reload/resume, timed submission, scoring, answer review, results and school administration.
 - [ ] Define and test K53-to-Central school/workspace, entitlement and reporting contracts without moving K53 operational data.
 
