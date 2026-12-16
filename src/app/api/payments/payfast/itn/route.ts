@@ -20,7 +20,11 @@ export async function POST(request: Request) {
     const raw = await request.text();
     const params = new URLSearchParams(raw);
     const data: Record<string,string> = {};
-    for (const [key,value] of params.entries()) data[key] = value;
+    for (const [key,value] of params.entries()) {
+      // Reject ambiguous duplicate keys before signature verification or payment lookup.
+      if (Object.prototype.hasOwnProperty.call(data, key)) return new NextResponse("Duplicate ITN field", { status: 400 });
+      data[key] = value;
+    }
     const receivedSignature = data.signature || "";
     if (!receivedSignature || !data.m_payment_id || !data.pf_payment_id || !data.merchant_id || !data.amount_gross || !data.payment_status) {
       return new NextResponse("Missing ITN fields", { status: 400 });
