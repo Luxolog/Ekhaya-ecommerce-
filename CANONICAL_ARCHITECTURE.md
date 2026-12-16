@@ -2,7 +2,7 @@
 
 **Status:** Architecture baseline established; implementation and production migration not authorised by this document.  
 **Audit date:** 2026-12-16  
-**Scope:** Ekhaya Hub, POS, Price Checker / Owner Portal, Elevate, and cross-product business/workspace integration.
+**Scope:** Ekhaya Hub, POS, Price Checker / Owner Portal, Elevate, Ekhaya K53, the six Hub industry experiences, and cross-product business/workspace integration.
 
 ## 1. Governing decision
 
@@ -44,9 +44,28 @@ Staging's booking model instead uses `store_services`, `service_bookings.service
 - POS owns POS sales, sale items, POS receipts/invoice numbering, stock movements, POS subscriptions, and cashier operations. Its preview schema contains additional capabilities such as quotations, cashier shifts, staff profiles, and loyalty. Those features must be tested and promoted deliberately; preview is not automatically production truth.
 - POS remains a bounded service with its own Neon database and can continue to operate standalone. Integration with Hub must not require merging its database into Supabase.
 
-### Other Ekhaya products
+### Ekhaya Elevate
 
-Ekhaya Elevate remains a separate application and database. Specialist applications such as Ekhaya K53 retain their own operational data stores. They connect through approved product contracts where required; they are not absorbed into Hub tables.
+Ekhaya Elevate remains a separate application and database. It connects to Central through explicit product contracts; its prospecting, campaign and growth-workflow records remain Elevate-owned.
+
+### Ekhaya K53 — specialist driving-school application
+
+Ekhaya K53 is a first-class specialist application in the Ekhaya Central ecosystem. It is not a Hub feature, not a generic website template, and not one of the six general Hub industry experiences.
+
+- Repository: `Luxolog/coki-driving-school`.
+- Database: retain Neon PostgreSQL and the existing K53 project/data; do not migrate K53 to Supabase.
+- Authentication: Neon Managed Auth.
+- Hosting direction: Cloudflare Pages and Cloudflare Workers.
+- Known implementation branch: `implementation/neon-production-foundation`.
+- Existing project notes identify 132 K53 assessment questions and learner/assessment-related tables; these must be revalidated against the current repository and live Neon schema during the dedicated K53 audit.
+
+**K53 owns:** driving-school records, learner records, enrolments, question bank, assessment definitions, attempts, answers, scoring, results, progress and K53-specific permissions.
+
+**Central Platform owns:** the cross-product business/workspace identity and application mapping, product registration, approved subscription/entitlement coordination and authorised owner-level reporting. Central must not become a second learner or assessment database.
+
+**Integration contract:** link a school to a Central business/workspace only through authenticated, explicit, auditable ownership proof and stable external IDs. Do not link by email match alone. Define school-admin, instructor and learner roles separately. K53's core learner and assessment workflows must remain operational if Hub or another Central product is unavailable.
+
+K53 acceptance must cover learner registration/login, verification and recovery, school administration, image-based questions, one question per page, answer selection, next-question progression, randomisation, explanations, timed practice, scoring, pass marks, attempt history, progress and learner access/payment controls. Verify the Cloudflare test environment before any release. No K53 deployment or database change is authorised by this architecture decision.
 
 ## 3. Canonical domain ownership
 
@@ -57,7 +76,7 @@ Ekhaya Elevate remains a separate application and database. Specialist applicati
 | POS products as operational POS records, POS sales, stock ledger, shifts, quotations, POS receipts, POS billing | Ekhaya POS / Neon | POS remains independently deployable and independently persisted |
 | Marketplace seller/partner records, marketplace search and price intelligence, support desk | Price Checker / existing Supabase project | Do not migrate or duplicate this operational data into Hub |
 | Growth prospects and Elevate workflows | Ekhaya Elevate | Handoff to Hub through explicit conversion/provisioning contracts |
-| Specialist learning/testing workflows | Ekhaya K53 | Retain specialist application boundary |
+| Specialist driving-school/learner learning and testing workflows | Ekhaya K53 / Neon | Retain specialist application boundary; central identity and entitlement links are explicit mappings only |
 
 ## 4. Cross-product integration rules
 
@@ -69,7 +88,7 @@ Ekhaya Elevate remains a separate application and database. Specialist applicati
 6. **Orders and sales:** Hub online orders remain Hub records; POS counter sales remain POS records. Share lifecycle summaries/events for reporting without copying whole transaction tables or creating duplicate invoices.
 7. **Bookings:** Hub owns service catalogue and booking workflows. POS may receive a confirmed billable service/sale reference, but does not become the booking system of record.
 8. **Owner reporting:** the Owner Portal obtains authorised summaries from each product's API or event-fed read model. It must not query product databases directly or become a second source of truth for transactions.
-9. **Subscriptions:** Hub, POS, Price Checker, and Elevate entitlements remain product-scoped. Do not conflate a Hub subscription with a POS subscription.
+9. **Subscriptions:** Hub, POS, Price Checker, Elevate and K53 entitlements remain product-scoped. Do not conflate a Hub subscription with a POS or K53 entitlement.\n10. **K53 learner data:** learner, school, enrolment, question, attempt and result data remain in K53's own Neon-backed application. The Owner Portal receives only authorised summaries through the K53 API/event contract.
 
 ## 5. Canonical Hub booking evolution
 
@@ -94,12 +113,12 @@ Staging's normalized model is the candidate to validate, not a schema to copy wh
 
 ## 7. Execution sequence — no new isolated features
 
-1. **Architecture and inventory freeze:** document all existing Hub/Owner Portal/POS schemas, migrations, RPCs, triggers, RLS/grants, storage, identity providers, and data ownership.
+1. **Architecture and inventory freeze:** document all existing Hub/Owner Portal/POS/K53 schemas, migrations, RPCs, triggers, RLS/grants, storage, identity providers, and data ownership.
 2. **Reconcile canonical migrations:** compare repository migration files with both Hub databases; identify missing, divergent, and incompatible objects. Establish a single ordered migration lineage without rewriting or erasing applied production history.
 3. **Booking compatibility design:** define the additive production upgrade from the legacy booking model to the normalized service/staff model.
 4. **Staging proof:** implement the candidate migration and API contracts in the preserved staging environment; run the full acceptance suite.
 5. **Production-schema rehearsal:** rehearse the exact migration against a faithful copy of production structure and representative data, without touching production.
-6. **POS integration proof:** validate account linking, business mapping, product mapping, stock authority, online-order reservations, POS sale events, idempotency, retries, and disconnected-system behaviour.
+6. **POS integration proof:** validate account linking, business mapping, product mapping, stock authority, online-order reservations, POS sale events, idempotency, retries, and disconnected-system behaviour.\n7. **K53 integration and acceptance proof:** audit the K53 Neon schema and repository; verify learner/assessment workflows; define school/workspace linking, role boundaries, entitlement checks and authorised reporting. Preserve K53's independent runtime and database.\n8. **Industry-template alignment:** represent the six agreed Hub industry experiences independently from the K53 specialist application.
 7. **Release review:** publish schema diffs, test evidence, data reconciliation results, rollback plan, and remaining risks for owner review.
 8. **Production migration:** only after explicit approval. Keep existing production data and legacy compatibility intact.
 
