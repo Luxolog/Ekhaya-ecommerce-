@@ -62,13 +62,13 @@ Ekhaya K53 is a first-class specialist application in the Ekhaya Central ecosyst
 - A separate `cloudflare-pilot-foundation` branch uses D1 and is a stale pilot scaffold, not the canonical Neon implementation. Do not merge it into the Neon-backed application.
 - The current K53 runtime-role configuration is not release-ready: `coki_app` owns the application tables and still has `CREATEDB`/`CREATEROLE`; the prepared least-privilege migration 0009 has not been applied. The K53 technical audit records this and other release gates in `docs/EKHAYA-K53-TECHNICAL-AUDIT-2026-12-16.md` in the K53 repository.
 
-**K53 owns:** driving-school records, learner records, enrolments, question bank, assessment definitions, attempts, answers, scoring, results, progress and K53-specific permissions.
+**K53 owns:** driving-school records, learner records, enrolments, question bank, assessment definitions, attempts, answers, scoring, results, progress and K53-specific permissions. The 16 December 2026 read-only audit found that the current K53 schema has no `schools` table or school/workspace foreign keys; it is currently a single-school Coki implementation, not yet a proven multi-school SaaS tenancy model. Define and test tenant isolation before onboarding multiple independent schools.
 
 **Central Platform owns:** the cross-product business/workspace identity and application mapping, product registration, approved subscription/entitlement coordination and authorised owner-level reporting. Central must not become a second learner or assessment database.
 
 **Integration contract:** link a school to a Central business/workspace only through authenticated, explicit, auditable ownership proof and stable external IDs. Do not link by email match alone. Define school-admin, instructor and learner roles separately. K53's core learner and assessment workflows must remain operational if Hub or another Central product is unavailable.
 
-K53 acceptance must cover learner registration/login, verification and recovery, school administration, image-based questions, one question per page, answer selection, next-question progression, randomisation, explanations, timed practice, scoring, pass marks, attempt history, progress and learner access/payment controls. Verify the Cloudflare test environment before any release. No K53 deployment or database change is authorised by this architecture decision.
+K53 acceptance must cover learner registration/login, verification and recovery, school administration, image-based questions, one question per page, answer selection, next-question progression, randomisation, explanations, timed practice, scoring, pass marks, attempt history, progress and learner access/payment controls. The current audited schema/API do not yet implement question/answer randomisation or question explanations; these remain explicit product gaps if required for release. Verify the Cloudflare test environment before any release. No K53 deployment or database change is authorised by this architecture decision.
 
 ## 3. Canonical domain ownership
 
