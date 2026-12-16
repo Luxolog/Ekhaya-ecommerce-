@@ -56,8 +56,11 @@ Ekhaya K53 is a first-class specialist application in the Ekhaya Central ecosyst
 - Database: retain Neon PostgreSQL and the existing K53 project/data; do not migrate K53 to Supabase.
 - Authentication: Neon Managed Auth.
 - Hosting direction: Cloudflare Pages and Cloudflare Workers.
-- Known implementation branch: `implementation/neon-production-foundation`.
-- Existing project notes identify 132 K53 assessment questions and learner/assessment-related tables; these must be revalidated against the current repository and live Neon schema during the dedicated K53 audit.
+- Known implementation branch: `implementation/neon-production-foundation` (208 commits ahead and 1 behind GitHub `main`; draft PR #7 remains open and unmerged).
+- Neon project: `twilight-smoke-54931391`, PostgreSQL 17. The Neon default `main` branch has Auth system tables but no public K53 application tables; the separate `implementation` branch contains 11 public K53 tables and the Neon Auth schema.
+- The implementation branch contains 132 questions across Demo (4), Test 1 (64) and Test 2 (64), with 61 diagram references verified against repository assets. The three assessments are configured for 60 minutes and a 90% pass mark and remain unpublished.
+- A separate `cloudflare-pilot-foundation` branch uses D1 and is a stale pilot scaffold, not the canonical Neon implementation. Do not merge it into the Neon-backed application.
+- The current K53 runtime-role configuration is not release-ready: `coki_app` owns the application tables and still has `CREATEDB`/`CREATEROLE`; the prepared least-privilege migration 0009 has not been applied. The K53 technical audit records this and other release gates in `docs/EKHAYA-K53-TECHNICAL-AUDIT-2026-12-16.md` in the K53 repository.
 
 **K53 owns:** driving-school records, learner records, enrolments, question bank, assessment definitions, attempts, answers, scoring, results, progress and K53-specific permissions.
 
