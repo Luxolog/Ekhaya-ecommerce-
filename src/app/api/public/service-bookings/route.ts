@@ -117,7 +117,7 @@ export async function POST(request: Request) {
   }, { status: 201 });
 
   const from = process.env.SMTP_FROM || process.env.DEPLOYMENT_SMTP_USER || "support@ekhayatech.co.za";
-  const dateLabel = new Date(body.startAt).toLocaleString("en-ZA", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Johannesburg" });
+  const dateLabel = new Date(body.startAt!).toLocaleString("en-ZA", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Johannesburg" });
   const subject = `Booking request received — ${booking.booking_reference}`;
   const textBody = [
     `Hello ${body.customerName},`, "", "We have received your service booking request.",
