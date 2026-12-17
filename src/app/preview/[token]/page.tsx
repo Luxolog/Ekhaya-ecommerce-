@@ -64,7 +64,7 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
       {products?.length ? <div className="public-product-grid">{products.map((product: { id: string; name: string; price: number | string; category?: string | null; description?: string | null; metadata?: Record<string, unknown> }) => {
         const meta = (product.metadata ?? {}) as Record<string, unknown>;
         const priceUnconfirmed = meta.price_unconfirmed === true || Number(product.price) <= 0;
-        return <details className="public-product-card inganathi-product-detail" key={product.id}>
+        return <details className="public-product-card inganathi-product-detail" key={product.id}><summary>
           <div className="public-product-image">
             {imageByProduct.get(product.id) ? <img src={imageByProduct.get(product.id)} alt={product.name} loading="lazy"/> : <span className="public-product-placeholder">◇</span>}
             <span className="public-sale-tag">PREVIEW</span>
@@ -74,8 +74,8 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
             <h3>{product.name}</h3>
             {product.description && <p>{product.description}</p>}
             <div className="public-product-price"><strong>{priceUnconfirmed ? "Contact Inganathi" : "Contact Inganathi"}</strong></div>
-          </div>
-        </article>;
+          </div></summary><div className="inganathi-product-expanded"><p>{product.description || `Ask Inganathi Driving Academy about ${product.name}, availability and requirements.`}</p><a className="public-store-button" href="#preview-enquiry">Book / enquire about this →</a></div>
+        </details>;
       })}</div> : <div className="public-store-empty">Inganathi’s services are being prepared. Contact the academy to discuss your requirements.</div>}
     </section>
     <footer className="public-store-footer"><strong>{store.name}</strong><span>Showcase prepared with Ekhaya Hub</span></footer>
