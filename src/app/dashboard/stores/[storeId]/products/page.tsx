@@ -17,7 +17,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
     supabase.from("stores").select("id").eq("owner_user_id", store.owner_user_id),
   ]);
 
-  const isDrivingSchool = store.industry === "driving_school" || store.industry === "driving";\n  const isWebsiteBusiness = store.site_type === "website" || isDrivingSchool;
+  const isDrivingSchool = store.industry === "driving_school" || store.industry === "driving";
+  const isWebsiteBusiness = store.site_type === "website" || isDrivingSchool;
   const effectivePlanCode = subscription?.plan_code ?? "free";
   const { data: plan } = await supabase.from("plans").select("name,max_products,max_product_images,max_digital_products").eq("code", effectivePlanCode).maybeSingle();
 
