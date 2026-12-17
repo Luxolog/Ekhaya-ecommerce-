@@ -44,11 +44,11 @@ export default async function PlatformAdminStoreSupportPage({
       .eq("id", current.user.id)
       .maybeSingle();
     if (currentProfile?.platform_role !== "admin") redirect("/dashboard");
-    const { error: supportError } = await client.rpc("get_platform_admin_store_support", {
-      p_store_id: storeId,
-      p_reason: reason,
-    });
-    if (supportError) redirect(`/dashboard/admin/stores/${storeId}?error=` + encodeURIComponent(supportError.message));
+    if (reason.length < 10 || reason.length > 500) {
+      redirect(`/dashboard/admin/stores/${storeId}?error=` + encodeURIComponent("Enter a support reason between 10 and 500 characters."));
+    }
+    // The page's server-side read records the single audit event. Do not call the
+    // audited RPC here as well, or one form submission creates duplicate entries.
     revalidatePath("/dashboard/admin");
     redirect(`/dashboard/admin/stores/${storeId}?viewed=1&reason=` + encodeURIComponent(reason));
   }
