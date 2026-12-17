@@ -18,12 +18,12 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
         <nav aria-label="Store navigation">
           <Link href={`/s/${store.slug}`}>Home</Link>
           <Link href={`/s/${store.slug}/collections`}>{theme.id === "driving" ? "Shop" : "Collections"}</Link>
-          {theme.id === "driving" ? <Link href={`/s/${store.slug}#booking-enquiry`}>Book / Enquire</Link> : null}
+          {theme.id === "driving" ? <><Link href={`/s/${store.slug}#booking-enquiry-form`}>Book / Enquire</Link><Link href={`/s/${store.slug}/contact`}>Contact</Link></> : null}
           {theme.id !== "driving" ? <Link href={`/s/${store.slug}/cart`}>Cart</Link> : null}
         </nav>
       </header>
       {children}
-      <footer className="public-store-footer"><strong>{store.name}</strong><span>Powered by Ekhaya Ecommerce</span></footer>
+      <footer className="public-store-footer inganathi-contact-footer"><div><strong>{store.name}</strong><p>Find us at Mthatha LoveLife Y. Center</p><p>Office: 047 110 9117 · 047 531 1013</p><p>WhatsApp: 071 326 4047 · 083 723 1725 · 083 464 0487</p><a href="https://wa.me/27713264047" target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp ↗</a></div><span>In partnership with LoveLife · Powered by Ekhaya Hub</span></footer>
     </main>
   );
 }
