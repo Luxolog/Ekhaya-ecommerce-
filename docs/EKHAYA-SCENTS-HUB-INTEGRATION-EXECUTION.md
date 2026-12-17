@@ -50,6 +50,6 @@
 6. Import only owner-approved catalogue/price/SKU data as draft, then test on isolated merchant store.
 7. Run CI and end-to-end acceptance; report exact unresolved issues before requesting production approval.
 
-## Work not yet completed
+## Execution updates — 17 Dec 2026\n\n- Added migration `20261217170000_add_invoice_based_store_entitlements.sql`: store-level invoice entitlement states, approved entitlement lookup for authenticated store owners, and a platform-admin-only grant/revoke RPC with audit reference/note/grant metadata. Admin check uses `IS DISTINCT FROM` to fail closed when role is null.\n- Updated the store theme API so approved invoice-entitled stores can save premium themes and advanced visual settings without a recurring subscription. Normal merchants still require their subscription plan and theme permissions. This supports invoice-based flagship setup without making a client-side bypass.\n- Commits: migration `e0c55a970688b02e6a26c1d209600e143aff8590`; theme API `691e4180b3677974dabf71001327367abb4a85f6`; fail-closed SQL fix committed afterward.\n- No migration was applied to any live Supabase project. No store entitlement was granted.\n\n## Work not yet completed
 
 No live merchant/store creation, product import, payment credential setup, domain cutover, production merge or deployment. No local npm build or browser end-to-end test has been run through this GitHub connector execution.
