@@ -1,4 +1,4 @@
-export type ThemeId = "minimal" | "luxury" | "boutique" | "retail" | "beauty" | "driving" | "insurance" | "household";
+export type ThemeId = "minimal" | "luxury" | "boutique" | "retail" | "beauty" | "driving" | "insurance" | "household" | "scents";
 
 export type StoreTheme = {
   id: ThemeId;
@@ -60,7 +60,6 @@ export const STORE_THEMES: StoreTheme[] = [
     access: "business",
     preview: { background: "#fbf5f5", surface: "#ffffff", ink: "#382b31", accent: "#ad718b", hero: "#f0dfe6" },
   },
-  {
   {
     id: "scents",
     name: "Ekhaya Scents | Origin",
