@@ -15,6 +15,15 @@ create index if not exists platform_admin_support_audit_actor_created_idx
 alter table public.platform_admin_support_audit enable row level security;
 revoke all on public.platform_admin_support_audit from public, anon, authenticated;
 
+-- Audit events are append-only; only the database function owner may write them.
+create policy platform_admin_support_audit_admin_read
+  on public.platform_admin_support_audit
+  for select to authenticated
+  using (exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.platform_role = 'admin'
+  ));
+
 create or replace function public.get_platform_admin_store_support(
   p_store_id uuid,
   p_reason text
@@ -69,6 +78,9 @@ $$;
 
 revoke all on function public.get_platform_admin_store_support(uuid, text) from public, anon;
 grant execute on function public.get_platform_admin_store_support(uuid, text) to authenticated;
+
+-- Prevent callers from changing the function's owner to a less-privileged role.
+alter function public.get_platform_admin_store_support(uuid, text) owner to postgres;
 
 comment on table public.platform_admin_support_audit is
   'Immutable-by-policy audit trail for privileged platform owner store support access.';
