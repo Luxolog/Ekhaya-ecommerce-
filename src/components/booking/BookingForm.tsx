@@ -69,6 +69,7 @@ export default function BookingForm({
     const payload = {
       storeId,
       serviceProductId,
+      requestKey,
       startsAt: selectedSlot,
       travelRequired,
       customerName: String(form.get("customerName") ?? ""),
@@ -90,6 +91,7 @@ export default function BookingForm({
       setSuccess(`Booking request received. Reference: ${result.bookingReference}`);
       formElement.reset();
       setSelectedSlot("");
+      setRequestKey(crypto.randomUUID());
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Booking request could not be sent.");
     } finally {
