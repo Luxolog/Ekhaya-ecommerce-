@@ -8,7 +8,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings").eq("id", storeId).maybeSingle();
   if (!store) notFound();
 
   const [{ data: products }, { data: subscription }, { data: ownedStores }] = await Promise.all([
