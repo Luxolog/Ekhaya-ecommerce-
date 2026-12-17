@@ -7,6 +7,19 @@ export type PublicProduct = Tables<"storefront_products">;
 export type PublicImage = Tables<"storefront_product_images">;
 export type PublicCollection = Tables<"storefront_collections">;
 
+export type StorefrontContent = { tagline?: string; heroTitle?: string; heroSubtitle?: string; announcement?: string; aboutTitle?: string; aboutText?: string; contactEmail?: string; contactPhone?: string; };
+
+export function getStorefrontContent(store: PublicStore): StorefrontContent {
+  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
+  const raw = storefront.content && typeof storefront.content === "object" && !Array.isArray(storefront.content) ? storefront.content as Record<string, unknown> : {};
+  const content: StorefrontContent = {};
+  for (const key of ["tagline", "heroTitle", "heroSubtitle", "announcement", "aboutTitle", "aboutText", "contactEmail", "contactPhone"] as const) {
+    if (typeof raw[key] === "string") content[key] = raw[key].trim().slice(0, key === "aboutText" ? 1200 : key === "heroSubtitle" ? 240 : key === "announcement" ? 180 : key === "contactPhone" ? 40 : 120);
+  }
+  return content;
+}
+
 export type StorefrontAppearance = {
   accent?: string;
   background?: string;
