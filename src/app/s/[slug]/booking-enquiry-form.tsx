@@ -1,13 +1,15 @@
 "use client";
 import { useState } from "react";
+import type { FormEvent } from "react";
 
 export default function BookingEnquiryForm({ storeSlug }: { storeSlug: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     try {
       const response = await fetch("/api/storefront/booking-enquiry", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ storeSlug, name: data.get("name"), email: data.get("email"), phone: data.get("phone"),
@@ -15,7 +17,7 @@ export default function BookingEnquiryForm({ storeSlug }: { storeSlug: string })
           message: data.get("message"), consent: data.get("consent"), website: data.get("website") }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to send your enquiry.");
-      setSuccess(true); event.currentTarget.reset();
+      setSuccess(true); form.reset();
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to send your enquiry."); }
     finally { setBusy(false); }
   }
