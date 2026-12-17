@@ -501,3 +501,23 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .inganathi-final-cta .inganathi-primary-cta{background:#08090d;margin-top:15px}
 .inganathi-final-cta small{font-size:8px;margin-top:25px;opacity:.8}
 @media(max-width:700px){.inganathi-lovelife-banner{align-items:flex-start;flex-direction:column;padding:12px 18px}.public-storefront[data-theme="driving"] .public-store-hero{padding:38px 18px;grid-template-columns:1fr}.public-storefront[data-theme="driving"] .public-store-hero h1{font-size:43px;letter-spacing:-2px}.public-storefront[data-theme="driving"] .public-store-hero-art{min-height:270px}.public-storefront[data-theme="driving"] .public-store-hero-art>i{height:180px;width:130px}.public-storefront[data-theme="driving"] .public-store-hero-art>i:before{left:45px}.inganathi-youth-intro{grid-template-columns:1fr;gap:25px;padding-top:45px;padding-bottom:55px}.inganathi-youth-copy h2,.inganathi-empowerment-heading h2,.inganathi-final-cta h2{font-size:37px}.inganathi-stat-panel{padding:20px}.inganathi-stat-panel strong{font-size:28px;min-width:90px}.inganathi-empowerment{padding:50px 18px}.inganathi-pillars,.inganathi-programme-grid{grid-template-columns:1fr}.inganathi-pillars article,.inganathi-programme-grid article{min-height:0}.inganathi-youth-actions{flex-wrap:wrap}.inganathi-programmes{padding-top:45px}.inganathi-final-cta{padding:50px 18px}}
+
+/* Inganathi categorized service cards and WhatsApp floating contact */
+.inganathi-service-categories{display:grid;gap:34px;margin-top:28px}
+.inganathi-service-category{border:1px solid #e3e4e9;background:#fff;padding:25px}
+.inganathi-service-category>header{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.inganathi-service-category>header>span{display:grid;place-items:center;width:36px;height:36px;background:#e10600;color:#fff;font-size:12px;font-weight:900}
+.inganathi-service-category>header h3{margin:0;font-size:23px;font-weight:900;letter-spacing:-.7px}
+.inganathi-service-category>header p{margin:6px 0 0;color:#777;font-size:12px;line-height:1.6}
+.inganathi-service-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.inganathi-service-card{display:grid;align-content:start;min-height:290px;padding:22px;background:#f5f5f7;border:1px solid #e4e4e8;transition:transform .2s,border-color .2s,box-shadow .2s}
+.inganathi-service-card:hover{transform:translateY(-4px);border-color:#e10600;box-shadow:0 15px 35px #10131a12}
+.vehicle-art{display:flex;align-items:center;justify-content:center;height:105px;margin:-22px -22px 20px;background:linear-gradient(135deg,#e7e8ec,#f9f9fa);font-size:65px}
+.inganathi-service-tag{display:inline-block;color:#e10600;font-size:9px;font-weight:900;letter-spacing:1.3px}
+.inganathi-service-card h4{margin:9px 0;font-size:20px;font-weight:900;letter-spacing:-.5px}
+.inganathi-service-card p{font-size:12px;color:#696a72;line-height:1.7;margin:0 0 18px}
+.inganathi-service-card strong{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px;border-top:1px solid #ddd;font-size:10px}
+.inganathi-service-card strong b{color:#e10600;font-size:18px}
+.inganathi-whatsapp-float{position:fixed;right:22px;bottom:22px;z-index:1000;display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:999px;background:#25d366;color:#fff;box-shadow:0 8px 26px #0003;font-size:12px;font-weight:800}
+.inganathi-whatsapp-float svg{width:22px;height:22px;fill:currentColor}
+@media(max-width:650px){.inganathi-service-category{padding:15px}.inganathi-service-cards{grid-template-columns:1fr}.inganathi-service-card{min-height:255px}.vehicle-art{height:90px}.inganathi-whatsapp-float{right:14px;bottom:14px;padding:13px;border-radius:50%}.inganathi-whatsapp-float span{display:none}}
