@@ -47,18 +47,12 @@ export default function BookingForm({
         if (!response.ok) throw new Error(payload.error || "Could not load appointment times.");
         return payload.slots as BookingSlot[];
       })
-      .then((data) => {
-        if (active) setSlots(data);
-      })
+      .then((data) => { if (active) setSlots(data); })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : "Could not load appointment times.");
       })
-      .finally(() => {
-        if (active) setLoadingSlots(false);
-      });
-    return () => {
-      active = false;
-    };
+      .finally(() => { if (active) setLoadingSlots(false); });
+    return () => { active = false; };
   }, [date, storeSlug, serviceProductId]);
 
   async function submitBooking(event: FormEvent<HTMLFormElement>) {
@@ -69,7 +63,8 @@ export default function BookingForm({
       setError("Please choose an available appointment time.");
       return;
     }
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const payload = {
       storeId,
       serviceProductId,
@@ -92,7 +87,7 @@ export default function BookingForm({
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Booking request could not be sent.");
       setSuccess(`Booking request received. Reference: ${result.bookingReference}`);
-      event.currentTarget.reset();
+      formElement.reset();
       setSelectedSlot("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Booking request could not be sent.");
