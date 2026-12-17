@@ -98,7 +98,26 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    <label>Postal code<input required maxLength={16} autoComplete="postal-code" value={postalCode} onChange={e=>setPostalCode(e.target.value)}/></label>
    <label>Country<input required maxLength={80} autoComplete="country-name" value={country} onChange={e=>setCountry(e.target.value)}/></label>
   </div></section>
-  {isDrivingSchool ? <div className="checkout-payment-note"><strong>Pay by EFT after submitting your order.</strong><p>Use your Name and Surname as the bank reference. The academy will review payment and contact you to confirm next steps.</p><div className="product-form-grid"><p><strong>Bank:</strong> {eft?.bankName}</p><p><strong>Account holder:</strong> {eft?.accountHolder}</p><p><strong>Account number:</strong> {eft?.accountNumber}</p><p><strong>Branch code:</strong> {eft?.branchCode}</p><p><strong>Account type:</strong> {eft?.accountType}</p></div><p><strong>POP email:</strong> {eft?.popEmail}</p><p>Banking details and POP email remain placeholders until official academy details are configured. Do not pay to unverified details. No delivery or shipping address is required; the order remains unpaid until the academy confirms receipt.</p></div> : <div className="checkout-payment-note"><strong>Secure payment with PayFast.</strong><p>You will be redirected to PayFast to complete your payment. {shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store's current delivery settings.":"The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} PayFast will confirm your payment securely before the order is marked as paid.</p></div>}
+  {isDrivingSchool ? (
+    <div className="checkout-payment-note">
+      <strong>Pay by EFT after submitting your order.</strong>
+      <p>Use your Name and Surname as the bank reference. The academy will review payment and contact you to confirm next steps.</p>
+      <div className="product-form-grid">
+        <p><strong>Bank:</strong> {eft?.bankName}</p>
+        <p><strong>Account holder:</strong> {eft?.accountHolder}</p>
+        <p><strong>Account number:</strong> {eft?.accountNumber}</p>
+        <p><strong>Branch code:</strong> {eft?.branchCode}</p>
+        <p><strong>Account type:</strong> {eft?.accountType}</p>
+      </div>
+      <p><strong>POP email:</strong> {eft?.popEmail}</p>
+      <p>Banking details and POP email remain placeholders until official academy details are configured. Do not pay to unverified details. No delivery or shipping address is required; the order remains unpaid until the academy confirms receipt.</p>
+    </div>
+  ) : (
+    <div className="checkout-payment-note">
+      <strong>Secure payment with PayFast.</strong>
+      <p>You will be redirected to PayFast to complete your payment. {shipping.enabled && shipping.method === "quote" ? "The merchant will confirm the delivery fee before dispatch." : shipping.enabled ? "Delivery is calculated using the store's current delivery settings." : "The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} PayFast will confirm your payment securely before the order is marked as paid.</p>
+    </div>
+  )}
   {error&&<div className="form-error" role="alert">{error}</div>}
   <button className="public-store-button" disabled={busy}>{busy?"Placing order…": isDrivingSchool ? "Place order · "+formatStorePrice(estimatedTotal,currency) : "Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
  </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name}{item.selectedOption?` · ${item.selectedOption}`:""} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}{!isDrivingSchool && <div className="checkout-summary-item"><span>{shipping.delivery_name||"Delivery"}{shipping.enabled&&shipping.method==="quote"?" · fee to be confirmed":shipping.enabled&&shipping.method==="flat_rate"&&shipping.free_threshold!==null&&subtotal>=shipping.free_threshold?" · free":""}</span><strong>{shipping.enabled&&shipping.method==="quote"?"To be confirmed":formatStorePrice(shippingFee,currency)}</strong></div>}{!isDrivingSchool && shipping.enabled&&shipping.notes&&<p className="public-cart-note">{shipping.notes}</p>}<div className="checkout-summary-total"><span>Estimated total</span><strong>{formatStorePrice(estimatedTotal,currency)}</strong></div></aside></div>;
