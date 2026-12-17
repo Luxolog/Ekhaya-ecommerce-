@@ -10,8 +10,8 @@ export type PublicCollection = Tables<"storefront_collections">;
 export type StorefrontContent = { tagline?: string; heroTitle?: string; heroSubtitle?: string; announcement?: string; aboutTitle?: string; aboutText?: string; contactEmail?: string; contactPhone?: string; };
 
 export function getStorefrontContent(store: PublicStore): StorefrontContent {
-  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
-  const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
+  const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance) ? store.storefront_appearance as Record<string, unknown> : {};
+  const storefront = appearance.storefront && typeof appearance.storefront === "object" && !Array.isArray(appearance.storefront) ? appearance.storefront as Record<string, unknown> : appearance;
   const raw = storefront.content && typeof storefront.content === "object" && !Array.isArray(storefront.content) ? storefront.content as Record<string, unknown> : {};
   const content: StorefrontContent = {};
   for (const key of ["tagline", "heroTitle", "heroSubtitle", "announcement", "aboutTitle", "aboutText", "contactEmail", "contactPhone"] as const) {
