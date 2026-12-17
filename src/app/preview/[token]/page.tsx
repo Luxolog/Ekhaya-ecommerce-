@@ -19,7 +19,7 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
   if (tokenError || !storeId) { console.error("[private-preview] token resolution failed", { code: tokenError?.code, message: tokenError?.message }); return <PreviewFailure stage="token-resolution" detail={tokenError?.message ?? "Token did not resolve to a store."} code={tokenError?.code}/>; }
 
   const [{ data: rawStore }, { data: products }, { data: images }] = await Promise.all([
-    admin.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,industry,storefront_theme_id,storefront_appearance").eq("id", storeId).maybeSingle(),
+    admin.from("stores").select("id,name,slug,description,logo_url,currency,country_code,industry,storefront_theme_id,storefront_appearance").eq("id", storeId).maybeSingle(),
     admin.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,status,metadata").eq("store_id", storeId).order("created_at", { ascending: false }),
     admin.from("product_images").select("id,product_id,store_id,storage_path,alt_text,position").eq("store_id", storeId).order("position"),
   ]);
