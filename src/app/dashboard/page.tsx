@@ -9,9 +9,9 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const isDemoMerchant = user.app_metadata?.account_type === "demo_merchant";\n  const isPlatformOwner = user.email?.toLowerCase() === "luxolog@ekhayatech.co.za" && Boolean(user.email_confirmed_at);
-  const [{ data: profile }, { data: ownedStores }, { data: memberships }, { data: subscription }, { error: demoAccessError }] = await Promise.all([
+  const storeQuery = supabase.from("stores").select("id,name,slug,status,created_at").order("created_at", { ascending: false });\n  const scopedStoreQuery = isPlatformOwner ? storeQuery : storeQuery.eq("owner_user_id", user.id);\n  const [{ data: profile }, { data: ownedStores }, { data: memberships }, { data: subscription }, { error: demoAccessError }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
-    supabase.from("stores").select("id,name,slug,status,created_at").eq(isPlatformOwner ? "id" : "owner_user_id", isPlatformOwner ? "00000000-0000-0000-0000-000000000000" : user.id).order("created_at", { ascending: false }),
+    scopedStoreQuery,
     supabase.from("store_members").select("store_id").eq("user_id", user.id),
     supabase.from("store_subscriptions").select("plan_code,status,current_period_end,plan:plans(name)").eq("user_id", user.id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.rpc("list_demo_stores"),
