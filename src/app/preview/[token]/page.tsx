@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStorefrontStyle, getStorefrontHeadline, formatStorePrice } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
@@ -13,11 +12,13 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
   const { token } = await params;
   if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) notFound();
   const hash = createHash("sha256").update(token).digest("hex");
-  const supabase = await createClient();
-  const { data: storeId, error: tokenError } = await supabase.rpc("resolve_demo_preview_token", { p_token_hash: hash });
+
+  // Resolve the private preview token with the server-side key. This avoids
+  // relying on the public/anon RPC path for a protected draft-store preview.
+  const admin = createAdminClient();
+  const { data: storeId, error: tokenError } = await admin.rpc("resolve_demo_preview_token", { p_token_hash: hash });
   if (tokenError || !storeId) notFound();
 
-  const admin = createAdminClient();
   const [{ data: rawStore }, { data: products }, { data: images }] = await Promise.all([
     admin.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,industry,storefront_theme_id,storefront_appearance").eq("id", storeId).maybeSingle(),
     admin.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,status,metadata").eq("store_id", storeId).order("created_at", { ascending: false }),
@@ -26,7 +27,6 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
   if (!rawStore) notFound();
   const store = rawStore as PublicStore;
   const theme = getStoreTheme(store.storefront_theme_id);
-  const appearance = (store.storefront_appearance ?? {}) as { accent?: string; headline?: string };
   const imageByProduct = new Map<string,string>();
   for (const image of images ?? []) {
     if (!imageByProduct.has(image.product_id)) {
