@@ -139,6 +139,10 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214213000_store_offline_eft_settings.sql
       - name: Apply EFT recording and confirmation migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214220000_secure_eft_payment_confirmation.sql
+      - name: Apply order-bound EFT bank details RPC
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261217110000_order_bound_eft_payment_details.sql
+      - name: Verify order-bound EFT bank details access and invalid-order denial
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f tests/migrations/order-bound-eft-details-acceptance.sql
       - name: Apply fulfilment and failed PayFast hardening migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_payment_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261214223000_harden_order_fulfillment_and_failed_payment.sql
       - name: Apply expired stock reservation release migration
