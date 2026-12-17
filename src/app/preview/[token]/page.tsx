@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { getStorefrontStyle, getStorefrontHeadline, formatStorePrice } from "@/lib/storefront";
+import { getStorefrontStyle, getStorefrontHeadline } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 import type { PublicStore } from "@/lib/storefront";
 import BookingEnquiryForm from "@/app/s/[slug]/booking-enquiry-form";
