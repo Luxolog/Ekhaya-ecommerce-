@@ -22,7 +22,7 @@ export default function StorefrontContentEditor({ params }: { params: Promise<{ 
       const response = await fetch(`/api/stores/${storeId}/content`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Unable to save content.");
-      setNotice("Storefront content saved. It will appear on the public store once the storefront is wired to these settings.");
+      setNotice("Storefront content saved. Your public storefront will use these settings.");
     } catch (error) { setNotice(error instanceof Error ? error.message : "Unable to save content."); }
     finally { setSaving(false); }
   }
