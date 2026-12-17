@@ -34,6 +34,14 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   return (
     <StorefrontShell store={store}>
       <StorefrontHero store={store}/>
+      {theme.id === "driving" ? <section className="public-store-section driving-school-options">
+        <div className="public-store-section-heading"><div><span className="public-store-eyebrow">START YOUR JOURNEY</span><h2>Choose how we can help</h2></div><Link href={`/s/${slug}/collections`}>Visit Shop →</Link></div>
+        <div className="public-collection-grid">
+          <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">01 · LEARNER SUPPORT</span><h3>Learner’s Licence Certificate</h3><p>Explore Bike, Code 8, Code 10 and Code 14 options.</p></Link>
+          <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">02 · LESSON PACKAGES</span><h3>Driving Lessons</h3><p>Find lessons for Bike, Code 8, Code 10 and Code 14. Code 8 includes Manual and Automatic choices.</p></Link>
+          <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">03 · VEHICLE OPTIONS</span><h3>Car & Truck Hire</h3><p>Browse vehicle hire options and package availability.</p></Link>
+        </div>
+      </section> : null}
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug}`} key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
       <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
         {products?.length ? <div className="public-product-grid">{(products as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id)}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
