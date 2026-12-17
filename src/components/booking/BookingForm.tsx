@@ -32,6 +32,7 @@ export default function BookingForm({
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
 
   useEffect(() => {
     let active = true;
