@@ -64,8 +64,8 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   }
 
   return (
-    <StorefrontShell store={store}>
-      <StorefrontHero store={store}/>
+    <StorefrontShell store={brandedStore} brandColors={brandColors}>
+      <StorefrontHero store={brandedStore}/>
       {websiteMode ? <section className="public-store-section" style={{ borderTop: `3px solid ${validBrandColor(website.accentColor) ?? "#c59b53"}` }}>
         {website.tagline ? <p className="public-store-eyebrow">{website.tagline}</p> : null}
         {website.description ? <p>{website.description}</p> : null}
