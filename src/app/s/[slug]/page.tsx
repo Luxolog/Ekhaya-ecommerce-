@@ -43,7 +43,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
             <span className="public-store-eyebrow">YOUR JOURNEY STARTS HERE</span>
             <h2>Your Journey. Your Freedom. <em>Your Future.</em></h2>
             <p>We, the youth. Our future is in our hands. Get the knowledge, confidence and skills to take your next step—on the road and in life.</p>
-            <div className="inganathi-youth-actions"><Link className="inganathi-primary-cta" href="#booking-enquiry">Start your journey <span>↗</span></Link><Link className="inganathi-secondary-cta" href="#our-story">Meet Inganathi</Link></div>
+            <div className="inganathi-youth-actions"><Link className="inganathi-primary-cta" href="#booking-enquiry-form">Start your journey <span>↗</span></Link><Link className="inganathi-secondary-cta" href="#our-story">Meet Inganathi</Link></div>
           </div>
           <div className="inganathi-stat-panel"><div><strong>96%</strong><span>Learner’s licence pass rate*</span></div><div><strong>2009</strong><span>Established in Mthatha</span></div><div><strong>Hundreds</strong><span>Prepared for the road and their next opportunity</span></div><small>*Pass rate achieved over the years since CLLT introduction.</small></div>
         </section>
@@ -52,15 +52,15 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
           <p>Since 2009, Inganathi has helped hundreds of learners in Mthatha and surrounding areas prepare for and pass their learner’s licence and driving tests. We believe pertinent knowledge, practical preparation and confidence can open doors—to independence, education and employment.</p>
           <div className="inganathi-pillars"><article><span>01</span><h3>Knowledge</h3><p>Build the road knowledge and understanding you need to become a safer, more confident driver.</p></article><article><span>02</span><h3>Confidence</h3><p>Start from the basics, learn at your pace and prepare with purpose for your test.</p></article><article><span>03</span><h3>Opportunity</h3><p>Take a step towards greater independence, new opportunities and a future you shape.</p></article></div>
         </section>
-        <section className="public-store-section inganathi-programmes"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">FIND YOUR NEXT STEP</span><h2>Learn. Prepare. Move forward.</h2></div><Link href="#booking-enquiry">Enquire now ↗</Link></div>
+        <section className="public-store-section inganathi-programmes"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">FIND YOUR NEXT STEP</span><h2>Learn. Prepare. Move forward.</h2></div><Link href="#booking-enquiry-form">Enquire now ↗</Link></div>
           <div className="inganathi-programme-grid"><article><span>01 / START WITH THE BASICS</span><h3>Beginner’s Course</h3><p>Build your understanding from the ground up with approachable guidance and essential driving knowledge.</p></article><article><span>02 / GET TEST-READY</span><h3>Learner’s Licence Preparation</h3><p>Prepare with pertinent knowledge and focused support for your learner’s licence test.</p></article><article><span>03 / TAKE THE NEXT STEP</span><h3>Car & Truck Hire for Driving Tests</h3><p>Ask us about vehicle hire options to support your driving test journey.</p></article></div>
         </section>
       </> : null}
-      {theme.id === "driving" ? <section id="booking-enquiry"><BookingEnquiryForm storeSlug={slug}/></section> : null}
+      {theme.id === "driving" ? <BookingEnquiryForm storeSlug={slug}/> : null}
       {theme.id === "driving" ? <section className="public-store-section driving-school-options">
         <div className="public-store-section-heading"><div><span className="public-store-eyebrow">START YOUR JOURNEY</span><h2>Choose how we can help</h2></div><Link href={`/s/${slug}/collections`}>Visit Shop →</Link></div>
         <div className="public-collection-grid">
-          <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">01 · LEARNER SUPPORT</span><h3>Learner’s Licence Certificate</h3><p>Explore Bike, Code 8, Code 10 and Code 14 options.</p></Link>
+          <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">01 · LEARNER SUPPORT</span><h3>Learner’s Licence Certificate</h3><p>Explore Code 8, Code 10 and Code 14 learner support.</p></Link>
           <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">02 · LESSON PACKAGES</span><h3>Driving Lessons</h3><p>Find lessons for Code 8, Code 10 and Code 14. Code 8 includes Manual and Automatic choices.</p></Link>
           <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">03 · VEHICLE OPTIONS</span><h3>Car & Truck Hire</h3><p>Browse vehicle hire options and package availability.</p></Link>
         </div>
@@ -69,7 +69,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
       <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
         {products?.length ? <div className="public-product-grid">{(visibleProducts as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id)}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
       </section>
-      {theme.id === "driving" ? <section className="public-store-section inganathi-final-cta"><span>YOUR FUTURE IS IN YOUR HANDS</span><h2>Ready to take the wheel?</h2><p>Let’s help you take the next step with knowledge, confidence and purpose.</p><Link className="inganathi-primary-cta" href="#booking-enquiry">Make an enquiry <span>↗</span></Link><small>In partnership with LoveLife · Youth. Opportunity. Safer roads.</small></section> : null}
+      {theme.id === "driving" ? <section className="public-store-section inganathi-final-cta"><span>YOUR FUTURE IS IN YOUR HANDS</span><h2>Ready to take the wheel?</h2><p>Let’s help you take the next step with knowledge, confidence and purpose.</p><Link className="inganathi-primary-cta" href="#booking-enquiry-form">Make an enquiry <span>↗</span></Link><small>In partnership with LoveLife · Youth. Opportunity. Safer roads.</small></section> : null}
     </StorefrontShell>
   );
 }
