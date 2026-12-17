@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
 import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
@@ -10,10 +10,10 @@ type ProductCardProps = {
   imageUrl?: string;
 };
 
-export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
+export function StorefrontShell({ store, children, brandColors }: { store: PublicStore; children: ReactNode; brandColors?: { primary?: string; accent?: string } }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
-    <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
+    <main className="public-storefront" data-theme={theme.id} style={{ ...getStorefrontStyle(store), "--sf-accent": brandColors?.primary ?? undefined, "--sf-highlight": brandColors?.accent ?? undefined } as CSSProperties}>
       <header className="public-store-header">
         <Link href={`/s/${store.slug}`} className="public-store-brand">
           {store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
