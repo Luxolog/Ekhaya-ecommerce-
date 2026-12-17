@@ -12,7 +12,8 @@ declare
   v_account text;
 begin
   insert into public.stores(id,owner_user_id,name,slug,status)
-  values(v_other_store,'20000000-0000-4000-8000-000000000001','Other Store','other-store','published');
+  values(v_store,'20000000-0000-4000-8000-000000000001','Test Store','test-store','published'),
+        (v_other_store,'20000000-0000-4000-8000-000000000001','Other Store','other-store','published');
   insert into public.store_eft_settings(store_id,enabled,bank_name,account_name,account_number,branch_code,account_type,payment_instructions)
   values(v_store,true,'Test Bank','Merchant Test','987654321','12345','Cheque','Use order ID');
   insert into public.orders(id,store_id,grand_total,payment_method,payment_status)
