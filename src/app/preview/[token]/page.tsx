@@ -43,7 +43,7 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
     </div>
     <header className="public-store-header">
       <div className="public-store-brand">
-        <img src="/inganathi-logo.webp" alt="Inganathi Driving Academy logo"/>
+        <img src="/inganathi-logo.svg" alt="Inganathi Driving Academy logo"/>
         <strong>{store.name}</strong>
       </div>
       <nav aria-label="Preview navigation"><a href="#preview-shop">{theme.id === "driving" ? "Shop" : "Catalogue"}</a>{theme.id === "driving" ? <a href="#preview-enquiry">Book / Enquire</a> : null}</nav>
