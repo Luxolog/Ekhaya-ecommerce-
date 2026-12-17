@@ -3,25 +3,25 @@
 import { useMemo, useState } from "react";
 
 const products = [
-  { name: "ISIBINDI", subtitle: "The Scent of Courage", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Pineapple, bergamot, blackcurrant", heart: "Birch, jasmine, rose", base: "Musk, oakmoss, amber, vanilla" } },
-  { name: "UMOYA", subtitle: "The Scent of Spirit", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Bergamot, lemon, pepper", heart: "Lavender, geranium, patchouli", base: "Ambroxan, cedar, vetiver" } },
-  { name: "AMANDLA", subtitle: "The Scent of Strength", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Grapefruit, mandarin, marine accords", heart: "Bay leaf, jasmine", base: "Guaiac wood, patchouli, ambergris" } },
-  { name: "ULONWABO", subtitle: "The Scent of Happiness", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Pear, blackcurrant", heart: "Iris, jasmine, orange blossom", base: "Praline, vanilla, patchouli, tonka bean" } },
-  { name: "UBULUMKO", subtitle: "The Scent of Wisdom", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Pink pepper, orange blossom", heart: "Coffee, jasmine, bitter almond", base: "Vanilla, patchouli, cedar" } },
-  { name: "UBUNONO", subtitle: "The Scent of Elegance", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Almond, coffee, bergamot", heart: "Tuberose, jasmine, orange blossom", base: "Tonka bean, cacao, vanilla, sandalwood" } },
+  { name: "ISIBINDI", subtitle: "The Scent of Courage", gender: "For Him", description: "A confident, refined fragrance with a fresh opening, a warm aromatic heart and a smooth woody finish.", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Pineapple, bergamot, blackcurrant", heart: "Birch, jasmine, rose", base: "Musk, oakmoss, amber, vanilla" } },
+  { name: "UMOYA", subtitle: "The Scent of Spirit", gender: "For Him", description: "Fresh, powerful and unmistakably masculine, balancing bright citrus with aromatic spice and a deep amber-woody dry-down.", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Bergamot, lemon, pepper", heart: "Lavender, geranium, patchouli", base: "Ambroxan, cedar, vetiver" } },
+  { name: "AMANDLA", subtitle: "The Scent of Strength", gender: "For Him", description: "An energetic aquatic-woody profile that opens fresh and vibrant before settling into a warm, confident base.", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Grapefruit, mandarin, marine accords", heart: "Bay leaf, jasmine", base: "Guaiac wood, patchouli, ambergris" } },
+  { name: "ULONWABO", subtitle: "The Scent of Happiness", gender: "For Her", description: "A luminous gourmand floral built around soft florals, sweet praline and a warm vanilla-patchouli finish.", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Pear, blackcurrant", heart: "Iris, jasmine, orange blossom", base: "Praline, vanilla, patchouli, tonka bean" } },
+  { name: "UBULUMKO", subtitle: "The Scent of Wisdom", gender: "For Her", description: "A seductive, sophisticated fragrance where rich coffee and white florals meet a smooth, sweet vanilla base.", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Pink pepper, orange blossom", heart: "Coffee, jasmine, bitter almond", base: "Vanilla, patchouli, cedar" } },
+  { name: "UBUNONO", subtitle: "The Scent of Elegance", gender: "For Her", description: "A polished floral-gourmand composition with creamy almond, white florals and a warm tonka-cacao finish.", price: "R249", category: "Origin • Signature fragrance", notes: { top: "Almond, coffee, bergamot", heart: "Tuberose, jasmine, orange blossom", base: "Tonka bean, cacao, vanilla, sandalwood" } },
   { name: "Car Perfume", subtitle: "Bring your signature scent along", price: "R50", category: "Car fragrance" },
   { name: "Reed Diffuser", subtitle: "150ml • Fragrance for your space", price: "R299", category: "Home fragrance" },
   { name: "Linen Spray", subtitle: "250ml • A fresh touch for fabrics", price: "R149", category: "Home fragrance" },
 ];
-const filters = ["All", "Origin", "Car fragrance", "Home fragrance"];
+const filters = ["All", "Origin", "For Him", "For Her", "Car fragrance", "Home fragrance"];
 
 export default function EkhayaScentsPreview() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState<(typeof products)[number] | null>(null);
   const visible = useMemo(() => products.filter((p) => {
-    const matchesFilter = filter === "All" || (filter === "Origin" ? Boolean(p.notes) : p.category === filter);
-    const matchesSearch = [p.name, p.subtitle, p.category, p.notes?.top, p.notes?.heart, p.notes?.base].some((v) => v?.toLowerCase().includes(search.toLowerCase()));
+    const matchesFilter = filter === "All" || (filter === "Origin" ? Boolean(p.notes) : filter === "For Him" || filter === "For Her" ? p.gender === filter : p.category === filter);
+    const matchesSearch = [p.name, p.subtitle, p.description, p.gender, p.category, p.notes?.top, p.notes?.heart, p.notes?.base].some((v) => v?.toLowerCase().includes(search.toLowerCase()));
     return matchesFilter && matchesSearch;
   }), [filter, search]);
 
