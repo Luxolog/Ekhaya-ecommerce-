@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getStorefrontStyle, getStorefrontHeadline, formatStorePrice } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 import type { PublicStore } from "@/lib/storefront";
+import BookingEnquiryForm from "@/app/s/[slug]/booking-enquiry-form";
 
 export const metadata = { robots: { index: false, follow: false }, title: "Private Store Preview | Ekhaya Hub" };
 
@@ -18,7 +19,7 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
 
   const admin = createAdminClient();
   const [{ data: rawStore }, { data: products }, { data: images }] = await Promise.all([
-    admin.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,storefront_theme_id,storefront_appearance").eq("id", storeId).maybeSingle(),
+    admin.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,industry,storefront_theme_id,storefront_appearance").eq("id", storeId).maybeSingle(),
     admin.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,status,metadata").eq("store_id", storeId).order("created_at", { ascending: false }),
     admin.from("product_images").select("id,product_id,store_id,storage_path,alt_text,position").eq("store_id", storeId).order("position"),
   ]);
@@ -42,6 +43,7 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
         {store.logo_url ? <img src={store.logo_url} alt=""/> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
         <strong>{store.name}</strong>
       </div>
+      <nav aria-label="Preview navigation"><a href="#preview-shop">{theme.id === "driving" ? "Shop" : "Catalogue"}</a>{theme.id === "driving" ? <a href="#preview-enquiry">Book / Enquire</a> : null}</nav>
       <span className="status-pill status-draft">SHOWCASE</span>
     </header>
     <section className="public-store-hero">
@@ -53,7 +55,8 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
       </div>
       <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
-    <section className="public-store-section">
+    {theme.id === "driving" ? <><section className="public-store-section driving-school-options"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">START YOUR JOURNEY</span><h2>Choose how we can help</h2></div></div><div className="public-collection-grid"><article className="public-collection-card"><span className="public-store-eyebrow">01 · LEARNER SUPPORT</span><h3>Learner’s Licence Certificate</h3><p>Bike, Code 8, Code 10 and Code 14 options.</p></article><article className="public-collection-card"><span className="public-store-eyebrow">02 · LESSON PACKAGES</span><h3>Driving Lessons</h3><p>Bike, Code 8 Manual or Automatic, Code 10 and Code 14.</p></article><article className="public-collection-card"><span className="public-store-eyebrow">03 · VEHICLE OPTIONS</span><h3>Car & Truck Hire</h3><p>Availability and package eligibility to be confirmed with the academy.</p></article></div></section><section id="preview-enquiry" className="public-store-section"><BookingEnquiryForm storeSlug={store.slug}/></section></> : null}
+    <section id="preview-shop" className="public-store-section">
       <div className="public-store-section-heading"><div><span className="public-store-eyebrow">SHOWCASE CATALOGUE</span><h2>Products & services</h2></div></div>
       {products?.length ? <div className="public-product-grid">{products.map(product => {
         const meta = (product.metadata ?? {}) as Record<string, unknown>;
