@@ -17,10 +17,10 @@ export default async function PlatformAdminStoreSupportPage({
   searchParams,
 }: {
   params: Promise<{ storeId: string }>;
-  searchParams: Promise<{ error?: string; viewed?: string }>;
+  searchParams: Promise<{ error?: string; viewed?: string; reason?: string }>;
 }) {
   const { storeId } = await params;
-  const { error } = await searchParams;
+  const { error, viewed, reason } = await searchParams;
   const supabase = await createClient();
   const { data: authData } = await supabase.auth.getUser();
   if (!authData.user) redirect("/login");
@@ -50,14 +50,16 @@ export default async function PlatformAdminStoreSupportPage({
     });
     if (supportError) redirect(`/dashboard/admin/stores/${storeId}?error=` + encodeURIComponent(supportError.message));
     revalidatePath("/dashboard/admin");
-    redirect(`/dashboard/admin/stores/${storeId}?viewed=1`);
+    redirect(`/dashboard/admin/stores/${storeId}?viewed=1&reason=` + encodeURIComponent(reason));
   }
 
-  const { data: viewedStore, error: storeError } = await supabase.rpc(
-    "get_platform_admin_store_support",
-    { p_store_id: storeId, p_reason: "Platform owner opened support overview page; explicit reason required before details" }
-  );
-  // Do not read support data automatically: the audit RPC requires an explicit reason.
+  const { data: viewedStore, error: storeError } = viewed === "1" && reason
+    ? await supabase.rpc("get_platform_admin_store_support", {
+        p_store_id: storeId,
+        p_reason: reason,
+      })
+    : { data: null, error: null };
+
   if (storeError || !viewedStore) {
     return (
       <main className="dashboard-shell">
@@ -65,7 +67,7 @@ export default async function PlatformAdminStoreSupportPage({
         <section className="dashboard-content">
           <div className="eyebrow">AUDITED STORE SUPPORT</div>
           <h1>Support access request</h1>
-          <p className="dashboard-lead">Enter a specific reason before accessing this store's limited support overview. Every access is logged.</p>
+          <p className="dashboard-lead">Enter a specific reason before accessing this store's limited support overview. Every access is logged by the database.</p>
           {error && <p role="alert" className="field-hint">{error}</p>}
           <form action={openSupportOverview} className="store-settings-grid">
             <label htmlFor="reason">Support reason</label>
