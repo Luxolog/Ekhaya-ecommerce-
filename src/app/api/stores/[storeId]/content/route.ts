@@ -28,12 +28,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sto
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sign in to manage storefront content." }, { status: 401 });
-  const { data: store } = await supabase.from("stores").select("id,owner_user_id,settings").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,owner_user_id,storefront_appearance").eq("id", storeId).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   const isAdmin = user.app_metadata?.platform_role === "admin";
   if (store.owner_user_id !== user.id && !isAdmin) return NextResponse.json({ error: "You cannot manage this store." }, { status: 403 });
-  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, Json> : {};
-  const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, Json> : {};
+  const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance) ? store.storefront_appearance as Record<string, Json> : {};
+  const storefront = appearance.storefront && typeof appearance.storefront === "object" && !Array.isArray(appearance.storefront) ? appearance.storefront as Record<string, Json> : {};
   const content = storefront.content && typeof storefront.content === "object" && !Array.isArray(storefront.content) ? storefront.content : {};
   return NextResponse.json({ content });
 }
@@ -46,14 +46,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const body = await request.json().catch(() => null) as { content?: unknown } | null;
   const content = cleanContent(body?.content);
   if (!content) return NextResponse.json({ error: "Enter valid text values for the storefront fields." }, { status: 400 });
-  const { data: store } = await supabase.from("stores").select("id,owner_user_id,settings").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,owner_user_id,storefront_appearance").eq("id", storeId).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   const isAdmin = user.app_metadata?.platform_role === "admin";
   if (store.owner_user_id !== user.id && !isAdmin) return NextResponse.json({ error: "You cannot manage this store." }, { status: 403 });
-  const current = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, Json> : {};
+  const current = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance) ? store.storefront_appearance as Record<string, Json> : {};
   const storefront = current.storefront && typeof current.storefront === "object" && !Array.isArray(current.storefront) ? current.storefront as Record<string, Json> : {};
   const next = { ...current, storefront: { ...storefront, content } } as Json;
-  const { error } = await supabase.from("stores").update({ settings: next }).eq("id", storeId);
+  const { error } = await supabase.from("stores").update({ storefront_appearance: next }).eq("id", storeId);
   if (error) return NextResponse.json({ error: "Could not save storefront content." }, { status: 400 });
   return NextResponse.json({ success: true, content });
 }
