@@ -21,6 +21,15 @@ export async function estimateAppointmentTravel(
   if (!endpoint || !token) {
     throw new Error("Travel estimation is not configured.");
   }
+  let endpointUrl: URL;
+  try {
+    endpointUrl = new URL(endpoint);
+  } catch {
+    throw new Error("Travel estimation endpoint is invalid.");
+  }
+  if (endpointUrl.protocol !== "https:" || endpointUrl.username || endpointUrl.password) {
+    throw new Error("Travel estimation endpoint must use HTTPS without embedded credentials.");
+  }
   if (originAddress.trim().length < 8 || destinationAddress.trim().length < 8) {
     throw new Error("A valid origin and destination address are required.");
   }
