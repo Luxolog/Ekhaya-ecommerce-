@@ -19,6 +19,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const { data: store } = await supabase.from("stores").select("id,owner_user_id,settings,storefront_appearance").eq("id", storeId).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found or you do not have access." }, { status: 404 });
 
+  const isPlatformAdmin = user.app_metadata?.platform_role === "admin";
+  const { data: membership } = await supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle();
+  const canManageStore = store.owner_user_id === user.id || ["owner", "admin"].includes(membership?.role ?? "") || isPlatformAdmin;
+  if (!canManageStore) return NextResponse.json({ error: "You do not have permission to manage this store's design." }, { status: 403 });
+
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data: invoiceEntitled } = await supabase.rpc("store_has_approved_invoice_entitlement", { target_store_id: storeId });
   if (!subscription && !invoiceEntitled) return NextResponse.json({ error: "An active subscription or an approved invoice-based store entitlement is required to save a storefront theme." }, { status: 403 });
