@@ -6,7 +6,7 @@ import WebsiteConfigForm from "./website-config-form";
 export default async function WebsiteSettingsPage({params}:{params:Promise<{storeId:string}>}) {
  const {storeId}=await params; const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser(); if(!user) redirect("/login");
- const {data:store}=await supabase.from("stores").select("id,name,owner_user_id,industry,settings,description,logo_url,support_email,support_phone").eq("id",storeId).maybeSingle();
+ const {data:store}=await supabase.from("stores").select("id,name,slug,owner_user_id,industry,settings,description,logo_url,support_email,support_phone").eq("id",storeId).maybeSingle();
  if(!store || store.owner_user_id!==user.id) notFound();
  const settings=store.settings && typeof store.settings==="object" && !Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const website=settings.website && typeof settings.website==="object" && !Array.isArray(settings.website)?settings.website as Record<string,unknown>:{};
