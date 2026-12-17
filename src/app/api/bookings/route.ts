@@ -124,6 +124,7 @@ export async function POST(request: NextRequest) {
       .eq("store_id", storeId)
       .maybeSingle();
     if (bookingSettingsError) {
+      await admin.from("service_booking_request_controls").update({ response_status: "failed", updated_at: new Date().toISOString() }).eq("store_id", storeId).eq("request_key", requestKey);
       return NextResponse.json({ error: "Booking settings are not available yet. Please try again later." }, { status: 503 });
     }
     // Server-side merchant policy wins over browser form input. Keep legacy origin
@@ -134,11 +135,13 @@ export async function POST(request: NextRequest) {
     let estimate = { driveMinutes: 0, provider: "travel-disabled", reference: "not-required" };
     if (effectiveTravelRequired) {
       if (travelOrigin.length < 8) {
+        await admin.from("service_booking_request_controls").update({ response_status: "failed", updated_at: new Date().toISOString() }).eq("store_id", storeId).eq("request_key", requestKey);
         return NextResponse.json({ error: "This business has not configured its travel origin." }, { status: 503 });
       }
       try {
         estimate = await estimateAppointmentTravel(travelOrigin, customerAddress);
       } catch {
+        await admin.from("service_booking_request_controls").update({ response_status: "failed", updated_at: new Date().toISOString() }).eq("store_id", storeId).eq("request_key", requestKey);
         return NextResponse.json({ error: "We could not calculate driving time. Please try again later." }, { status: 503 });
       }
     }
@@ -159,8 +162,11 @@ export async function POST(request: NextRequest) {
       p_customer_note: customerNote || null,
     });
     if (error || !bookingId) {
+      await admin.from("service_booking_request_controls").update({ response_status: "failed", updated_at: new Date().toISOString() }).eq("store_id", storeId).eq("request_key", requestKey);
       return NextResponse.json({ error: "That appointment is no longer available. Please choose another time." }, { status: 409 });
     }
+    const { error: ledgerError } = await admin.from("service_booking_request_controls").update({ booking_id: bookingId, response_status: "created", updated_at: new Date().toISOString() }).eq("store_id", storeId).eq("request_key", requestKey);
+    if (ledgerError) return NextResponse.json({ error: "Booking created, but confirmation is pending. Please do not submit again; contact the business if the reference is not shown." }, { status: 202 });
     return NextResponse.json({ ok: true, bookingReference: bookingId, status: "requested" }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Booking service is not configured yet. Please try again later." }, { status: 503 });
