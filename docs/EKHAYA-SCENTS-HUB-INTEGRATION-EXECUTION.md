@@ -73,3 +73,13 @@ No live merchant/store creation, product import, payment credential setup, domai
 - Commits: public settings reader `77f04797aed66d8845f277276cbd6a962c084b77`; hero/footer rendering `7cea69d97d94f93141de37ff5eea95aa68788847`; homepage announcement/about rendering `78d430818fcdfff90013f00db898b744e2cf8624`.
 - End-to-end flow is now code-connected: dashboard editor → owner/admin API → store settings JSON → public storefront rendering. Still requires build, typecheck and browser verification, which have not been run through this connector.
 - Announcement/about copy is rendered as plain React text (not HTML). No production deployment, merge, live store creation, or catalogue activation.
+
+
+## Execution update — promotion/reseller pricing gate
+
+- Reviewed the current checkout client, PayFast start route, authoritative order RPC and Scents source pricing/parity audit.
+- Confirmed Hub order placement calculates product prices from locked database rows; PayFast uses the saved order `grand_total`. This is the correct authoritative flow to extend; browser cart totals cannot establish promotion or reseller eligibility.
+- Confirmed Scents source offer (R430 per eligible pair / R249 odd remaining perfume) and product/pricing snapshots conflict. Kept all Scents promotion rules inactive and no catalogue/pricing data imported.
+- Added `docs/EKHAYA-SCENTS-PROMOTION-RESELLER-IMPLEMENTATION.md` with secure implementation contract, checkout/order acceptance matrix, and next code sequence. Commit: `a9b77cb0df7f949bd5a7dcfecaa83fb4863bf1ae`.
+- No active promotion engine or reseller entitlement was claimed as complete. Next coding task is store-scoped promotion rule storage/owner API, followed by server-side evaluation inside the authoritative order RPC. Reseller implementation remains gated on a verified merchant-approved account/identity lifecycle.
+- No live migration, catalogue import, payment setup, merge, production deployment or domain change.
