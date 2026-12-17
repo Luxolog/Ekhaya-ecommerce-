@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/storefront";
-import type { PublicImage, PublicProduct } from "@/lib/storefront";\nimport type { Tables } from "@/types/database";
+import type { PublicImage, PublicProduct } from "@/lib/storefront";
+import type { Tables } from "@/types/database";
 import { getStoreTheme } from "@/lib/store-themes";
 import { getStorefrontContent } from "@/lib/storefront";
 
