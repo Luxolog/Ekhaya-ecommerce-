@@ -25,7 +25,7 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
     return <PreviewFailure stage="draft-load" detail={payloadError?.message ?? "Token is expired, revoked, or not authorized."} code={payloadError?.code}/>;
   }
   const rawStore = payload.store;
-  const products = payload.products ?? [];
+  const products = (payload.products ?? []).filter((product: { name?: string; category?: string; description?: string }) => !/bike/i.test(`${product.name ?? ""} ${product.category ?? ""} ${product.description ?? ""}`));
   const images = payload.images ?? [];
   if (!rawStore) return <PreviewFailure stage="store-load" detail="The validated preview token did not return a store record."/>;
   const store = rawStore as PublicStore;
@@ -37,13 +37,13 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
     }
   }
 
-  return <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
+  return <main className="public-storefront" data-theme={theme.id} style={{...getStorefrontStyle(store), "--sf-accent":"#e10600", "--sf-ink":"#05070c", "--sf-bg":"#ffffff", "--sf-surface":"#f2f2f4"} as React.CSSProperties}>
     <div style={{padding:"10px 20px",textAlign:"center",background:"#17251f",color:"#fff",fontSize:"12px",letterSpacing:".08em"}}>
       PRIVATE SALES PREVIEW · NOT PUBLISHED · LINK EXPIRES AUTOMATICALLY
     </div>
     <header className="public-store-header">
       <div className="public-store-brand">
-        {store.logo_url ? <img src={store.logo_url} alt=""/> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
+        <img src="/inganathi-logo.webp" alt="Inganathi Driving Academy logo"/>
         <strong>{store.name}</strong>
       </div>
       <nav aria-label="Preview navigation"><a href="#preview-shop">{theme.id === "driving" ? "Shop" : "Catalogue"}</a>{theme.id === "driving" ? <a href="#preview-enquiry">Book / Enquire</a> : null}</nav>
@@ -56,15 +56,15 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
         <p>{store.description || theme.heroDescription || "Discover the products and services available from this business."}</p>
         <span className="public-store-button">Explore the showcase <span>↓</span></span>
       </div>
-      <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
+      <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>DRIVE<br/>WITH US</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
-    {theme.id === "driving" ? <><section className="public-store-section driving-school-options"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">START YOUR JOURNEY</span><h2>Choose how we can help</h2></div></div><div className="public-collection-grid"><article className="public-collection-card"><span className="public-store-eyebrow">01 · LEARNER SUPPORT</span><h3>Learner’s Licence Certificate</h3><p>Bike, Code 8, Code 10 and Code 14 options.</p></article><article className="public-collection-card"><span className="public-store-eyebrow">02 · LESSON PACKAGES</span><h3>Driving Lessons</h3><p>Bike, Code 8 Manual or Automatic, Code 10 and Code 14.</p></article><article className="public-collection-card"><span className="public-store-eyebrow">03 · VEHICLE OPTIONS</span><h3>Car & Truck Hire</h3><p>Availability and package eligibility to be confirmed with the academy.</p></article></div></section><section id="preview-enquiry" className="public-store-section"><BookingEnquiryForm storeSlug={store.slug}/></section></> : null}
+    {theme.id === "driving" ? <><section className="public-store-section driving-school-options"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">START YOUR JOURNEY</span><h2>Choose how we can help</h2></div></div><div className="public-collection-grid"><article className="public-collection-card"><span className="public-store-eyebrow">01 · LEARNER SUPPORT</span><h3>Learner’s Licence Certificate</h3><p>Code 8, Code 10 and Code 14 options.</p></article><article className="public-collection-card"><span className="public-store-eyebrow">02 · LESSON PACKAGES</span><h3>Driving Lessons</h3><p>Code 8 Manual or Automatic, Code 10 and Code 14.</p></article><article className="public-collection-card"><span className="public-store-eyebrow">03 · VEHICLE OPTIONS</span><h3>Car & Truck Hire</h3><p>Availability and package eligibility to be confirmed with the academy.</p></article></div></section><section id="preview-enquiry" className="public-store-section"><BookingEnquiryForm storeSlug={store.slug}/></section></> : null}
     <section id="preview-shop" className="public-store-section">
-      <div className="public-store-section-heading"><div><span className="public-store-eyebrow">SHOWCASE CATALOGUE</span><h2>Products & services</h2></div></div>
+      <div className="public-store-section-heading"><div><span className="public-store-eyebrow">SHOWCASE CATALOGUE</span><h2>Driving services & packages</h2></div></div>
       {products?.length ? <div className="public-product-grid">{products.map((product: { id: string; name: string; price: number | string; category?: string | null; description?: string | null; metadata?: Record<string, unknown> }) => {
         const meta = (product.metadata ?? {}) as Record<string, unknown>;
         const priceUnconfirmed = meta.price_unconfirmed === true || Number(product.price) <= 0;
-        return <article className="public-product-card" key={product.id}>
+        return <details className="public-product-card inganathi-product-detail" key={product.id}>
           <div className="public-product-image">
             {imageByProduct.get(product.id) ? <img src={imageByProduct.get(product.id)} alt={product.name} loading="lazy"/> : <span className="public-product-placeholder">◇</span>}
             <span className="public-sale-tag">PREVIEW</span>
@@ -73,13 +73,13 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
             {product.category && <span className="public-product-category">{product.category}</span>}
             <h3>{product.name}</h3>
             {product.description && <p>{product.description}</p>}
-            <div className="public-product-price"><strong>{priceUnconfirmed ? "Price to be confirmed" : formatStorePrice(Number(product.price),store.currency)}</strong></div>
+            <div className="public-product-price"><strong>{priceUnconfirmed ? "Contact Inganathi" : "Contact Inganathi"}</strong></div>
           </div>
         </article>;
-      })}</div> : <div className="public-store-empty">This business catalogue is being prepared. Product and service details will be confirmed with the owner.</div>}
+      })}</div> : <div className="public-store-empty">Inganathi’s services are being prepared. Contact the academy to discuss your requirements.</div>}
     </section>
     <footer className="public-store-footer"><strong>{store.name}</strong><span>Showcase prepared with Ekhaya Hub</span></footer>
-    <p style={{maxWidth:"1100px",margin:"0 auto",padding:"0 24px 32px",fontSize:"12px",opacity:.7}}>Demonstration only. Prices, stock and service availability are subject to confirmation by the business owner. No orders or payments can be placed through this preview. Catalogue details are protected by this expiring link; product and logo images use the existing public storefront asset bucket and are not confidential.</p>
+    <p style={{maxWidth:"1100px",margin:"0 auto",padding:"0 24px 32px",fontSize:"12px",opacity:.7}}>All prices are available by contacting Inganathi Driving Academy. This showcase directs visitors to a booking and enquiry form; no online payment is taken.</p>
   </main>;
 }
 
