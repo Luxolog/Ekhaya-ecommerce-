@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-const statuses = ["requested", "confirmed", "in_progress", "completed", "cancelled", "declined"] as const;
+const transitions: Record<string, readonly string[]> = {\n  requested: ["confirmed", "declined", "cancelled"],\n  confirmed: ["in_progress", "cancelled"],\n  in_progress: ["completed", "cancelled"],\n  completed: [], cancelled: [], declined: [],\n};\n\nfunction parseSouthAfricanLocalDateTime(value: string): Date {\n  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) throw new Error("Choose a valid local date and time.");\n  const parsed = new Date(`${value}:00+02:00`);\n  if (!Number.isFinite(parsed.getTime())) throw new Error("Choose a valid local date and time.");\n  return parsed;\n}
 
 async function authorize(storeId: string) {
   const supabase = await createClient();
@@ -56,7 +56,7 @@ export async function addBookingBlackout(storeId: string, fd: FormData) {
   }
   const { data: { user } } = await supabase.auth.getUser();
   const { error } = await supabase.from("service_booking_blackouts").insert({
-    store_id: storeId, starts_at: new Date(start).toISOString(), ends_at: new Date(end).toISOString(), reason: reason || null, created_by: user?.id,
+    store_id: storeId, starts_at: startDate.toISOString(), ends_at: endDate.toISOString(), reason: reason || null, created_by: user?.id,
   });
   if (error) throw new Error("Could not save blackout. Confirm the booking database migration is applied.");
   revalidatePath(`/dashboard/stores/${storeId}/bookings`);
