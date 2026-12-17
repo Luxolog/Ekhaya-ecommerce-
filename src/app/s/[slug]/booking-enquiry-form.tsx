@@ -13,7 +13,7 @@ export default function BookingEnquiryForm({ storeSlug }: { storeSlug: string })
     try {
       const response = await fetch("/api/storefront/booking-enquiry", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ storeSlug, name: data.get("name"), email: data.get("email"), phone: data.get("phone"),
-          service: data.get("service"), licenceCode: data.get("licenceCode"), transmission: data.get("transmission"),
+          service: data.get("service"), product: data.get("product"), licenceCode: data.get("licenceCode"), transmission: data.get("transmission"),
           message: data.get("message"), consent: data.get("consent"), website: data.get("website") }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to send your enquiry.");
@@ -31,7 +31,7 @@ export default function BookingEnquiryForm({ storeSlug }: { storeSlug: string })
         <label>Email address<input name="email" type="email" required maxLength={254}/></label>
         <label>Phone number<input name="phone" type="tel" required minLength={5} maxLength={40}/></label>
         <label>What are you interested in?<select name="service" required defaultValue=""><option value="" disabled>Select a service</option><option>Learner's Licence Certificate</option><option>Driving Lessons</option><option>Car Hire</option><option>Truck Hire</option><option>General Enquiry</option></select></label>
-        <label>Licence code (if applicable)<select name="licenceCode" defaultValue=""><option value="">Choose code</option><option>Bike</option><option>Code 8</option><option>Code 10</option><option>Code 14</option></select></label>
+        <label>Specific lesson / package / service<input name="product" maxLength={120} placeholder="Name of the service you opened (optional)"/></label>\n        <label>Licence code (if applicable)<select name="licenceCode" defaultValue=""><option value="">Choose code</option><option>Bike</option><option>Code 8</option><option>Code 10</option><option>Code 14</option></select></label>
         <label>Code 8 transmission (if applicable)<select name="transmission" defaultValue=""><option value="">Not applicable</option><option>Manual</option><option>Automatic</option></select></label>
         <label className="field-wide">Message / preferred contact details<textarea name="message" rows={4} maxLength={2000} placeholder="Tell us what you need or when you would prefer to be contacted."/></label>
         <label className="field-wide" style={{position:"absolute",left:"-10000px"}} aria-hidden="true">Leave blank<input name="website" tabIndex={-1} autoComplete="off"/></label>
