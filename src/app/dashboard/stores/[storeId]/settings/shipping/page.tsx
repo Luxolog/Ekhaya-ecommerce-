@@ -8,10 +8,10 @@ export default async function ShippingSettingsPage({params}:{params:Promise<{sto
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const {data:store}=await supabase.from("stores").select("id,name,settings").eq("id",storeId).maybeSingle();
  if(!store)notFound();
+ const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const websiteSettings=settings.website&&typeof settings.website==="object"&&!Array.isArray(settings.website)?settings.website as {industry?:string;businessType?:string}:{};
  const isDrivingSchool=websiteSettings.industry==="driving_school"||websiteSettings.industry==="driving";
  const isWebsiteBusiness=websiteSettings.businessType==="website"||websiteSettings.businessType==="website_shop"||isDrivingSchool;
- const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const shipping=settings.shipping&&typeof settings.shipping==="object"&&!Array.isArray(settings.shipping)?settings.shipping as Record<string,unknown>:{};
  return <main className="dashboard-shell"><header className="dashboard-header"><Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></Link><Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store overview</Link></header>
  <section className="dashboard-content"><div className="eyebrow">{store.name.toUpperCase()} / STORE SETTINGS</div>{isWebsiteBusiness ? <><h1>Service fulfilment</h1><div className="empty-state"><strong>{isDrivingSchool?"No parcel delivery for driving lessons or learner services.":"This business website does not use standard retail shipping."}</strong><p>Customers arrange lessons, certificate support, appointments or other services directly with the business. No delivery or collection fee should be added to these offerings.</p><Link className="button button-outline" href={`/dashboard/stores/${storeId}`}>Back to website overview →</Link></div></> : <><h1>Delivery & shipping</h1><p className="dashboard-lead">Choose how delivery charges are handled for customer orders. These settings apply to new orders.</p>
