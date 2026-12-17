@@ -22,14 +22,42 @@ export default async function PublicStorePage({
   if (!store) notFound();
 
   const isScentsStore = getStoreTheme(store.storefront_theme_id).id === "scents";
-  const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
-    // Fetch the complete published merchant catalogue before applying search and
-    // category filters. A client-side filter over a capped slice hides products
-    // beyond the limit and makes Scents discovery/search appear incomplete.
-    supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name"),
-    supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position"),
-    supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position"),
-  ]);
+  // Supabase/PostgREST applies a configurable server row cap even without
+  // an explicit .limit(). Page in stable batches so larger merchant catalogues
+  // are not silently truncated before client-side search/category filtering.
+  const pageSize = 1000;
+  async function fetchAllProducts() {
+    const rows: Awaited<ReturnType<typeof supabase.from<"storefront_products">>> = [] as never;
+    const all: Array<Record<string, unknown>> = [];
+    for (let start = 0; ; start += pageSize) {
+      const { data, error } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").range(start, start + pageSize - 1);
+      if (error) throw error;
+      all.push(...(data ?? []));
+      if (!data || data.length < pageSize) break;
+    }
+    return all;
+  }
+  async function fetchAllCollections() {
+    const all: Array<Record<string, unknown>> = [];
+    for (let start = 0; ; start += pageSize) {
+      const { data, error } = await supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position").range(start, start + pageSize - 1);
+      if (error) throw error;
+      all.push(...(data ?? []));
+      if (!data || data.length < pageSize) break;
+    }
+    return all;
+  }
+  async function fetchAllImages() {
+    const all: Array<Record<string, unknown>> = [];
+    for (let start = 0; ; start += pageSize) {
+      const { data, error } = await supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position").range(start, start + pageSize - 1);
+      if (error) throw error;
+      all.push(...(data ?? []));
+      if (!data || data.length < pageSize) break;
+    }
+    return all;
+  }
+  const [products, collections, images] = await Promise.all([fetchAllProducts(), fetchAllCollections(), fetchAllImages()]);
 
   const theme = getStoreTheme(store.storefront_theme_id);
   const storefrontContent = getStorefrontContent(store);
