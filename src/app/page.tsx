@@ -58,6 +58,6 @@ export default async function HubEntryPage(){
    <p style={{textAlign:"center",color:"#718078",fontSize:10,marginTop:22}}>Plan limits and features are based on the current Ekhaya Hub plan configuration.</p>
   </section>
   <section className="closing-cta"><div><div className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Give your business<br/><em>a home online.</em></h2></div><Link className="button button-light" href="/signup">Start with a free store <span>→</span></Link></section>
-  <footer className="site-footer"><span>© {new Date().getFullYear()} Ekhaya Hub · Ekhaya Technologies</span><Link href="/privacy/">Privacy notice</Link><Link href="/login">Merchant sign in</Link></footer>
+  <footer className="site-footer"><span>© {new Date().getFullYear()} Ekhaya Hub · Ekhaya Technologies</span><Link href="/privacy/">Privacy notice</Link><a href="#privacy-settings" data-privacy-settings>Privacy settings</a><Link href="/login">Merchant sign in</Link><Link href="/admin">Owner sign in</Link></footer>
  </main>;
 }
