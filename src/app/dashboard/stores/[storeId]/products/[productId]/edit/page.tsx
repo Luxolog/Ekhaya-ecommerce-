@@ -10,7 +10,10 @@ export default async function EditProductPage({ params }: { params: Promise<{ st
   if (!user) redirect("/login");
 
   const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings").eq("id", storeId).maybeSingle();
-  if (!store) notFound();\n  const storeSettings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};\n  const websiteSettings = storeSettings.website && typeof storeSettings.website === "object" && !Array.isArray(storeSettings.website) ? storeSettings.website as {industry?:string;businessType?:string} : {};\n  const isDrivingSchool = websiteSettings.industry === "driving_school" || websiteSettings.industry === "driving";
+  if (!store) notFound();
+  const storeSettings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const websiteSettings = storeSettings.website && typeof storeSettings.website === "object" && !Array.isArray(storeSettings.website) ? storeSettings.website as {industry?:string;businessType?:string} : {};
+  const isDrivingSchool = websiteSettings.industry === "driving_school" || websiteSettings.industry === "driving";
 
   const [{ data: product }, { data: subscription }] = await Promise.all([
     supabase.from("products").select("*").eq("id", productId).eq("store_id", storeId).maybeSingle(),
