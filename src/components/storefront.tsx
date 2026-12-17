@@ -13,7 +13,7 @@ type ProductCardProps = {
 export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
-    <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
+    <main className="public-storefront" data-theme={theme.id} data-brand={theme.id === "scents" ? "ekhaya-scents" : undefined} style={getStorefrontStyle(store)}>
       <header className="public-store-header">
         <Link href={`/s/${store.slug}`} className="public-store-brand">
           {store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
@@ -36,14 +36,14 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
 export function StorefrontHero({ store }: { store: PublicStore }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
-    <section className="public-store-hero">
+    <section className={`public-store-hero${theme.id === "scents" ? " public-store-hero-scents" : ""}`}>
       <div className="public-store-hero-copy">
         <span className="public-store-eyebrow">{theme.heroEyebrow ?? "THE OFFICIAL ONLINE STORE"}</span>
         <h1>{getStorefrontHeadline(store)}</h1>
         <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
         <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
       </div>
-      <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
+      <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "scents" ? <>THE SCENT<br/>OF ORIGIN</> : theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
   );
 }

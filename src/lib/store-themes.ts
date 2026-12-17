@@ -1,4 +1,4 @@
-export type ThemeId = "minimal" | "luxury" | "boutique" | "retail" | "beauty" | "driving" | "insurance" | "household";
+export type ThemeId = "minimal" | "luxury" | "boutique" | "retail" | "beauty" | "driving" | "insurance" | "household" | "scents";
 
 export type StoreTheme = {
   id: ThemeId;
@@ -59,6 +59,18 @@ export const STORE_THEMES: StoreTheme[] = [
     description: "Soft tones and calm layouts for beauty and lifestyle products.",
     access: "business",
     preview: { background: "#fbf5f5", surface: "#ffffff", ink: "#382b31", accent: "#ad718b", hero: "#f0dfe6" },
+  },
+  {
+    id: "scents",
+    name: "Ekhaya Scents | Origin",
+    category: "Fragrance & home scent",
+    description: "A premium black-and-gold editorial storefront for signature perfumes, car scents and home fragrance.",
+    access: "business",
+    preview: { background: "#171614", surface: "#24231f", ink: "#f7f1e5", accent: "#b3925c", hero: "#30291f" },
+    heroHeadline: "The Scent of Origin.",
+    heroDescription: "Signature fragrances and home scents crafted around identity, memory and the moments that make us who we are.",
+    heroCta: "Shop fragrances",
+    heroEyebrow: "EKHAYA SCENTS • SOUTH AFRICA",
   },
   {
     id: "driving",
