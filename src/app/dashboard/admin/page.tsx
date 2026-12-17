@@ -25,6 +25,7 @@ type Overview = {
     past_due_subscriptions: number;
   };
   merchants: Merchant[];
+  all_stores: Array<MerchantStore & { owner_user_id: string; created_at: string; owner_name: string | null; owner_email: string | null }>;
 };
 
 function dateLabel(value: string | null) {
@@ -112,6 +113,28 @@ export default async function PlatformAdminPage() {
                   </table>
                 </div>
               ) : <div className="admin-empty">No merchant accounts have been registered yet.</div>}
+            </section>
+            <section className="admin-panel" style={{ marginTop: 24 }}>
+              <div className="admin-panel-heading">
+                <div><div className="admin-kicker">ALL STOREFRONTS</div><h2>Platform store directory</h2></div>
+                <span>{data.all_stores.length} stores · includes demo and unassigned stores</span>
+              </div>
+              {data.all_stores.length ? (
+                <div className="admin-table-wrap">
+                  <table className="admin-table">
+                    <thead><tr><th>Store</th><th>Owner / customer</th><th>Status</th><th>Created</th><th>Support</th></tr></thead>
+                    <tbody>{data.all_stores.map((store) => (
+                      <tr key={store.id}>
+                        <td><strong>{store.name}</strong><small>{store.slug} · {store.id}</small></td>
+                        <td><strong>{store.owner_name || "No profile assigned"}</strong><small>{store.owner_email || store.owner_user_id || "Unassigned"}</small></td>
+                        <td><span className={`admin-status status-${store.status}`}>{store.status}</span></td>
+                        <td>{dateLabel(store.created_at)}</td>
+                        <td><Link className="text-link" href={`/dashboard/admin/stores/${store.id}`}>Audited support →</Link></td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              ) : <div className="admin-empty">No stores found.</div>}
             </section>
             <p className="admin-footnote">Read-only overview. Merchant account changes, store suspension and billing adjustments are not enabled in this release.</p>
           </>
