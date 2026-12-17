@@ -499,3 +499,11 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
   font-weight:400;
   letter-spacing:.05em;
 }
+
+.public-storefront[data-brand="ekhaya-scents"] .public-breadcrumb{color:#b3925c}
+.public-storefront[data-brand="ekhaya-scents"] .public-product-detail{background:#201e1a;border:1px solid #3b362d;padding:clamp(20px,4vw,44px)}
+.public-storefront[data-brand="ekhaya-scents"] .public-product-detail h1{color:#f7f1e5;font-family:Georgia,"Times New Roman",serif;font-weight:400}
+.public-storefront[data-brand="ekhaya-scents"] .public-product-detail .public-detail-price strong{color:#e5c98c}
+.public-storefront[data-brand="ekhaya-scents"] .public-product-detail .public-product-description{color:#d2c8b8;line-height:1.8}
+.public-storefront[data-brand="ekhaya-scents"] .public-product-gallery img{background:#30291f;border:1px solid #3b362d}
+.public-storefront[data-brand="ekhaya-scents"] .public-scent-note{border-top:1px solid #4b3e2a;padding-top:14px}
