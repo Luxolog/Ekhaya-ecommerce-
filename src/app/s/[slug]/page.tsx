@@ -76,9 +76,19 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
         </div>
       </section> : null}
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug}`} key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
-      <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
+      {theme.id === "driving" ? <section className="public-store-section">
+        <div className="public-store-section-heading"><div><span className="public-store-eyebrow">OUR SERVICES</span><h2>Knowledge. Practice. Confidence.</h2></div><Link href="#booking-enquiry-form">Ask about a service ↗</Link></div>
+        <div className="inganathi-services-copy-grid">
+          <article><span>01 · LEARN</span><h3>Learner’s Licence Lessons</h3><p>Learn road rules, signs and essential knowledge with guided preparation for your learner’s certificate.</p></article>
+          <article><span>02 · BUILD SKILLS</span><h3>Code 8, Code 10 & Code 14 Driving Lessons</h3><p>Beginner-friendly and practical driver training, including manual and automatic small-car lessons.</p></article>
+          <article><span>03 · GET TEST-READY</span><h3>Driving Test Vehicle Hire</h3><p>Ask about car and truck hire options to support your driving test and your next step.</p></article>
+          <article><span>04 · SPECIAL SUPPORT</span><h3>Student & Employee Packages</h3><p>Enquire about special packages for students, retail employees and other learner groups.</p></article>
+          <article><span>05 · PERSONAL SUPPORT</span><h3>Professional, Friendly Service</h3><p>Get helpful guidance from a team focused on safer drivers and stronger communities.</p></article>
+          <article><span>06 · PRICING</span><h3>Service Enquiries</h3><p>All prices are confirmed by Inganathi. Contact us for pricing, availability and booking arrangements.</p></article>
+        </div>
+      </section> : <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
         {products?.length ? <div className="public-product-grid">{(visibleProducts as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id)}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
-      </section>
+      </section>}
       {theme.id === "driving" ? <section className="public-store-section inganathi-final-cta"><span>YOUR FUTURE IS IN YOUR HANDS</span><h2>Ready to take the wheel?</h2><p>Let’s help you take the next step with knowledge, confidence and purpose.</p><Link className="inganathi-primary-cta" href="#booking-enquiry-form">Make an enquiry <span>↗</span></Link><small>In partnership with LoveLife · Youth. Opportunity. Safer roads.</small></section> : null}
     </StorefrontShell>
   );
