@@ -5,8 +5,9 @@ import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/store
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 
-export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+export default async function PublicStorePage({ params }: { params: Promise<{ slug: string; q?: string }> }) {
+  const { slug, q } = await params;
+  const searchQuery = q?.trim().slice(0, 100) ?? "";
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
   if (!store) notFound();
@@ -38,7 +39,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
       <StorefrontHero store={store}/>
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug}`} key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
       <section className={`public-store-section${theme.id === "scents" ? " public-store-section-scents" : ""}`}><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
-        {theme.id === "scents" ? <form className="public-scents-discovery" action={`/s/${slug}`} method="get"><label htmlFor="scents-search">Search fragrances and home scents</label><input id="scents-search" type="search" name="q" placeholder="Search by product, scent name or category" maxLength={100}/><button type="submit">Search</button></form> : null}{products?.length ? <div className="public-product-grid">{(products as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id)}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
+        {theme.id === "scents" ? <form className="public-scents-discovery" action={`/s/${slug}`} method="get"><label htmlFor="scents-search">Search fragrances and home scents</label><input id="scents-search" type="search" name="q" defaultValue={searchQuery} placeholder="Search by product, scent name or category" maxLength={100}/><button type="submit">Search</button></form> : null}{products?.length ? <div className="public-product-grid">{(products as PublicProduct[]).filter((product)=>!searchQuery || [product.name,product.description,product.category].some((value)=>value?.toLowerCase().includes(searchQuery.toLowerCase()))).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id)}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
       </section>
     </StorefrontShell>
   );
