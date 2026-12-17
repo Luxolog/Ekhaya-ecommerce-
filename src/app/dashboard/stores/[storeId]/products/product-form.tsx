@@ -157,7 +157,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
         name: name.trim(),
         slug: finalSlug.trim(),
         description: description.trim() || null,
-        metadata: { ...(initialProduct?.metadata && typeof initialProduct.metadata === "object" && !Array.isArray(initialProduct.metadata) ? initialProduct.metadata : {}), fragrance_profile: { meaning: fragranceMeaning.trim(), description: fragranceDescription.trim(), top: fragranceTop.trim(), heart: fragranceHeart.trim(), base: fragranceBase.trim() } },
+        metadata: { ...(initialProduct?.metadata && typeof initialProduct.metadata === "object" && !Array.isArray(initialProduct.metadata) ? initialProduct.metadata : {}), ...(productType === "physical" ? { fragrance_profile: { meaning: fragranceMeaning.trim(), description: fragranceDescription.trim(), top: fragranceTop.trim(), heart: fragranceHeart.trim(), base: fragranceBase.trim() } } : {}) },
         category: category.trim() || null,
         sku: sku.trim() || null,
         barcode: barcode.trim() || null,
