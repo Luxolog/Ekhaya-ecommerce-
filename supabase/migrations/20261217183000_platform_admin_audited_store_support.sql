@@ -23,6 +23,7 @@ create policy platform_admin_support_audit_admin_read
     select 1 from public.profiles p
     where p.id = auth.uid() and p.platform_role = 'admin'
   ));
+grant select on public.platform_admin_support_audit to authenticated;
 
 create or replace function public.get_platform_admin_store_support(
   p_store_id uuid,
