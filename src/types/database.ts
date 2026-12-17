@@ -610,7 +610,7 @@ export type Database = {
           digital_asset_path: string | null
           id: string
           inventory_quantity: number
-          fragrance_profile: Json
+          fragrance_profile: Json | null
           is_taxable: boolean
           metadata: Json
           name: string
