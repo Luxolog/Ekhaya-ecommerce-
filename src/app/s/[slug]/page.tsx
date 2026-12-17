@@ -24,7 +24,9 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
       ? { browse: "COVER OPTIONS", collections: "Explore cover options", featured: "PROTECTION OPTIONS", products: "Explore available cover" }
       : theme.id === "household"
         ? { browse: "SHOP BY CATEGORY", collections: "Explore home collections", featured: "EVERYDAY FAVOURITES", products: "Household essentials" }
-        : { browse: "BROWSE BY CATEGORY", collections: "Explore collections", featured: "CURATED FOR YOU", products: "Featured products" };
+        : theme.id === "scents"
+          ? { browse: "FIND YOUR SIGNATURE", collections: "Explore the scent collections", featured: "THE COLLECTION", products: "Signature fragrances & home scents" }
+          : { browse: "BROWSE BY CATEGORY", collections: "Explore collections", featured: "CURATED FOR YOU", products: "Featured products" };
 
   const imageByProduct = new Map<string,string>();
   for (const image of (images ?? []) as PublicImage[]) {
