@@ -45,6 +45,9 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   };
   const websiteMode = website.businessType === "website" || website.businessType === "website_shop";
   const websiteName = website.siteName?.trim() || store.name;
+  const brandedStore = { ...store, name: websiteName, description: website.description || store.description, logo_url: website.logoUrl || store.logo_url };
+  const brandColors = { primary: website.primaryColor, accent: website.accentColor };
+  const pageAnchor = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   const websiteSections = Array.isArray(website.sections) ? website.sections.slice(0, 12) : [];
   const websitePages = Array.isArray(website.pages) ? website.pages.slice(0, 12) : [];
   const sectionLabels = theme.id === "driving"
@@ -67,10 +70,10 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
         {website.tagline ? <p className="public-store-eyebrow">{website.tagline}</p> : null}
         {website.description ? <p>{website.description}</p> : null}
         {websiteSections.map((section, index) => <article className="public-collection-card" key={`${section.type ?? "section"}-${index}`}><h2>{section.heading || websiteName}</h2><p>{section.content}</p></article>)}
-        {websitePages.length ? <nav aria-label="Website pages" className="public-store-section-heading">{websitePages.map((page, index) => <a key={`${page.slug ?? "page"}-${index}`} href={page.slug === "home" ? `/s/${slug}` : `/s/${slug}#${page.slug}`} className="text-link">{page.title || page.slug}</a>)}</nav> : null}
+        {websitePages.length ? <nav aria-label="Website pages" className="public-store-section-heading">{websitePages.map((page, index) => <a key={`${page.slug ?? "page"}-${index}`} href={`#website-page-${pageAnchor(page.slug || page.title || `page-${index}`)}`} className="text-link">{page.title || page.slug}</a>)}</nav> : null}
         {website.contactEmail || website.contactPhone ? <div className="public-store-section-heading"><h2>Contact {websiteName}</h2><p>{website.contactEmail ? <a href={`mailto:${website.contactEmail}`}>{website.contactEmail}</a> : null}{website.contactPhone ? <> · <a href={`tel:${website.contactPhone}`}>{website.contactPhone}</a></> : null}</p></div> : null}
       </section> : null}
-      {theme.id === "driving" ? <section className="public-store-section driving-school-options">
+      {websiteMode && websitePages.length ? <section className="public-store-section" aria-label="Website pages">{websitePages.map((page, index) => <article className="public-collection-card" id={`website-page-${pageAnchor(page.slug || page.title || `page-${index}`)}`} key={`${page.slug ?? "page"}-${index}`} style={{ scrollMarginTop: 24 }}><h2>{page.title || page.slug || `Page ${index + 1}`}</h2><p>{page.content}</p></article>)}</section> : null}\n      {theme.id === "driving" ? <section className="public-store-section driving-school-options">
         <div className="public-store-section-heading"><div><span className="public-store-eyebrow">START YOUR JOURNEY</span><h2>Choose how we can help</h2></div><Link href={`/s/${slug}/collections`}>Visit Shop →</Link></div>
         <div className="public-collection-grid">
           <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">01 · LEARNER SUPPORT</span><h3>Learner’s Licence Certificate</h3><p>Explore Bike, Code 8, Code 10 and Code 14 options.</p></Link>
