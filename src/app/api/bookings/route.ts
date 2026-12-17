@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
   if (!UUID_PATTERN.test(storeId) || !UUID_PATTERN.test(serviceProductId) ||
       customerName.length < 2 || !EMAIL_PATTERN.test(customerEmail) ||
       customerAddress.length < 8 || !startsAt ||
-      !Number.isFinite(Date.parse(startsAt)) ||
+      !Number.isFinite(Date.parse(startsAt)) || Date.parse(startsAt) <= Date.now() ||
       (body.travelRequired !== undefined && typeof body.travelRequired !== "boolean")) {
     return NextResponse.json({ error: "Please check the booking details and try again." }, { status: 400 });
   }
