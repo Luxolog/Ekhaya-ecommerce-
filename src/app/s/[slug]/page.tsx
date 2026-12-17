@@ -6,6 +6,9 @@ import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 import BookingEnquiryForm from "./booking-enquiry-form";
 
+type WebsiteConfig = { businessType?: string; siteName?: string; tagline?: string; description?: string; logoUrl?: string; primaryColor?: string; accentColor?: string; contactEmail?: string; contactPhone?: string; pages?: { title?: string; slug?: string; content?: string }[]; sections?: { type?: string; heading?: string; content?: string }[] };
+const validBrandColor = (value?: string) => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : undefined;
+
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
@@ -19,6 +22,13 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   ]);
 
   const theme = getStoreTheme(store.storefront_theme_id);
+  // Public storefront data comes from the storefront view; never fetch or expose the private stores.settings JSON here.
+  const rawWebsite = (store as unknown as { website_config?: WebsiteConfig | null }).website_config;
+  const website = rawWebsite && typeof rawWebsite === "object" ? rawWebsite : {};
+  const websiteMode = website.businessType === "website" || website.businessType === "website_shop";
+  const websiteName = website.siteName?.trim() || store.name;
+  const websiteSections = Array.isArray(website.sections) ? website.sections.slice(0, 12) : [];
+  const websitePages = Array.isArray(website.pages) ? website.pages.slice(0, 12) : [];
   const sectionLabels = theme.id === "driving"
     ? { browse: "LESSON CATEGORIES", collections: "Explore lesson packages", featured: "POPULAR LESSONS", products: "Driving lessons & learner resources" }
     : theme.id === "insurance"
@@ -35,6 +45,13 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   return (
     <StorefrontShell store={store}>
       <StorefrontHero store={store}/>
+      {websiteMode ? <section className="public-store-section" style={{ borderTop: `3px solid ${validBrandColor(website.accentColor) ?? "#c59b53"}` }}>
+        {website.tagline ? <p className="public-store-eyebrow">{website.tagline}</p> : null}
+        {website.description ? <p>{website.description}</p> : null}
+        {websiteSections.map((section, index) => <article className="public-collection-card" key={`${section.type ?? "section"}-${index}`}><h2>{section.heading || websiteName}</h2><p>{section.content}</p></article>)}
+        {websitePages.length ? <nav aria-label="Website pages" className="public-store-section-heading">{websitePages.map((page, index) => <a key={`${page.slug ?? "page"}-${index}`} href={page.slug === "home" ? `/s/${slug}` : `/s/${slug}#${page.slug}`} className="text-link">{page.title || page.slug}</a>)}</nav> : null}
+        {website.contactEmail || website.contactPhone ? <div className="public-store-section-heading"><h2>Contact {websiteName}</h2><p>{website.contactEmail ? <a href={`mailto:${website.contactEmail}`}>{website.contactEmail}</a> : null}{website.contactPhone ? <> · <a href={`tel:${website.contactPhone}`}>{website.contactPhone}</a></> : null}</p></div> : null}
+      </section> : null}
       {theme.id === "driving" ? <section className="public-store-section driving-school-options">
         <div className="public-store-section-heading"><div><span className="public-store-eyebrow">START YOUR JOURNEY</span><h2>Choose how we can help</h2></div><Link href={`/s/${slug}/collections`}>Visit Shop →</Link></div>
         <div className="public-collection-grid">
