@@ -20,10 +20,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   if (!store) return NextResponse.json({ error: "Store not found or you do not have access." }, { status: 404 });
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (!subscription) return NextResponse.json({ error: "An active subscription is required to save a storefront theme." }, { status: 403 });
-  const { data: plan } = await supabase.from("plans").select("theme_access,advanced_theme_customization").eq("code", subscription.plan_code).maybeSingle();
+  const { data: invoiceEntitled } = await supabase.rpc("store_has_approved_invoice_entitlement", { target_store_id: storeId });
+  if (!subscription && !invoiceEntitled) return NextResponse.json({ error: "An active subscription or an approved invoice-based store entitlement is required to save a storefront theme." }, { status: 403 });
+  const { data: plan } = subscription
+    ? await supabase.from("plans").select("theme_access,advanced_theme_customization").eq("code", subscription.plan_code).maybeSingle()
+    : { data: { theme_access: ["minimal", "retail", "luxury", "boutique", "beauty", "driving", "insurance", "household", "scents"], advanced_theme_customization: true } };
   const allowed = (plan?.theme_access ?? ["minimal", "retail"]) as string[];
-  if (!allowed.includes(body.themeId)) return NextResponse.json({ error: "This theme is not included in your current plan." }, { status: 403 });
+  if (!allowed.includes(body.themeId)) return NextResponse.json({ error: "This theme is not included in your current plan or invoice entitlement." }, { status: 403 });
 
   const incoming = body.appearance ?? {};
   const appearance: Record<string, string> = {};
