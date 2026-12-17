@@ -16,7 +16,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const imageUrls = (images ?? []).map((image) => ({url:supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl,alt:image.alt_text || product.name}));
   const primaryImage = imageUrls[0]?.url;
   const isScents = getStoreTheme(store.storefront_theme_id).id === "scents";
-  const fragranceProfile = product.metadata && typeof product.metadata === "object" && !Array.isArray(product.metadata) ? (product.metadata as Record<string, unknown>).fragrance_profile as { meaning?: string; description?: string; top?: string; heart?: string; base?: string } | undefined : undefined;
+  const fragranceProfile = product.fragrance_profile && typeof product.fragrance_profile === "object" && !Array.isArray(product.fragrance_profile) ? product.fragrance_profile as { meaning?: string; description?: string; top?: string; heart?: string; base?: string } : undefined;
   const hasFragranceProfile = Boolean(fragranceProfile && Object.values(fragranceProfile).some((value) => typeof value === "string" && value.trim()));
   return <StorefrontShell store={store}>
     <div className={`public-breadcrumb${isScents ? " public-breadcrumb-scents" : ""}`}>HOME / {product.category?.toUpperCase() || "PRODUCTS"} / {product.name.toUpperCase()}</div>
