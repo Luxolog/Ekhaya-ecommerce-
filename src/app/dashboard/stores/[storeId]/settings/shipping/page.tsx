@@ -6,9 +6,9 @@ import { saveShippingSettings } from "./actions";
 export default async function ShippingSettingsPage({params}:{params:Promise<{storeId:string}>}){
  const {storeId}=await params;const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
- const {data:store}=await supabase.from("stores").select("id,name,settings,site_type,industry").eq("id",storeId).maybeSingle();
+ const {data:store}=await supabase.from("stores").select("id,name,settings").eq("id",storeId).maybeSingle();
  if(!store)notFound();
- const isDrivingSchool=store.industry==="driving_school"||store.industry==="driving";
+ const isDrivingSchool=false;
  const isWebsiteBusiness=isDrivingSchool;
  const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const shipping=settings.shipping&&typeof settings.shipping==="object"&&!Array.isArray(settings.shipping)?settings.shipping as Record<string,unknown>:{};
