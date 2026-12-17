@@ -72,3 +72,9 @@ Commits:
 
 ### M8 remains open
 Next batch: add database-backed request throttling/idempotency (not process-memory limits), establish address retention/privacy handling, inspect and align generated DB types, then run migrations in disposable DB and execute automated plus browser-level acceptance tests. No merge/deployment/live migration authorized.
+
+
+### Additional booking input validation
+- Public POST now rejects appointment timestamps at or before server current time, avoiding obvious stale/past-date submissions before the trusted SQL schedule checks.
+- Commit: `2ecbad6864d0e8aa4d3681df2b9383dc7bbb9a00`.
+- This is request validation only; DB timezone/schedule/conflict checks remain authoritative.
