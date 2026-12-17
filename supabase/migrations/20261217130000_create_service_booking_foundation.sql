@@ -35,7 +35,6 @@ create table if not exists public.service_bookings (
   customer_name text not null,
   customer_email text not null,
   customer_phone text,
-  customer_address text not null,
   customer_address_private jsonb not null default '{}'::jsonb,
   starts_at timestamptz not null,
   ends_at timestamptz not null,
