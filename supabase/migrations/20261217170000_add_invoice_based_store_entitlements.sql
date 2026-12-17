@@ -44,7 +44,7 @@ begin
   from public.profiles p
   where p.id = auth.uid();
 
-  if caller_role <> 'admin' then
+  if caller_role is distinct from 'admin' then
     raise exception 'Platform administrator access required' using errcode = '42501';
   end if;
 
