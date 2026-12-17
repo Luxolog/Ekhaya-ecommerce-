@@ -85,10 +85,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "This business is not accepting bookings." }, { status: 404 });
     }
 
-    const settings = (store.settings ?? {}) as Record<string, unknown>;
-    const travelOrigin = cleanText(settings.booking_travel_origin, 500);
+    const legacySettings = (store.settings ?? {}) as Record<string, unknown>;
+    const { data: bookingSettings, error: bookingSettingsError } = await (admin as any)
+      .from("service_booking_settings")
+      .select("travel_required,travel_origin,travel_buffer_minutes")
+      .eq("store_id", storeId)
+      .maybeSingle();
+    if (bookingSettingsError) {
+      return NextResponse.json({ error: "Booking settings are not available yet. Please try again later." }, { status: 503 });
+    }
+    // Server-side merchant policy wins over browser form input. Keep legacy origin
+    // fallback temporarily for stores whose settings migration is not yet seeded.
+    const merchantTravelRequired = bookingSettings?.travel_required === true;
+    const travelOrigin = cleanText(bookingSettings?.travel_origin ?? legacySettings.booking_travel_origin, 500);
+    const effectiveTravelRequired = merchantTravelRequired;
     let estimate = { driveMinutes: 0, provider: "travel-disabled", reference: "not-required" };
-    if (travelRequired) {
+    if (effectiveTravelRequired) {
       if (travelOrigin.length < 8) {
         return NextResponse.json({ error: "This business has not configured its travel origin." }, { status: 503 });
       }
