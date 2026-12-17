@@ -31,7 +31,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sto
   const { data: store } = await supabase.from("stores").select("id,owner_user_id,storefront_appearance").eq("id", storeId).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   const isAdmin = user.app_metadata?.platform_role === "admin";
-  if (store.owner_user_id !== user.id && !isAdmin) return NextResponse.json({ error: "You cannot manage this store." }, { status: 403 });
+  const { data: membership } = await supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle();
+  if (store.owner_user_id !== user.id && !["owner", "admin"].includes(membership?.role ?? "") && !isAdmin) return NextResponse.json({ error: "You cannot manage this store." }, { status: 403 });
   const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance) ? store.storefront_appearance as Record<string, Json> : {};
   const storefront = appearance.storefront && typeof appearance.storefront === "object" && !Array.isArray(appearance.storefront) ? appearance.storefront as Record<string, Json> : {};
   const content = storefront.content && typeof storefront.content === "object" && !Array.isArray(storefront.content) ? storefront.content : {};
@@ -49,7 +50,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const { data: store } = await supabase.from("stores").select("id,owner_user_id,storefront_appearance").eq("id", storeId).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
   const isAdmin = user.app_metadata?.platform_role === "admin";
-  if (store.owner_user_id !== user.id && !isAdmin) return NextResponse.json({ error: "You cannot manage this store." }, { status: 403 });
+  const { data: membership } = await supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle();
+  if (store.owner_user_id !== user.id && !["owner", "admin"].includes(membership?.role ?? "") && !isAdmin) return NextResponse.json({ error: "You cannot manage this store." }, { status: 403 });
   const current = store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance) ? store.storefront_appearance as Record<string, Json> : {};
   const storefront = current.storefront && typeof current.storefront === "object" && !Array.isArray(current.storefront) ? current.storefront as Record<string, Json> : {};
   const next = { ...current, storefront: { ...storefront, content } } as Json;
