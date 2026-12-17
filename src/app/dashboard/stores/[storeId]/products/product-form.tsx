@@ -41,6 +41,12 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
   const [slug, setSlug] = useState(initialProduct?.slug ?? "");
   const [slugEdited, setSlugEdited] = useState(Boolean(initialProduct));
   const [description, setDescription] = useState(initialProduct?.description ?? "");
+  const initialFragrance = (initialProduct?.metadata as Record<string, unknown> | undefined)?.fragrance_profile as { meaning?: string; description?: string; top?: string; heart?: string; base?: string } | undefined;
+  const [fragranceMeaning, setFragranceMeaning] = useState(initialFragrance?.meaning ?? "");
+  const [fragranceDescription, setFragranceDescription] = useState(initialFragrance?.description ?? "");
+  const [fragranceTop, setFragranceTop] = useState(initialFragrance?.top ?? "");
+  const [fragranceHeart, setFragranceHeart] = useState(initialFragrance?.heart ?? "");
+  const [fragranceBase, setFragranceBase] = useState(initialFragrance?.base ?? "");
   const [category, setCategory] = useState(initialProduct?.category ?? "");
   const [sku, setSku] = useState(initialProduct?.sku ?? "");
   const [barcode, setBarcode] = useState(initialProduct?.barcode ?? "");
@@ -151,6 +157,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
         name: name.trim(),
         slug: finalSlug.trim(),
         description: description.trim() || null,
+        metadata: { ...(initialProduct?.metadata && typeof initialProduct.metadata === "object" && !Array.isArray(initialProduct.metadata) ? initialProduct.metadata : {}), fragrance_profile: { meaning: fragranceMeaning.trim(), description: fragranceDescription.trim(), top: fragranceTop.trim(), heart: fragranceHeart.trim(), base: fragranceBase.trim() } },
         category: category.trim() || null,
         sku: sku.trim() || null,
         barcode: barcode.trim() || null,
@@ -264,7 +271,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
       </section>
 
       <section className="product-form-section">
-        <div className="product-section-heading"><span>02</span><div><h2>Pricing</h2><p>Set your selling price and optional reference costs.</p></div></div>
+      {productType === "physical" && (\n        <section className="product-form-section">\n          <div className="product-section-heading"><span>02</span><div><h2>Fragrance profile (optional)</h2><p>For perfume and scented products. These details appear on the public product page.</p></div></div>\n          <div className="product-form-grid">\n            <label className="field-wide">Fragrance meaning / tagline<input maxLength={180} value={fragranceMeaning} onChange={(event) => setFragranceMeaning(event.target.value)} placeholder="e.g. The Scent of Courage" /></label>\n            <label className="field-wide">Fragrance description<textarea rows={3} maxLength={2000} value={fragranceDescription} onChange={(event) => setFragranceDescription(event.target.value)} placeholder="Describe the fragrance profile." /></label>\n            <label>Top notes<input maxLength={500} value={fragranceTop} onChange={(event) => setFragranceTop(event.target.value)} placeholder="Citrus, spice..." /></label>\n            <label>Heart notes<input maxLength={500} value={fragranceHeart} onChange={(event) => setFragranceHeart(event.target.value)} placeholder="Florals, aromatics..." /></label>\n            <label className="field-wide">Base notes<input maxLength={500} value={fragranceBase} onChange={(event) => setFragranceBase(event.target.value)} placeholder="Wood, musk, amber..." /></label>\n          </div>\n        </section>\n      )}\n\n        <div className="product-section-heading"><span>02</span><div><h2>Pricing</h2><p>Set your selling price and optional reference costs.</p></div></div>
         <div className="product-form-grid">
           <label>Selling price (ZAR)<input type="number" min="0" step="0.01" required value={price} onChange={(event) => setPrice(event.target.value)} placeholder="0.00" /></label>
           <label>Original price (ZAR)<input type="number" min="0" step="0.01" value={compareAtPrice} onChange={(event) => setCompareAtPrice(event.target.value)} placeholder="Optional sale comparison" /></label>
