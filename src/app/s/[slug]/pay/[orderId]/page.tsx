@@ -13,9 +13,13 @@ export default async function StorePaymentPage({ params }: { params: Promise<{ s
   const { data: order } = await admin.from("orders").select("id,order_number,grand_total,currency,payment_status,payment_method,fulfilment_details").eq("id", orderId).eq("store_id", store.id).maybeSingle();
   if (!order) notFound();
   if (order.payment_status === "paid") return <StorefrontShell store={store}><section className="public-store-section checkout-page"><h1>Payment received</h1><p>Order #{order.order_number} has been paid.</p><Link href={`/s/${slug}`}>Continue shopping →</Link></section></StorefrontShell>;
-  const { data: eft } = order.payment_method === "eft"
-    ? await admin.from("store_eft_settings").select("bank_name,account_name,account_number,branch_code,account_type,payment_instructions").eq("store_id", store.id).eq("enabled", true).maybeSingle()
+  const { data: eftRows } = order.payment_method === "eft" && order.payment_status === "unpaid"
+    ? await admin.rpc("get_order_eft_payment_details", {
+        p_order_id: order.id,
+        p_store_id: store.id,
+      })
     : { data: null };
+  const eft = Array.isArray(eftRows) ? eftRows[0] ?? null : eftRows;
   return <StorefrontShell store={store}><section className="public-store-section checkout-page">
     <span className="public-store-eyebrow">PAYMENT</span><h1>Complete order #{order.order_number}</h1>
     <div className="checkout-success-total">Amount due <strong>{formatStorePrice(Number(order.grand_total), order.currency)}</strong></div>
