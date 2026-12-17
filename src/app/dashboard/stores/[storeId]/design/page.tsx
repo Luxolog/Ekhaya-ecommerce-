@@ -15,6 +15,11 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
   const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings").eq("id", storeId).maybeSingle();
   if (!store) notFound();
 
+  const isPlatformAdmin = user.app_metadata?.platform_role === "admin";
+  const { data: membership } = await supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle();
+  const canManageStore = store.owner_user_id === user.id || ["owner", "admin"].includes(membership?.role ?? "") || isPlatformAdmin;
+  if (!canManageStore) notFound();
+
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data: plan } = subscription
     ? await supabase.from("plans").select("theme_access,advanced_theme_customization").eq("code", subscription.plan_code).maybeSingle()
