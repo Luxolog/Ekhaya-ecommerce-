@@ -21,9 +21,12 @@ export default async function PublicStorePage({
   if (!store) notFound();
 
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
-    supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name"),
-    supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position"),
-    supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position"),
+    // Keep public catalogue reads bounded: the previous unbounded query could
+    // fetch an entire merchant catalogue (and every product image) per visit.
+    // Search/category filtering is applied to this public storefront page slice.
+    supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").limit(100),
+    supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position").limit(50),
+    supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position").limit(500),
   ]);
 
   const theme = getStoreTheme(store.storefront_theme_id);
