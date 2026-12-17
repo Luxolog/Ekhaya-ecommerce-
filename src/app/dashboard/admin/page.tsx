@@ -96,7 +96,7 @@ export default async function PlatformAdminPage() {
               {data.merchants.length ? (
                 <div className="admin-table-wrap">
                   <table className="admin-table">
-                    <thead><tr><th>Merchant</th><th>Stores</th><th>Plan</th><th>Subscription</th><th>Period ends</th></tr></thead>
+                    <thead><tr><th>Merchant</th><th>Stores</th><th>Plan</th><th>Subscription</th><th>Period ends</th><th>Support</th></tr></thead>
                     <tbody>
                       {data.merchants.map((merchant) => (
                         <tr key={merchant.user_id}>
@@ -105,6 +105,7 @@ export default async function PlatformAdminPage() {
                           <td>{merchant.plan_code ? merchant.plan_code.toUpperCase() : "No plan"}</td>
                           <td><span className={`admin-status status-${merchant.subscription_status || "none"}`}>{merchant.subscription_status || "No subscription"}</span></td>
                           <td>{dateLabel(merchant.current_period_end)}</td>
+                          <td>{merchant.stores.map((store) => <Link key={store.id} className="text-link" href={`/dashboard/admin/stores/${store.id}`}>Support: {store.name} →</Link>)}</td>
                         </tr>
                       ))}
                     </tbody>
