@@ -11,7 +11,7 @@ declare
  v_stock integer;
  v_status text;
 begin
- insert into public.stores(id,owner_user_id,name,slug) values(v_store,v_owner,'Test Store','test-store');
+ insert into public.stores(id,owner_user_id,name,slug) values(v_store,v_owner,'Test Store','test-store') on conflict (id) do nothing;
  insert into public.store_eft_settings(store_id,enabled) values(v_store,true);
  insert into public.orders(id,store_id,grand_total,payment_method) values(v_order,v_store,150,'eft');
  insert into public.products(id,store_id,name,inventory_quantity) values(v_product,v_store,'Test Product',8);
