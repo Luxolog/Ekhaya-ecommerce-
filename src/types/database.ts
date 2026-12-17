@@ -940,6 +940,8 @@ export type Database = {
           name: string
           owner_user_id: string
           settings: Json
+          site_type: string
+          industry: string | null
           slug: string
           status: string
           storefront_theme_id: string
@@ -960,6 +962,8 @@ export type Database = {
           name: string
           owner_user_id: string
           settings?: Json
+          site_type?: string
+          industry?: string | null
           slug: string
           status?: string
           storefront_theme_id?: string
@@ -980,6 +984,8 @@ export type Database = {
           name?: string
           owner_user_id?: string
           settings?: Json
+          site_type?: string
+          industry?: string | null
           slug?: string
           status?: string
           storefront_theme_id?: string
