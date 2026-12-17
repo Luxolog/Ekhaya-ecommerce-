@@ -119,10 +119,11 @@ export async function POST(request: NextRequest) {
       p_customer_phone: customerPhone || null,
       p_customer_address: customerAddress,
       p_starts_at: new Date(startsAt).toISOString(),
-      p_travel_required: travelRequired,
-      p_travel_drive_minutes: travelRequired ? estimate.driveMinutes : null,
-      p_travel_estimate_provider: travelRequired ? estimate.provider : null,
-      p_travel_estimate_reference: travelRequired ? estimate.reference : null,
+      p_travel_required: effectiveTravelRequired,
+      p_travel_drive_minutes: effectiveTravelRequired ? estimate.driveMinutes : null,
+      p_travel_estimate_provider: effectiveTravelRequired ? estimate.provider : null,
+      p_travel_estimate_reference: effectiveTravelRequired ? estimate.reference : null,
+      p_travel_buffer_minutes: Number.isInteger(bookingSettings?.travel_buffer_minutes) ? bookingSettings.travel_buffer_minutes : 15,
       p_customer_note: customerNote || null,
     });
     if (error || !bookingId) {
