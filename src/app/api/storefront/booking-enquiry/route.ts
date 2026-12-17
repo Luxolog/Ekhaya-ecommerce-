@@ -22,14 +22,14 @@ export async function POST(request: NextRequest) {
   const service = String(body.service ?? "").trim();
   const licenceCode = String(body.licenceCode ?? "").trim();
   const transmission = String(body.transmission ?? "").trim();
-  const message = String(body.message ?? "").trim();
+  const message = String(body.message ?? "").trim();\n  const product = String(body.product ?? "").trim();
 
   if (slug !== STORE_SLUG || body.consent !== "yes" ||
       name.length < 2 || name.length > 100 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
       phone.length < 5 || phone.length > 40 ||
       !SERVICES.includes(service) ||
-      licenceCode.length > 30 || transmission.length > 20 ||
+      licenceCode.length > 30 || transmission.length > 20 || product.length > 120 ||
       message.length > 2000) {
     return NextResponse.json({ error: "Please check the required fields and try again." }, { status: 400 });
   }
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
       to: recipients,
       replyTo: { name, address: email },
       subject: `Website booking enquiry: ${service} — ${name}`,
-      text: [`Customer: ${name}`, `Email: ${email}`, `Phone: ${phone}`, `Interested in: ${service}`,
+      text: [`Customer: ${name}`, `Email: ${email}`, `Phone: ${phone}`, `Interested in: ${service}`, `Specific service/package: ${product || "Not specified"}`,
         `Licence code: ${licenceCode || "Not specified"}`, `Transmission: ${transmission || "Not specified"}`,
         "", "Message / preferred contact details:", message || "No additional message provided.",
         "", "Office follow-up required: contact the customer directly to arrange dates, lesson times and next steps."].join("\n"),
