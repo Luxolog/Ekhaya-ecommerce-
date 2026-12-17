@@ -12,10 +12,10 @@ const empty: Content = { tagline: "", heroTitle: "", heroSubtitle: "", announcem
 export default function StorefrontContentEditor({ params }: { params: Promise<{ storeId: string }> }) {
   const [storeId, setStoreId] = useState("");
   const [content, setContent] = useState<Content>(empty);
-  useEffect(() => { let cancelled = false; params.then(({ storeId: id }) => { if (!cancelled) setStoreId(id); }).catch(() => setNotice("Unable to load store details.")); return () => { cancelled = true; }; }, [params]);
-  useEffect(() => { if (!storeId) return; let cancelled = false; fetch(`/api/stores/${storeId}/content`).then(async (response) => { const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "Unable to load storefront content."); if (!cancelled) setContent({ ...empty, ...(result.content ?? {}) }); }).catch((error) => { if (!cancelled) setNotice(error instanceof Error ? error.message : "Unable to load storefront content."); }); return () => { cancelled = true; }; }, [storeId]);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  useEffect(() => { let cancelled = false; params.then(({ storeId: id }) => { if (!cancelled) setStoreId(id); }).catch(() => setNotice("Unable to load store details.")); return () => { cancelled = true; }; }, [params]);
+  useEffect(() => { if (!storeId) return; let cancelled = false; fetch(`/api/stores/${storeId}/content`).then(async (response) => { const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "Unable to load storefront content."); if (!cancelled) setContent({ ...empty, ...(result.content ?? {}) }); }).catch((error) => { if (!cancelled) setNotice(error instanceof Error ? error.message : "Unable to load storefront content."); }); return () => { cancelled = true; }; }, [storeId]);
   async function save() {
     setSaving(true); setNotice("");
     try {
