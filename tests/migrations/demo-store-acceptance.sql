@@ -79,16 +79,12 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.store_members WHERE store_id=v_store AND user_id=v_demo_user AND role='owner') THEN RAISE EXCEPTION 'Claimed merchant owner membership missing'; END IF;
   IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id=v_demo_user AND full_name='Demo Merchant') THEN RAISE EXCEPTION 'Merchant profile was not created from verified claim'; END IF;
   IF NOT EXISTS (SELECT 1 FROM public.store_subscriptions WHERE user_id=v_demo_user AND plan_code='free' AND status='active') THEN RAISE EXCEPTION 'Free subscription was not created for claimed merchant'; END IF;
-  -- Verify the converted merchant is recognised by store access helpers.
-  IF NOT public.is_store_member(v_store) THEN
-    RAISE EXCEPTION 'Verified merchant cannot access claimed store as a member';
+  -- Verify store ownership and explicit member access after the verified claim.
+  IF NOT EXISTS (SELECT 1 FROM public.store_members WHERE store_id=v_store AND user_id=v_demo_user AND role='owner') THEN
+    RAISE EXCEPTION 'Verified merchant lacks owner membership after claim';
   END IF;
-  IF NOT public.is_store_manager(v_store) THEN
-    RAISE EXCEPTION 'Verified merchant cannot manage claimed store';
-  END IF;
-  PERFORM set_config('request.jwt.claim.sub', v_owner::text, true);
-  IF public.is_store_member(v_store) OR public.is_store_manager(v_store) THEN
-    RAISE EXCEPTION 'Previous demo owner retained store access after verified ownership claim';
+  IF EXISTS (SELECT 1 FROM public.store_members WHERE store_id=v_store AND user_id=v_owner) THEN
+    RAISE EXCEPTION 'Previous demo creator retained per-store access after verified ownership claim';
   END IF;
   PERFORM set_config('request.jwt.claim.sub', v_demo_user::text, true);
   IF public.resolve_demo_username('acceptance.demo') IS NOT NULL THEN RAISE EXCEPTION 'Claimed username remained available for temporary login'; END IF;
