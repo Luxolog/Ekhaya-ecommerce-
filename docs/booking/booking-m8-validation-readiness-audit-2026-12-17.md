@@ -30,3 +30,23 @@ Branch: `security/booking-travel-privacy-20261217`
 
 ## Deployment boundary
 Feature branch only. No merge, preview deployment, live migration or production deployment authorized by this batch.
+
+
+## Follow-up source audit — 2026-12-17
+
+### Defects found and corrected in the branch
+- SQL migration had literal escaped newline tokens in the travel-buffer validation and permission statements, which would break SQL parsing. Replaced them with actual line breaks.
+- Booking POST previously passed the browser's `travelRequired` flag into the trusted RPC and omitted the new buffer argument, despite calculating the authoritative merchant policy. It now passes `effectiveTravelRequired`, only supplies route estimate fields when merchant policy requires travel, and passes the merchant-configured `travel_buffer_minutes` (fallback 15).
+
+Commits:
+- `535edf61063c1783ff215d7dab533b9a6bf4d5ff` — SQL migration newline syntax correction.
+- `3d89a66b9fae2516913f33017544e9171263cb15` — API/RPC merchant policy and buffer wiring.
+
+### Source-only verification
+- Re-read the updated migration and API files from the feature branch.
+- Confirmed migration references the buffer parameter and no longer contains literal escaped newline tokens.
+- Confirmed API passes merchant policy and buffer, and no longer passes the client travel flag as authoritative.
+- GitHub Actions workflow runs were not returned for the checked commit. No local package scripts, Supabase test database, or browser E2E runner were available in this work session; SQL execution, typecheck, lint, build and E2E remain unverified.
+
+### M8 remains open
+These source corrections do not satisfy M8 exit criteria. Continue with durable abuse throttling/idempotency, privacy minimization, generated DB types, RLS/helper/permission validation, test DB migration, automated checks, and merchant/customer booking end-to-end verification. No merge, deployment, or live migration authorized.
