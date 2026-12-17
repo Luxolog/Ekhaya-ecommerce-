@@ -93,3 +93,11 @@ No live merchant/store creation, product import, payment credential setup, domai
 - Existing merchant editor persists `metadata.fragrance_profile` on create and update; public product page reads the profile from the storefront view and renders meaning/description/top/heart/base notes. This code path is present, but persistence/read/render still needs migration and browser acceptance verification.
 - No build, typecheck or browser tests were run via the GitHub connector. No migration applied to live database, catalogue import, merge, production deployment, or domain change.
 - Next priority remains validate/fix the full fragrance profile path in isolated test data, then implement the server-side promotion engine. Reseller pricing stays gated on secure reseller approval/account lifecycle.
+
+
+## Execution update — fragrance view migration safety
+
+- Reviewed the fragrance metadata write path (merchant product editor saves `metadata.fragrance_profile`) and public product detail (reads the `storefront_products.fragrance_profile` projection and renders only text fields).
+- Hardened `20261217120000_add_product_fragrance_profile.sql`: it now fails closed if the expected public view is absent and checks whether the view definition already references the fragrance profile before attempting replacement. It preserves existing projected columns and appends the JSON profile; grant remains read-only storefront access. Commit `179e8cd4b6955ac4f8ef031217507066dfa57f4c`.
+- This is a safety guard, not proof that the migration has been executed or validated against the canonical production view. The view definition must be compared with main migration history and tested in a disposable Supabase database before release.
+- No build/typecheck/browser or database migration execution available through this GitHub-only pass. No production changes, merge, deployment, or catalogue import.
