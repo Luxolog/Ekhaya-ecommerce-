@@ -63,3 +63,13 @@ No live merchant/store creation, product import, payment credential setup, domai
 - Commits: content API `c5b7d2d289c7d362097f5f180cef6b6b98e56c89`; editor page `aae2eda778757b7a9670a83fb1fa956a0d0293b4`; workspace link `e3161fbf42de63d540276042695b03e9f7a6bd7c`.
 - Important: this execution has added the configuration editor and persistence, but the public storefront components are not yet consuming these fields. Do not treat the content controls as end-to-end complete until the storefront rendering is connected and tested.
 - No CI/build/typecheck or browser acceptance test has been run through the GitHub connector. No production deployment, merge, live store creation, domain change, or catalogue activation.
+
+
+## Execution updates — public storefront content rendering
+
+- Added a bounded, typed public settings reader for merchant content from `stores.settings.storefront.content`.
+- The shared public storefront now renders merchant tagline, hero headline and subtitle, announcement strip, about-story section, and contact email/phone in its footer when configured. Blank fields fall back to existing theme/store defaults or remain hidden.
+- These settings are generic and store-scoped; the Scents theme itself does not hard-code Ekhaya Scents brand content. Merchants configure their own copy in the dashboard.
+- Commits: public settings reader `77f04797aed66d8845f277276cbd6a962c084b77`; hero/footer rendering `7cea69d97d94f93141de37ff5eea95aa68788847`; homepage announcement/about rendering `78d430818fcdfff90013f00db898b744e2cf8624`.
+- End-to-end flow is now code-connected: dashboard editor → owner/admin API → store settings JSON → public storefront rendering. Still requires build, typecheck and browser verification, which have not been run through this connector.
+- Announcement/about copy is rendered as plain React text (not HTML). No production deployment, merge, live store creation, or catalogue activation.
