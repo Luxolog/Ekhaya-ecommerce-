@@ -107,3 +107,10 @@ No live merchant/store creation, product import, payment credential setup, domai
 
 - Found and fixed a merchant-editor data-loss edge case: saving a fragrance product as digital/service/booking (or switching away from physical) previously overwrote `metadata.fragrance_profile` with blank fragrance fields. The editor now only writes that profile while the product type is physical and preserves existing metadata for non-physical products. Commit `bbdcaca79eb4756c90c7c9070043aaa15fb3d94c`.
 - This protects metadata across product-type changes. Still pending: build/typecheck and browser/database persistence tests; do not treat this as end-to-end acceptance until those pass.
+
+
+## Execution update — storefront catalogue pagination
+
+- Corrected the prior “uncapped query” assumption: Supabase/PostgREST can still apply a server row cap when `.limit()` is omitted. The public storefront now pages products, collections, and product images in stable 1,000-row batches using `.range()`, accumulating results before filtering/rendering. This prevents larger merchant catalogues from silently truncating at the server cap. Commits `7155cf478933df1a5fc7ecb8bf9b90f4eb678729` and `9742ed517875538471763bce5d051da64e375db8`.
+- Scope remains the existing storefront catalogue/search correctness; no new architecture or Scents product import.
+- Build, typecheck and browser validation still need to run in repository CI/runtime. No live DB changes, merge or deployment.
