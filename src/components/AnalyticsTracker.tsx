@@ -8,6 +8,7 @@ function stored(storage:Storage,key:string){let v=storage.getItem(key);if(!v){v=
 export default function AnalyticsTracker(){
  const pathname=usePathname();const [consent,setConsent]=useState<Consent>("pending");
  useEffect(()=>{const v=localStorage.getItem(CONSENT);if(v==="accepted"||v==="rejected")setConsent(v);},[]);
+ useEffect(()=>{const open=(event:MouseEvent)=>{const target=event.target;if(target instanceof Element&&target.closest("[data-privacy-settings]")){event.preventDefault();setConsent("pending");}};document.addEventListener("click",open);return()=>document.removeEventListener("click",open);},[]);
  useEffect(()=>{
   if(consent!=="accepted")return;
   const visitor=stored(localStorage,VISITOR),session=stored(sessionStorage,SESSION);if(!visitor||!session)return;
