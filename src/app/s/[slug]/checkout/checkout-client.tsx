@@ -67,7 +67,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
     p_customer:{first_name:firstName,last_name:lastName,email,phone},
     p_items:items.map(item=>({product_id:item.productId,quantity:item.quantity})),
     p_customer_note:[note, ...items.filter(item=>item.selectedOption).map(item=>`${item.name}: ${item.selectedOption}`)].filter(Boolean).join("\n")||null,
-    p_shipping_address:isDrivingSchool?{}:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
+    p_shipping_address:isDrivingSchool?null:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
    });
    if(rpcError)throw rpcError;
    const order=data?.[0];
