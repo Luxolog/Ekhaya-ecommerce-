@@ -1071,6 +1071,10 @@ export type Database = {
       }
     }
     Functions: {
+      store_has_approved_invoice_entitlement: {
+        Args: { target_store_id: string }
+        Returns: boolean
+      }
       resolve_demo_username: {
         Args: { p_username: string }
         Returns: string | null
