@@ -7,9 +7,9 @@ export async function GET(request: Request) {
   if (!ref || !/^[0-9a-f-]{36}$/i.test(ref)) return NextResponse.json({ error: "Invalid payment reference." }, { status: 400 });
   try {
     const admin = createAdminClient();
-    const { data, error } = await admin.from("payment_transactions").select("status,amount,currency,order_id").eq("id", ref).eq("provider", "payfast").maybeSingle();
+    const { data, error } = await admin.from("payment_transactions").select("status").eq("id", ref).eq("provider", "payfast").maybeSingle();
     if (error || !data) return NextResponse.json({ error: "Payment reference not found." }, { status: 404 });
-    return NextResponse.json({ status: data.status, amount: data.amount, currency: data.currency });
+    return NextResponse.json({ status: data.status });
   } catch {
     return NextResponse.json({ error: "Payment status is temporarily unavailable." }, { status: 503 });
   }

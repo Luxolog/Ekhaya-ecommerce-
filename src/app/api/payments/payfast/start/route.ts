@@ -16,31 +16,60 @@ function appUrl() {
   if (!value) throw new Error("NEXT_PUBLIC_APP_URL is not configured.");
   const url = new URL(value);
   if (url.protocol !== "https:" && url.hostname !== "localhost") throw new Error("The application URL must use HTTPS.");
-  return url.origin;
+  return url.origin + url.pathname.replace(/\/+$/, "");
 }
 export async function POST(request: Request) {
   try {
     const { orderId } = await request.json();
     if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
     const admin = createAdminClient();
-    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status").eq("id", orderId).maybeSingle();
+    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status,payment_method").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     if (order.payment_status === "paid") return NextResponse.json({ error: "This order has already been paid." }, { status: 409 });
+    if (order.payment_status !== "unpaid" && order.payment_status !== "pending") return NextResponse.json({ error: "This order is not awaiting PayFast payment." }, { status: 409 });
+    if (order.payment_method !== "payfast") return NextResponse.json({ error: "PayFast was not selected for this order." }, { status: 409 });
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
-      admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
+      admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment,connection_status").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
       admin.from("stores").select("slug,name").eq("id", order.store_id).maybeSingle(),
       order.customer_id ? admin.from("customers").select("first_name,last_name").eq("id", order.customer_id).maybeSingle() : Promise.resolve({ data: null })
     ]);
-    if (!secret || !store) return NextResponse.json({ error: "PayFast has not been configured for this store." }, { status: 409 });
+    if (!secret || !store || (secret.connection_status !== "verified" && secret.environment !== "sandbox")) return NextResponse.json({ error: "Verify the PayFast connection with a sandbox payment before using live payments." }, { status: 409 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id: string; merchant_key: string; passphrase: string };
     if (!credentials.merchant_id || !credentials.merchant_key || !credentials.passphrase) return NextResponse.json({ error: "PayFast credentials are incomplete. Save the merchant ID, merchant key and passphrase." }, { status: 409 });
     const amount = Number(order.grand_total);
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
-    const { data: tx, error: txError } = await admin.from("payment_transactions").insert({
-      store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
-      provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
-    }).select("id,provider_payload").single();
-    if (txError || !tx) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+    let tx = await admin.from("payment_transactions")
+      .select("id,provider_payload")
+      .eq("store_id", order.store_id)
+      .eq("order_id", order.id)
+      .eq("provider", "payfast")
+      .eq("status", "pending")
+      .maybeSingle()
+      .then(result => result.data);
+
+    if (!tx) {
+      const { data: created, error: txError } = await admin.from("payment_transactions").insert({
+        store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
+        provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
+      }).select("id,provider_payload").single();
+      if (txError || !created) {
+        // A concurrent request may have created the unique pending transaction first.
+        const { data: existing } = await admin.from("payment_transactions")
+          .select("id,provider_payload")
+          .eq("store_id", order.store_id)
+          .eq("order_id", order.id)
+          .eq("provider", "payfast")
+          .eq("status", "pending")
+          .maybeSingle();
+        if (!existing) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+        tx = existing;
+      } else {
+        tx = created;
+      }
+    }
+    if (!tx || typeof tx.provider_payload?.merchant_payment_id !== "string") {
+      return NextResponse.json({ error: "The existing payment session is incomplete. Please contact the store." }, { status: 409 });
+    }
     const origin = appUrl();
     const buyerFirst = customer?.first_name || "Customer";
     const buyerLast = customer?.last_name || "";
