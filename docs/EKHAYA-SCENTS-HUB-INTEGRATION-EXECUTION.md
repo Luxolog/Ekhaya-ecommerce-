@@ -1,0 +1,55 @@
+# Ekhaya Scents — Hub Merchant Integration Execution
+
+**Target repo:** Luxolog/Ekhaya-ecommerce-
+**Execution branch:** feat/ekhaya-scents-hub-merchant-integration
+**Audit baseline:** feat/ekhaya-scents-merchant-parity-audit
+**Source store:** Luxolog/ekhaya-scents-store, branch ekhaya-platform-v2
+**Status:** Integration implementation in progress. This checkpoint is not a launch/acceptance claim.
+
+## Verified repository state
+
+- Hub default branch is `main`; source is a Next.js/TypeScript Hub app using Supabase and shared store/product/order flows.
+- Existing audit branch is 38 commits ahead of main and adds Scents documentation, a Scents theme, storefront search/category presentation, a fragrance-profile product form extension/migration, a preview route, and shared shipping/order-total SQL. It does not yet create a live Ekhaya Scents merchant/store record or import its catalogue.
+- The source V2 storefront is a static HTML/CSS/JS site with a browser-local cart and reseller flag, source-side PayFast PHP endpoints, brand pages and calculators. Those client-only/source-site mechanics must not be carried over as trusted Hub commerce logic.
+- Hub's public merchant page already loads published store products and collections, and Scents theme-specific search/categories are present on the audit branch.
+- Hub product form already saves fragrance profile fields in product metadata; the branch adds the form UI and database migration. Use this existing model rather than creating a second product schema.
+- Scents source data contains mismatches: products.js/app.js lists six Origin scents, two duplicate diffuser entries and car perfume; other product data includes linen spray/bundle; product prices and promotional/reseller pricing disagree across source files. Catalogue activation must wait for approved product/price mapping.
+
+## Integration principles
+
+1. Ekhaya Scents must be a Hub merchant/store record, not an external redirect or separate commerce engine.
+2. Preserve Scents/Origin content, brand assets, scent meanings and note profiles, product discovery, policy/story/rewards/reseller pages and responsive visual identity. Rebuild each journey with Hub routes and services.
+3. Use Hub product catalogue, customer identity, cart, order, merchant fulfilment, payment, notification and owner-dashboard infrastructure. Never copy source localStorage reseller status or create a parallel cart/order/payment backend.
+4. Expose store branding, hero/content, collections/categories, product media, scent profile, price/stock, delivery/collection, promotions, customer-facing policies, SEO and store publishing from Hub merchant/admin configuration.
+5. Scents remains a separate CIPC legal entity, never described as Ekhaya Technologies' trading name.
+6. Invoice-based top-tier access should be represented as an approved owner/admin entitlement, not a fake recurring payment or an unverified subscription bypass.
+7. No production store/catalogue/customer changes, payment credentials, domain/DNS changes, merge or deployment without explicit APPROVE.
+
+## Acceptance gates
+
+- [ ] Merchant/store configuration and owner-account access/entitlement exist in Hub data model and UI.
+- [ ] Theme and brand assets/config can be edited from Hub, without hard-coded Scents content in shared storefront components.
+- [ ] Approved Scents catalogue mapping is loaded as a merchant-owned draft; no conflicting legacy price silently chosen.
+- [ ] Product fragrance meaning/description/top/heart/base notes render in product detail.
+- [ ] Search and category/collection filters operate on full merchant catalogue without arbitrary truncation.
+- [ ] Origin duo promotion is server-calculated and reflected consistently in cart, order totals and merchant order view.
+- [ ] Reseller access and tier pricing are authenticated, server-side and auditable; browser flags are not trusted.
+- [ ] Loyalty/rewards are clearly marked preview until a server-side ledger and checkout validation exist.
+- [ ] Shared Hub cart/checkout/payment/order/email/fulfilment flows pass isolated test-store acceptance.
+- [ ] Store policy, SEO, contact/story/reviews and campaign content are migrated or explicit gaps recorded.
+- [ ] Merchant dashboard and platform owner dashboard expose the Scents store with correct permissions.
+- [ ] CI/build/typecheck and acceptance tests pass; no production deployment performed.
+
+## Current blockers / next implementation order
+
+1. Inspect Hub store schema, owner/admin authorization and store settings UI to determine the least invasive merchant entitlement/config extension.
+2. Add store-scoped brand configuration and owner-managed Scents merchant record creation/setup flow.
+3. Add full Scents content and theme configuration to the existing public storefront.
+4. Implement server-side Scents promotions and authenticated reseller pricing using shared Hub checkout/order services.
+5. Port policy/content/rewards/newsletter journeys with secure backing or label non-operational prototypes.
+6. Import only owner-approved catalogue/price/SKU data as draft, then test on isolated merchant store.
+7. Run CI and end-to-end acceptance; report exact unresolved issues before requesting production approval.
+
+## Work not yet completed
+
+No live merchant/store creation, product import, payment credential setup, domain cutover, production merge or deployment. No local npm build or browser end-to-end test has been run through this GitHub connector execution.
