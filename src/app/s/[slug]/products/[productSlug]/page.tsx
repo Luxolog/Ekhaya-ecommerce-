@@ -9,7 +9,10 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
   if (!store) notFound();
-  const { data: configStore } = await supabase.from("stores").select("settings").eq("id",store.id).maybeSingle();\n  const storeSettings=configStore?.settings&&typeof configStore.settings==="object"&&!Array.isArray(configStore.settings)?configStore.settings as Record<string,unknown>:{};\n  const websiteSettings=storeSettings.website&&typeof storeSettings.website==="object"&&!Array.isArray(storeSettings.website)?storeSettings.website as {industry?:string}:{};\n  const isDrivingSchool=websiteSettings.industry==="driving_school"||websiteSettings.industry==="driving";\n  const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
+  const { data: configStore } = await supabase.from("stores").select("settings").eq("id",store.id).maybeSingle();
+  const storeSettings=configStore?.settings&&typeof configStore.settings==="object"&&!Array.isArray(configStore.settings)?configStore.settings as Record<string,unknown>:{};
+  const websiteSettings=storeSettings.website&&typeof storeSettings.website==="object"&&!Array.isArray(storeSettings.website)?storeSettings.website as {industry?:string}:{};
+  const isDrivingSchool=websiteSettings.industry==="driving_school"||websiteSettings.industry==="driving";\n  const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
   if (!product) notFound();
   const { data: images } = await supabase.from("storefront_product_images").select("id,storage_path,alt_text,position").eq("product_id", product.id).order("position");
   const imageUrls = (images ?? []).map((image) => ({url:supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl,alt:image.alt_text || product.name}));
