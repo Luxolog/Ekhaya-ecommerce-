@@ -50,3 +50,25 @@ Commits:
 
 ### M8 remains open
 These source corrections do not satisfy M8 exit criteria. Continue with durable abuse throttling/idempotency, privacy minimization, generated DB types, RLS/helper/permission validation, test DB migration, automated checks, and merchant/customer booking end-to-end verification. No merge, deployment, or live migration authorized.
+
+
+## Follow-up M8 privacy and source review — 2026-12-17
+
+### Private address storage minimization
+- Booking foundation migration now stores the customer service address only in `customer_address_private` JSONB, rather than duplicating it in a plaintext `customer_address` column and JSONB.
+- Trusted booking creation inserts the normalized address into the private JSONB field only.
+- Merchant bookings dashboard now selects and renders the private JSONB address field. Access remains gated by the page's store owner/member authorization and database RLS.
+- These are source-level changes only. Existing test/prod databases will need a carefully reviewed forward migration if the foundation migration was already applied; do not edit an applied migration in place in a live database. No live migration was executed.
+
+Commits:
+- `25003e15d435f427e43b98a69121d8f9bea13658` — remove duplicate address storage in booking foundation.
+- `b6f559b3ee9c7132da3353fd3cbc727120f8e396` — dashboard reads private address field.
+
+### New source review observations
+- Public availability RPC is SECURITY DEFINER and should have its execution grants and owner reviewed on a real database; current source explicitly revokes PUBLIC and grants anon/authenticated.
+- Booking dashboard member authorization allows owner/admin/manager roles; verify database helper `is_store_member` / `is_store_manager` definitions and membership policy in test DB.
+- Customer address is still necessary for merchant service delivery; retention, deletion, and privacy notice policy remain unimplemented.
+- Public POST has honeypot and request-body cap but no durable per-IP/store throttling or submission idempotency yet.
+
+### M8 remains open
+Next batch: add database-backed request throttling/idempotency (not process-memory limits), establish address retention/privacy handling, inspect and align generated DB types, then run migrations in disposable DB and execute automated plus browser-level acceptance tests. No merge/deployment/live migration authorized.
