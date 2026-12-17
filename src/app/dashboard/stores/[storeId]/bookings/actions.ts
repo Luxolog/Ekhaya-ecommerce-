@@ -65,9 +65,9 @@ export async function addBookingBlackout(storeId: string, fd: FormData) {
   const start = String(fd.get("starts_at") ?? "");
   const end = String(fd.get("ends_at") ?? "");
   const reason = String(fd.get("reason") ?? "").trim().slice(0, 160);
-  if (!start || !end || !Number.isFinite(Date.parse(start)) || !Number.isFinite(Date.parse(end)) || Date.parse(end) <= Date.parse(start)) {
-    throw new Error("Choose a valid blackout start and end.");
-  }
+  const startDate = parseSouthAfricanLocalDateTime(start);
+  const endDate = parseSouthAfricanLocalDateTime(end);
+  if (endDate <= startDate) throw new Error("Blackout end must be after its start.");
   const { data: { user } } = await supabase.auth.getUser();
   const { error } = await supabase.from("service_booking_blackouts").insert({
     store_id: storeId, starts_at: startDate.toISOString(), ends_at: endDate.toISOString(), reason: reason || null, created_by: user?.id,
