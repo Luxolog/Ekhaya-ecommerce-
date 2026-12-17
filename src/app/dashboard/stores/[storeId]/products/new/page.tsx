@@ -9,8 +9,11 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,site_type,industry").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings").eq("id", storeId).maybeSingle();
   if (!store) notFound();
+  const storeSettings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const websiteSettings = storeSettings.website && typeof storeSettings.website === "object" && !Array.isArray(storeSettings.website) ? storeSettings.website as {industry?:string;businessType?:string} : {};
+  const isDrivingSchool = websiteSettings.industry === "driving_school" || websiteSettings.industry === "driving";
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data: plan } = await supabase.from("plans")
@@ -38,7 +41,7 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
         <h1>Add a product.</h1>
         <p className="dashboard-lead">Add the details customers need to understand and buy what you offer.</p>
         {plan ? (
-          <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} isDrivingSchool={store.industry === "driving_school" || store.industry === "driving"} />
+          <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} isDrivingSchool={isDrivingSchool} />
         ) : (
           <div className="empty-state"><h3>Plan details are temporarily unavailable.</h3><p>Please refresh this page. Your existing products remain safe.</p><Link className="button button-outline" href={`/dashboard/stores/${storeId}/products`}>Back to products →</Link></div>
         )}

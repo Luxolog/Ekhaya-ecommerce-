@@ -9,8 +9,14 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
   if (!store) notFound();
+  const { data: configStore } = await supabase.from("stores").select("settings").eq("id",store.id).maybeSingle();
+  const storeSettings=configStore?.settings&&typeof configStore.settings==="object"&&!Array.isArray(configStore.settings)?configStore.settings as Record<string,unknown>:{};
+  const websiteSettings=storeSettings.website&&typeof storeSettings.website==="object"&&!Array.isArray(storeSettings.website)?storeSettings.website as {industry?:string}:{};
+  const isDrivingSchool=websiteSettings.industry==="driving_school"||websiteSettings.industry==="driving";
   const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
   if (!product) notFound();
+  const { data: productMetadata } = await supabase.from("products").select("metadata").eq("id",product.id).maybeSingle();
+  const metadata=productMetadata?.metadata&&typeof productMetadata.metadata==="object"&&!Array.isArray(productMetadata.metadata)?productMetadata.metadata as Record<string,unknown>:{};
   const { data: images } = await supabase.from("storefront_product_images").select("id,storage_path,alt_text,position").eq("product_id", product.id).order("position");
   const imageUrls = (images ?? []).map((image) => ({url:supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl,alt:image.alt_text || product.name}));
   const primaryImage = imageUrls[0]?.url;
@@ -24,9 +30,9 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
         <div className="public-detail-price"><strong>{formatStorePrice(Number(product.price),store.currency)}</strong>{product.compare_at_price && product.compare_at_price>product.price?<del>{formatStorePrice(Number(product.compare_at_price),store.currency)}</del>:null}</div>
         {product.description?<p className="public-product-description">{product.description}</p>:null}
         {product.product_type === "service" || product.product_type === "booking" ? <p className="public-product-description">Contact the store for availability and booking details.</p>:null}
-        {(store.industry === "driving_school" || store.industry === "driving") && product.metadata && typeof product.metadata === "object" && !Array.isArray(product.metadata) && (product.metadata as Record<string,unknown>).driving_offering === "driving_lesson" && (product.metadata as Record<string,unknown>).licence_code === "code_8" ? <p className="public-product-description"><strong>Code 8 lesson transmission:</strong> {String((product.metadata as Record<string,unknown>).transmission ?? "Please confirm with the academy").replace(/^./, (c) => c.toUpperCase())}</p> : null}
-        <AddToCartButton storeSlug={slug} product={{id:product.id,slug:product.slug,name:product.name,price:Number(product.price),imageUrl:primaryImage,options:(store.industry === "driving_school" || store.industry === "driving") && product.metadata && typeof product.metadata === "object" && !Array.isArray(product.metadata) && (product.metadata as Record<string,unknown>).driving_offering === "driving_lesson" && (product.metadata as Record<string,unknown>).licence_code === "code_8" ? ["Manual","Automatic"] : undefined}} />
-        {(store.industry === "driving_school" || store.industry === "driving") ? <p className="public-product-category" style={{marginTop:18}}>Driving-school services and learner resources are arranged directly with the academy. Please submit an enquiry for availability, eligibility and next steps.</p> : <p className="public-product-category" style={{marginTop:18}}>Secure checkout will be available when this store enables payments.</p>}
+        {isDrivingSchool && Object.keys(metadata).length > 0 && (metadata as Record<string,unknown>).driving_offering === "driving_lesson" && metadata.licence_code === "code_8" ? <p className="public-product-description"><strong>Code 8 lesson transmission:</strong> {String(metadata.transmission ?? "Please confirm with the academy").replace(/^./, (c) => c.toUpperCase())}</p> : null}
+        <AddToCartButton storeSlug={slug} product={{id:product.id,slug:product.slug,name:product.name,price:Number(product.price),imageUrl:primaryImage,options:isDrivingSchool && Object.keys(metadata).length > 0 && (metadata as Record<string,unknown>).driving_offering === "driving_lesson" && metadata.licence_code === "code_8" ? ["Manual","Automatic"] : undefined}} />
+        {isDrivingSchool ? <p className="public-product-category" style={{marginTop:18}}>Driving-school services and learner resources are arranged directly with the academy. Please submit an enquiry for availability, eligibility and next steps.</p> : <p className="public-product-category" style={{marginTop:18}}>Secure checkout will be available when this store enables payments.</p>}
       </div>
     </section>
   </StorefrontShell>;

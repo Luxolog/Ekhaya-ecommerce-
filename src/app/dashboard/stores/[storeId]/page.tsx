@@ -15,8 +15,10 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
 
   const { data: store } = await supabase.from("stores").select("*").eq("id", storeId).maybeSingle();
   if (!store) notFound();
-  const isDrivingSchool = store.industry === "driving_school" || store.industry === "driving";
-  const isWebsiteBusiness = isDrivingSchool;
+  const websiteSettings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) && "website" in store.settings && store.settings.website && typeof store.settings.website === "object" ? store.settings.website as { businessType?: string; industry?: string } : null;
+  const configuredIndustry = websiteSettings?.industry || "general";
+  const isDrivingSchool = configuredIndustry === "driving_school" || configuredIndustry === "driving";
+  const isWebsiteBusiness = websiteSettings?.businessType === "website" || websiteSettings?.businessType === "website_shop" || isDrivingSchool;
   const canManageDemoPreview = !isDemoMerchant && (managedDemos ?? []).some(
     (item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active"
   );
@@ -46,6 +48,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
           <article><span>{isWebsiteBusiness ? "WEBSITE" : "STOREFRONT"}</span><strong>{store.status === "published" ? "Live" : "Draft"}</strong><small>{isWebsiteBusiness ? "Website visibility" : "Store visibility"}</small></article>
         </div>
         <div className="store-settings-grid">
+          <article><div className="eyebrow">WEBSITE BUILDER</div><h2>Website configuration</h2><p>Configure website or shop experience, industry, name, logo URL, brand colours, page copy and homepage sections.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/website`}>Configure website →</Link></article>
           <article><div className="eyebrow">STOREFRONT</div><h2>Store design</h2><p>Choose a theme, preview your storefront and customise your brand colours.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/design`}>Explore themes →</Link></article>
           <article><div className="eyebrow">{isDrivingSchool ? "SHOP & SERVICES" : isWebsiteBusiness ? "OFFERINGS" : "CATALOGUE"}</div><h2>{isDrivingSchool ? "Driving school Shop" : isWebsiteBusiness ? "Products & services" : "Products"}</h2><p>{isDrivingSchool ? "Manage learner licence support, driving lessons and hire services offered to customers." : isWebsiteBusiness ? "Manage the products and services customers can enquire about or purchase." : "Add products, prices, images and inventory."}</p><Link className="text-link" href={`/dashboard/stores/${storeId}/products`}>Manage {isDrivingSchool ? "Shop items" : "products"} →</Link></article>
           <article><div className="eyebrow">SALES</div><h2>Orders</h2><p>Review customer orders, payment state and fulfilment progress.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/orders`}>Manage orders →</Link></article>
