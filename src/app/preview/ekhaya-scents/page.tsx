@@ -68,6 +68,8 @@ export default function EkhayaScentsPreview() {
         <section onClick={(e) => e.stopPropagation()} style={{ width: "min(520px,100%)", maxHeight: "90vh", overflow: "auto", background: "#1a2620", border: "1px solid #9bc49b", padding: 28 }}>
           <button onClick={() => setSelected(null)} aria-label="Close fragrance details" style={{ float: "right", background: "transparent", border: 0, color: "#b9d8bc", fontSize: 22, cursor: "pointer" }}>×</button>
           <p style={{ color: "#9bc49b", letterSpacing: 2, fontSize: 11 }}>THE SCENT OF ORIGIN</p><h2 id="scent-title" style={{ fontFamily: "Georgia,serif", fontWeight: 400 }}>{selected.name}</h2><p style={{ color: "#c9d3ca" }}>{selected.subtitle}</p>
+          {selected.description ? <p style={{ color: "#c9d3ca", lineHeight: 1.7 }}>{selected.description}</p> : null}
+          {selected.gender ? <p style={{ color: "#9bc49b", fontSize: 11, letterSpacing: 1 }}>{selected.gender.toUpperCase()}</p> : null}
           <p><strong style={{ color: "#9bc49b" }}>Top notes</strong><br/>{selected.notes?.top}</p><p><strong style={{ color: "#9bc49b" }}>Heart notes</strong><br/>{selected.notes?.heart}</p><p><strong style={{ color: "#9bc49b" }}>Base notes</strong><br/>{selected.notes?.base}</p>
         </section>
       </div> : null}
