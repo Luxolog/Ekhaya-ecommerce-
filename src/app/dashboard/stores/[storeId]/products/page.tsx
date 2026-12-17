@@ -8,7 +8,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,site_type,industry").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id").eq("id", storeId).maybeSingle();
   if (!store) notFound();
 
   const [{ data: products }, { data: subscription }, { data: ownedStores }] = await Promise.all([
@@ -17,8 +17,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
     supabase.from("stores").select("id").eq("owner_user_id", store.owner_user_id),
   ]);
 
-  const isDrivingSchool = store.industry === "driving_school" || store.industry === "driving";
-  const isWebsiteBusiness = store.site_type === "website" || isDrivingSchool;
+  const isDrivingSchool = "general" === "driving_school" || store.industry === "driving";
+  const isWebsiteBusiness = "online_shop" === "website" || isDrivingSchool;
   const effectivePlanCode = subscription?.plan_code ?? "free";
   const { data: plan } = await supabase.from("plans").select("name,max_products,max_product_images,max_digital_products").eq("code", effectivePlanCode).maybeSingle();
 
