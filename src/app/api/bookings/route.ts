@@ -36,7 +36,16 @@ export async function POST(request: NextRequest) {
 
   let body: BookingRequest;
   try {
-    body = await request.json() as BookingRequest;
+    // Read as text first so the byte limit also applies when Content-Length is absent
+    // or untrusted (for example, chunked requests).
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: "Booking request is too large." }, { status: 413 });
+    }
+    body = JSON.parse(rawBody) as BookingRequest;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid booking request." }, { status: 400 });
+    }
   } catch {
     return NextResponse.json({ error: "Invalid booking request." }, { status: 400 });
   }
