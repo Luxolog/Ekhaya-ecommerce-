@@ -542,3 +542,17 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
  .public-storefront[data-theme="driving"] .public-product-grid img,
  .public-storefront[data-theme="driving"] .public-collection-grid img{height:220px}
 }
+
+/* Inganathi footer contact panel */
+.inganathi-contact-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;padding:35px max(22px,calc((100% - 1160px)/2));background:#08090d;color:#fff;border-top:4px solid #e10600}
+.inganathi-contact-footer>div{display:grid;gap:8px}
+.inganathi-contact-footer strong{font:900 22px 'DM Sans',sans-serif}
+.inganathi-contact-footer p{margin:0;color:#d0d0d7;font-size:11px;line-height:1.7}
+.inganathi-contact-footer a{color:#fff;background:#e10600;padding:12px 16px;width:max-content;font-size:10px;font-weight:800;margin-top:8px}
+.inganathi-contact-footer>span{font-size:9px;color:#aaa;white-space:nowrap}
+.inganathi-services-copy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.inganathi-services-copy-grid article{background:#f2f2f5;border-top:4px solid #e10600;padding:24px}
+.inganathi-services-copy-grid article span{font-size:9px;font-weight:900;letter-spacing:1.2px;color:#e10600}
+.inganathi-services-copy-grid article h3{font-size:21px;font-weight:900;margin:18px 0 10px}
+.inganathi-services-copy-grid article p{font-size:12px;line-height:1.75;color:#64656d;margin:0}
+@media(max-width:700px){.inganathi-contact-footer{align-items:flex-start;flex-direction:column;padding:28px 18px}.inganathi-contact-footer>span{white-space:normal}.inganathi-services-copy-grid{grid-template-columns:1fr}}
