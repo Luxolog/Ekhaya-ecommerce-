@@ -68,3 +68,18 @@ export async function deleteBookingBlackout(storeId: string, blackoutId: string)
   if (error) throw new Error("Could not remove blackout.");
   revalidatePath(`/dashboard/stores/${storeId}/bookings`);
 }
+
+export async function saveBookingTravelSettings(storeId: string, fd: FormData) {
+  const supabase = await authorize(storeId);
+  const travelRequired = fd.get("travel_required") === "on";
+  const origin = String(fd.get("travel_origin") ?? "").trim().slice(0, 500);
+  const buffer = Number(fd.get("travel_buffer_minutes"));
+  if (!Number.isInteger(buffer) || buffer < 0 || buffer > 120) throw new Error("Travel buffer must be between 0 and 120 minutes.");
+  if (travelRequired && origin.length < 8) throw new Error("Enter a valid business travel origin before enabling travel scheduling.");
+  const { error } = await supabase.from("service_booking_settings").upsert({
+    store_id: storeId, travel_required: travelRequired, travel_origin: origin || null,
+    travel_buffer_minutes: buffer, updated_at: new Date().toISOString(),
+  }, { onConflict: "store_id" });
+  if (error) throw new Error("Could not save travel settings. Confirm the booking settings migration is applied.");
+  revalidatePath(`/dashboard/stores/${storeId}/bookings`);
+}
