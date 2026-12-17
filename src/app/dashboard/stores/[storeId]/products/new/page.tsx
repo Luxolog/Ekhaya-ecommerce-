@@ -10,7 +10,10 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
   if (!user) redirect("/login");
 
   const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings").eq("id", storeId).maybeSingle();
-  if (!store) notFound();\n  const storeSettings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};\n  const websiteSettings = storeSettings.website && typeof storeSettings.website === "object" && !Array.isArray(storeSettings.website) ? storeSettings.website as {industry?:string;businessType?:string} : {};\n  const isDrivingSchool = websiteSettings.industry === "driving_school" || websiteSettings.industry === "driving";
+  if (!store) notFound();
+  const storeSettings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const websiteSettings = storeSettings.website && typeof storeSettings.website === "object" && !Array.isArray(storeSettings.website) ? storeSettings.website as {industry?:string;businessType?:string} : {};
+  const isDrivingSchool = websiteSettings.industry === "driving_school" || websiteSettings.industry === "driving";
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data: plan } = await supabase.from("plans")
