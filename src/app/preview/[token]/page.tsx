@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStorefrontStyle, getStorefrontHeadline, formatStorePrice } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
@@ -10,21 +9,21 @@ export const metadata = { robots: { index: false, follow: false }, title: "Priva
 
 export default async function PrivateDemoPreviewPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) notFound();
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return <PreviewFailure stage="token-format" detail="The preview token format is invalid."/>;
   const hash = createHash("sha256").update(token).digest("hex");
 
   // Resolve the private preview token with the server-side key. This avoids
   // relying on the public/anon RPC path for a protected draft-store preview.
   const admin = createAdminClient();
   const { data: storeId, error: tokenError } = await admin.rpc("resolve_demo_preview_token", { p_token_hash: hash });
-  if (tokenError || !storeId) { console.error("[private-preview] token resolution failed", { code: tokenError?.code, message: tokenError?.message }); notFound(); }
+  if (tokenError || !storeId) { console.error("[private-preview] token resolution failed", { code: tokenError?.code, message: tokenError?.message }); return <PreviewFailure stage="token-resolution" detail={tokenError?.message ?? "Token did not resolve to a store."} code={tokenError?.code}/>; }
 
   const [{ data: rawStore }, { data: products }, { data: images }] = await Promise.all([
     admin.from("stores").select("id,name,slug,description,logo_url,favicon_url,currency,country_code,industry,storefront_theme_id,storefront_appearance").eq("id", storeId).maybeSingle(),
     admin.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,status,metadata").eq("store_id", storeId).order("created_at", { ascending: false }),
     admin.from("product_images").select("id,product_id,store_id,storage_path,alt_text,position").eq("store_id", storeId).order("position"),
   ]);
-  if (!rawStore) { console.error("[private-preview] resolved token but store row missing", { storeId }); notFound(); }
+  if (!rawStore) { console.error("[private-preview] resolved token but store row missing", { storeId }); return <PreviewFailure stage="store-load" detail="Token was accepted, but the store record could not be loaded."/>; }
   const store = rawStore as PublicStore;
   const theme = getStoreTheme(store.storefront_theme_id);
   const imageByProduct = new Map<string,string>();
@@ -78,4 +77,8 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
     <footer className="public-store-footer"><strong>{store.name}</strong><span>Showcase prepared with Ekhaya Hub</span></footer>
     <p style={{maxWidth:"1100px",margin:"0 auto",padding:"0 24px 32px",fontSize:"12px",opacity:.7}}>Demonstration only. Prices, stock and service availability are subject to confirmation by the business owner. No orders or payments can be placed through this preview. Catalogue details are protected by this expiring link; product and logo images use the existing public storefront asset bucket and are not confidential.</p>
   </main>;
+}
+
+function PreviewFailure({stage,detail,code}:{stage:string;detail:string;code?:string}) {
+  return <main style={{maxWidth:720,margin:"10vh auto",padding:32,fontFamily:"system-ui",color:"#18231d"}}><h1>Inganathi preview diagnostic</h1><p>The preview route is active, but the server could not finish loading the private draft.</p><p><strong>Failure stage:</strong> {stage}</p><p><strong>Reason:</strong> {detail}</p>{code ? <p><strong>Supabase code:</strong> {code}</p>:null}<p>This page is private and no store data is displayed until access succeeds.</p></main>;
 }
