@@ -2,7 +2,19 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-const transitions: Record<string, readonly string[]> = {\n  requested: ["confirmed", "declined", "cancelled"],\n  confirmed: ["in_progress", "cancelled"],\n  in_progress: ["completed", "cancelled"],\n  completed: [], cancelled: [], declined: [],\n};\n\nfunction parseSouthAfricanLocalDateTime(value: string): Date {\n  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) throw new Error("Choose a valid local date and time.");\n  const parsed = new Date(`${value}:00+02:00`);\n  if (!Number.isFinite(parsed.getTime())) throw new Error("Choose a valid local date and time.");\n  return parsed;\n}
+const transitions: Record<string, readonly string[]> = {
+  requested: ["confirmed", "declined", "cancelled"],
+  confirmed: ["in_progress", "cancelled"],
+  in_progress: ["completed", "cancelled"],
+  completed: [], cancelled: [], declined: [],
+};
+
+function parseSouthAfricanLocalDateTime(value: string): Date {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) throw new Error("Choose a valid local date and time.");
+  const parsed = new Date(`${value}:00+02:00`);
+  if (!Number.isFinite(parsed.getTime())) throw new Error("Choose a valid local date and time.");
+  return parsed;
+}
 
 async function authorize(storeId: string) {
   const supabase = await createClient();
@@ -19,9 +31,11 @@ async function authorize(storeId: string) {
 }
 
 export async function updateBookingStatus(storeId: string, bookingId: string, status: string) {
-  if (!statuses.includes(status as typeof statuses[number])) throw new Error("Choose a valid booking status.");
   const supabase = await authorize(storeId);
-  const { error } = await supabase.from("service_bookings").update({ status, updated_at: new Date().toISOString() }).eq("id", bookingId).eq("store_id", storeId);
+  const { data: current, error: readError } = await supabase.from("service_bookings").select("status").eq("id", bookingId).eq("store_id", storeId).maybeSingle();
+  if (readError || !current) throw new Error("Booking not found.");
+  if (!transitions[current.status]?.includes(status)) throw new Error(`Cannot move a ${current.status} booking to ${status}.`);
+  const { error } = await supabase.from("service_bookings").update({ status, updated_at: new Date().toISOString() }).eq("id", bookingId).eq("store_id", storeId).eq("status", current.status);
   if (error) throw new Error("Could not update booking status.");
   revalidatePath(`/dashboard/stores/${storeId}/bookings`);
 }
@@ -34,7 +48,7 @@ export async function saveBookingHours(storeId: string, fd: FormData) {
   const interval = Number(fd.get("slot_interval_minutes"));
   const active = fd.get("is_active") === "on";
   if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6 ||
-      !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(opensAt) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(closesAt) ||
+      !/^([01]\d|2[0-3]):[0-5]\d$/.test(opensAt) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(closesAt) ||
       closesAt <= opensAt || !Number.isInteger(interval) || interval < 5 || interval > 240) {
     throw new Error("Check weekday, opening/closing times and slot interval.");
   }
