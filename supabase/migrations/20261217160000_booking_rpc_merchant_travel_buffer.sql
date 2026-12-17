@@ -36,7 +36,11 @@ begin
     raise exception 'Please provide valid contact details, address and appointment time.' using errcode = '22023';
   end if;
 
-  if v_travel_buffer < 0 or v_travel_buffer > 120 then\n    raise exception 'Travel buffer must be between 0 and 120 minutes.' using errcode = '22023';\n  end if;\n\n  if p_travel_required and (p_travel_drive_minutes is null
+  if v_travel_buffer < 0 or v_travel_buffer > 120 then
+    raise exception 'Travel buffer must be between 0 and 120 minutes.' using errcode = '22023';
+  end if;
+
+  if p_travel_required and (p_travel_drive_minutes is null
       or p_travel_drive_minutes < 0 or p_travel_drive_minutes > 600
       or coalesce(btrim(p_travel_estimate_provider),'') = ''
       or coalesce(btrim(p_travel_estimate_reference),'') = '') then
@@ -112,6 +116,7 @@ begin
 end;
 $function$;
 
-revoke all on function public.create_service_booking_trusted(uuid,uuid,text,text,text,text,timestamptz,boolean,integer,text,text,integer,text) from public, anon, authenticated;\ngrant execute on function public.create_service_booking_trusted(uuid,uuid,text,text,text,text,timestamptz,boolean,integer,text,text,integer,text) to service_role;
+revoke all on function public.create_service_booking_trusted(uuid,uuid,text,text,text,text,timestamptz,boolean,integer,text,text,integer,text) from public, anon, authenticated;
+grant execute on function public.create_service_booking_trusted(uuid,uuid,text,text,text,text,timestamptz,boolean,integer,text,text,integer,text) to service_role;
 comment on function public.create_service_booking_trusted(uuid,uuid,text,text,text,text,timestamptz,boolean,integer,text,text,integer,text)
 is 'Trusted backend-only booking creation. Caller must obtain route duration from a trusted server-side provider; never invoke from browser.';
