@@ -28,8 +28,7 @@ export default async function PublicStorePage({
   // are not silently truncated before client-side search/category filtering.
   const pageSize = 1000;
   async function fetchAllProducts() {
-    const rows: Awaited<ReturnType<typeof supabase.from<"storefront_products">>> = [] as never;
-    const all: Tables<"storefront_collections">[] = [];
+    const all: PublicProduct[] = [];
     for (let start = 0; ; start += pageSize) {
       const { data, error } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").range(start, start + pageSize - 1);
       if (error) throw error;
@@ -39,7 +38,7 @@ export default async function PublicStorePage({
     return all;
   }
   async function fetchAllCollections() {
-    const all: PublicImage[] = [];
+    const all: Tables<"storefront_collections">[] = [];
     for (let start = 0; ; start += pageSize) {
       const { data, error } = await supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position").range(start, start + pageSize - 1);
       if (error) throw error;
@@ -49,7 +48,7 @@ export default async function PublicStorePage({
     return all;
   }
   async function fetchAllImages() {
-    const all: Array<Record<string, unknown>> = [];
+    const all: PublicImage[] = [];
     for (let start = 0; ; start += pageSize) {
       const { data, error } = await supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position").range(start, start + pageSize - 1);
       if (error) throw error;
