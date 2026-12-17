@@ -101,8 +101,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
         ) : (
           <div className="empty-state product-empty">
             <div className="empty-icon">◇</div>
-            <h3>Your catalogue starts here.</h3>
-            <p>Add your first product, set a price and upload its images.</p>
+            <h3>{isDrivingSchool ? "Your driving school Shop starts here." : "Your catalogue starts here."}</h3>
+            <p>{isDrivingSchool ? "Add learner licence support, lesson packages and hire services for customers." : "Add your first product, set a price and upload its images."}</p>
             <Link className="button button-primary" href={`/dashboard/stores/${storeId}/products/new`}>Add your first product <span>→</span></Link>
           </div>
         )}
