@@ -8,7 +8,8 @@ export default async function ShippingSettingsPage({params}:{params:Promise<{sto
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const {data:store}=await supabase.from("stores").select("id,name,settings").eq("id",storeId).maybeSingle();
  if(!store)notFound();
- const websiteSettings=settings.website&&typeof settings.website==="object"&&!Array.isArray(settings.website)?settings.website as {industry?:string;businessType?:string}:{};\n const isDrivingSchool=websiteSettings.industry==="driving_school"||websiteSettings.industry==="driving";
+ const websiteSettings=settings.website&&typeof settings.website==="object"&&!Array.isArray(settings.website)?settings.website as {industry?:string;businessType?:string}:{};
+ const isDrivingSchool=websiteSettings.industry==="driving_school"||websiteSettings.industry==="driving";
  const isWebsiteBusiness=websiteSettings.businessType==="website"||websiteSettings.businessType==="website_shop"||isDrivingSchool;
  const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
  const shipping=settings.shipping&&typeof settings.shipping==="object"&&!Array.isArray(settings.shipping)?settings.shipping as Record<string,unknown>:{};
