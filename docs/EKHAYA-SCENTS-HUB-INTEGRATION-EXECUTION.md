@@ -53,3 +53,13 @@
 ## Execution updates — 17 Dec 2026\n\n- Added migration `20261217170000_add_invoice_based_store_entitlements.sql`: store-level invoice entitlement states, approved entitlement lookup for authenticated store owners, and a platform-admin-only grant/revoke RPC with audit reference/note/grant metadata. Admin check uses `IS DISTINCT FROM` to fail closed when role is null.\n- Updated the store theme API so approved invoice-entitled stores can save premium themes and advanced visual settings without a recurring subscription. Normal merchants still require their subscription plan and theme permissions. This supports invoice-based flagship setup without making a client-side bypass.\n- Commits: migration `e0c55a970688b02e6a26c1d209600e143aff8590`; theme API `691e4180b3677974dabf71001327367abb4a85f6`; fail-closed SQL fix committed afterward.\n- No migration was applied to any live Supabase project. No store entitlement was granted.\n\n## Work not yet completed
 
 No live merchant/store creation, product import, payment credential setup, domain cutover, production merge or deployment. No local npm build or browser end-to-end test has been run through this GitHub connector execution.
+
+
+## Execution updates — storefront content editor
+
+- Added authenticated owner/platform-admin API routes to read and save merchant storefront content under the existing `stores.settings.storefront.content` JSON settings.
+- Added merchant dashboard editor for tagline, homepage headline/subtitle, announcement text, about heading/story, public email and phone; inputs are length-limited and public email is validated.
+- Added a Store Workspace link to the editor. This is generic merchant functionality intended to support Scents and other Hub stores without embedding Scents brand copy in shared theme code.
+- Commits: content API `c5b7d2d289c7d362097f5f180cef6b6b98e56c89`; editor page `aae2eda778757b7a9670a83fb1fa956a0d0293b4`; workspace link `e3161fbf42de63d540276042695b03e9f7a6bd7c`.
+- Important: this execution has added the configuration editor and persistence, but the public storefront components are not yet consuming these fields. Do not treat the content controls as end-to-end complete until the storefront rendering is connected and tested.
+- No CI/build/typecheck or browser acceptance test has been run through the GitHub connector. No production deployment, merge, live store creation, domain change, or catalogue activation.
