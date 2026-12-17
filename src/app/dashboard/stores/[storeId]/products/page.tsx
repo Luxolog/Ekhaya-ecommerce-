@@ -17,8 +17,10 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
     supabase.from("stores").select("id").eq("owner_user_id", store.owner_user_id),
   ]);
 
-  const isDrivingSchool = "general" === "driving_school" || store.industry === "driving";
-  const isWebsiteBusiness = "online_shop" === "website" || isDrivingSchool;
+  const storeSettings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const websiteSettings = storeSettings.website && typeof storeSettings.website === "object" && !Array.isArray(storeSettings.website) ? storeSettings.website as { industry?: string; businessType?: string } : {};
+  const isDrivingSchool = websiteSettings.industry === "driving_school" || websiteSettings.industry === "driving";
+  const isWebsiteBusiness = websiteSettings.businessType === "website" || websiteSettings.businessType === "website_shop" || isDrivingSchool;
   const effectivePlanCode = subscription?.plan_code ?? "free";
   const { data: plan } = await supabase.from("plans").select("name,max_products,max_product_images,max_digital_products").eq("code", effectivePlanCode).maybeSingle();
 
