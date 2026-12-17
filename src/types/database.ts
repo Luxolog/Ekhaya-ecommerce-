@@ -1023,6 +1023,7 @@ export type Database = {
           category: string | null
           is_taxable: boolean
           weight_grams: number | null
+          fragrance_profile: Json
         }
         Relationships: []
       }
