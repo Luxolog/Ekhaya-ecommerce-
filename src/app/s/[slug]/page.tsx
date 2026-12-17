@@ -19,7 +19,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   ]);
 
   const theme = getStoreTheme(store.storefront_theme_id);
-  const visibleProducts = theme.id === "driving" ? (products ?? []).filter((product: { name?: string; category?: string; description?: string }) => !/bike/i.test(`${product.name ?? ""} ${product.category ?? ""} ${product.description ?? ""}`)) : products;
+  const visibleProducts = theme.id === "driving" ? (products ?? []).filter((product: { name?: string | null; category?: string | null; description?: string | null }) => !/bike/i.test(`${product.name ?? ""} ${product.category ?? ""} ${product.description ?? ""}`)) : products;
   const sectionLabels = theme.id === "driving"
     ? { browse: "LESSON CATEGORIES", collections: "Explore lesson packages", featured: "POPULAR LESSONS", products: "Driving lessons & learner resources" }
     : theme.id === "insurance"
