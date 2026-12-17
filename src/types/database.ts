@@ -1011,6 +1011,7 @@ export type Database = {
           country_code: string
           storefront_theme_id: string
           storefront_appearance: Json
+          industry: string | null
         }
         Relationships: []
       }
@@ -1027,6 +1028,7 @@ export type Database = {
           category: string | null
           is_taxable: boolean
           weight_grams: number | null
+          metadata: Json
         }
         Relationships: []
       }
