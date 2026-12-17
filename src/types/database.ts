@@ -1068,6 +1068,14 @@ export type Database = {
       }
     }
     Functions: {
+      get_platform_admin_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_platform_admin_store_support: {
+        Args: { p_store_id: string; p_reason: string }
+        Returns: Json
+      }
       resolve_demo_username: {
         Args: { p_username: string }
         Returns: string | null
