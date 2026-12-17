@@ -15,8 +15,10 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
 
   const { data: store } = await supabase.from("stores").select("*").eq("id", storeId).maybeSingle();
   if (!store) notFound();
-  const isDrivingSchool = store.industry === "driving_school" || store.industry === "driving";
-  const isWebsiteBusiness = isDrivingSchool;
+  const websiteSettings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) && "website" in store.settings && store.settings.website && typeof store.settings.website === "object" ? store.settings.website as { businessType?: string; industry?: string } : null;
+  const configuredIndustry = websiteSettings?.industry || store.industry || "general";
+  const isDrivingSchool = configuredIndustry === "driving_school" || configuredIndustry === "driving";
+  const isWebsiteBusiness = websiteSettings?.businessType === "website" || websiteSettings?.businessType === "website_shop" || isDrivingSchool;
   const canManageDemoPreview = !isDemoMerchant && (managedDemos ?? []).some(
     (item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active"
   );
