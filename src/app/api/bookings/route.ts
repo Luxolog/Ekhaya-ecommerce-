@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { estimateAppointmentTravel } from "@/lib/booking/route-estimator";
 
@@ -19,6 +20,7 @@ type BookingRequest = {
   travelRequired?: unknown;
   customerNote?: unknown;
   website?: unknown;
+  requestKey?: unknown;
 };
 
 function cleanText(value: unknown, max: number): string {
@@ -62,11 +64,13 @@ export async function POST(request: NextRequest) {
   const customerNote = cleanText(body.customerNote, 1000);
   const startsAt = cleanText(body.startsAt, 64);
   const travelRequired = body.travelRequired === true;
+  const requestKey = cleanText(body.requestKey, 36);
 
   if (!UUID_PATTERN.test(storeId) || !UUID_PATTERN.test(serviceProductId) ||
       customerName.length < 2 || !EMAIL_PATTERN.test(customerEmail) ||
       customerAddress.length < 8 || !startsAt ||
       !Number.isFinite(Date.parse(startsAt)) || Date.parse(startsAt) <= Date.now() ||
+      !UUID_PATTERN.test(requestKey) ||
       (body.travelRequired !== undefined && typeof body.travelRequired !== "boolean")) {
     return NextResponse.json({ error: "Please check the booking details and try again." }, { status: 400 });
   }
@@ -84,6 +88,34 @@ export async function POST(request: NextRequest) {
     if (storeError || !store) {
       return NextResponse.json({ error: "This business is not accepting bookings." }, { status: 404 });
     }
+
+    const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    const clientHash = createHash("sha256").update(`${storeId}:${forwardedFor}`).digest("hex");
+    const windowStart = new Date(Math.floor(Date.now() / 60000) * 60000).toISOString();
+    const { data: allowed, error: limitError } = await admin.rpc("consume_service_booking_rate_limit", {
+      p_store_id: storeId, p_client_hash: clientHash, p_window_started_at: windowStart, p_limit: 8,
+    });
+    if (limitError) return NextResponse.json({ error: "Booking service is temporarily unavailable." }, { status: 503 });
+    if (allowed !== true) return NextResponse.json({ error: "Too many booking attempts. Please wait a minute and try again." }, { status: 429 });
+
+    const fingerprint = createHash("sha256").update(JSON.stringify({
+      storeId, serviceProductId, customerName, customerEmail, customerPhone, customerAddress,
+      startsAt: new Date(startsAt).toISOString(), travelRequired, customerNote,
+    })).digest("hex");
+    const { data: existingRequest, error: existingError } = await admin
+      .from("service_booking_request_controls").select("request_fingerprint,booking_id,response_status")
+      .eq("store_id", storeId).eq("request_key", requestKey).maybeSingle();
+    if (existingError) return NextResponse.json({ error: "Booking service is not ready for safe retries." }, { status: 503 });
+    if (existingRequest) {
+      if (existingRequest.request_fingerprint !== fingerprint) return NextResponse.json({ error: "This request key was already used for different booking details." }, { status: 409 });
+      if (existingRequest.response_status === "created" && existingRequest.booking_id) return NextResponse.json({ ok: true, bookingReference: existingRequest.booking_id, status: "requested", duplicate: true }, { status: 200 });
+      return NextResponse.json({ error: "This booking request is already being processed. Please check your bookings before retrying." }, { status: 409 });
+    }
+    const { error: claimError } = await admin.from("service_booking_request_controls").insert({
+      store_id: storeId, request_key: requestKey, request_fingerprint: fingerprint,
+      response_status: "processing",
+    });
+    if (claimError) return NextResponse.json({ error: "This booking request is already being processed. Please retry shortly." }, { status: 409 });
 
     const legacySettings = (store.settings ?? {}) as Record<string, unknown>;
     const { data: bookingSettings, error: bookingSettingsError } = await (admin as any)
