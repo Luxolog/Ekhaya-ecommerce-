@@ -98,3 +98,20 @@ create table public.audit_logs(
  resource_type text not null,resource_id text,metadata jsonb not null default '{}',
  created_at timestamptz not null default now()
 );
+
+
+-- Notification queue base schema required by the dispatch lease recovery migration.
+create table public.notification_queue (
+ id uuid primary key default gen_random_uuid(),
+ store_id uuid,
+ recipient text not null,
+ channel text not null default 'email',
+ template_key text not null,
+ payload jsonb not null default '{}',
+ status text not null default 'queued',
+ scheduled_for timestamptz not null default now(),
+ attempts integer not null default 0,
+ last_error text,
+ sent_at timestamptz,
+ created_at timestamptz not null default now()
+);
