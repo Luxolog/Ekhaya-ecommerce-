@@ -83,3 +83,13 @@ No live merchant/store creation, product import, payment credential setup, domai
 - Added `docs/EKHAYA-SCENTS-PROMOTION-RESELLER-IMPLEMENTATION.md` with secure implementation contract, checkout/order acceptance matrix, and next code sequence. Commit: `a9b77cb0df7f949bd5a7dcfecaa83fb4863bf1ae`.
 - No active promotion engine or reseller entitlement was claimed as complete. Next coding task is store-scoped promotion rule storage/owner API, followed by server-side evaluation inside the authoritative order RPC. Reseller implementation remains gated on a verified merchant-approved account/identity lifecycle.
 - No live migration, catalogue import, payment setup, merge, production deployment or domain change.
+
+
+## Execution update — fragrance/search correctness pass
+
+- Found Scents storefront discovery was fetching only the first 100 products, 50 collections and 500 product images, then filtering the limited product slice in application code. This could silently hide later products from category/search results as catalogue grows.
+- Removed the Scents-specific read caps and made public storefront queries consistent across themes: search/category filtering now receives the complete merchant query result instead of an arbitrarily truncated Scents slice. Commit `10c9dfb32167049c34670b6b9f8247e36839c383`.
+- Corrected generated TypeScript storefront product projection so `fragrance_profile` can be `Json | null`, matching SQL JSON extraction behavior for products with no profile. Commit `b9d3aabc54db3d28112c4f90c42896318ac5f14a`.
+- Existing merchant editor persists `metadata.fragrance_profile` on create and update; public product page reads the profile from the storefront view and renders meaning/description/top/heart/base notes. This code path is present, but persistence/read/render still needs migration and browser acceptance verification.
+- No build, typecheck or browser tests were run via the GitHub connector. No migration applied to live database, catalogue import, merge, production deployment, or domain change.
+- Next priority remains validate/fix the full fragrance profile path in isolated test data, then implement the server-side promotion engine. Reseller pricing stays gated on secure reseller approval/account lifecycle.
