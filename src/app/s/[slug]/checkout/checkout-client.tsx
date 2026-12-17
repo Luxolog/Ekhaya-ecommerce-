@@ -97,7 +97,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    <label>Province<input required maxLength={80} autoComplete="address-level1" value={province} onChange={e=>setProvince(e.target.value)}/></label>
    <label>Postal code<input required maxLength={16} autoComplete="postal-code" value={postalCode} onChange={e=>setPostalCode(e.target.value)}/></label>
    <label>Country<input required maxLength={80} autoComplete="country-name" value={country} onChange={e=>setCountry(e.target.value)}/></label>
-  </div></section>
+  </div></section>}
   {isDrivingSchool ? (
     <div className="checkout-payment-note">
       <strong>Pay by EFT after submitting your order.</strong>
