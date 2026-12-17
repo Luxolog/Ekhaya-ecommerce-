@@ -28,7 +28,6 @@ jobs:
           PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d eft_privacy_test -v ON_ERROR_STOP=1 <<'SQL'
           create role anon;
           create role authenticated;
-          create schema public;
           create table public.stores (id uuid primary key, status text not null);
           create table public.store_eft_settings (
             store_id uuid primary key references public.stores(id),
