@@ -22,7 +22,8 @@ export async function POST(request: NextRequest) {
   const service = String(body.service ?? "").trim();
   const licenceCode = String(body.licenceCode ?? "").trim();
   const transmission = String(body.transmission ?? "").trim();
-  const message = String(body.message ?? "").trim();\n  const product = String(body.product ?? "").trim();
+  const message = String(body.message ?? "").trim();
+  const product = String(body.product ?? "").trim();
 
   if (slug !== STORE_SLUG || body.consent !== "yes" ||
       name.length < 2 || name.length > 100 ||
