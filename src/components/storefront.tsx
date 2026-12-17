@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
-import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
+import { formatStorePrice, getStorefrontContent, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 
 type ProductCardProps = {
@@ -12,6 +12,7 @@ type ProductCardProps = {
 
 export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
+  const content = getStorefrontContent(store);
   return (
     <main className="public-storefront" data-theme={theme.id} data-brand={theme.id === "scents" ? "ekhaya-scents" : undefined} style={getStorefrontStyle(store)}>
       <header className="public-store-header">
@@ -27,7 +28,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
       </header>
       {children}
       <footer className="public-store-footer">
-        <strong>{store.name}</strong><span>Powered by Ekhaya Ecommerce</span>
+        <strong>{store.name}</strong>{content.tagline ? <span>{content.tagline}</span> : null}{content.contactEmail ? <a href={`mailto:${content.contactEmail}`}>{content.contactEmail}</a> : null}{content.contactPhone ? <a href={`tel:${content.contactPhone.replace(/[^+0-9]/g, "")}`}>{content.contactPhone}</a> : null}<span>Powered by Ekhaya Ecommerce</span>
       </footer>
     </main>
   );
@@ -35,12 +36,13 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
 
 export function StorefrontHero({ store }: { store: PublicStore }) {
   const theme = getStoreTheme(store.storefront_theme_id);
+  const content = getStorefrontContent(store);
   return (
     <section className={`public-store-hero${theme.id === "scents" ? " public-store-hero-scents" : ""}`}>
       <div className="public-store-hero-copy">
-        <span className="public-store-eyebrow">{theme.heroEyebrow ?? "THE OFFICIAL ONLINE STORE"}</span>
-        <h1>{getStorefrontHeadline(store)}</h1>
-        <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
+        <span className="public-store-eyebrow">{content.tagline || theme.heroEyebrow || "THE OFFICIAL ONLINE STORE"}</span>
+        <h1>{content.heroTitle || getStorefrontHeadline(store)}</h1>
+        <p>{content.heroSubtitle || store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
         <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
       </div>
       <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "scents" ? <>THE SCENT<br/>OF ORIGIN</> : theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
