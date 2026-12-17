@@ -22,9 +22,27 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   ]);
 
   const theme = getStoreTheme(store.storefront_theme_id);
-  // Public storefront data comes from the storefront view; never fetch or expose the private stores.settings JSON here.
-  const rawWebsite = (store as unknown as { website_config?: WebsiteConfig | null }).website_config;
-  const website = rawWebsite && typeof rawWebsite === "object" ? rawWebsite : {};
+  // Read merchant settings server-side, then expose only validated public website fields.
+  const { data: configuredStore } = await supabase.from("stores").select("settings").eq("id", store.id).maybeSingle();
+  const rawSettings = configuredStore?.settings && typeof configuredStore.settings === "object" && !Array.isArray(configuredStore.settings)
+    ? configuredStore.settings as Record<string, unknown>
+    : {};
+  const rawWebsite = rawSettings.website && typeof rawSettings.website === "object" && !Array.isArray(rawSettings.website)
+    ? rawSettings.website as WebsiteConfig
+    : {};
+  const website: WebsiteConfig = {
+    businessType: ["website", "online_shop", "website_shop"].includes(String(rawWebsite.businessType)) ? rawWebsite.businessType : "online_shop",
+    siteName: typeof rawWebsite.siteName === "string" ? rawWebsite.siteName.slice(0, 80) : undefined,
+    tagline: typeof rawWebsite.tagline === "string" ? rawWebsite.tagline.slice(0, 140) : undefined,
+    description: typeof rawWebsite.description === "string" ? rawWebsite.description.slice(0, 3000) : undefined,
+    logoUrl: typeof rawWebsite.logoUrl === "string" && /^https?:\\/\\//i.test(rawWebsite.logoUrl) ? rawWebsite.logoUrl.slice(0, 500) : undefined,
+    primaryColor: validBrandColor(rawWebsite.primaryColor),
+    accentColor: validBrandColor(rawWebsite.accentColor),
+    contactEmail: typeof rawWebsite.contactEmail === "string" && rawWebsite.contactEmail.length <= 254 ? rawWebsite.contactEmail : undefined,
+    contactPhone: typeof rawWebsite.contactPhone === "string" && rawWebsite.contactPhone.length <= 40 ? rawWebsite.contactPhone : undefined,
+    pages: Array.isArray(rawWebsite.pages) ? rawWebsite.pages.slice(0, 12).map(page => ({ title: String(page.title ?? "").slice(0, 80), slug: String(page.slug ?? "").slice(0, 60), content: String(page.content ?? "").slice(0, 4000) })) : [],
+    sections: Array.isArray(rawWebsite.sections) ? rawWebsite.sections.slice(0, 12).map(section => ({ type: String(section.type ?? "text").slice(0, 30), heading: String(section.heading ?? "").slice(0, 120), content: String(section.content ?? "").slice(0, 4000) })) : [],
+  };
   const websiteMode = website.businessType === "website" || website.businessType === "website_shop";
   const websiteName = website.siteName?.trim() || store.name;
   const websiteSections = Array.isArray(website.sections) ? website.sections.slice(0, 12) : [];
