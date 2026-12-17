@@ -29,6 +29,16 @@ begin
       'active_subscriptions', (select count(*) from public.store_subscriptions ss where ss.status = 'active'),
       'past_due_subscriptions', (select count(*) from public.store_subscriptions ss where ss.status = 'past_due')
     ),
+    'all_stores', coalesce((
+      select jsonb_agg(to_jsonb(all_store) order by all_store.created_at desc)
+      from (
+        select s.id, s.name, s.slug, s.status, s.owner_user_id, s.created_at,
+               p.full_name as owner_name, u.email as owner_email
+        from public.stores s
+        left join public.profiles p on p.id = s.owner_user_id
+        left join auth.users u on u.id = s.owner_user_id
+      ) all_store
+    ), '[]'::jsonb),
     'merchants', coalesce((
       select jsonb_agg(to_jsonb(m) order by m.created_at desc)
       from (
