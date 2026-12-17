@@ -9,7 +9,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ st
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,site_type,industry").eq("id", storeId).maybeSingle();
   if (!store) notFound();
 
   const [{ data: product }, { data: subscription }] = await Promise.all([
@@ -45,7 +45,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ st
         <h1>Edit product.</h1>
         <p className="dashboard-lead">Update the details, images, stock and visibility of this product.</p>
         {plan ? (
-          <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} initialProduct={product} initialImages={existingImages} />
+          <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} initialProduct={product} initialImages={existingImages} isDrivingSchool={store.industry === "driving_school" || store.industry === "driving"} />
         ) : (
           <div className="empty-state"><h3>Subscription not found.</h3><p>Please review your active plan before editing products.</p></div>
         )}
