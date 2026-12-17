@@ -4,11 +4,7 @@ import type { PublicProduct, PublicStore } from "@/lib/storefront";
 import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 
-type ProductCardProps = {
-  store: PublicStore;
-  product: PublicProduct;
-  imageUrl?: string;
-};
+type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
 
 export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
@@ -23,13 +19,11 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
           <Link href={`/s/${store.slug}`}>Home</Link>
           <Link href={`/s/${store.slug}/collections`}>{theme.id === "driving" ? "Shop" : "Collections"}</Link>
           {theme.id === "driving" ? <Link href={`/s/${store.slug}#booking-enquiry`}>Book / Enquire</Link> : null}
-          <Link href={`/s/${store.slug}/cart`}>Cart</Link>
+          {theme.id !== "driving" ? <Link href={`/s/${store.slug}/cart`}>Cart</Link> : null}
         </nav>
       </header>
       {children}
-      <footer className="public-store-footer">
-        <strong>{store.name}</strong><span>Powered by Ekhaya Ecommerce</span>
-      </footer>
+      <footer className="public-store-footer"><strong>{store.name}</strong><span>Powered by Ekhaya Ecommerce</span></footer>
     </main>
   );
 }
@@ -50,18 +44,18 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
 }
 
 export function ProductCard({ store, product, imageUrl }: ProductCardProps) {
+  const driving = getStoreTheme(store.storefront_theme_id).id === "driving";
   return (
     <article className="public-product-card">
       <Link href={`/s/${store.slug}/products/${product.slug}`} className="public-product-image">
         {imageUrl ? <img src={imageUrl} alt={product.name} loading="lazy" /> : <span className="public-product-placeholder">◇</span>}
-        {product.compare_at_price && product.compare_at_price > product.price ? <span className="public-sale-tag">SALE</span> : null}
+        {!driving && product.compare_at_price && product.compare_at_price > product.price ? <span className="public-sale-tag">SALE</span> : null}
       </Link>
       <div className="public-product-info">
         {product.category ? <span className="public-product-category">{product.category}</span> : null}
         <Link href={`/s/${store.slug}/products/${product.slug}`}><h3>{product.name}</h3></Link>
-        <div className="public-product-price">
-          <strong>{formatStorePrice(Number(product.price), store.currency)}</strong>
-          {product.compare_at_price && product.compare_at_price > product.price ? <del>{formatStorePrice(Number(product.compare_at_price), store.currency)}</del> : null}
+        <div className="public-product-price"><strong>{driving ? "Contact Inganathi for pricing" : formatStorePrice(Number(product.price), store.currency)}</strong>
+          {!driving && product.compare_at_price && product.compare_at_price > product.price ? <del>{formatStorePrice(Number(product.compare_at_price), store.currency)}</del> : null}
         </div>
       </div>
     </article>
