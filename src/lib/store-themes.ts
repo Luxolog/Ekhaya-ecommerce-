@@ -72,6 +72,7 @@ export const STORE_THEMES: StoreTheme[] = [
     heroCta: "Shop fragrances",
     heroEyebrow: "EKHAYA SCENTS • SOUTH AFRICA",
   },
+  {
     id: "driving",
     name: "Driving School",
     category: "Driving lessons & learner support",
