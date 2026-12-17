@@ -9,8 +9,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ st
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id").eq("id", storeId).maybeSingle();
-  if (!store) notFound();
+  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings").eq("id", storeId).maybeSingle();
+  if (!store) notFound();\n  const storeSettings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};\n  const websiteSettings = storeSettings.website && typeof storeSettings.website === "object" && !Array.isArray(storeSettings.website) ? storeSettings.website as {industry?:string;businessType?:string} : {};\n  const isDrivingSchool = websiteSettings.industry === "driving_school" || websiteSettings.industry === "driving";
 
   const [{ data: product }, { data: subscription }] = await Promise.all([
     supabase.from("products").select("*").eq("id", productId).eq("store_id", storeId).maybeSingle(),
@@ -45,7 +45,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ st
         <h1>Edit product.</h1>
         <p className="dashboard-lead">Update the details, images, stock and visibility of this product.</p>
         {plan ? (
-          <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} initialProduct={product} initialImages={existingImages} isDrivingSchool={"general" === "driving_school" || store.industry === "driving"} />
+          <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} initialProduct={product} initialImages={existingImages} isDrivingSchool={isDrivingSchool} />
         ) : (
           <div className="empty-state"><h3>Subscription not found.</h3><p>Please review your active plan before editing products.</p></div>
         )}
