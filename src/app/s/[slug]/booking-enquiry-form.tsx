@@ -22,7 +22,7 @@ export default function BookingEnquiryForm({ storeSlug, selectedProduct = "" }: 
     finally { setBusy(false); }
   }
   const selectedService = /learner/i.test(selectedProduct) ? "Learner's Licence Certificate" : /hire/i.test(selectedProduct) ? ( /truck/i.test(selectedProduct) ? "Truck Hire" : "Car Hire") : /lesson|driv/i.test(selectedProduct) ? "Driving Lessons" : "";
-  return <section className="public-store-section" id="booking-enquiry">
+  return <section className="public-store-section" id="booking-enquiry-form">
     <div className="public-store-section-heading"><div><span className="public-store-eyebrow">TAKE THE NEXT STEP</span><h2>{selectedProduct ? `Enquire about ${selectedProduct}` : "Book a lesson or enquire"}</h2></div></div>
     <p>Send your enquiry to Inganathi Driving Academy. Our office will contact you directly to discuss arrangements, confirm pricing and help arrange your booking. Dates and lesson times are agreed with the office.</p>
     {success ? <div className="public-store-empty" role="status"><strong>Enquiry sent successfully.</strong><p>Thank you. Inganathi’s office will contact you directly.</p></div> :
