@@ -59,10 +59,19 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
       {theme.id === "driving" ? <BookingEnquiryForm storeSlug={slug}/> : null}
       {theme.id === "driving" ? <section className="public-store-section driving-school-options">
         <div className="public-store-section-heading"><div><span className="public-store-eyebrow">START YOUR JOURNEY</span><h2>Choose how we can help</h2></div><Link href={`/s/${slug}/collections`}>Visit Shop →</Link></div>
-        <div className="public-collection-grid">
-          <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">01 · LEARNER SUPPORT</span><h3>Learner’s Licence Certificate</h3><p>Explore Code 8, Code 10 and Code 14 learner support.</p></Link>
-          <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">02 · LESSON PACKAGES</span><h3>Driving Lessons</h3><p>Find lessons for Code 8, Code 10 and Code 14. Code 8 includes Manual and Automatic choices.</p></Link>
-          <Link className="public-collection-card" href={`/s/${slug}/collections`}><span className="public-store-eyebrow">03 · VEHICLE OPTIONS</span><h3>Car & Truck Hire</h3><p>Browse vehicle hire options and package availability.</p></Link>
+        <div className="inganathi-service-categories">
+          <div className="inganathi-service-category"><header><span>01</span><div><h3>Driving Lessons</h3><p>Choose the vehicle and transmission for your learning journey.</p></div></header><div className="inganathi-service-cards">
+            <Link className="inganathi-service-card" href="#booking-enquiry-form"><span className="vehicle-art car-art">🚘</span><span className="inganathi-service-tag">CODE 8 · AUTOMATIC</span><h4>Small Car — Automatic</h4><p>Driving lessons in a small automatic car.</p><strong>Contact Inganathi for pricing <b>↗</b></strong></Link>
+            <Link className="inganathi-service-card" href="#booking-enquiry-form"><span className="vehicle-art car-art">🚗</span><span className="inganathi-service-tag">CODE 8 · MANUAL</span><h4>Small Car — Manual</h4><p>Driving lessons in a small manual car.</p><strong>Contact Inganathi for pricing <b>↗</b></strong></Link>
+          </div></div>
+          <div className="inganathi-service-category"><header><span>02</span><div><h3>Truck Driving Lessons</h3><p>Training options for heavier vehicle licences.</p></div></header><div className="inganathi-service-cards">
+            <Link className="inganathi-service-card" href="#booking-enquiry-form"><span className="vehicle-art truck-art">🚚</span><span className="inganathi-service-tag">CODE 10</span><h4>Code 10 Truck</h4><p>Driving lessons and preparation for Code 10.</p><strong>Contact Inganathi for pricing <b>↗</b></strong></Link>
+            <Link className="inganathi-service-card" href="#booking-enquiry-form"><span className="vehicle-art truck-art">🚛</span><span className="inganathi-service-tag">CODE 14</span><h4>Code 14 Truck</h4><p>Driving lessons and preparation for Code 14.</p><strong>Contact Inganathi for pricing <b>↗</b></strong></Link>
+          </div></div>
+          <div className="inganathi-service-category"><header><span>03</span><div><h3>Vehicle Hire</h3><p>Ask about a vehicle for your test or other hire needs.</p></div></header><div className="inganathi-service-cards">
+            <Link className="inganathi-service-card" href="#booking-enquiry-form"><span className="vehicle-art car-art">🚘</span><span className="inganathi-service-tag">CAR HIRE</span><h4>Car Hire</h4><p>Enquire about car hire for your driving test.</p><strong>Contact Inganathi for pricing <b>↗</b></strong></Link>
+            <Link className="inganathi-service-card" href="#booking-enquiry-form"><span className="vehicle-art car-art">🚗</span><span className="inganathi-service-tag">SMALL CAR HIRE</span><h4>Small Car Hire</h4><p>Ask about hiring a small car to suit your needs.</p><strong>Contact Inganathi for pricing <b>↗</b></strong></Link>
+          </div></div>
         </div>
       </section> : null}
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug}`} key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
