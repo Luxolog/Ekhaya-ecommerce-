@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/storefront";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
+import { getStorefrontContent } from "@/lib/storefront";
 
 export default async function PublicStorePage({
   params,
@@ -37,6 +38,7 @@ export default async function PublicStorePage({
   ]);
 
   const theme = getStoreTheme(store.storefront_theme_id);
+  const storefrontContent = getStorefrontContent(store);
   const sectionLabels = theme.id === "driving"
     ? { browse: "LESSON CATEGORIES", collections: "Explore lesson packages", featured: "POPULAR LESSONS", products: "Driving lessons & learner resources" }
     : theme.id === "insurance"
@@ -54,7 +56,9 @@ export default async function PublicStorePage({
 
   return (
     <StorefrontShell store={store}>
+      {storefrontContent.announcement ? <div className="public-store-announcement" role="status">{storefrontContent.announcement}</div> : null}
       <StorefrontHero store={store}/>
+      {storefrontContent.aboutText ? <section className="public-store-section public-store-about"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">ABOUT OUR BUSINESS</span><h2>{storefrontContent.aboutTitle || "Our story"}</h2></div></div><p>{storefrontContent.aboutText}</p></section> : null}
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug}`} key={collection.id}><h3>{collection.name}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
       <section className={`public-store-section${theme.id === "scents" ? " public-store-section-scents" : ""}`}><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
         {theme.id === "scents" ? <form className="public-scents-discovery" action={`/s/${slug}`} method="get"><label htmlFor="scents-search">Search fragrances and home scents</label><input id="scents-search" type="search" name="q" defaultValue={searchQuery} placeholder="Search by product, scent name or category" maxLength={100}/><button type="submit">Search</button></form> : null}{(() => {
