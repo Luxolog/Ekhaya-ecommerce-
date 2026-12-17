@@ -1,0 +1,114 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { estimateAppointmentTravel } from "@/lib/booking/route-estimator";
+
+export const runtime = "nodejs";
+
+const MAX_BODY_BYTES = 12000;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+type BookingRequest = {
+  storeId?: unknown;
+  serviceProductId?: unknown;
+  customerName?: unknown;
+  customerEmail?: unknown;
+  customerPhone?: unknown;
+  customerAddress?: unknown;
+  startsAt?: unknown;
+  travelRequired?: unknown;
+  customerNote?: unknown;
+  website?: unknown;
+};
+
+function cleanText(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+export async function POST(request: NextRequest) {
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+    return NextResponse.json({ error: "Send a JSON booking request." }, { status: 415 });
+  }
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (declaredLength > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Booking request is too large." }, { status: 413 });
+  }
+
+  let body: BookingRequest;
+  try {
+    body = await request.json() as BookingRequest;
+  } catch {
+    return NextResponse.json({ error: "Invalid booking request." }, { status: 400 });
+  }
+  if (cleanText(body.website, 200)) {
+    return NextResponse.json({ ok: true });
+  }
+
+  const storeId = cleanText(body.storeId, 64);
+  const serviceProductId = cleanText(body.serviceProductId, 64);
+  const customerName = cleanText(body.customerName, 100);
+  const customerEmail = cleanText(body.customerEmail, 254).toLowerCase();
+  const customerPhone = cleanText(body.customerPhone, 30);
+  const customerAddress = cleanText(body.customerAddress, 500);
+  const customerNote = cleanText(body.customerNote, 1000);
+  const startsAt = cleanText(body.startsAt, 64);
+  const travelRequired = body.travelRequired === true;
+
+  if (!UUID_PATTERN.test(storeId) || !UUID_PATTERN.test(serviceProductId) ||
+      customerName.length < 2 || !EMAIL_PATTERN.test(customerEmail) ||
+      customerAddress.length < 8 || !startsAt ||
+      !Number.isFinite(Date.parse(startsAt)) ||
+      (body.travelRequired !== undefined && typeof body.travelRequired !== "boolean")) {
+    return NextResponse.json({ error: "Please check the booking details and try again." }, { status: 400 });
+  }
+
+  // Booking RPC is restricted to trusted server roles. Browser-provided travel
+  // duration/provider/reference are intentionally ignored.
+  try {
+    const admin = createAdminClient();
+    const { data: store, error: storeError } = await admin
+      .from("stores")
+      .select("id,name,settings")
+      .eq("id", storeId)
+      .eq("status", "published")
+      .maybeSingle();
+    if (storeError || !store) {
+      return NextResponse.json({ error: "This business is not accepting bookings." }, { status: 404 });
+    }
+
+    const settings = (store.settings ?? {}) as Record<string, unknown>;
+    const travelOrigin = cleanText(settings.booking_travel_origin, 500);
+    let estimate = { driveMinutes: 0, provider: "travel-disabled", reference: "not-required" };
+    if (travelRequired) {
+      if (travelOrigin.length < 8) {
+        return NextResponse.json({ error: "This business has not configured its travel origin." }, { status: 503 });
+      }
+      try {
+        estimate = await estimateAppointmentTravel(travelOrigin, customerAddress);
+      } catch {
+        return NextResponse.json({ error: "We could not calculate driving time. Please try again later." }, { status: 503 });
+      }
+    }
+
+    const { data: bookingId, error } = await admin.rpc("create_service_booking_trusted", {
+      p_store_id: storeId,
+      p_service_product_id: serviceProductId,
+      p_customer_name: customerName,
+      p_customer_email: customerEmail,
+      p_customer_phone: customerPhone || null,
+      p_customer_address: customerAddress,
+      p_starts_at: new Date(startsAt).toISOString(),
+      p_travel_required: travelRequired,
+      p_travel_drive_minutes: travelRequired ? estimate.driveMinutes : null,
+      p_travel_estimate_provider: travelRequired ? estimate.provider : null,
+      p_travel_estimate_reference: travelRequired ? estimate.reference : null,
+      p_customer_note: customerNote || null,
+    });
+    if (error || !bookingId) {
+      return NextResponse.json({ error: "That appointment is no longer available. Please choose another time." }, { status: 409 });
+    }
+    return NextResponse.json({ ok: true, bookingReference: bookingId, status: "requested" }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Booking service is not configured yet. Please try again later." }, { status: 503 });
+  }
+}
