@@ -101,3 +101,9 @@ No live merchant/store creation, product import, payment credential setup, domai
 - Hardened `20261217120000_add_product_fragrance_profile.sql`: it now fails closed if the expected public view is absent and checks whether the view definition already references the fragrance profile before attempting replacement. It preserves existing projected columns and appends the JSON profile; grant remains read-only storefront access. Commit `179e8cd4b6955ac4f8ef031217507066dfa57f4c`.
 - This is a safety guard, not proof that the migration has been executed or validated against the canonical production view. The view definition must be compared with main migration history and tested in a disposable Supabase database before release.
 - No build/typecheck/browser or database migration execution available through this GitHub-only pass. No production changes, merge, deployment, or catalogue import.
+
+
+## Execution update — fragrance metadata preservation
+
+- Found and fixed a merchant-editor data-loss edge case: saving a fragrance product as digital/service/booking (or switching away from physical) previously overwrote `metadata.fragrance_profile` with blank fragrance fields. The editor now only writes that profile while the product type is physical and preserves existing metadata for non-physical products. Commit `bbdcaca79eb4756c90c7c9070043aaa15fb3d94c`.
+- This protects metadata across product-type changes. Still pending: build/typecheck and browser/database persistence tests; do not treat this as end-to-end acceptance until those pass.
