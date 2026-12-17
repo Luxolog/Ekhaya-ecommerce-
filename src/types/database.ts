@@ -1011,7 +1011,16 @@ export type Database = {
           country_code: string
           storefront_theme_id: string
           storefront_appearance: Json
+          site_type: string
           industry: string | null
+          owner_user_id: string
+          settings: Json
+          support_email: string | null
+          support_phone: string | null
+          status: string
+          timezone: string
+          created_at: string
+          updated_at: string
         }
         Relationships: []
       }
