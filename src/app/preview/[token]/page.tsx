@@ -18,12 +18,13 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
   const { data: storeId, error: tokenError } = await admin.rpc("resolve_demo_preview_token", { p_token_hash: hash });
   if (tokenError || !storeId) { console.error("[private-preview] token resolution failed", { code: tokenError?.code, message: tokenError?.message }); return <PreviewFailure stage="token-resolution" detail={tokenError?.message ?? "Token did not resolve to a store."} code={tokenError?.code}/>; }
 
-  const [{ data: rawStore }, { data: products }, { data: images }] = await Promise.all([
-    admin.from("stores").select("id,name,slug,description,logo_url,currency,country_code,industry,storefront_theme_id,storefront_appearance").eq("id", storeId).maybeSingle(),
+  const [{ data: rawStore, error: storeError }, { data: products, error: productsError }, { data: images, error: imagesError }] = await Promise.all([
+    admin.from("stores").select("*").eq("id", storeId).maybeSingle(),
     admin.from("products").select("id,store_id,name,slug,description,product_type,price,compare_at_price,category,status,metadata").eq("store_id", storeId).order("created_at", { ascending: false }),
     admin.from("product_images").select("id,product_id,store_id,storage_path,alt_text,position").eq("store_id", storeId).order("position"),
   ]);
-  if (!rawStore) { console.error("[private-preview] resolved token but store row missing", { storeId }); return <PreviewFailure stage="store-load" detail="Token was accepted, but the store record could not be loaded."/>; }
+  if (storeError || !rawStore) { console.error("[private-preview] store query failed", { storeId, code: storeError?.code, message: storeError?.message, details: storeError?.details, hint: storeError?.hint }); return <PreviewFailure stage="store-load" detail={storeError?.message ?? "Query returned no store row."} code={storeError?.code}/>; }
+  if (productsError || imagesError) console.error("[private-preview] catalogue query warning", { products: productsError?.message, images: imagesError?.message });
   const store = rawStore as PublicStore;
   const theme = getStoreTheme(store.storefront_theme_id);
   const imageByProduct = new Map<string,string>();
