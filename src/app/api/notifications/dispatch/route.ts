@@ -46,10 +46,19 @@ export async function POST(request: NextRequest) {
     .order("created_at", { ascending: true }).limit(20);
   if (error) return NextResponse.json({ error: "Could not load notification queue." }, { status: 500 });
 
+  // Stale processing jobs have an unknown SMTP outcome. Mark for manual review
+  // rather than automatically resending and risking duplicate customer emails.
+  const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  const { error: recoveryError } = await db.from("notification_queue").update({
+    status: "failed", processing_started_at: null,
+    last_error: "Dispatcher lease expired. SMTP delivery outcome is uncertain; verify delivery before retrying.",
+  }).eq("status", "processing").lt("processing_started_at", staleBefore);
+  if (recoveryError) return NextResponse.json({ error: "Could not recover stale notification jobs." }, { status: 500 });
+
   let sent = 0, failed = 0, skipped = 0;
   for (const item of queue ?? []) {
     const { data: claimed } = await db.from("notification_queue").update({
-      status: "processing", attempts: item.attempts + 1,
+      status: "processing", attempts: item.attempts + 1, processing_started_at: new Date().toISOString(),
     }).eq("id", item.id).eq("status", "queued").select("id").maybeSingle();
     if (!claimed) { skipped++; continue; }
     try {
@@ -71,7 +80,7 @@ export async function POST(request: NextRequest) {
       });
       await db.from("notification_queue").update({
         status: "sent", sent_at: new Date().toISOString(),
-        provider_message_id: result.messageId, last_error: null,
+        provider_message_id: result.messageId, last_error: null, processing_started_at: null,
       }).eq("id", item.id);
       sent++;
     } catch (err) {
@@ -81,7 +90,7 @@ export async function POST(request: NextRequest) {
       await db.from("notification_queue").update({
         status: terminal ? "failed" : "queued",
         scheduled_for: terminal ? new Date().toISOString() : new Date(Date.now() + delayMinutes * 60000).toISOString(),
-        last_error: err instanceof Error ? err.message.slice(0, 500) : "Email delivery failed.",
+        last_error: err instanceof Error ? err.message.slice(0, 500) : "Email delivery failed.", processing_started_at: null,
       }).eq("id", item.id);
       failed++;
     }
