@@ -35,7 +35,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
     siteName: typeof rawWebsite.siteName === "string" ? rawWebsite.siteName.slice(0, 80) : undefined,
     tagline: typeof rawWebsite.tagline === "string" ? rawWebsite.tagline.slice(0, 140) : undefined,
     description: typeof rawWebsite.description === "string" ? rawWebsite.description.slice(0, 3000) : undefined,
-    logoUrl: typeof rawWebsite.logoUrl === "string" && /^https?:\\/\\//i.test(rawWebsite.logoUrl) ? rawWebsite.logoUrl.slice(0, 500) : undefined,
+    logoUrl: typeof rawWebsite.logoUrl === "string" && /^https?:\/\//i.test(rawWebsite.logoUrl) ? rawWebsite.logoUrl.slice(0, 500) : undefined,
     primaryColor: validBrandColor(rawWebsite.primaryColor),
     accentColor: validBrandColor(rawWebsite.accentColor),
     contactEmail: typeof rawWebsite.contactEmail === "string" && rawWebsite.contactEmail.length <= 254 ? rawWebsite.contactEmail : undefined,
