@@ -435,3 +435,20 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .shipping-field select,.shipping-settings-form input:not([type=checkbox]),.shipping-settings-form textarea{width:100%;border:1px solid var(--line);border-radius:4px;padding:11px;background:#fff;font:12px inherit}
 .shipping-settings-form .product-form-grid label{display:grid;gap:7px;font-size:10px;color:#536157}
 .shipping-settings-form .product-form-grid small{font-size:9px;color:var(--muted)}
+
+/* Inganathi driving academy catalogue details and red/black branding */
+.inganathi-product-detail{background:#fff;border:1px solid #e1e1e5;transition:box-shadow .2s,border-color .2s}
+.inganathi-product-detail:hover,.inganathi-product-detail[open]{border-color:#e10600;box-shadow:0 10px 30px #05070c12}
+.inganathi-product-detail summary{display:block;cursor:pointer;list-style:none}
+.inganathi-product-detail summary::-webkit-details-marker{display:none}
+.inganathi-product-detail .public-product-info{padding:16px}
+.inganathi-product-hint{display:block;color:#e10600;font-size:9px;font-weight:700;margin-top:12px;letter-spacing:.4px}
+.inganathi-product-expanded{padding:0 16px 18px;border-top:1px solid #ececef}
+.inganathi-product-expanded p{font-size:11px;line-height:1.8;color:#333;margin:14px 0}
+.inganathi-product-expanded .public-store-button{margin:0;background:#e10600;color:#fff}
+.public-storefront[data-theme="driving"] .public-store-header nav a:hover{color:#e10600}
+.public-storefront[data-theme="driving"] .public-store-hero-art{background:#f2f2f4;color:#e10600}
+.public-storefront[data-theme="driving"] .public-store-hero-art>i{border-color:#05070c;background:linear-gradient(140deg,#ddd,#fff)}
+.public-storefront[data-theme="driving"] .public-store-hero-art>i:before{background:#e10600}
+.public-storefront[data-theme="driving"] .public-store-button{background:#e10600}
+.public-storefront[data-theme="driving"] .public-store-mark{background:#05070c}
