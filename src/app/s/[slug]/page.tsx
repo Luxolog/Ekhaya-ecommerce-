@@ -51,7 +51,7 @@ export default async function PublicStorePage({
   async function fetchAllImages() {
     const all: PublicImage[] = [];
     for (let start = 0; ; start += pageSize) {
-      const { data, error } = await supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position").range(start, start + pageSize - 1);
+      const { data, error } = await supabase.from("storefront_product_images").select("*").eq("store_id", storeId).order("position").range(start, start + pageSize - 1);
       if (error) throw error;
       all.push(...(data ?? []));
       if (!data || data.length < pageSize) break;
