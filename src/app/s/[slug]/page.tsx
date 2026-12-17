@@ -23,18 +23,12 @@ export default async function PublicStorePage({
 
   const isScentsStore = getStoreTheme(store.storefront_theme_id).id === "scents";
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
-    // Bound the Scents preview catalogue reads while its discovery UI filters
-    // this fetched slice. Keep existing behavior for other merchant themes so
-    // this focused feature does not silently truncate their published catalogues.
-    (isScentsStore
-      ? supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").limit(100)
-      : supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name")),
-    (isScentsStore
-      ? supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position").limit(50)
-      : supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position")),
-    (isScentsStore
-      ? supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position").limit(500)
-      : supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position")),
+    // Fetch the complete published merchant catalogue before applying search and
+    // category filters. A client-side filter over a capped slice hides products
+    // beyond the limit and makes Scents discovery/search appear incomplete.
+    supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name"),
+    supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position"),
+    supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position"),
   ]);
 
   const theme = getStoreTheme(store.storefront_theme_id);
