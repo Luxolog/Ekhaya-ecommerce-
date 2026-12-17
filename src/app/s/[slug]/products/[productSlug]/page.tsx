@@ -15,7 +15,9 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const isDrivingSchool=websiteSettings.industry==="driving_school"||websiteSettings.industry==="driving";
   const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
   if (!product) notFound();
-  const { data: productMetadata } = await supabase.from("products").select("metadata").eq("id",product.id).maybeSingle();\n  const metadata=productMetadata?.metadata&&typeof productMetadata.metadata==="object"&&!Array.isArray(productMetadata.metadata)?productMetadata.metadata as Record<string,unknown>:{};\n  const { data: images } = await supabase.from("storefront_product_images").select("id,storage_path,alt_text,position").eq("product_id", product.id).order("position");
+  const { data: productMetadata } = await supabase.from("products").select("metadata").eq("id",product.id).maybeSingle();
+  const metadata=productMetadata?.metadata&&typeof productMetadata.metadata==="object"&&!Array.isArray(productMetadata.metadata)?productMetadata.metadata as Record<string,unknown>:{};
+  const { data: images } = await supabase.from("storefront_product_images").select("id,storage_path,alt_text,position").eq("product_id", product.id).order("position");
   const imageUrls = (images ?? []).map((image) => ({url:supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl,alt:image.alt_text || product.name}));
   const primaryImage = imageUrls[0]?.url;
   return <StorefrontShell store={store}>
