@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/storefront";
-import type { PublicImage, PublicProduct } from "@/lib/storefront";
+import type { PublicImage, PublicProduct } from "@/lib/storefront";\nimport type { Tables } from "@/types/database";
 import { getStoreTheme } from "@/lib/store-themes";
 import { getStorefrontContent } from "@/lib/storefront";
 
@@ -28,7 +28,7 @@ export default async function PublicStorePage({
   const pageSize = 1000;
   async function fetchAllProducts() {
     const rows: Awaited<ReturnType<typeof supabase.from<"storefront_products">>> = [] as never;
-    const all: Array<Record<string, unknown>> = [];
+    const all: Tables<"storefront_collections">[] = [];
     for (let start = 0; ; start += pageSize) {
       const { data, error } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").range(start, start + pageSize - 1);
       if (error) throw error;
@@ -38,7 +38,7 @@ export default async function PublicStorePage({
     return all;
   }
   async function fetchAllCollections() {
-    const all: Array<Record<string, unknown>> = [];
+    const all: PublicImage[] = [];
     for (let start = 0; ; start += pageSize) {
       const { data, error } = await supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position").range(start, start + pageSize - 1);
       if (error) throw error;
