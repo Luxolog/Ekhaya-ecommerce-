@@ -61,6 +61,18 @@ export const STORE_THEMES: StoreTheme[] = [
     preview: { background: "#fbf5f5", surface: "#ffffff", ink: "#382b31", accent: "#ad718b", hero: "#f0dfe6" },
   },
   {
+  {
+    id: "scents",
+    name: "Ekhaya Scents | Origin",
+    category: "Fragrance & home scent",
+    description: "A premium black-and-gold editorial storefront for signature perfumes, car scents and home fragrance.",
+    access: "business",
+    preview: { background: "#171614", surface: "#24231f", ink: "#f7f1e5", accent: "#b3925c", hero: "#30291f" },
+    heroHeadline: "The Scent of Origin.",
+    heroDescription: "Signature fragrances and home scents crafted around identity, memory and the moments that make us who we are.",
+    heroCta: "Shop fragrances",
+    heroEyebrow: "EKHAYA SCENTS • SOUTH AFRICA",
+  },
     id: "driving",
     name: "Driving School",
     category: "Driving lessons & learner support",
