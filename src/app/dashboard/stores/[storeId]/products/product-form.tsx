@@ -25,6 +25,7 @@ type Props = {
   maxDigitalProducts: number;
   initialProduct?: ProductRow | null;
   initialImages?: ExistingProductImage[];
+  isDrivingSchool?: boolean;
 };
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"];
@@ -34,7 +35,7 @@ function makeSlug(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-export default function ProductForm({ storeId, maxImages, productCount, maxProducts, digitalCount, maxDigitalProducts, initialProduct = null, initialImages = [] }: Props) {
+export default function ProductForm({ storeId, maxImages, productCount, maxProducts, digitalCount, maxDigitalProducts, initialProduct = null, initialImages = [], isDrivingSchool = false }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [name, setName] = useState(initialProduct?.name ?? "");
@@ -42,6 +43,10 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
   const [slugEdited, setSlugEdited] = useState(Boolean(initialProduct));
   const [description, setDescription] = useState(initialProduct?.description ?? "");
   const [category, setCategory] = useState(initialProduct?.category ?? "");
+  const initialMetadata = initialProduct?.metadata && typeof initialProduct.metadata === "object" && !Array.isArray(initialProduct.metadata) ? initialProduct.metadata as Record<string, unknown> : {};
+  const [drivingOffering, setDrivingOffering] = useState(String(initialMetadata.driving_offering ?? "driving_lesson"));
+  const [licenceCode, setLicenceCode] = useState(String(initialMetadata.licence_code ?? "code_8"));
+  const [transmission, setTransmission] = useState(String(initialMetadata.transmission ?? "manual"));
   const [sku, setSku] = useState(initialProduct?.sku ?? "");
   const [barcode, setBarcode] = useState(initialProduct?.barcode ?? "");
   const [productType, setProductType] = useState(initialProduct?.product_type ?? "physical");
@@ -164,6 +169,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
         weight_grams: productType === "physical" && weight ? Math.max(0, Number(weight) || 0) : null,
         status,
         digital_asset_path: productType === "digital" ? (initialProduct?.digital_asset_path ?? null) : null,
+        metadata: isDrivingSchool ? { ...initialMetadata, driving_offering: drivingOffering, licence_code: licenceCode, ...(licenceCode === "code_8" && drivingOffering === "driving_lesson" ? { transmission } : { transmission: null }), no_delivery_fee: true } : initialProduct?.metadata ?? {},
       };
 
       if (initialProduct) {
@@ -251,12 +257,13 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
   return (
     <form className="product-form" onSubmit={handleSubmit}>
       <section className="product-form-section">
-        <div className="product-section-heading"><span>01</span><div><h2>Product details</h2><p>Start with the essentials.</p></div></div>
+        <div className="product-section-heading"><span>01</span><div><h2>{isDrivingSchool ? "Driving school Shop item" : "Product details"}</h2><p>{isDrivingSchool ? "Choose the service type, licence code and relevant options." : "Start with the essentials."}</p></div></div>
         <div className="product-form-grid">
           <label className="field-wide">Product name<input required maxLength={140} value={name} onChange={(event) => { setName(event.target.value); if (!slugEdited) setSlug(makeSlug(event.target.value)); }} placeholder="e.g. Signature Linen Spray" /></label>
           <label className="field-wide">Product URL<div className="slug-input"><span>your-store/</span><input required value={finalSlug} onChange={(event) => { setSlugEdited(true); setSlug(makeSlug(event.target.value)); }} placeholder="product-name" /></div></label>
           <label>Product type<select value={productType} onChange={(event) => setProductType(event.target.value)}><option value="physical">Physical product</option><option value="digital">Digital product</option><option value="service">Service</option><option value="booking">Bookable service</option></select></label>
-          <label>Category<input maxLength={80} value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Home fragrance" /></label>
+          <label>Category<input maxLength={80} value={category} onChange={(event) => setCategory(event.target.value)} placeholder={isDrivingSchool ? "e.g. Driving Lessons" : "e.g. Home fragrance"} /></label>
+          {isDrivingSchool && <><label>Shop offering<select value={drivingOffering} onChange={(event) => setDrivingOffering(event.target.value)}><option value="learner_licence_certificate">Learner’s Licence Certificate</option><option value="driving_lesson">Driving Lessons</option><option value="car_hire">Car Hire</option><option value="truck_hire">Truck Hire</option></select></label><label>Licence / vehicle code<select value={licenceCode} onChange={(event) => setLicenceCode(event.target.value)}><option value="bike">Bike</option><option value="code_8">Code 8</option><option value="code_10">Code 10</option><option value="code_14">Code 14</option></select></label>{licenceCode === "code_8" && drivingOffering === "driving_lesson" && <label>Transmission<select value={transmission} onChange={(event) => setTransmission(event.target.value)}><option value="manual">Manual</option><option value="automatic">Automatic</option></select></label>}</> }
           <label className="field-wide">Description<textarea rows={5} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe the product, what makes it useful and what customers receive." /></label>
           <label>SKU<input maxLength={80} value={sku} onChange={(event) => setSku(event.target.value)} placeholder="Optional stock code" /></label>
           <label>Barcode<input maxLength={80} value={barcode} onChange={(event) => setBarcode(event.target.value)} placeholder="EAN / UPC / barcode" /></label>
@@ -272,9 +279,9 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
         </div>
       </section>
 
-      {productType === "physical" && (
+      {productType === "physical" && !isDrivingSchool && (
         <section className="product-form-section">
-          <div className="product-section-heading"><span>03</span><div><h2>Inventory and delivery</h2><p>Keep track of available stock.</p></div></div>
+          <div className="product-section-heading"><span>03</span><div><h2>{isDrivingSchool ? "Service availability" : "Inventory and delivery"}</h2><p>{isDrivingSchool ? "Driving lessons and learner services do not require parcel shipping." : "Keep track of available stock."}</p></div></div>
           <label className="toggle-field"><input type="checkbox" checked={trackInventory} onChange={(event) => setTrackInventory(event.target.checked)} /> Track inventory for this product</label>
           {trackInventory && <div className="product-form-grid"><label>Available quantity<input type="number" min="0" step="1" value={inventory} onChange={(event) => setInventory(event.target.value)} /></label><label>Weight (grams)<input type="number" min="0" step="1" value={weight} onChange={(event) => setWeight(event.target.value)} placeholder="Optional" /></label><label className="toggle-field"><input type="checkbox" checked={allowBackorder} onChange={(event) => setAllowBackorder(event.target.checked)} /> Allow orders when out of stock</label></div>}
         </section>
