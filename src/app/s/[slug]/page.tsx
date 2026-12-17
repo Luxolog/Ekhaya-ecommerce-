@@ -21,6 +21,7 @@ export default async function PublicStorePage({
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
   if (!store) notFound();
+  const storeId = store.id;
 
   const isScentsStore = getStoreTheme(store.storefront_theme_id).id === "scents";
   // Supabase/PostgREST applies a configurable server row cap even without
@@ -30,7 +31,7 @@ export default async function PublicStorePage({
   async function fetchAllProducts() {
     const all: PublicProduct[] = [];
     for (let start = 0; ; start += pageSize) {
-      const { data, error } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").range(start, start + pageSize - 1);
+      const { data, error } = await supabase.from("storefront_products").select("*").eq("store_id", storeId).order("name").range(start, start + pageSize - 1);
       if (error) throw error;
       all.push(...(data ?? []));
       if (!data || data.length < pageSize) break;
