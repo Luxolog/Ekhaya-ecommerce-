@@ -16,7 +16,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const { data: store } = await supabase.from("stores").select("*").eq("id", storeId).maybeSingle();
   if (!store) notFound();
   const isDrivingSchool = store.industry === "driving_school" || store.industry === "driving";
-  const isWebsiteBusiness = store.site_type === "website" || isDrivingSchool;
+  const isWebsiteBusiness = isDrivingSchool;
   const canManageDemoPreview = !isDemoMerchant && (managedDemos ?? []).some(
     (item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active"
   );
