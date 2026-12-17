@@ -1,24 +1,14 @@
 -- M2 booking submission: atomic, server-validated creation.
--- Route-duration estimation is intentionally injected by a trusted server-only caller.
+-- Route-duration estimation is injected by a trusted server-only caller.
 -- Never expose this RPC to anon or authenticated browser clients.
-
 create or replace function public.create_service_booking_trusted(
-  p_store_id uuid,
-  p_service_product_id uuid,
-  p_customer_name text,
-  p_customer_email text,
-  p_customer_phone text,
-  p_customer_address text,
-  p_starts_at timestamptz,
-  p_travel_required boolean,
-  p_travel_drive_minutes integer,
-  p_travel_estimate_provider text,
-  p_travel_estimate_reference text,
-  p_customer_note text default null
+  p_store_id uuid, p_service_product_id uuid, p_customer_name text,
+  p_customer_email text, p_customer_phone text, p_customer_address text,
+  p_starts_at timestamptz, p_travel_required boolean,
+  p_travel_drive_minutes integer, p_travel_estimate_provider text,
+  p_travel_estimate_reference text, p_customer_note text default null
 )
-returns uuid
-language plpgsql
-security definer
+returns uuid language plpgsql security definer
 set search_path to 'pg_catalog','public'
 as $function$
 declare
@@ -34,52 +24,48 @@ declare
   v_open time;
   v_close time;
   v_interval integer;
+  v_timezone text;
 begin
   if p_customer_name is null or length(btrim(p_customer_name)) < 2
      or p_customer_email is null or p_customer_email !~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
      or p_customer_address is null or length(btrim(p_customer_address)) < 8
      or p_starts_at is null then
-    raise exception 'Please provide valid contact details, address and appointment time.'
-      using errcode = '22023';
+    raise exception 'Please provide valid contact details, address and appointment time.' using errcode = '22023';
   end if;
 
   if p_travel_required and (p_travel_drive_minutes is null
       or p_travel_drive_minutes < 0 or p_travel_drive_minutes > 600
-      or coalesce(btrim(p_travel_estimate_provider),'') = '') then
-    raise exception 'Travel estimate unavailable. Please try another address or time.'
-      using errcode = '22023';
+      or coalesce(btrim(p_travel_estimate_provider),'') = ''
+      or coalesce(btrim(p_travel_estimate_reference),'') = '') then
+    raise exception 'Travel estimate unavailable. Please try another address or time.' using errcode = '22023';
   end if;
 
-  -- Serialize booking submissions per store to prevent simultaneous slot races.
   perform pg_advisory_xact_lock(hashtextextended(p_store_id::text, 0));
-
-  select * into v_store from public.stores
-   where id = p_store_id and status = 'published';
+  select * into v_store from public.stores where id=p_store_id and status='published';
   if not found then raise exception 'Store is unavailable.' using errcode = '22023'; end if;
-
   select * into v_service from public.products
-   where id = p_service_product_id and store_id = p_store_id
-     and status = 'published' and product_type in ('service','booking');
+   where id=p_service_product_id and store_id=p_store_id
+     and status='published' and product_type in ('service','booking');
   if not found then raise exception 'Service is unavailable.' using errcode = '22023'; end if;
 
+  v_timezone := coalesce(nullif(v_store.timezone,''),'Africa/Johannesburg');
   v_duration := case when coalesce(v_service.metadata->>'duration_minutes','') ~ '^[0-9]{1,3}$'
     then (v_service.metadata->>'duration_minutes')::integer else 60 end;
   if v_duration < 15 or v_duration > 480 then
     raise exception 'Service duration is invalid.' using errcode = '22023';
   end if;
-
   v_ends_at := p_starts_at + make_interval(mins => v_duration);
-  v_local_date := (p_starts_at at time zone coalesce(nullif(v_store.timezone,''),'Africa/Johannesburg'))::date;
-  v_local_time := (p_starts_at at time zone coalesce(nullif(v_store.timezone,''),'Africa/Johannesburg'))::time;
+  v_local_date := (p_starts_at at time zone v_timezone)::date;
+  v_local_time := (p_starts_at at time zone v_timezone)::time;
   v_weekday := extract(dow from v_local_date)::smallint;
 
-  select h.opens_at,h.closes_at,h.slot_interval_minutes
-    into v_open,v_close,v_interval
+  select h.opens_at,h.closes_at,h.slot_interval_minutes into v_open,v_close,v_interval
   from public.service_booking_hours h
   where h.store_id=p_store_id and h.weekday=v_weekday and h.is_active;
-  if v_open is null or v_close is null
-     or v_local_time < v_open or v_ends_at > ((v_local_date + v_close) at time zone coalesce(nullif(v_store.timezone,''),'Africa/Johannesburg'))
-     or mod(extract(epoch from (p_starts_at - ((v_local_date + v_open) at time zone coalesce(nullif(v_store.timezone,''),'Africa/Johannesburg'))))::integer, v_interval * 60) <> 0 then
+  if v_open is null or v_close is null or v_interval is null or v_interval < 1
+     or v_local_time < v_open
+     or v_ends_at > ((v_local_date + v_close) at time zone v_timezone)
+     or mod(extract(epoch from (p_starts_at - ((v_local_date + v_open) at time zone v_timezone)))::integer, v_interval * 60) <> 0 then
     raise exception 'Selected appointment is outside the available schedule.' using errcode = '22023';
   end if;
 
@@ -96,8 +82,13 @@ begin
     raise exception 'Selected appointment is no longer available.' using errcode = '23P01';
   end if;
 
-  -- Require a trusted estimate provider/reference when travel applies.
-  -- The caller is a protected server-side service-role path, never the storefront.
+  if p_travel_required and exists(select 1 from public.service_bookings b
+    where b.store_id=p_store_id and b.status in ('requested','confirmed','in_progress')
+      and b.ends_at > (p_starts_at - make_interval(mins => p_travel_drive_minutes + v_travel_buffer))
+      and b.starts_at < p_starts_at) then
+    raise exception 'Insufficient travel time from the previous appointment.' using errcode = '23P01';
+  end if;
+
   insert into public.service_bookings(
     store_id,service_product_id,customer_name,customer_email,customer_phone,
     customer_address,customer_address_private,starts_at,ends_at,status,
@@ -110,11 +101,10 @@ begin
     p_starts_at,v_ends_at,'requested',p_travel_required,
     case when p_travel_required then p_travel_drive_minutes else null end,
     v_travel_buffer,nullif(btrim(p_travel_estimate_provider),''),
-    nullif(btrim(p_travel_estimate_reference),),
+    nullif(btrim(p_travel_estimate_reference),''),
     case when p_travel_required then now() else null end,
     nullif(btrim(p_customer_note),'')
   ) returning id into v_booking_id;
-
   return v_booking_id;
 end;
 $function$;
