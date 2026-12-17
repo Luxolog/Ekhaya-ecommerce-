@@ -16,6 +16,7 @@ alter table public.platform_admin_support_audit enable row level security;
 revoke all on public.platform_admin_support_audit from public, anon, authenticated;
 
 -- Audit events are append-only; only the database function owner may write them.
+drop policy if exists platform_admin_support_audit_admin_read on public.platform_admin_support_audit;
 create policy platform_admin_support_audit_admin_read
   on public.platform_admin_support_audit
   for select to authenticated
