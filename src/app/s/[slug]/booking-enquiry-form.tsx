@@ -1,0 +1,42 @@
+"use client";
+import { useState } from "react";
+
+export default function BookingEnquiryForm({ storeSlug }: { storeSlug: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError("");
+    const data = new FormData(event.currentTarget);
+    try {
+      const response = await fetch("/api/storefront/booking-enquiry", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ storeSlug, name: data.get("name"), email: data.get("email"), phone: data.get("phone"),
+          service: data.get("service"), licenceCode: data.get("licenceCode"), transmission: data.get("transmission"),
+          message: data.get("message"), consent: data.get("consent"), website: data.get("website") }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to send your enquiry.");
+      setSuccess(true); event.currentTarget.reset();
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to send your enquiry."); }
+    finally { setBusy(false); }
+  }
+  return <section className="public-store-section" id="booking-enquiry">
+    <div className="public-store-section-heading"><div><span className="public-store-eyebrow">TAKE THE NEXT STEP</span><h2>Book a lesson or enquire</h2></div></div>
+    <p>Send your enquiry to Inganathi Driving Academy. Our office will contact you directly to discuss arrangements and confirm your booking. Dates and lesson times are arranged by the office.</p>
+    {success ? <div className="public-store-empty" role="status"><strong>Enquiry sent successfully.</strong><p>Thank you. Inganathi’s office will contact you directly.</p></div> :
+    <form className="checkout-form" onSubmit={submit}>
+      <div className="product-form-grid">
+        <label>Name and surname<input name="name" required minLength={2} maxLength={100}/></label>
+        <label>Email address<input name="email" type="email" required maxLength={254}/></label>
+        <label>Phone number<input name="phone" type="tel" required minLength={5} maxLength={40}/></label>
+        <label>What are you interested in?<select name="service" required defaultValue=""><option value="" disabled>Select a service</option><option>Learner's Licence Certificate</option><option>Driving Lessons</option><option>Car Hire</option><option>Truck Hire</option><option>General Enquiry</option></select></label>
+        <label>Licence code (if applicable)<select name="licenceCode" defaultValue=""><option value="">Choose code</option><option>Bike</option><option>Code 8</option><option>Code 10</option><option>Code 14</option></select></label>
+        <label>Code 8 transmission (if applicable)<select name="transmission" defaultValue=""><option value="">Not applicable</option><option>Manual</option><option>Automatic</option></select></label>
+        <label className="field-wide">Message / preferred contact details<textarea name="message" rows={4} maxLength={2000} placeholder="Tell us what you need or when you would prefer to be contacted."/></label>
+        <label className="field-wide" style={{position:"absolute",left:"-10000px"}} aria-hidden="true">Leave blank<input name="website" tabIndex={-1} autoComplete="off"/></label>
+        <label className="field-wide"><input name="consent" type="checkbox" value="yes" required/> I agree that Inganathi Driving Academy may contact me about this enquiry.</label>
+      </div>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <button className="public-store-button" disabled={busy}>{busy ? "Sending enquiry…" : "Send booking enquiry →"}</button>
+    </form>}
+  </section>;
+}
