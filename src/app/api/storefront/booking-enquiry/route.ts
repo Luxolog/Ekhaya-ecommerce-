@@ -1,0 +1,67 @@
+import { NextRequest, NextResponse } from "next/server";
+import nodemailer from "nodemailer";
+
+export const runtime = "nodejs";
+
+const STORE_SLUG = "inganathi-driving-academy";
+const SERVICES = ["Learner's Licence Certificate", "Driving Lessons", "Car Hire", "Truck Hire", "General Enquiry"];
+
+export async function POST(request: NextRequest) {
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Please submit the form again." }, { status: 400 });
+  }
+
+  if (String(body.website ?? "").trim()) return NextResponse.json({ ok: true });
+  const slug = String(body.storeSlug ?? "").trim();
+  const name = String(body.name ?? "").trim();
+  const email = String(body.email ?? "").trim().toLowerCase();
+  const phone = String(body.phone ?? "").trim();
+  const service = String(body.service ?? "").trim();
+  const licenceCode = String(body.licenceCode ?? "").trim();
+  const transmission = String(body.transmission ?? "").trim();
+  const message = String(body.message ?? "").trim();
+  const product = String(body.product ?? "").trim();
+
+  if (slug !== STORE_SLUG || body.consent !== "yes" ||
+      name.length < 2 || name.length > 100 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+      phone.length < 5 || phone.length > 40 ||
+      !SERVICES.includes(service) ||
+      licenceCode.length > 30 || transmission.length > 20 || product.length > 120 ||
+      message.length > 2000) {
+    return NextResponse.json({ error: "Please check the required fields and try again." }, { status: 400 });
+  }
+
+  const host = process.env.CONTACT_SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
+  const user = process.env.CONTACT_SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
+  const pass = process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
+  const port = Number(process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
+  const from = process.env.CONTACT_FROM_EMAIL || user;
+  const recipients = (process.env.INGANATHI_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
+
+  if (!host || !user || !pass || !from || !Number.isInteger(port) || recipients.length === 0 ||
+      recipients.some(address => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))) {
+    return NextResponse.json({ error: "Inganathi enquiry email is not configured yet. Please contact the academy directly." }, { status: 503 });
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({ host, port, secure: port === 465, requireTLS: port !== 465,
+      auth: { user, pass }, connectionTimeout: 12000, greetingTimeout: 12000, socketTimeout: 20000 });
+    await transporter.sendMail({
+      from: { name: "Inganathi Driving Academy Website", address: from },
+      to: recipients,
+      replyTo: { name, address: email },
+      subject: `Website booking enquiry: ${service} — ${name}`,
+      text: [`Customer: ${name}`, `Email: ${email}`, `Phone: ${phone}`, `Interested in: ${service}`, `Specific service/package: ${product || "Not specified"}`,
+        `Licence code: ${licenceCode || "Not specified"}`, `Transmission: ${transmission || "Not specified"}`,
+        "", "Message / preferred contact details:", message || "No additional message provided.",
+        "", "Office follow-up required: contact the customer directly to arrange dates, lesson times and next steps."].join("\n"),
+    });
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ error: "We could not send your enquiry. Please try again or contact the academy directly." }, { status: 502 });
+  }
+}

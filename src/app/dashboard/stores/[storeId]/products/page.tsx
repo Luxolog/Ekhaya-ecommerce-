@@ -8,7 +8,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,site_type,industry").eq("id", storeId).maybeSingle();
   if (!store) notFound();
 
   const [{ data: products }, { data: subscription }, { data: ownedStores }] = await Promise.all([
@@ -17,6 +17,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
     supabase.from("stores").select("id").eq("owner_user_id", store.owner_user_id),
   ]);
 
+  const isDrivingSchool = store.industry === "driving_school" || store.industry === "driving";
+  const isWebsiteBusiness = store.site_type === "website" || isDrivingSchool;
   const effectivePlanCode = subscription?.plan_code ?? "free";
   const { data: plan } = await supabase.from("plans").select("name,max_products,max_product_images,max_digital_products").eq("code", effectivePlanCode).maybeSingle();
 
@@ -51,9 +53,9 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
         <Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store overview</Link>
       </header>
       <section className="dashboard-content">
-        <div className="eyebrow">{store.name.toUpperCase()} / CATALOGUE</div>
+        <div className="eyebrow">{store.name.toUpperCase()} / {isDrivingSchool ? "DRIVING SCHOOL SHOP" : isWebsiteBusiness ? "WEBSITE OFFERINGS" : "CATALOGUE"}</div>
         <div className="catalogue-heading">
-          <div><h1>Products</h1><p className="dashboard-lead">Manage the products and services your customers can buy.</p></div>
+          <div><h1>{isDrivingSchool ? "Shop & services" : isWebsiteBusiness ? "Products & services" : "Products"}</h1><p className="dashboard-lead">{isDrivingSchool ? "Manage learner licence support, driving lessons and driving-related services." : "Manage the products and services your customers can buy."}</p></div>
           <Link className="button button-primary" href={`/dashboard/stores/${storeId}/products/new`}>Add product <span>＋</span></Link>
         </div>
         <div className="catalogue-stats">
@@ -100,8 +102,8 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
         ) : (
           <div className="empty-state product-empty">
             <div className="empty-icon">◇</div>
-            <h3>Your catalogue starts here.</h3>
-            <p>Add your first product, set a price and upload its images.</p>
+            <h3>{isDrivingSchool ? "Your driving school Shop starts here." : "Your catalogue starts here."}</h3>
+            <p>{isDrivingSchool ? "Add learner licence support, lesson packages and hire services for customers." : "Add your first product, set a price and upload its images."}</p>
             <Link className="button button-primary" href={`/dashboard/stores/${storeId}/products/new`}>Add your first product <span>→</span></Link>
           </div>
         )}
