@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-type Domain = { id: string; domain: string; verification_token: string; verification_status: string; ssl_status?: string; is_primary: boolean };
+type Domain = { id: string; domain: string; verification_token: string; verification_status: string; routing_status?: string; ssl_status?: string; is_primary: boolean };
 
 export default function DomainSettings({ storeId, initialDomains }: { storeId: string; initialDomains: Domain[] }) {
   const [domains, setDomains] = useState(initialDomains);
@@ -27,7 +27,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "DNS verification could not be completed.");
       setDomains(domains.map(d => d.id === id ? { ...d, verification_status: "verified" } : d));
-      setMessage("Ownership verified. Ekhaya Digital must next provision domain routing and HTTPS. Your domain is not live yet; do not change website or email records until exact routing instructions are provided.");
+      setMessage(result.message || "TXT ownership verified. Routing and SSL must be confirmed before changing website DNS.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Verification failed."); }
     setBusy(false);
   }
