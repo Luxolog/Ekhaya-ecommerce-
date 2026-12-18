@@ -30,7 +30,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   const [domains, setDomains] = useState(initialDomains); const [domain, setDomain] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null); const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(""); const [dnsByDomain, setDnsByDomain] = useState<Record<string, DnsRecord[]>>({});
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({}); const [provider, setProvider] = useState<Record<string, string>>({});
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({}); const [provider, setProvider] = useState<Record<string, string>>({}); const [dnsConfirmed, setDnsConfirmed] = useState<Record<string, boolean>>({});
   async function copy(text: string) { try { await navigator.clipboard.writeText(text); setMessage("Copied. Paste it into the matching DNS field."); } catch { setMessage("Copy is blocked by this browser. Select the text and copy it manually; do not change any other DNS record."); } }
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setMessage("");
@@ -94,20 +94,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
                   <RecordTable records={[{ type: "TXT", name: "_ekhaya-digital", value: d.verification_token, ttl: 3600 }]} copy={copy} />
                   <p><strong>Website A and CNAME records:</strong> Ekhaya will display the exact hosting targets here after it verifies this TXT record and attaches your domain to the hosting project. We will not guess an IP or target hostname.</p>
                 </div>
-                <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
-                <div style={{ padding: 16, background: "#fff", border: "1px solid #dbe2ea", borderRadius: 8 }}>
-                  <strong>1. The Name (where the note goes)</strong><p style={{ margin: "8px 0" }}><code>_ekhaya-digital</code></p>
-                  <button className="button button-outline" type="button" onClick={() => copy("_ekhaya-digital")}>Copy Name</button>
-                </div>
-                <div style={{ padding: 16, background: "#fff", border: "1px solid #dbe2ea", borderRadius: 8 }}>
-                  <strong>2. The Value (the secret code proving it’s yours)</strong><p style={{ margin: "8px 0", overflowWrap: "anywhere" }}><code>{d.verification_token}</code></p>
-                  <button className="button button-outline" type="button" onClick={() => copy(d.verification_token)}>Copy Code</button>
-                </div>
-                <div style={{ padding: 16, background: "#fff", border: "1px solid #dbe2ea", borderRadius: 8 }}>
-                  <strong>3. Record type</strong><p>Choose <code>TXT</code></p><strong>4. TTL</strong><p>Choose <code>3600</code> or leave the provider’s default.</p>
-                </div>
-              </div>
-              <p><small>If your provider automatically adds the domain name, enter only <strong>_ekhaya-digital</strong>. Never change nameservers or email/MX records.</small></p>
+                <p><small>If your registrar automatically adds the domain, enter only <strong>_ekhaya-digital</strong>. Do not change existing A/CNAME, MX/email, or nameserver records during ownership verification.</small></p>
               <label style={{ display: "block", marginTop: 20, maxWidth: 560 }}>
                 <strong>First, where did you buy your domain?</strong>
                 <span style={{ display: "block", margin: "6px 0 10px", color: "#64748b" }}>Choose the company where you sign in to manage this domain.</span>
@@ -121,7 +108,11 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
                 <p><strong>Follow these steps one at a time.</strong> Open {provider[d.id]} in another browser tab. Keep Ekhaya Digital open. You are adding one TXT record—not moving your website.</p>
                 <ol>{(provider[d.id] === "Domains.co.za" ? ["Sign in at Domains.co.za.", "Click Manage Services.", "Choose Domains, find your domain and click Manage.", "Open Manage DNS, then Add DNS Record.", "Choose TXT. Paste Ekhaya’s copied Name into Host/Name and the copied Code into Value/Content.", "Set TTL to 3600 (or leave Default) and click Save/Add."] : provider[d.id] === "HostAfrica" ? ["Sign in to HostAfrica.", "Open Domains, then Manage DNS.", "Choose your domain and open its DNS records.", "Click Add DNS Record.", "Choose TXT. Paste Ekhaya’s copied Name into Host/Name and the copied Code into Value/Content.", "Set TTL to 3600 (or leave Default), then Save/Add."] : provider[d.id] === "Afrihost" ? ["Sign in to Afrihost ClientZone.", "Open Domains or Domain Management and select your domain.", "Open DNS Management / DNS Editor.", "Choose Add Record and select TXT.", "Paste Ekhaya’s copied Name into Host/Name and copied Code into Value/Content.", "Save the new record. If DNS management is unavailable, contact Afrihost support and ask them to add this TXT record only."] : provider[d.id] === "Cloudflare" ? ["Sign in to Cloudflare.", "Choose your domain and open DNS → Records.", "Click Add record and choose TXT.", "Paste Ekhaya’s copied Name into Name and copied Code into Content.", "Set TTL to 1 hour or Auto, then Save."] : provider[d.id] === "Other (not listed)" ? ["Sign in to the company where you bought your domain.", "Find your domain and open DNS settings, DNS records, or DNS zone.", "Choose Add record / Add DNS record.", "Choose TXT as the record type.", "Paste Ekhaya’s copied Name into Host/Name and copied Code into Value/Content.", "Set TTL to 3600 or Default, then Save. If labels look different, contact that provider and ask them to add this TXT record only."] : ["Sign in to your domain provider.", "Find your domain and open DNS settings, DNS records, or DNS zone.", "Choose Add record / Add DNS record, then select TXT.", "Paste Ekhaya’s copied Name into Host/Name and copied Code into Value/Content.", "Set TTL to 3600 or Default, then Save. If the menu labels differ, contact your provider and ask them to add this TXT record only."]).map((s, i) => <li key={i} style={{ margin: "8px 0" }}>{s}</li>)}</ol>
                 <p><strong>Finished adding the note?</strong> Do not delete or edit any other records. Come back to this page and press the button below.</p>
-                <button className="button button-primary" type="button" disabled={busyId === d.id} onClick={() => { const resultTab = window.open("about:blank", "_blank"); void checkDomain(d.id, resultTab); }}>{busyId === d.id ? "Checking your record…" : "I’ve added it — check for me"}</button>
+                <label style={{ display: "flex", alignItems: "flex-start", gap: 10, marginTop: 18 }}>
+                  <input type="checkbox" checked={Boolean(dnsConfirmed[d.id])} onChange={e => setDnsConfirmed(p => ({ ...p, [d.id]: e.target.checked }))} style={{ marginTop: 5 }} />
+                  <span><strong>Have you added this TXT record correctly at your domain registrar?</strong> Tick to confirm before Ekhaya checks it.</span>
+                </label>
+                <button className="button button-primary" type="button" disabled={busyId === d.id || !dnsConfirmed[d.id]} onClick={() => { const resultTab = window.open("about:blank", "_blank"); void checkDomain(d.id, resultTab); }}>{busyId === d.id ? "Checking DNS…" : "Confirm and check DNS"}</button>
               </div>}
             </section>
             {verified && <section style={{ padding: 20, background: "#f8fafc", borderRadius: 10 }}>
