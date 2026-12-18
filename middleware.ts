@@ -14,8 +14,8 @@ const RESERVED_PREFIXES = [
 
 export async function middleware(request: NextRequest) {
   const rawHost =
-    request.headers.get("host") ??
     request.headers.get("x-forwarded-host") ??
+    request.headers.get("host") ??
     "";
 
   const hostname = rawHost
