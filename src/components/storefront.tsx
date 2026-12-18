@@ -17,7 +17,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
         </Link>
         <nav aria-label="Store navigation">
           <Link href={`/s/${store.slug}`}>Home</Link>
-          <Link href={`/s/${store.slug}/collections`}>{theme.id === "driving" ? "Shop" : "Collections"}</Link>
+          <Link href={theme.id === "driving" ? `/s/${store.slug}#driving-school-options` : `/s/${store.slug}/collections`}>{theme.id === "driving" ? "Shop" : "Collections"}</Link>
           {theme.id === "driving" ? <><Link href={`/s/${store.slug}#booking-enquiry-form`}>Book / Enquire</Link><Link href={`/s/${store.slug}/contact`}>Contact</Link></> : null}
           {theme.id !== "driving" ? <Link href={`/s/${store.slug}/cart`}>Cart</Link> : null}
         </nav>
