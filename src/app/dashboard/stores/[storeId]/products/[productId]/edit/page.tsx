@@ -37,7 +37,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ st
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
-        <Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> ecommerce</span></span></Link>
+        <Link className="brand" href="/"><span className="brand-mark">E</span><span>ekhaya<span className="brand-light"> digital</span></span></Link>
         <Link className="signout-button" href={`/dashboard/stores/${storeId}/products`}>← Products</Link>
       </header>
       <section className="dashboard-content product-form-page">
