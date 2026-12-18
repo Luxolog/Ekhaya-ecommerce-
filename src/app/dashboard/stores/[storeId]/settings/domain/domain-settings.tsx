@@ -39,7 +39,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     const valid = normalized.length >= 4 && normalized.length <= 253 && labels.length >= 2 && labels.every(x => x.length >= 1 && x.length <= 63 && /^[a-z0-9-]+$/.test(x) && !x.startsWith("-") && !x.endsWith("-"));
     if (!valid) { setMessage("Enter a valid domain, such as inganathi.co.za."); setBusy(false); return; }
     const supabase = createClient();
-    const { data, error } = await supabase.from("store_domains").insert({ store_id: storeId, domain: normalized }).select("id,domain,verification_token,verification_status,routing_status,ssl_status,is_primary").single();
+    const { data, error } = await supabase.from("store_domains").insert({ store_id: storeId, domain: normalized }).select("id,domain,verification_token,verification_status,ssl_status,is_primary").single();
     if (error) setMessage(error.code === "23505" ? "This domain is already connected to a store. If it is yours, contact Ekhaya Digital support." : "We couldn’t add this domain. Please try again.");
     else { setDomains([data as Domain, ...domains]); setDomain(""); setExpanded(p => ({ ...p, [data.id]: true })); setMessage("Domain added. Complete the guided setup below."); }
     setBusy(false);
