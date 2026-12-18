@@ -53,16 +53,9 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       setDomains(p => p.map(d => d.id === id ? { ...d, verification_status: result.verification_status || d.verification_status, routing_status: result.routing_status, ssl_status: result.ssl_status || d.ssl_status } : d));
       setMessage(result.message || "Check complete. We’ve updated your next step.");
       setExpanded(p => ({ ...p, [id]: true }));
-      if (result.verification_status === "verified") {
-        const verifiedDomain = domains.find(d => d.id === id)?.domain;
-        if (resultTab && verifiedDomain) {
-          resultTab.location.href = "https://" + verifiedDomain;
-        } else if (verifiedDomain) {
-          window.open("https://" + verifiedDomain, "_blank", "noopener,noreferrer");
-        }
-      } else if (resultTab) {
-        resultTab.close();
-      }
+      // DNS ownership is not proof that the storefront is routed or HTTPS-ready.
+      // Keep the merchant in the dashboard until routing_status and ssl_status are active.
+      if (resultTab) resultTab.close();
     } catch (e) { setMessage(e instanceof Error ? e.message : "Check failed. Please try again."); }
     setBusyId(null);
   }
@@ -95,7 +88,13 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
             <section style={{ padding: 20, background: "#f8fafc", borderRadius: 10 }}>
               <h3>Step 1 of 2 · Add a small ownership note</h3>
               <p><strong>In simple words:</strong> we are putting a tiny “I own this domain” note in your domain account. This does not move or change your website.</p>
-              <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
+              <div style={{ marginTop: 18 }}>
+                  <h4 style={{ marginBottom: 10 }}>DNS records to add at your domain provider</h4>
+                  <p>Enter each record in the provider’s DNS table using the matching Host, Type, Value and TTL fields.</p>
+                  <RecordTable records={[{ type: "TXT", name: "_ekhaya-digital", value: d.verification_token, ttl: 3600 }]} copy={copy} />
+                  <p><strong>Website A and CNAME records:</strong> Ekhaya will display the exact hosting targets here after it verifies this TXT record and attaches your domain to the hosting project. We will not guess an IP or target hostname.</p>
+                </div>
+                <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
                 <div style={{ padding: 16, background: "#fff", border: "1px solid #dbe2ea", borderRadius: 8 }}>
                   <strong>1. The Name (where the note goes)</strong><p style={{ margin: "8px 0" }}><code>_ekhaya-digital</code></p>
                   <button className="button button-outline" type="button" onClick={() => copy("_ekhaya-digital")}>Copy Name</button>
@@ -127,7 +126,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
             </section>
             {verified && <section style={{ padding: 20, background: "#f8fafc", borderRadius: 10 }}>
               <h3>Step 2 of 2 · Connect the website (we guide you)</h3>
-              {records.length ? <><p>Ownership is confirmed. Add the website records below. If a record already exists for the same host, edit it rather than creating a duplicate.</p><RecordTable records={records} copy={copy} /><p><strong>Do not change MX, email, or nameserver records.</strong></p><button className="button button-primary" type="button" disabled={busyId === d.id} onClick={() => checkDomain(d.id)}>{busyId === d.id ? "Checking website connection…" : "I’ve added these — connect my website"}</button></> : <p><strong>You’ve completed the ownership step!</strong> Ekhaya is now preparing the exact website connection details. You do not need to guess or add anything else yet. Please leave your current website records alone and click “Check” again later to see when the next step is ready.</p>}
+              {records.length ? <><p>Ownership is confirmed. These are the exact website routing records provided by the hosting provider. Match each row to Host, Type, Value and TTL in your registrar’s DNS manager. Edit an existing same-host record instead of adding a duplicate.</p><RecordTable records={records} copy={copy} /><p><strong>TXT confirms ownership. A and CNAME records route the domain to the website. Do not change MX, email, or nameserver records.</strong></p><button className="button button-primary" type="button" disabled={busyId === d.id} onClick={() => checkDomain(d.id)}>{busyId === d.id ? "Checking website connection…" : "I’ve added these — check routing"}</button></> : <p><strong>Ownership is confirmed, but website routing records are not available yet.</strong> Ekhaya must successfully attach the domain to the hosting project before it can safely display the exact A/CNAME targets. Do not guess these values or alter your existing A/CNAME records. Click check again after the hosting connection is prepared.</p>}
             </section>}
             <p><small>We automatically check your DNS and secure connection. DNS updates can take some time to appear worldwide. You can return here at any time to continue.</small></p>
           </div>}
