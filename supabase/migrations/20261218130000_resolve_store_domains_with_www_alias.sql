@@ -1,4 +1,4 @@
--- Resolve apex and www hostnames to the same verified merchant domain.
+﻿-- Resolve apex and www hostnames to the same verified merchant domain.
 -- Keep resolution database-backed and require the merchant store to be published.
 create or replace function public.resolve_store_domain(p_domain text)
 returns text
@@ -8,14 +8,14 @@ security definer
 set search_path=public
 as $$
   with normalized as (
-    select lower(trim(regexp_replace(coalesce(p_domain, ''), '\\.$', ''))) as hostname
+    select lower(trim(regexp_replace(coalesce(p_domain, ''), '\.$', ''))) as hostname
   ),
   candidates as (
     select hostname from normalized
     union
-    select regexp_replace(hostname, '^www\\.', '') from normalized
+    select regexp_replace(hostname, '^www\.', '') from normalized
     union
-    select 'www.' || hostname from normalized where hostname !~ '^www\\.'
+    select 'www.' || hostname from normalized where hostname !~ '^www\.'
   )
   select s.slug
   from public.store_domains d
