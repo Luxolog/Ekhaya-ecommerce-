@@ -22,9 +22,11 @@ export async function middleware(request: NextRequest) {
   if (!isPlatformHost && !isReserved) {
     const knownSlug = VERIFIED_DOMAIN_FALLBACKS[hostname];
     if (knownSlug) {
+      // Redirect root/custom-domain requests to the known working merchant path.
+      // A visible redirect avoids a rewrite being bypassed by deployment/domain routing.
       const url = request.nextUrl.clone();
       url.pathname = `/s/${knownSlug}${pathname === "/" ? "" : pathname}`;
-      return NextResponse.rewrite(url);
+      return NextResponse.redirect(url, 307);
     }
     if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
       try {
@@ -43,7 +45,7 @@ export async function middleware(request: NextRequest) {
           if (typeof slug === "string" && slug.length > 0) {
             const url = request.nextUrl.clone();
             url.pathname = `/s/${slug}${pathname === "/" ? "" : pathname}`;
-            return NextResponse.rewrite(url);
+            return NextResponse.redirect(url, 307);
           }
         }
       } catch { /* Keep normal platform routes available if domain lookup fails. */ }
