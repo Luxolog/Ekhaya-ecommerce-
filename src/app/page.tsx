@@ -33,7 +33,7 @@ export default async function DigitalEntryPage(){
     <div className="hero-note"><span className="note-line"/> Start free. Choose a plan when you need more.</div>
    </div>
    <div className="hero-visual" aria-label="Illustration of an online store"><div className="visual-orbit"/><div className="visual-orbit orbit-two"/>
-    <div className="store-window"><div className="window-top"><span className="window-dots"><i/><i/><i/></span><span>YOUR ONLINE STORE</span><span>EKHAYA HUB</span></div>
+    <div className="store-window"><div className="window-top"><span className="window-dots"><i/><i/><i/></span><span>YOUR ONLINE STORE</span><span>EKHAYA DIGITAL</span></div>
      <div className="store-banner"><span className="store-kicker">A STORE THAT IS YOURS</span><strong>Made to<br/>make it yours.</strong><span className="store-shop">EXPLORE THE COLLECTION ↗</span></div>
      <div className="store-products"><div className="product-tile"><span>FEATURED PRODUCT</span><div className="product-shape shape-one"/><b>Your product</b><small>R 249.00</small></div><div className="product-tile"><span>NEW ARRIVAL</span><div className="product-shape shape-two"/><b>Your next best seller</b><small>R 189.00</small></div></div>
     </div><div className="floating-card sales-card"><span className="float-icon">✓</span><div><small>STORE STATUS</small><strong>Ready to grow</strong></div></div><div className="floating-card domain-card"><span className="domain-icon">↗</span><div><small>YOUR BRAND</small><strong>Your own online space</strong></div></div><div className="hero-stamp"><span>BUILT FOR</span><strong>Local<br/>business</strong></div>
