@@ -98,23 +98,20 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
                 </div>
               </div>
               <p><small>If your provider automatically adds the domain name, enter only <strong>_ekhaya-digital</strong>. Never change nameservers or email/MX records.</small></p>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16 }}>
-                <button className="button button-primary" type="button" disabled={busyId === d.id} onClick={() => checkDomain(d.id)}>{busyId === d.id ? "Checking your record…" : "I’ve added it — check for me"}</button>
-                <label style={{ display: "block", marginTop: 16, maxWidth: 560 }}>
-                  <strong>Where did you buy your domain?</strong>
-                  <span style={{ display: "block", margin: "6px 0 10px", color: "#64748b" }}>Choose the company you use to manage your domain.</span>
-                  <select value={provider[d.id] || ""} onChange={e => setProvider(p => ({ ...p, [d.id]: e.target.value }))} style={{ width: "100%", padding: 14, border: "1px solid #93b4e8", borderRadius: 10, background: "#fff", fontSize: 16 }}>
-                    <option value="">Choose your domain provider…</option>
-                    {["Domains.co.za","HostAfrica","Afrihost","xneelo","1-grid","Web4Africa","Absolute Hosting","ZA Domains","Register Domain SA","GoDaddy","Namecheap","Cloudflare Registrar","Squarespace Domains (Google Domains)","IONOS","Hetzner","AWS Route 53","Bluehost","Hostinger","Porkbun","Hover","Domain.com","Dynadot","Gandi","Tucows","Network Solutions","OVHcloud","Wix","Shopify","Other (not listed)"].map(name => <option key={name} value={name}>{name}</option>)}
-                  </select>
-                </label>
-                <button className="button button-outline" type="button" onClick={() => setProvider(p => ({ ...p, [d.id]: p[d.id] || "Other (not listed)" }))}>Show my provider’s steps</button>
-              </div>
+              <label style={{ display: "block", marginTop: 20, maxWidth: 560 }}>
+                <strong>First, where did you buy your domain?</strong>
+                <span style={{ display: "block", margin: "6px 0 10px", color: "#64748b" }}>Choose the company where you sign in to manage this domain.</span>
+                <select value={provider[d.id] || ""} onChange={e => setProvider(p => ({ ...p, [d.id]: e.target.value }))} style={{ width: "100%", padding: 14, border: "1px solid #93b4e8", borderRadius: 10, background: "#fff", fontSize: 16 }}>
+                  <option value="">Choose your domain provider…</option>
+                  {["Domains.co.za","HostAfrica","Afrihost","xneelo","1-grid","Web4Africa","Absolute Hosting","ZA Domains","Register Domain SA","GoDaddy","Namecheap","Cloudflare","Squarespace Domains (Google Domains)","IONOS","Hetzner","AWS Route 53","Bluehost","Hostinger","Porkbun","Hover","Domain.com","Dynadot","Gandi","Tucows","Network Solutions","OVHcloud","Wix","Shopify","Other (not listed)"].map(name => <option key={name} value={name}>{name}</option>)}
+                </select>
+              </label>
               {provider[d.id] && <div style={{ marginTop: 16, padding: 16, background: "#fff", border: "1px solid #dbe2ea", borderRadius: 8 }}>
                 <strong>{provider[d.id]} · Follow these steps slowly</strong>
-                <p>Open {provider[d.id]} in another browser tab. Keep Ekhaya Digital open. You are adding one TXT record—not moving your website.</p>
+                <p><strong>Follow these steps one at a time.</strong> Open {provider[d.id]} in another browser tab. Keep Ekhaya Digital open. You are adding one TXT record—not moving your website.</p>
                 <ol>{(provider[d.id] === "Domains.co.za" ? ["Sign in at Domains.co.za.", "Click Manage Services.", "Choose Domains, find your domain and click Manage.", "Open Manage DNS, then Add DNS Record.", "Choose TXT. Paste Ekhaya’s copied Name into Host/Name and the copied Code into Value/Content.", "Set TTL to 3600 (or leave Default) and click Save/Add."] : provider[d.id] === "HostAfrica" ? ["Sign in to HostAfrica.", "Open Domains, then Manage DNS.", "Choose your domain and open its DNS records.", "Click Add DNS Record.", "Choose TXT. Paste Ekhaya’s copied Name into Host/Name and the copied Code into Value/Content.", "Set TTL to 3600 (or leave Default), then Save/Add."] : provider[d.id] === "Afrihost" ? ["Sign in to Afrihost ClientZone.", "Open Domains or Domain Management and select your domain.", "Open DNS Management / DNS Editor.", "Choose Add Record and select TXT.", "Paste Ekhaya’s copied Name into Host/Name and copied Code into Value/Content.", "Save the new record. If DNS management is unavailable, contact Afrihost support and ask them to add this TXT record only."] : provider[d.id] === "Cloudflare Registrar" ? ["Sign in to Cloudflare.", "Choose your domain and open DNS → Records.", "Click Add record and choose TXT.", "Paste Ekhaya’s copied Name into Name and copied Code into Content.", "Set TTL to 1 hour or Auto, then Save."] : provider[d.id] === "Other (not listed)" ? ["Sign in to the company where you bought your domain.", "Find your domain and open DNS settings, DNS records, or DNS zone.", "Choose Add record / Add DNS record.", "Choose TXT as the record type.", "Paste Ekhaya’s copied Name into Host/Name and copied Code into Value/Content.", "Set TTL to 3600 or Default, then Save. If labels look different, contact that provider and ask them to add this TXT record only."] : ["Sign in to your domain provider.", "Find your domain and open DNS settings, DNS records, or DNS zone.", "Choose Add record / Add DNS record, then select TXT.", "Paste Ekhaya’s copied Name into Host/Name and copied Code into Value/Content.", "Set TTL to 3600 or Default, then Save. If the menu labels differ, contact your provider and ask them to add this TXT record only."]).map((s, i) => <li key={i} style={{ margin: "8px 0" }}>{s}</li>)}</ol>
-                <p><strong>That’s all for this step.</strong> Do not delete or edit any other records. Return to Ekhaya Digital and click “I’ve added it — check for me”.</p>
+                <p><strong>Finished adding the note?</strong> Do not delete or edit any other records. Come back to this page and press the button below.</p>
+                <button className="button button-primary" type="button" disabled={busyId === d.id} onClick={() => checkDomain(d.id)}>{busyId === d.id ? "Checking your record…" : "I’ve added it — check for me"}</button>
               </div>}
             </section>
             {verified && <section style={{ padding: 20, background: "#f8fafc", borderRadius: 10 }}>
