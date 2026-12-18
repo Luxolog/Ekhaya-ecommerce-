@@ -22,7 +22,7 @@ export default async function DigitalEntryPage(){
  }catch{/* Keep the public page available if the plan lookup is temporarily unavailable. */}
  return <main>
   <header className="site-header">
-   <Link className="brand" href="/" aria-label="Ekhaya Digital home"><img className="brand-mark-image" src="/brand/ekhaya-digital-mark.svg" alt=""/><span>ekhaya<span className="brand-light"> hub</span></span></Link>
+   <Link className="brand" href="/" aria-label="Ekhaya Digital home"><img className="brand-mark-image" src="/brand/ekhaya-digital-mark.svg" alt=""/><span>ekhaya<span className="brand-light"> digital</span></span></Link>
    <nav className="nav-links" aria-label="Main navigation"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#pricing">Pricing</a></nav>
    <div style={{display:"flex",gap:14,alignItems:"center"}}><Link className="text-link" href="/login">Sign in</Link><Link className="button button-dark header-cta" href="/signup">Create your store <span>→</span></Link></div>
   </header>
