@@ -673,3 +673,10 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
   .public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px}
   .public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery figcaption{padding:10px;font-size:11px;min-height:48px}
 }
+
+
+/* Inganathi classroom section spacing correction: remove excessive top whitespace after preceding content */
+.public-storefront[data-theme="driving"] .inganathi-tablet-classroom{padding-top:12px !important;margin-top:0 !important}
+.public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-heading{margin-top:0;margin-bottom:22px}
+.public-storefront[data-theme="driving"] .inganathi-tablet-classroom .public-store-eyebrow{margin-top:0}
+@media(max-width:700px){.public-storefront[data-theme="driving"] .inganathi-tablet-classroom{padding-top:10px !important}}
