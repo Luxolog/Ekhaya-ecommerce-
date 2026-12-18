@@ -50,6 +50,37 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     } finally { setBusyId(null); }
   }
 
+  async function providerAction(id: string, action: "attach" | "provider-status") {
+    setBusyId(id); setMessage(action === "attach" ? "Attaching domain to hosting project…" : "Refreshing hosting and SSL status…"); setMessageType("info");
+    try {
+      const response = await fetch("/api/stores/" + storeId + "/domains/" + action, {
+        method: "POST", headers: { "Content-Type": "application/json },
+        body: JSON.stringify({ domainId: id }), cache: "no-store",
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.error || "Hosting request failed (HTTP " + response.status + ").");
+      setMessage(result.note || (action === "attach" ? "Domain attached to hosting provider." : "Hosting status refreshed.")); setMessageType("success");
+      if (action === "provider-status" && result.sslStatus === "active") {
+        setDomains(current => current.map(item => item.id === id ? { ...item, ssl_status: "active" } : item));
+      }
+      if (action === "attach") await providerActionStatusAfterAttach(id);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Hosting integration request failed."); setMessageType("error");
+    } finally { setBusyId(null); }
+  }
+
+  async function providerActionStatusAfterAttach(id: string) {
+    const response = await fetch("/api/stores/" + storeId + "/domains/provider-status", {
+      method: "POST", headers: { "Content-Type": "application/json },
+      body: JSON.stringify({ domainId: id }), cache: "no-store",
+    });
+    const result = await response.json().catch(() => null);
+    if (response.ok) {
+      setMessage(result.note || "Domain attached; provider status checked.");
+      if (result.sslStatus === "active") setDomains(current => current.map(item => item.id === id ? { ...item, ssl_status: "active" } : item));
+    } else if (result?.error) setMessage("Domain attach succeeded. Status check: " + result.error);
+  }
+
   async function diagnose(id: string) {
     setBusyId(id); setMessage("Checking public DNS records…"); setMessageType("info");
     try {
@@ -83,6 +114,8 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       <button className="button button-outline" type="button" disabled={busyId !== null || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>
         {busyId === d.id ? "Checking DNS…" : d.verification_status === "verified" || d.verification_status === "active" ? "Ownership verified" : "Verify DNS"}
       </button>
+      <button className="button button-outline" type="button" disabled={busyId !== null || (d.verification_status !== "verified" && d.verification_status !== "active")} onClick={() => providerAction(d.id, "attach")}>{busyId === d.id ? "Working…" : "Attach to hosting"}</button>
+      <button className="button button-outline" type="button" disabled={busyId !== null} onClick={() => providerAction(d.id, "provider-status")}>{busyId === d.id ? "Checking…" : "Hosting / SSL status"}</button>
       <button className="button button-outline" type="button" disabled={busyId !== null} onClick={() => diagnose(d.id)}>{busyId === d.id ? "Diagnosing…" : "Diagnose DNS"}</button>
     </article>)}</div>}
     <div className="checkout-payment-note"><strong>Ownership verification is not activation.</strong><p>This page checks TXT, root A, and www DNS records. It does not automatically attach the domain to hosting or issue SSL. Do not change nameservers or email (MX) records just to verify ownership.</p></div>
