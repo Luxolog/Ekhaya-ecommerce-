@@ -643,3 +643,11 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .public-storefront[data-theme="driving"] .inganathi-hero-services-content li{padding:15px 16px 15px 48px;background:#ffffff0a;border:1px solid #ffffff20;border-radius:10px;font-size:clamp(12px,1.15vw,15px);line-height:1.5}
 .public-storefront[data-theme="driving"] .inganathi-hero-services-content li:before{left:15px;top:50%;transform:translateY(-50%);background:#e10600}
 @media(max-width:760px){.public-storefront[data-theme="driving"] .public-store-hero{grid-template-columns:1fr;gap:24px}.public-storefront[data-theme="driving"] .public-store-hero-art.inganathi-hero-services{padding:24px}.public-storefront[data-theme="driving"] .inganathi-hero-services-content h2{font-size:30px}}
+
+
+/* Inganathi gallery: requested four images in clean 2x2 order, learner/classroom photos first */
+.public-storefront[data-theme="driving"] .inganathi-classroom-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:1000px;margin-inline:auto}
+.public-storefront[data-theme="driving"] .inganathi-classroom-gallery figure{overflow:hidden;border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(15,20,30,.09)}
+.public-storefront[data-theme="driving"] .inganathi-classroom-gallery img{aspect-ratio:16/9;object-fit:cover;object-position:center;height:auto}
+.public-storefront[data-theme="driving"] .inganathi-classroom-gallery figcaption{min-height:52px;font-size:13px;font-weight:750}
+@media(max-width:650px){.public-storefront[data-theme="driving"] .inganathi-classroom-gallery{grid-template-columns:1fr;gap:16px}}
