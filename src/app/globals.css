@@ -563,3 +563,63 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .public-storefront[data-theme="driving"] .inganathi-whatsapp-float span{display:none}
 .public-storefront[data-theme="driving"] .inganathi-whatsapp-float svg{width:25px;height:25px}
 @media(max-width:650px){.public-storefront[data-theme="driving"] .inganathi-whatsapp-float{right:14px;bottom:76px;width:48px;height:48px;padding:0}}
+
+
+/* Inganathi classroom gallery polish: landscape photo cards, clean 3-up row */
+.public-storefront[data-theme="driving"] .inganathi-tablet-classroom{
+  max-width:1160px;
+  margin:0 auto;
+  padding:64px 24px;
+}
+.public-storefront[data-theme="driving"] .inganathi-classroom-gallery{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:18px;
+}
+.public-storefront[data-theme="driving"] .inganathi-classroom-gallery figure{
+  display:flex;
+  flex-direction:column;
+  border-radius:12px;
+  border:1px solid #e5e6ea;
+  background:#fff;
+  box-shadow:0 10px 26px rgba(10,15,25,.08);
+}
+.public-storefront[data-theme="driving"] .inganathi-classroom-gallery img{
+  width:100%;
+  height:auto;
+  aspect-ratio:16/10;
+  object-fit:cover;
+  object-position:center;
+}
+.public-storefront[data-theme="driving"] .inganathi-classroom-gallery figcaption{
+  min-height:54px;
+  display:flex;
+  align-items:center;
+  padding:13px 16px;
+  background:#fff;
+  color:#17181d;
+  border-top:3px solid #e10600;
+  font-size:12px;
+  line-height:1.45;
+}
+.public-storefront[data-theme="driving"] .inganathi-whatsapp-float{
+  right:24px;
+  bottom:112px;
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border:2px solid #fff;
+  border-radius:50%;
+  background:#25d366;
+  box-shadow:0 4px 14px rgba(0,0,0,.22);
+}
+.public-storefront[data-theme="driving"] .inganathi-whatsapp-float span{display:none}
+.public-storefront[data-theme="driving"] .inganathi-whatsapp-float svg{width:22px;height:22px}
+@media(max-width:700px){
+  .public-storefront[data-theme="driving"] .inganathi-tablet-classroom{padding:44px 18px}
+  .public-storefront[data-theme="driving"] .inganathi-classroom-gallery{grid-template-columns:1fr;gap:14px}
+  .public-storefront[data-theme="driving"] .inganathi-classroom-gallery img{aspect-ratio:16/9}
+  .public-storefront[data-theme="driving"] .inganathi-whatsapp-float{right:15px;bottom:100px;width:44px;height:44px}
+}
