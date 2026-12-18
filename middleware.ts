@@ -84,7 +84,7 @@ export async function middleware(request: NextRequest) {
             const url = request.nextUrl.clone();
             url.pathname = `/s/${slug}${pathname === "/" ? "" : pathname}`;
 
-            return NextResponse.rewrite(url);
+            return NextResponse.redirect(url, 307);
           }
         }
       } catch {
