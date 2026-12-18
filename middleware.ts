@@ -1,4 +1,4 @@
-﻿import type { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
@@ -13,9 +13,13 @@ const RESERVED_PREFIXES = [
 ];
 
 export async function middleware(request: NextRequest) {
+  // On Vercel, Host can reflect the routed deployment hostname while
+  // x-forwarded-host preserves the visitor's custom domain. Resolve using
+  // the original host first so custom-domain traffic doesn't hit platform /
+  // marketing routes by mistake.
   const rawHost =
-    request.headers.get("host") ??
     request.headers.get("x-forwarded-host") ??
+    request.headers.get("host") ??
     "";
 
   const hostname = rawHost
