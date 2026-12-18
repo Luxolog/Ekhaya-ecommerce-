@@ -651,3 +651,25 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .public-storefront[data-theme="driving"] .inganathi-classroom-gallery img{aspect-ratio:16/9;object-fit:cover;object-position:center;height:auto}
 .public-storefront[data-theme="driving"] .inganathi-classroom-gallery figcaption{min-height:52px;font-size:13px;font-weight:750}
 @media(max-width:650px){.public-storefront[data-theme="driving"] .inganathi-classroom-gallery{grid-template-columns:1fr;gap:16px}}
+
+
+/* Final Inganathi gallery layout lock: exactly two cards per row on desktop/tablet */
+.public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  grid-auto-flow:row;
+  gap:22px;
+  width:100%;
+  max-width:1000px;
+  margin:0 auto;
+}
+.public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery figure{
+  width:100%;min-width:0;display:flex;flex-direction:column;
+}
+.public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery img{
+  display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;
+}
+@media(max-width:650px){
+  .public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery{grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:12px}
+  .public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery figcaption{padding:10px;font-size:11px;min-height:48px}
+}
