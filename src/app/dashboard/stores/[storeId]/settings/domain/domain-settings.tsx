@@ -6,6 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 type DnsRecord = { type: string; name: string; value: string; ttl?: number };
 type Domain = { id: string; domain: string; verification_token: string; verification_status: string; routing_status?: string; ssl_status?: string; is_primary: boolean };
 
+function statusText(domain: Domain) {
+  if (domain.routing_status === "active" && domain.ssl_status === "active") return "Website live";
+  if (domain.routing_status === "dns_configured" || domain.routing_status === "dns_pending") return "DNS instructions ready";
+  if (domain.routing_status === "hosting_conflict") return "Ekhaya Digital is resolving a hosting setup issue";
+  if (domain.verification_status === "verified") return "Domain ownership confirmed";
+  return "Waiting for domain ownership confirmation";
+}
+
 export default function DomainSettings({ storeId, initialDomains }: { storeId: string; initialDomains: Domain[] }) {
   const [domains, setDomains] = useState(initialDomains);
   const [domain, setDomain] = useState("");
@@ -22,56 +30,64 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     if (normalized.endsWith("/")) normalized = normalized.slice(0, -1);
     const labels = normalized.split(".");
     const validDomain = normalized.length >= 4 && normalized.length <= 253 && labels.length >= 2 && labels.every(label => label.length >= 1 && label.length <= 63 && /^[a-z0-9-]+$/.test(label) && !label.startsWith("-") && !label.endsWith("-"));
-    if (!validDomain) {
-      setMessage("Enter a valid domain name without https:// or a path."); setBusy(false); return;
-    }
+    if (!validDomain) { setMessage("Enter your domain name only, for example inganathi.co.za."); setBusy(false); return; }
     const supabase = createClient();
     const { data, error } = await supabase.from("store_domains").insert({ store_id: storeId, domain: normalized }).select("id,domain,verification_token,verification_status,ssl_status,is_primary").single();
-    if (error) setMessage(error.code === "23505" ? "This domain is already connected to a store." : error.message);
-    else {
-      setDomains([data as Domain, ...domains]); setDomain("");
-      setMessage("Domain added. Add the TXT ownership record shown below at your domain DNS provider. Keep existing website routing and MX/email records unchanged.");
-    }
+    if (error) setMessage(error.code === "23505" ? "This domain is already connected to a store. Contact Ekhaya Digital support if it belongs to your business." : "We could not add this domain. Please try again or contact support.");
+    else { setDomains([data as Domain, ...domains]); setDomain(""); setMessage("Step 1 complete. Follow the instructions in your new domain card below."); }
     setBusy(false);
   }
 
   async function verifyOrFetchDns(id: string) {
     setBusyId(id); setMessage("");
     try {
-      const response = await fetch("/api/stores/" + storeId + "/domains/verify", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id })
-      });
+      const response = await fetch("/api/stores/" + storeId + "/domains/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "DNS verification could not be completed.");
+      if (!response.ok) throw new Error(result.error || "We could not check the domain yet. Please review the DNS record and try again.");
       if (Array.isArray(result.dns_records)) setDnsByDomain(prev => ({ ...prev, [id]: result.dns_records }));
       setDomains(prev => prev.map(d => d.id === id ? { ...d, verification_status: result.verification_status || d.verification_status, routing_status: result.routing_status, ssl_status: result.ssl_status || d.ssl_status } : d));
-      setMessage(result.message || "Domain status checked.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Verification failed."); }
+      setMessage(result.message || "Domain check complete. Follow the next step shown below.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Domain check failed. Please try again."); }
     setBusyId(null);
   }
 
   return <div className="domain-settings">
+    <section className="checkout-payment-note">
+      <strong>Connect your website domain — Ekhaya Digital will guide you</strong>
+      <p>You keep your domain at your current registrar (for example Domains.co.za, Afrihost or xneelo). Ekhaya Digital manages website hosting and connection for you. You do not need a Vercel account.</p>
+      <p><strong>Important:</strong> We will only ask you to add specific DNS records. Do not change nameservers or email/MX records. Your email service should stay as it is.</p>
+    </section>
     <form className="store-form" onSubmit={addDomain}>
-      <label>Your domain<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="yourbusiness.co.za" required /></label>
-      <button className="button button-primary" disabled={busy}>{busy ? "Please wait…" : "Add domain →"}</button>
+      <label>Step 1 — Enter the domain you own<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="inganathi.co.za" required /></label>
+      <button className="button button-primary" disabled={busy}>{busy ? "Adding domain…" : "Connect my domain →"}</button>
+      <small className="field-hint">Enter the domain only, without www, https:// or a page address.</small>
     </form>
     {message && <p className="field-hint" role="status">{message}</p>}
-    {domains.length === 0 ? <div className="empty-state"><h3>No custom domain added yet.</h3><p>Add the domain you own to begin verification.</p></div> :
+    {domains.length === 0 ? <div className="empty-state"><h3>No domain connected yet</h3><p>Add your business domain above to get your exact DNS instructions.</p></div> :
       <div className="store-list">{domains.map(d => <article className="store-row" key={d.id}>
         <div style={{ minWidth: 0, flex: 1 }}>
           <strong>{d.domain}</strong>
-          <small>Ownership: {d.verification_status} · Routing: {d.routing_status || "not checked"} · SSL: {d.ssl_status || "pending"}</small>
+          <p><strong>Current status:</strong> {statusText(d)}</p>
           <div className="domain-dns">
-            <small>DNS TXT ownership record</small>
-            <code>Host: _ekhaya-digital.{d.domain}</code>
-            <code>Value: {d.verification_token}</code>
-            <p><strong>Merchant action:</strong> Add this TXT record in your domain host’s DNS panel. Ekhaya Digital handles hosting connection and Vercel configuration. Do not change website or MX/email records until the platform supplies verified routing records.</p>
-            <button className="button button-outline" type="button" onClick={() => navigator.clipboard.writeText(`TXT\\nHost: _ekhaya-digital.${d.domain}\\nValue: ${d.verification_token}`)}>Copy TXT record</button>
-            {dnsByDomain[d.id]?.length ? <div className="domain-dns"><strong>Hosting DNS records supplied by Ekhaya Digital (from Vercel)</strong>{dnsByDomain[d.id].map((r, i) => <div key={i}><code>Type: {r.type} · Host: {r.name} · Value: {r.value}{r.ttl ? ` · TTL: ${r.ttl}` : ""}</code></div>)}<p>These are provider-returned records, not guessed targets. Add them at your registrar only after checking they won’t disrupt existing services. MX/email records are not included or changed.</p></div> : null}
+            <h3>Step 2 — Confirm you own this domain</h3>
+            <p>Sign in to the company where you bought or manage your domain. Open its <strong>DNS Management</strong> or <strong>DNS Records</strong> page and add the record below. Look for “Add Record”.</p>
+            <div><strong>Record to add</strong><code>Type: TXT</code><code>Host / Name: _ekhaya-digital.{d.domain}</code><code>Value / Content: {d.verification_token}</code><code>TTL: Default (or 3600, if required)</code></div>
+            <button className="button button-outline" type="button" onClick={() => navigator.clipboard.writeText(`TXT\nHost / Name: _ekhaya-digital.${d.domain}\nValue / Content: ${d.verification_token}\nTTL: Default or 3600`)}>Copy ownership record</button>
+            <p><strong>After saving the TXT record:</strong> wait a little for your registrar to publish it, then return here and click the button below. If you cannot find DNS settings, contact your domain registrar and ask them to add this TXT record for you.</p>
+            <h3>Step 3 — Click to check your domain</h3>
+            <button className="button button-primary" type="button" disabled={busyId === d.id} onClick={() => verifyOrFetchDns(d.id)}>{busyId === d.id ? "Checking your domain…" : "I added the TXT record — Check domain"}</button>
+            {dnsByDomain[d.id]?.length ? <div className="domain-dns">
+              <h3>Step 4 — Connect your website to Ekhaya Digital</h3>
+              <p>Ownership is confirmed. Ekhaya Digital has now fetched the hosting provider’s exact website DNS records for your domain. Go back to your registrar’s DNS page and add or update only the records listed here.</p>
+              {dnsByDomain[d.id].map((r, i) => <div key={i} className="checkout-payment-note"><strong>Website record {i + 1}</strong><code>Type: {r.type}</code><code>Host / Name: {r.name}</code><code>Value / Target: {r.value}</code><code>TTL: {r.ttl || "Registrar default"}</code><button className="button button-outline" type="button" onClick={() => navigator.clipboard.writeText(`${r.type}\nHost / Name: ${r.name}\nValue / Target: ${r.value}\nTTL: ${r.ttl || "Default"}`)}>Copy this record</button></div>)}
+              <p><strong>Do not delete or edit MX, mail, or unrelated records.</strong> If a website record already exists for the same host, update that record to the value shown above rather than creating a duplicate.</p>
+              <h3>Step 5 — We finish the connection</h3>
+              <p>Once the website records are saved, click “Check domain” again. Ekhaya Digital will check the DNS connection and hosting status. We will show “Website live” only after routing and HTTPS are confirmed. DNS changes can take time to spread across the internet.</p>
+              <button className="button button-outline" type="button" disabled={busyId === d.id} onClick={() => verifyOrFetchDns(d.id)}>{busyId === d.id ? "Checking…" : "Check domain connection"}</button>
+            </div> : null}
           </div>
         </div>
-        <button className="button button-outline" type="button" disabled={busyId === d.id} onClick={() => verifyOrFetchDns(d.id)}>{busyId === d.id ? "Checking…" : d.verification_status === "verified" || d.verification_status === "active" ? "Check hosting & DNS" : "Verify DNS & get routing records"}</button>
       </article>)}</div>}
-    <div className="checkout-payment-note"><strong>Important: ownership verification is not activation.</strong><p>Only Ekhaya Digital manages the shared hosting project. Domain DNS instructions are fetched from the hosting provider. The storefront is not marked live until routing and HTTPS are confirmed. Never change nameservers or MX/email records just to verify ownership.</p></div>
+    <div className="checkout-payment-note"><strong>Need help?</strong><p>Send Ekhaya Digital support a screenshot of your registrar’s DNS page. Never share your registrar password. Merchants do not need Vercel access—Ekhaya Digital manages the hosting setup.</p></div>
   </div>;
 }
