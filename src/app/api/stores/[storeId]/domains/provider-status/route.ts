@@ -37,6 +37,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
     sslReady,
     sslStatus: sslReady ? "active" : "pending",
     providerConfig: result,
+    dnsRecords: Array.isArray(result?.recommendedRecords) ? result.recommendedRecords : [],
+    recommendedA: result?.recommendedIPv4 ?? result?.recommendedA ?? null,
+    recommendedCNAME: result?.recommendedCNAME ?? result?.recommendedCname ?? null,
     note: sslReady ? "Provider reports domain configured and certificate present." : "Domain is attached; DNS/provider validation or certificate provisioning may still be pending.",
   });
 }
