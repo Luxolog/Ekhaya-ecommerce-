@@ -4,8 +4,8 @@ import "./industry-themes.css";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 
 export const metadata: Metadata = {
-  title: "Ekhaya Hub | Your business deserves a home.",
-  description: "Build, manage and grow your business with Ekhaya Hub.",
+  title: "Ekhaya Digital | Digital solutions for your business",
+  description: "Business websites, online stores, custom business systems and driving school learning platforms from Ekhaya Digital.",
   icons: { icon: "/icon.svg" },
 };
 
