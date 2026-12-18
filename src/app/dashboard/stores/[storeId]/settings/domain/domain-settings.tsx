@@ -51,7 +51,18 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || result.message || "We couldn’t verify the DNS record yet. Please try again.");
       if (Array.isArray(result.dns_records)) setDnsByDomain(p => ({ ...p, [id]: result.dns_records }));
       setDomains(p => p.map(d => d.id === id ? { ...d, verification_status: result.verification_status || d.verification_status, routing_status: result.routing_status, ssl_status: result.ssl_status || d.ssl_status } : d));
-      setMessage(result.message || "Check complete. We’ve updated your next step."); setExpanded(p => ({ ...p, [id]: true }));\n      if (result.verification_status === "verified") { if (resultTab) resultTab.location.href = "https://" + (domains.find(d => d.id === id)?.domain || ""); else window.open("https://" + (domains.find(d => d.id === id)?.domain || ""), "_blank", "noopener,noreferrer"); } else if (resultTab) resultTab.close();
+      setMessage(result.message || "Check complete. We’ve updated your next step.");
+      setExpanded(p => ({ ...p, [id]: true }));
+      if (result.verification_status === "verified") {
+        const verifiedDomain = domains.find(d => d.id === id)?.domain;
+        if (resultTab && verifiedDomain) {
+          resultTab.location.href = "https://" + verifiedDomain;
+        } else if (verifiedDomain) {
+          window.open("https://" + verifiedDomain, "_blank", "noopener,noreferrer");
+        }
+      } else if (resultTab) {
+        resultTab.close();
+      }
     } catch (e) { setMessage(e instanceof Error ? e.message : "Check failed. Please try again."); }
     setBusyId(null);
   }
