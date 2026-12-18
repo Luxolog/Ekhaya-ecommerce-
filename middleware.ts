@@ -12,32 +12,34 @@ const RESERVED_PREFIXES = [
   "/s",
 ];
 
-export async function middleware(request: NextRequest) {
-  // On Vercel, Host can reflect the routed deployment hostname while
-  // x-forwarded-host preserves the visitor's custom domain. Resolve using
-  // the original host first so custom-domain traffic doesn't hit platform /
-  // marketing routes by mistake.
-  const rawHost =
-    request.headers.get("x-forwarded-host") ??
-    request.headers.get("host") ??
-    "";
-
-  const hostname = rawHost
+function normalizeHost(value: string | null): string {
+  return (value ?? "")
     .split(",")[0]
     .trim()
-    .split(":")[0]
     .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .split("/")[0]
+    .replace(/:\d+$/, "")
     .replace(/\.$/, "");
+}
+
+export async function middleware(request: NextRequest) {
+  // Proxy headers can differ between hosting layers. Try each original-host
+  // candidate rather than trusting a single header and silently missing a store.
+  const hostCandidates = [
+    normalizeHost(request.headers.get("x-forwarded-host")),
+    normalizeHost(request.headers.get("host")),
+    normalizeHost(request.nextUrl.hostname),
+  ].filter((host, index, hosts) => host.length > 0 && hosts.indexOf(host) === index);
 
   const platformHosts = (
-    process.env.PLATFORM_HOSTNAMES ||
-    "digital.ekhayatech.co.za"
+    process.env.PLATFORM_HOSTNAMES || "digital.ekhayatech.co.za"
   )
     .split(",")
-    .map((value) => value.trim().toLowerCase())
+    .map((value) => normalizeHost(value))
     .filter(Boolean);
 
-  const isPlatformHost =
+  const isPlatformHost = (hostname: string) =>
     hostname === "localhost" ||
     hostname === "127.0.0.1" ||
     hostname.endsWith(".vercel.app") ||
@@ -53,15 +55,17 @@ export async function middleware(request: NextRequest) {
   }
 
   const isReserved = RESERVED_PREFIXES.some(
-    (prefix) =>
-      pathname === prefix || pathname.startsWith(prefix + "/")
+    (prefix) => pathname === prefix || pathname.startsWith(prefix + "/")
   );
 
-  if (!isPlatformHost && !isReserved) {
-    if (
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-    ) {
+  if (
+    !isReserved &&
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  ) {
+    for (const hostname of hostCandidates) {
+      if (isPlatformHost(hostname)) continue;
+
       try {
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/resolve_store_domain`,
@@ -77,18 +81,18 @@ export async function middleware(request: NextRequest) {
           }
         );
 
-        if (response.ok) {
-          const slug = (await response.json()) as string | null;
+        if (!response.ok) continue;
 
-          if (typeof slug === "string" && slug.length > 0) {
-            const url = request.nextUrl.clone();
-            url.pathname = `/s/${slug}${pathname === "/" ? "" : pathname}`;
+        const slug = (await response.json()) as string | null;
+        if (typeof slug !== "string" || slug.length === 0) continue;
 
-            return NextResponse.redirect(url, 307);
-          }
-        }
+        // Rewrite internally: visitors stay on their merchant's custom domain,
+        // and the shared platform homepage is not exposed at that domain.
+        const url = request.nextUrl.clone();
+        url.pathname = `/s/${slug}${pathname === "/" ? "" : pathname}`;
+        return NextResponse.rewrite(url);
       } catch {
-        // Keep normal platform routes available if domain lookup fails.
+        // Try the next host candidate; a failed lookup must not break the platform.
       }
     }
   }
