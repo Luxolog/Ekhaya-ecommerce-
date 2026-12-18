@@ -57,9 +57,12 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   }
   return <div className="domain-settings">
     <section className="checkout-payment-note" style={{ marginBottom: 24, padding: 24 }}>
-      <strong style={{ fontSize: 22 }}>Make your website live on your own domain</strong>
-      <p>Keep your domain with your current registrar. Ekhaya Digital connects and secures your website for you.</p>
-      <p><strong>You won’t need a Vercel account. Your email and MX records stay as they are.</strong></p>
+      <strong style={{ fontSize: 22 }}>Let’s connect your website — one small step at a time</strong>
+      <p>You do not need to know anything about websites or coding. Ekhaya Digital will tell you what to copy, where to paste it, and when to click next.</p>
+      <p><strong>We will not change your email, MX records, or nameservers. You do not need a Vercel account.</strong></p>
+      <ol style={{ paddingLeft: 24, lineHeight: 1.8 }}>
+        <li>Tell us your website address.</li><li>Copy one small code into your domain provider.</li><li>Come back here and let Ekhaya check it.</li><li>We’ll show the website connection details when they are ready.</li>
+      </ol>
     </section>
     <form className="store-form" onSubmit={addDomain} style={{ maxWidth: 760 }}>
       <label>Website domain<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="yourbusiness.co.za" required /></label>
@@ -79,24 +82,37 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
           {live && <p style={{ marginTop: 20 }}>Your domain is connected and secure. Visitors can now reach your website here.</p>}
           {expanded[d.id] && !live && <div style={{ marginTop: 28, display: "grid", gap: 24 }}>
             <section style={{ padding: 20, background: "#f8fafc", borderRadius: 10 }}>
-              <h3>Step 1 of 2 · Prove you own this domain</h3>
-              <p>Sign in to the company where you bought your domain and open its DNS management page. Add this TXT record exactly as shown.</p>
-              <RecordTable records={[{ type: "TXT", name: "_ekhaya-digital", value: d.verification_token, ttl: 3600 }]} copy={copy} />
-              <p><small>If your provider adds the domain automatically, use just <strong>_ekhaya-digital</strong> in the Host/Name field. Do not change nameservers or email/MX records.</small></p>
+              <h3>Step 1 of 2 · Add a small ownership note</h3>
+              <p><strong>In simple words:</strong> we are putting a tiny “I own this domain” note in your domain account. This does not move or change your website.</p>
+              <div style={{ display: "grid", gap: 12, marginTop: 18 }}>
+                <div style={{ padding: 16, background: "#fff", border: "1px solid #dbe2ea", borderRadius: 8 }}>
+                  <strong>1. The Name (where the note goes)</strong><p style={{ margin: "8px 0" }}><code>_ekhaya-digital</code></p>
+                  <button className="button button-outline" type="button" onClick={() => copy("_ekhaya-digital")}>Copy Name</button>
+                </div>
+                <div style={{ padding: 16, background: "#fff", border: "1px solid #dbe2ea", borderRadius: 8 }}>
+                  <strong>2. The Value (the secret code proving it’s yours)</strong><p style={{ margin: "8px 0", overflowWrap: "anywhere" }}><code>{d.verification_token}</code></p>
+                  <button className="button button-outline" type="button" onClick={() => copy(d.verification_token)}>Copy Code</button>
+                </div>
+                <div style={{ padding: 16, background: "#fff", border: "1px solid #dbe2ea", borderRadius: 8 }}>
+                  <strong>3. Record type</strong><p>Choose <code>TXT</code></p><strong>4. TTL</strong><p>Choose <code>3600</code> or leave the provider’s default.</p>
+                </div>
+              </div>
+              <p><small>If your provider automatically adds the domain name, enter only <strong>_ekhaya-digital</strong>. Never change nameservers or email/MX records.</small></p>
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16 }}>
                 <button className="button button-primary" type="button" disabled={busyId === d.id} onClick={() => checkDomain(d.id)}>{busyId === d.id ? "Checking your record…" : "I’ve added it — check for me"}</button>
                 <button className="button button-outline" type="button" onClick={() => setProvider(p => ({ ...p, [d.id]: p[d.id] === "domains" ? "" : "domains" }))}>Domains.co.za help</button>
                 <button className="button button-outline" type="button" onClick={() => setProvider(p => ({ ...p, [d.id]: p[d.id] === "hostafrica" ? "" : "hostafrica" }))}>HostAfrica help</button>
               </div>
               {provider[d.id] && <div style={{ marginTop: 16, padding: 16, background: "#fff", border: "1px solid #dbe2ea", borderRadius: 8 }}>
-                <strong>{provider[d.id] === "domains" ? "Domains.co.za" : "HostAfrica"} · Where to add the record</strong>
-                <ol>{(provider[d.id] === "domains" ? ["Sign in to your Domains.co.za customer portal.", "Open Manage Services → Domains.", "Choose your domain, click Manage, then Manage DNS.", "In Add DNS Record, choose TXT. Enter the Host and Value from the table above, then click Add."] : ["Sign in to your HostAfrica client portal.", "Open Domains, then Manage DNS.", "Select your domain and click Add DNS Record.", "Choose TXT. Enter the Host and Value from the table above, then save."]).map((s, i) => <li key={i} style={{ margin: "8px 0" }}>{s}</li>)}</ol>
-                <p><small>Only add the TXT record shown here. Leave all existing website and email records unchanged for now.</small></p>
+                <strong>{provider[d.id] === "domains" ? "Domains.co.za" : "HostAfrica"} · Follow these steps slowly</strong>
+                <p>Open your provider in another browser tab. Keep this Ekhaya Digital page open so you can copy the Name and Code above.</p>
+                <ol>{(provider[d.id] === "domains" ? ["Sign in to Domains.co.za.", "Click Manage Services on the left.", "Choose Domains, find inganathi.co.za (or your domain), then click Manage.", "Open Manage DNS. Find the Add DNS Record area.", "Choose TXT as the record type. In Host, paste the Name copied from Ekhaya. In Value, paste the Code copied from Ekhaya.", "Leave TTL as 3600 or Default, then click Add. You are only adding one new TXT line."] : ["Sign in to HostAfrica.", "Open Domains, then Manage DNS.", "Choose your domain and open its DNS records page.", "Click Add DNS Record.", "Choose TXT. In Name/Host, paste the Name copied from Ekhaya. In Value/Content, paste the Code copied from Ekhaya.", "Set TTL to 3600 or leave the default, then save/add the record. You are only adding one new TXT line."]).map((s, i) => <li key={i} style={{ margin: "8px 0" }}>{s}</li>)}</ol>
+                <p><strong>That’s all for this step.</strong> Do not delete or edit any other records. Return to Ekhaya Digital and click “I’ve added it — check for me”.</p>
               </div>}
             </section>
             {verified && <section style={{ padding: 20, background: "#f8fafc", borderRadius: 10 }}>
-              <h3>Step 2 of 2 · Connect your website</h3>
-              {records.length ? <><p>Ownership is confirmed. Add the website records below. If a record already exists for the same host, edit it rather than creating a duplicate.</p><RecordTable records={records} copy={copy} /><p><strong>Do not change MX, email, or nameserver records.</strong></p><button className="button button-primary" type="button" disabled={busyId === d.id} onClick={() => checkDomain(d.id)}>{busyId === d.id ? "Checking website connection…" : "I’ve added these — connect my website"}</button></> : <p>Ownership is confirmed. Ekhaya Digital is preparing the website connection records. Please don’t change website DNS yet. Click check again shortly.</p>}
+              <h3>Step 2 of 2 · Connect the website (we guide you)</h3>
+              {records.length ? <><p>Ownership is confirmed. Add the website records below. If a record already exists for the same host, edit it rather than creating a duplicate.</p><RecordTable records={records} copy={copy} /><p><strong>Do not change MX, email, or nameserver records.</strong></p><button className="button button-primary" type="button" disabled={busyId === d.id} onClick={() => checkDomain(d.id)}>{busyId === d.id ? "Checking website connection…" : "I’ve added these — connect my website"}</button></> : <p><strong>You’ve completed the ownership step!</strong> Ekhaya is now preparing the exact website connection details. You do not need to guess or add anything else yet. Please leave your current website records alone and click “Check” again later to see when the next step is ready.</p>}
             </section>}
             <p><small>We automatically check your DNS and secure connection. DNS updates can take some time to appear worldwide. You can return here at any time to continue.</small></p>
           </div>}
