@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createDemoStoreAction, createDemoUsernameAction, setDemoStoreStatusAction } from "./actions";
 
+// Authenticated owner workspace must render at request time; build has no Supabase auth env.
+export const dynamic = "force-dynamic";
+
 type DemoStore = {
   store_id: string;
   name: string;
