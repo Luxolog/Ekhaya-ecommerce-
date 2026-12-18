@@ -454,9 +454,6 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .public-storefront[data-theme="driving"] .public-store-mark{background:#05070c}
 
 /* Inganathi youth lifestyle, empowerment and LoveLife partnership experience */
-.inganathi-lovelife-banner{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px max(22px,calc((100% - 1160px)/2));background:#08090d;color:#fff;border-bottom:3px solid #e10600}
-.inganathi-lovelife-banner span{font-size:8px;letter-spacing:1.5px;color:#d7d7dc;font-weight:700}
-.inganathi-lovelife-banner strong{font-size:12px;letter-spacing:.3px}
 .public-storefront[data-theme="driving"] .public-store-hero{max-width:none;margin:0;padding:64px max(24px,calc((100% - 1160px)/2));background:linear-gradient(120deg,#08090d 0%,#15161c 55%,#292a31 100%);color:#fff;position:relative;overflow:hidden}
 .public-storefront[data-theme="driving"] .public-store-hero:after{content:"DRIVE YOUR FUTURE";position:absolute;right:-35px;bottom:-30px;font-size:clamp(70px,12vw,160px);font-weight:900;letter-spacing:-8px;color:#ffffff08;white-space:nowrap;pointer-events:none}
 .public-storefront[data-theme="driving"] .public-store-hero h1{font-family:'DM Sans',sans-serif;font-weight:900;letter-spacing:-3px;text-transform:uppercase}
@@ -500,7 +497,7 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .inganathi-final-cta p{font-size:12px;color:#ffe2e2;line-height:1.7}
 .inganathi-final-cta .inganathi-primary-cta{background:#08090d;margin-top:15px}
 .inganathi-final-cta small{font-size:8px;margin-top:25px;opacity:.8}
-@media(max-width:700px){.inganathi-lovelife-banner{align-items:flex-start;flex-direction:column;padding:12px 18px}.public-storefront[data-theme="driving"] .public-store-hero{padding:38px 18px;grid-template-columns:1fr}.public-storefront[data-theme="driving"] .public-store-hero h1{font-size:43px;letter-spacing:-2px}.public-storefront[data-theme="driving"] .public-store-hero-art{min-height:270px}.public-storefront[data-theme="driving"] .public-store-hero-art>i{height:180px;width:130px}.public-storefront[data-theme="driving"] .public-store-hero-art>i:before{left:45px}.inganathi-youth-intro{grid-template-columns:1fr;gap:25px;padding-top:45px;padding-bottom:55px}.inganathi-youth-copy h2,.inganathi-empowerment-heading h2,.inganathi-final-cta h2{font-size:37px}.inganathi-stat-panel{padding:20px}.inganathi-stat-panel strong{font-size:28px;min-width:90px}.inganathi-empowerment{padding:50px 18px}.inganathi-pillars,.inganathi-programme-grid{grid-template-columns:1fr}.inganathi-pillars article,.inganathi-programme-grid article{min-height:0}.inganathi-youth-actions{flex-wrap:wrap}.inganathi-programmes{padding-top:45px}.inganathi-final-cta{padding:50px 18px}}
+@media(max-width:700px){.public-storefront[data-theme="driving"] .public-store-hero{padding:38px 18px;grid-template-columns:1fr}.public-storefront[data-theme="driving"] .public-store-hero h1{font-size:43px;letter-spacing:-2px}.public-storefront[data-theme="driving"] .public-store-hero-art{min-height:270px}.public-storefront[data-theme="driving"] .public-store-hero-art>i{height:180px;width:130px}.public-storefront[data-theme="driving"] .public-store-hero-art>i:before{left:45px}.inganathi-youth-intro{grid-template-columns:1fr;gap:25px;padding-top:45px;padding-bottom:55px}.inganathi-youth-copy h2,.inganathi-empowerment-heading h2,.inganathi-final-cta h2{font-size:37px}.inganathi-stat-panel{padding:20px}.inganathi-stat-panel strong{font-size:28px;min-width:90px}.inganathi-empowerment{padding:50px 18px}.inganathi-pillars,.inganathi-programme-grid{grid-template-columns:1fr}.inganathi-pillars article,.inganathi-programme-grid article{min-height:0}.inganathi-youth-actions{flex-wrap:wrap}.inganathi-programmes{padding-top:45px}.inganathi-final-cta{padding:50px 18px}}
 
 /* Inganathi categorized service cards and WhatsApp floating contact */
 .inganathi-service-categories{display:grid;gap:34px;margin-top:28px}
@@ -556,7 +553,19 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .inganathi-services-copy-grid article h3{font-size:21px;font-weight:900;margin:18px 0 10px}
 .inganathi-services-copy-grid article p{font-size:12px;line-height:1.75;color:#64656d;margin:0}
 @media(max-width:700px){.inganathi-contact-footer{align-items:flex-start;flex-direction:column;padding:28px 18px}.inganathi-contact-footer>span{white-space:normal}.inganathi-services-copy-grid{grid-template-columns:1fr}}
-\n/* Inganathi K53 classroom and tablet gallery: consistent crops, 3-up desktop row */\n.inganathi-classroom-heading{max-width:850px;margin:0 auto 28px;text-align:center}\n.inganathi-classroom-heading h2{font:900 clamp(30px,4vw,48px)/1.08 'DM Sans',sans-serif;letter-spacing:-1.8px;text-transform:uppercase;margin:14px 0}\n.inganathi-classroom-heading h2 em{font-style:normal;color:#e10600}\n.inganathi-classroom-heading p{font-size:13px;line-height:1.8;color:#65666e;max-width:720px;margin:0 auto}\n.inganathi-classroom-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}\n.inganathi-classroom-gallery figure{margin:0;min-width:0;background:#08090d;overflow:hidden;box-shadow:0 12px 28px #1112}\n.inganathi-classroom-gallery img{display:block;width:100%;height:clamp(190px,23vw,300px);object-fit:cover;object-position:center 45%;transition:transform .3s}\n.inganathi-classroom-gallery figure:hover img{transform:scale(1.035)}\n.inganathi-classroom-gallery figcaption{padding:14px 16px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.3px;border-top:3px solid #e10600}\n@media(max-width:700px){.inganathi-classroom-gallery{grid-template-columns:1fr;gap:14px}.inganathi-classroom-gallery img{height:230px}.inganathi-classroom-heading{text-align:left}.inganathi-classroom-heading p{margin:0}}\n
+
+/* Inganathi K53 classroom and tablet gallery: consistent crops, 3-up desktop row */
+.inganathi-classroom-heading{max-width:850px;margin:0 auto 28px;text-align:center}
+.inganathi-classroom-heading h2{font:900 clamp(30px,4vw,48px)/1.08 'DM Sans',sans-serif;letter-spacing:-1.8px;text-transform:uppercase;margin:14px 0}
+.inganathi-classroom-heading h2 em{font-style:normal;color:#e10600}
+.inganathi-classroom-heading p{font-size:13px;line-height:1.8;color:#65666e;max-width:720px;margin:0 auto}
+.inganathi-classroom-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.inganathi-classroom-gallery figure{margin:0;min-width:0;background:#08090d;overflow:hidden;box-shadow:0 12px 28px #1112}
+.inganathi-classroom-gallery img{display:block;width:100%;height:clamp(190px,23vw,300px);object-fit:cover;object-position:center 45%;transition:transform .3s}
+.inganathi-classroom-gallery figure:hover img{transform:scale(1.035)}
+.inganathi-classroom-gallery figcaption{padding:14px 16px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.3px;border-top:3px solid #e10600}
+@media(max-width:700px){.inganathi-classroom-gallery{grid-template-columns:1fr;gap:14px}.inganathi-classroom-gallery img{height:230px}.inganathi-classroom-heading{text-align:left}.inganathi-classroom-heading p{margin:0}}
+
 
 /* Compact Inganathi WhatsApp shortcut: keep footer credits visible */
 .public-storefront[data-theme="driving"] .inganathi-whatsapp-float{right:22px;bottom:82px;width:54px;height:54px;padding:0;display:grid;place-items:center;border-radius:50%;gap:0;box-shadow:0 5px 18px #0003}
@@ -680,3 +689,153 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-heading{margin-top:0;margin-bottom:22px}
 .public-storefront[data-theme="driving"] .inganathi-tablet-classroom .public-store-eyebrow{margin-top:0}
 @media(max-width:700px){.public-storefront[data-theme="driving"] .inganathi-tablet-classroom{padding-top:10px !important}}
+
+
+/* Inganathi final responsive pass: accessible navigation, readable forms and no overflow */
+.public-storefront[data-theme="driving"] {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.public-storefront[data-theme="driving"] .public-store-header {
+  min-width: 0;
+}
+.public-storefront[data-theme="driving"] .public-store-header nav {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.public-storefront[data-theme="driving"] .public-store-section,
+.public-storefront[data-theme="driving"] .public-store-hero {
+  min-width: 0;
+  max-width: 100%;
+}
+.public-storefront[data-theme="driving"] .inganathi-final-cta small {
+  display: none;
+}
+@media (max-width: 760px) {
+  .public-storefront[data-theme="driving"] .public-store-header {
+    height: auto;
+    min-height: 0;
+    padding: 14px 18px 12px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .public-storefront[data-theme="driving"] .public-store-brand {
+    max-width: 100%;
+    font-size: 14px;
+  }
+  .public-storefront[data-theme="driving"] .public-store-header nav {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .public-storefront[data-theme="driving"] .public-store-header nav a {
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 5px 0;
+  }
+  .public-storefront[data-theme="driving"] .public-store-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 30px 18px 24px;
+    gap: 20px;
+  }
+  .public-storefront[data-theme="driving"] .public-store-hero-copy {
+    min-width: 0;
+    padding: 10px 0;
+  }
+  .public-storefront[data-theme="driving"] .public-store-hero h1 {
+    max-width: 100%;
+    font-size: clamp(34px, 9vw, 46px);
+    line-height: 1.02;
+    overflow-wrap: anywhere;
+  }
+  .public-storefront[data-theme="driving"] .public-store-hero-copy p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .public-storefront[data-theme="driving"] .public-store-button,
+  .public-storefront[data-theme="driving"] .inganathi-primary-cta {
+    min-height: 46px;
+    max-width: 100%;
+    justify-content: center;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-tablet-classroom,
+  .public-storefront[data-theme="driving"] .inganathi-empowerment,
+  .public-storefront[data-theme="driving"] .inganathi-programmes {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery img {
+    aspect-ratio: 16 / 9;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-tablet-classroom .inganathi-classroom-gallery figcaption {
+    font-size: 12px;
+    padding: 12px 14px;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-service-cards,
+  .public-storefront[data-theme="driving"] .inganathi-services-copy-grid,
+  .public-storefront[data-theme="driving"] .inganathi-pillars,
+  .public-storefront[data-theme="driving"] .inganathi-programme-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .public-storefront[data-theme="driving"] .inganathi-service-category {
+    padding: 16px;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-contact-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+    padding: 28px 18px;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-contact-footer > span {
+    white-space: normal;
+    line-height: 1.6;
+  }
+  .public-storefront[data-theme="driving"] .checkout-form,
+  .public-storefront[data-theme="driving"] .checkout-form .product-form-grid {
+    width: 100%;
+    min-width: 0;
+  }
+  .public-storefront[data-theme="driving"] .checkout-form .product-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .public-storefront[data-theme="driving"] .checkout-form .product-form-grid label,
+  .public-storefront[data-theme="driving"] .checkout-form input,
+  .public-storefront[data-theme="driving"] .checkout-form select,
+  .public-storefront[data-theme="driving"] .checkout-form textarea {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-whatsapp-float {
+    right: 14px;
+    bottom: 18px;
+    z-index: 1000;
+  }
+}
+@media (max-width: 380px) {
+  .public-storefront[data-theme="driving"] .public-store-header nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 6px 12px;
+  }
+  .public-storefront[data-theme="driving"] .public-store-header nav a {
+    font-size: 11px;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-service-category {
+    padding: 12px;
+  }
+  .public-storefront[data-theme="driving"] .inganathi-service-card {
+    padding: 16px;
+  }
+}
