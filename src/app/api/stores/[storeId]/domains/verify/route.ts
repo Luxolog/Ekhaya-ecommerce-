@@ -86,8 +86,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const wwwDomain = `www.${record.domain}`;
   const www = await attachToEkhayaVercel(wwwDomain, projectId, teamId, token);
-  const dnsRecords = [...apex.records];
-  if (www.ok) dnsRecords.push(...www.records);
+  const dnsRecords = [...(apex.records ?? [])];
+  if (www.ok) dnsRecords.push(...(www.records ?? []));
   const uniqueRecords = dnsRecords.filter((r, i, all) => all.findIndex(x => x.type === r.type && x.name === r.name && x.value === r.value) === i);
 
   const configured = apex.configured && www.ok && www.configured;
