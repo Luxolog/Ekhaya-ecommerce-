@@ -56,7 +56,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     setBusyId(id); setMessage(action === "attach" ? "Attaching domain to hosting project…" : "Refreshing hosting and SSL status…"); setMessageType("info");
     try {
       const response = await fetch("/api/stores/" + storeId + "/domains/" + action, {
-        method: "POST", headers: { "Content-Type": "application/json },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ domainId: id }), cache: "no-store",
       });
       const result = await response.json().catch(() => null);
