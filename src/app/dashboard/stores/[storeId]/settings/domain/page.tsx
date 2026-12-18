@@ -13,7 +13,7 @@ export default async function DomainSettingsPage({ params }: { params: Promise<{
   if (store.owner_user_id !== user.id) notFound();
   const { data: domains } = await supabase.from("store_domains").select("id,domain,verification_token,verification_status,ssl_status,is_primary").eq("store_id", storeId).order("created_at", { ascending: false });
   return <main className="dashboard-shell">
-    <header className="dashboard-header"><Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> digital</span></span></Link><Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store overview</Link></header>
+    <header className="dashboard-header"><Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-digital-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> digital</span></span></Link><Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store overview</Link></header>
     <section className="dashboard-content">
       <div className="eyebrow">{store.name.toUpperCase()} / STORE SETTINGS</div>
       <h1>Connect your domain.</h1>
