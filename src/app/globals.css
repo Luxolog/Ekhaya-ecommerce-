@@ -632,3 +632,14 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .inganathi-hero-services-content li{position:relative;padding:14px 16px 14px 46px;background:#ffffff0c;border:1px solid #ffffff20;border-radius:8px;color:#f6f6f8;font-size:clamp(12px,1.2vw,15px);line-height:1.55;font-weight:650}
 .inganathi-hero-services-content li:before{content:"✓";position:absolute;left:15px;top:13px;width:22px;height:22px;display:grid;place-items:center;background:#e10600;color:#fff;border-radius:50%;font-weight:900}
 @media(max-width:700px){.public-storefront[data-theme="driving"] .inganathi-hero-services{padding:24px;gap:18px}.inganathi-hero-services-content li{font-size:13px}}
+
+
+/* Inganathi hero polish: remove academy-name repeat and yellow circle motif; clean services panel */
+.public-storefront[data-theme="driving"] .public-store-hero{align-items:stretch;gap:clamp(28px,4vw,60px);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.public-storefront[data-theme="driving"] .public-store-hero-art.inganathi-hero-services{background:#172638;border-radius:14px;box-shadow:0 18px 42px rgba(0,0,0,.18);padding:clamp(26px,3vw,42px);min-height:0}
+.public-storefront[data-theme="driving"] .inganathi-hero-services>span{display:none}
+.public-storefront[data-theme="driving"] .inganathi-hero-services-content h2{margin:0 0 24px;font-size:clamp(27px,3.2vw,42px);line-height:1.05;letter-spacing:-1.2px;border:0;padding:0;color:#fff}
+.public-storefront[data-theme="driving"] .inganathi-hero-services-content ul{gap:12px}
+.public-storefront[data-theme="driving"] .inganathi-hero-services-content li{padding:15px 16px 15px 48px;background:#ffffff0a;border:1px solid #ffffff20;border-radius:10px;font-size:clamp(12px,1.15vw,15px);line-height:1.5}
+.public-storefront[data-theme="driving"] .inganathi-hero-services-content li:before{left:15px;top:50%;transform:translateY(-50%);background:#e10600}
+@media(max-width:760px){.public-storefront[data-theme="driving"] .public-store-hero{grid-template-columns:1fr;gap:24px}.public-storefront[data-theme="driving"] .public-store-hero-art.inganathi-hero-services{padding:24px}.public-storefront[data-theme="driving"] .inganathi-hero-services-content h2{font-size:30px}}
