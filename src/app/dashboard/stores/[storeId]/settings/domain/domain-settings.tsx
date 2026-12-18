@@ -14,6 +14,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   const [diagnostics, setDiagnostics] = useState<Record<string, { label: string; status: "pass" | "fail" | "unknown"; detail: string }[]>>({});
   const [routingTarget, setRoutingTarget] = useState<string | null>(null);
   const [providerDns, setProviderDns] = useState<Record<string, { type: string; name?: string; value?: string }[]>>({});
+  const [providerDnsHints, setProviderDnsHints] = useState<Record<string, { a?: string | null; cname?: string | null }>>({});
 
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,7 +62,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.error || "Hosting request failed (HTTP " + response.status + ").");
       setMessage(result.note || (action === "attach" ? "Domain attached to hosting provider." : "Hosting status refreshed.")); setMessageType("success");
-      if (action === "provider-status" && Array.isArray(result.dnsRecords)) setProviderDns(current => ({ ...current, [id]: result.dnsRecords }));
+      if (action === "provider-status") { if (Array.isArray(result.dnsRecords)) setProviderDns(current => ({ ...current, [id]: result.dnsRecords })); setProviderDnsHints(current => ({ ...current, [id]: { a: result.recommendedA, cname: result.recommendedCNAME } })); }
       if (action === "provider-status" && result.sslStatus === "active") {
         setDomains(current => current.map(item => item.id === id ? { ...item, ssl_status: "active" } : item));
       }
@@ -80,6 +81,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     if (response.ok) {
       setMessage(result.note || "Domain attached; provider status checked.");
       if (Array.isArray(result.dnsRecords)) setProviderDns(current => ({ ...current, [id]: result.dnsRecords }));
+      setProviderDnsHints(current => ({ ...current, [id]: { a: result.recommendedA, cname: result.recommendedCNAME } }));
       if (result.sslStatus === "active") setDomains(current => current.map(item => item.id === id ? { ...item, ssl_status: "active" } : item));
     } else if (result?.error) setMessage("Domain attach succeeded. Status check: " + result.error);
   }
@@ -113,7 +115,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
         <div className="domain-dns"><small>Ownership verification record (TXT)</small><code>Host: _ekhaya-hub.{d.domain}</code><code>Value: {d.verification_token}</code></div>
         <div className="domain-dns"><small>Website routing</small>{routingTarget ? <code>Use platform-provided hosting target: {routingTarget}</code> : <p>Hosting routing target is not configured in the platform environment yet. Do not guess an A record or CNAME target; DNS ownership verification alone does not activate hosting.</p>}</div>
         {diagnostics[d.id] && <div className="domain-dns"><small>DNS diagnostics</small>{diagnostics[d.id].map(check => <p key={check.label}><strong>{check.status === "pass" ? "✓" : check.status === "fail" ? "✕" : "•"} {check.label}:</strong> {check.detail}</p>)}</div>}
-        {providerDns[d.id]?.length ? <div className="domain-dns"><small>Hosting provider recommended DNS records — copy these into Domains.co.za DNS management</small>{providerDns[d.id].map((record, index) => <p key={index}><strong>{record.type}</strong> · Host: <code>{record.name || "@"}</code> · Value: <code>{record.value || "Not provided by provider"}</code></p>)}</div> : null}
+        {(providerDns[d.id]?.length || providerDnsHints[d.id]?.a || providerDnsHints[d.id]?.cname) ? <div className="domain-dns"><small>Hosting provider DNS guidance — enter in Domains.co.za DNS management</small>{providerDnsHints[d.id]?.a ? <p><strong>A</strong> · Host: <code>@</code> · Value: <code>{providerDnsHints[d.id].a}</code></p> : null}{providerDnsHints[d.id]?.cname ? <p><strong>CNAME</strong> · Host: <code>www</code> · Value: <code>{providerDnsHints[d.id].cname}</code></p> : null}{providerDns[d.id]?.map((record, index) => <p key={index}><strong>{record.type}</strong> · Host: <code>{record.name || "@"}</code> · Value: <code>{record.value || "Not provided by provider"}</code></p>)}</div> : null}
       </div>
       <button className="button button-outline" type="button" disabled={busyId !== null || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>
         {busyId === d.id ? "Checking DNS…" : d.verification_status === "verified" || d.verification_status === "active" ? "Ownership verified" : "Verify DNS"}
