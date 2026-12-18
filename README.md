@@ -1,8 +1,8 @@
-# Ekhaya Hub
+# Ekhaya Digital
 
 **Your business deserves a home. Build. Grow. Thrive.**
 
-Ekhaya Hub is a multi-tenant business platform that helps South African entrepreneurs and small businesses build an online presence, launch branded stores, manage operations and grow.
+Ekhaya Digital is a multi-tenant business platform that helps South African entrepreneurs and small businesses build an online presence, launch branded stores, manage operations and grow.
 
 ## Product direction
 - Subscription plans: R50, R100 and R199 per month.
@@ -14,7 +14,7 @@ Ekhaya Hub is a multi-tenant business platform that helps South African entrepre
 
 ## Brand
 - Parent company: Ekhaya Technologies.
-- Product brand: Ekhaya Hub.
+- Product brand: Ekhaya Digital.
 - Primary colours: Ekhaya Navy #001830 and Ekhaya Blue #00A8E8.
 - Tagline: Your business deserves a home.
 - Supporting slogan: Build. Grow. Thrive.
