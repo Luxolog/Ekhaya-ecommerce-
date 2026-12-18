@@ -16,8 +16,13 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
 
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setMessage("");
-    const normalized = domain.trim().toLowerCase().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
-    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) {
+    let normalized = domain.trim().toLowerCase();
+    if (normalized.startsWith("https://")) normalized = normalized.slice(8);
+    if (normalized.startsWith("http://")) normalized = normalized.slice(7);
+    if (normalized.endsWith("/")) normalized = normalized.slice(0, -1);
+    const labels = normalized.split(".");
+    const validDomain = normalized.length >= 4 && normalized.length <= 253 && labels.length >= 2 && labels.every(label => label.length >= 1 && label.length <= 63 && /^[a-z0-9-]+$/.test(label) && !label.startsWith("-") && !label.endsWith("-"));
+    if (!validDomain) {
       setMessage("Enter a valid domain name without https:// or a path."); setBusy(false); return;
     }
     const supabase = createClient();
