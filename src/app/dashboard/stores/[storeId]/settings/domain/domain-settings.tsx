@@ -34,7 +34,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   function copy(text: string) { navigator.clipboard.writeText(text); setMessage("Copied to clipboard. Paste it into the matching DNS field."); }
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setMessage("");
-    const normalized = domain.trim().toLowerCase().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+    const normalized = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
     const labels = normalized.split(".");
     const valid = normalized.length >= 4 && normalized.length <= 253 && labels.length >= 2 && labels.every(x => x.length >= 1 && x.length <= 63 && /^[a-z0-9-]+$/.test(x) && !x.startsWith("-") && !x.endsWith("-"));
     if (!valid) { setMessage("Enter a valid domain, such as inganathi.co.za."); setBusy(false); return; }
