@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-type Domain = { id: string; domain: string; verification_token: string; verification_status: string; ssl_status?: string; is_primary: boolean };\nconst PLATFORM_TARGET = process.env.NEXT_PUBLIC_CUSTOM_DOMAIN_TARGET || "domains.ekhayatech.co.za";
+type Domain = { id: string; domain: string; verification_token: string; verification_status: string; ssl_status?: string; is_primary: boolean };
+const PLATFORM_TARGET = process.env.NEXT_PUBLIC_CUSTOM_DOMAIN_TARGET || "domains.ekhayatech.co.za";
 
 export default function DomainSettings({ storeId, initialDomains }: { storeId: string; initialDomains: Domain[] }) {
   const [domains, setDomains] = useState(initialDomains);
