@@ -3,6 +3,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import NewStoreForm from "./new-store-form";
 
+// This authenticated Supabase page must be rendered at request time.
+// Static prerendering invokes the server client during the build, where
+// deployment credentials/cookies are not available.
+export const dynamic = "force-dynamic";
+
 export default async function NewStorePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
