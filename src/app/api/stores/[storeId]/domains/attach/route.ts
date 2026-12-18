@@ -26,9 +26,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const body = await request.json().catch(() => null) as { domainId?: string } | null;
   if (!body?.domainId) return NextResponse.json({ error: "A domain record is required." }, { status: 400 });
 
-  const { data: store } = await supabase.from("stores").select("id,owner_user_id,published").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,owner_user_id,status").eq("id", storeId).maybeSingle();
   if (!store || store.owner_user_id !== user.id) return NextResponse.json({ error: "Store not found or access denied." }, { status: 404 });
-  if (!store.published) return NextResponse.json({ error: "Publish the storefront before attaching a custom domain." }, { status: 409 });
+  if (store.status !== "published") return NextResponse.json({ error: "Publish the storefront before attaching a custom domain." }, { status: 409 });
 
   const { data: domain } = await supabase.from("store_domains").select("id,domain,verification_status")
     .eq("id", body.domainId).eq("store_id", storeId).maybeSingle();
