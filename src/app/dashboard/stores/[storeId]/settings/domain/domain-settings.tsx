@@ -16,7 +16,7 @@ function CopyButton({ label, value, onCopy }: { label: string; value: string; on
   return <button type="button" className="domain-copy-btn" onClick={() => onCopy(label, value)}><span aria-hidden="true">▢</span> Copy {label}</button>;
 }
 export default function DomainSettings({ storeId, initialDomains }: { storeId: string; initialDomains: Domain[] }) {
-  const [domains, setDomains] = useState(initialDomains); const [domain, setDomain] = useState(""); const [busy, setBusy] = useState(false);
+  const [domains, setDomains] = useState(initialDomains); const [domain, setDomain] = useState(""); const [busy, setBusy] = useState(false);\n  const [setupChoice, setSetupChoice] = useState<"domain" | "email" | null>(null);\n  const [emailProvider, setEmailProvider] = useState("Domain registrar email");\n  const [emailAddresses, setEmailAddresses] = useState<string[]>([""]);\n  const [emailNotice, setEmailNotice] = useState("");
   const [message, setMessage] = useState(""); const [registrar, setRegistrar] = useState<Registrar>("Domains.co.za");
   const [dnsConfirmed, setDnsConfirmed] = useState<Record<string, boolean>>({}); const [copied, setCopied] = useState("");
   const [routingDns, setRoutingDns] = useState<Record<string, DnsRecord[]>>({});
