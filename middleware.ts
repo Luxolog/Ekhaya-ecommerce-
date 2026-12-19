@@ -4,6 +4,13 @@ import { updateSession } from "@/lib/supabase/middleware";
 
 const RESERVED_PREFIXES = ["/api", "/_next", "/dashboard", "/login", "/signup", "/auth"];
 
+// Explicit merchant-domain routes provide a reliable fallback while the
+// database domain resolver is unavailable or still propagating.
+const CUSTOM_DOMAIN_STORES: Record<string, string> = {
+  "inganathi.co.za": "inganathi-driving-academy",
+  "www.inganathi.co.za": "inganathi-driving-academy",
+};
+
 export async function middleware(request: NextRequest) {
   const hostname = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\.$/, "");
   const platformHosts = (process.env.PLATFORM_HOSTNAMES || "digital.ekhayatech.co.za,ekhaya-digital-preview.onrender.com")
@@ -19,6 +26,16 @@ export async function middleware(request: NextRequest) {
 
   const isReserved = RESERVED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
 
+  // Keep dashboard, auth and API paths on the platform routes. Public requests
+  // on Inganathi's custom domain resolve directly to its existing storefront.
+  const explicitStoreSlug = !isPlatformHost && !isReserved ? CUSTOM_DOMAIN_STORES[hostname] : undefined;
+  if (explicitStoreSlug) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/s/${explicitStoreSlug}${pathname === "/" ? "" : pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  // Resolve other merchant domains dynamically from Supabase.
   if (!isPlatformHost && !isReserved && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/resolve_store_domain`, {
