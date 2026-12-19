@@ -27,7 +27,7 @@ export default function ElevateProfileForm({storeId,storeName,initial}: {storeId
   const update = (key:keyof typeof form,value:string) => setForm((old)=>({...old,[key]:value}));
   async function save() {
     setBusy(true); setMessage("");
-    const supabase=createClient();
+    const supabase=createClient() as any;
     const {data:auth}=await supabase.auth.getUser();
     if(!auth.user){setMessage("Please sign in again.");setBusy(false);return;}
     const payload={...form,store_id:storeId,owner_user_id:auth.user.id,updated_at:new Date().toISOString()};
