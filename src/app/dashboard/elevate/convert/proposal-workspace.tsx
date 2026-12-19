@@ -67,6 +67,18 @@ export default function ProposalWorkspace({ stores, proposals, ownerId }: { stor
     } catch { setMessage("A connection error prevented creating the client link."); }
   }
 
+  async function convertToInvoice(id: string) {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/dashboard/elevate/convert/proposals/"+id+"/invoice", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) { setMessage(result.error || "Could not convert proposal."); return; }
+      setMessage("Invoice #"+result.invoice_number+" created and sales record saved. Repeated conversion will return the same records.");
+      router.refresh();
+    } catch { setMessage("A connection error prevented invoice conversion. Please retry."); }
+    finally { setBusy(false); }
+  }
+
   return <div className="elevate-convert-layout">
     {stores.length === 0 ? <section className="dashboard-card"><h2>Create a business store first</h2><p>Elevate Convert works with a store you own in Ekhaya Digital.</p><a className="button-primary" href="/dashboard/stores/new">Create a store</a></section> : <>
       <section className="dashboard-card elevate-proposal-form-card"><h2>Start a proposal</h2><p>Prepare a client quote or service proposal in South African rand.</p>
@@ -86,7 +98,7 @@ export default function ProposalWorkspace({ stores, proposals, ownerId }: { stor
         {proposals.length===0?<div className="elevate-proposals-empty"><strong>No proposals yet</strong><p>Your saved proposals will appear here.</p></div>:<div className="elevate-proposals-list">{proposals.map(proposal=><article className="elevate-proposal-row" key={proposal.id}>
           <div className="elevate-proposal-main"><div><h3>{proposal.title}</h3><p>{proposal.client_name} · {proposal.client_email}</p><small>{stores.find(store=>store.id===proposal.store_id)?.name ?? "Business"} · Created {new Date(proposal.created_at).toLocaleDateString("en-ZA")}{proposal.valid_until?" · Valid until "+new Date(proposal.valid_until+"T00:00:00").toLocaleDateString("en-ZA"):""}</small></div><strong>R {Number(proposal.total_amount).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}</strong></div>
 {proposal.response_message && <div className="elevate-proposal-response-note"><strong>Client response:</strong><p>{proposal.response_message}</p>{proposal.responded_at && <small>Received {new Date(proposal.responded_at).toLocaleString("en-ZA")}</small>}</div>}
-          <div className="elevate-proposal-actions"><span className={"elevate-proposal-status status-"+proposal.status}>{statusLabels[proposal.status] ?? proposal.status}</span><button type="button" className="button-primary" onClick={()=>shareProposal(proposal.id)}>Create / refresh client link</button></div>{shareLinks[proposal.id] && <p className="elevate-proposal-share-link"><a href={shareLinks[proposal.id]} target="_blank" rel="noreferrer">{shareLinks[proposal.id]}</a></p>}{proposal.status==="changes_requested" && <p className="elevate-proposal-response-note"><strong>Client requested changes:</strong> recorded in proposal details.</p>}
+          <div className="elevate-proposal-actions"><span className={"elevate-proposal-status status-"+proposal.status}>{statusLabels[proposal.status] ?? proposal.status}</span><button type="button" className="button-primary" onClick={()=>shareProposal(proposal.id)}>Create / refresh client link</button>{proposal.status==="accepted" && <button type="button" className="button-primary" disabled={busy} onClick={()=>convertToInvoice(proposal.id)}>{busy?"Converting…":"Convert accepted proposal to invoice"}</button>}</div>{shareLinks[proposal.id] && <p className="elevate-proposal-share-link"><a href={shareLinks[proposal.id]} target="_blank" rel="noreferrer">{shareLinks[proposal.id]}</a></p>}{proposal.status==="changes_requested" && <p className="elevate-proposal-response-note"><strong>Client requested changes:</strong> recorded in proposal details.</p>}
         </article>)}</div>}
       </section>
     </>}
