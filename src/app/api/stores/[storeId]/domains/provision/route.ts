@@ -31,7 +31,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
     return NextResponse.json({ error: typeof result.message === "string" ? result.message : "Render could not add this custom domain. Please retry or contact support." }, { status: response.status });
   }
 
-  await supabase.from("store_domains").update({ ssl_status: "pending" }).eq("id", domain.id).eq("store_id", storeId);
+  const { error: statusError } = await supabase.from("store_domains").update({ ssl_status: "pending" }).eq("id", domain.id).eq("store_id", storeId);
+  if (statusError) return NextResponse.json({ error: "Render accepted the domain, but Ekhaya Digital could not save its hosting status. Refresh and retry or contact support." }, { status: 500 });
   return NextResponse.json({
     success: true,
     domain: domain.domain,
