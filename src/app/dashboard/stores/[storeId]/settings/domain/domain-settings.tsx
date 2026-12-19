@@ -27,8 +27,8 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   useEffect(() => { try { const saved = window.localStorage.getItem("ekhaya-domain-routing-dns:" + storeId); if (saved) setRoutingDns(JSON.parse(saved) as Record<string, DnsRecord[]>); } catch { /* Ignore unavailable or invalid browser storage. */ } }, [storeId]);
   async function copy(label: string, value: string) { try { await navigator.clipboard.writeText(value); setCopied(label + " copied"); } catch { setCopied("Copy failed — select and copy the value manually."); } }
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setMessage(""); const normalized = domain.trim().toLowerCase().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
-    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) { setMessage("Enter a valid domain name without https:// or a path."); setBusy(false); return; }
+    event.preventDefault(); setBusy(true); setMessage(""); const normalized = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) { setMessage("Enter a valid domain name without https:// or a path."); setBusy(false); return; }
     const supabase = createClient(); const { data, error } = await supabase.from("store_domains").insert({ store_id: storeId, domain: normalized }).select("id,domain,verification_token,verification_status,ssl_status,is_primary").single();
     if (error) setMessage(error.code === "23505" ? "This domain is already connected to a store." : error.message);
     else { setDomains([data as Domain, ...domains]); setDomain(""); setMessage("Domain added. Start with the TXT ownership record below."); } setBusy(false);
