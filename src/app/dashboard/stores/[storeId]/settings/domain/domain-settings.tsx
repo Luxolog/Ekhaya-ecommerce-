@@ -4,6 +4,8 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Domain = { id: string; domain: string; verification_token: string; verification_status: string; ssl_status?: string; is_primary: boolean };
+const RENDER_IP = "216.24.57.1";
+const RENDER_HOST = "ekhaya-digital-preview.onrender.com";
 
 export default function DomainSettings({ storeId, initialDomains }: { storeId: string; initialDomains: Domain[] }) {
   const [domains, setDomains] = useState(initialDomains);
@@ -20,7 +22,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       setCopied(id);
       window.setTimeout(() => setCopied(current => current === id ? null : current), 1600);
     } catch {
-      setMessage("Copy failed. Select the TXT value and copy it manually.");
+      setMessage("Copy failed. Select the value and copy it manually.");
       setMessageType("error");
     }
   }
@@ -38,14 +40,15 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
         .select("id,domain,verification_token,verification_status,ssl_status,is_primary").single();
       if (error) throw new Error(error.code === "23505" ? "This domain is already connected to a store." : error.message);
       setDomains(current => [data as Domain, ...current]); setDomain("");
-      setMessage("Domain added. Add the TXT ownership record below, confirm you have added it, then verify."); setMessageType("success");
+      setRecordsAdded(current => ({ ...current, [data.id]: false }));
+      setMessage("Domain added. Add all three DNS records below, then confirm and verify."); setMessageType("success");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not add the domain. Please retry."); setMessageType("error");
     } finally { setBusyId(null); }
   }
 
   async function verify(id: string) {
-    setBusyId(id); setMessage("Checking the public DNS TXT record…"); setMessageType("info");
+    setBusyId(id); setMessage("Checking the public DNS TXT ownership record…"); setMessageType("info");
     try {
       const response = await fetch("/api/stores/" + storeId + "/domains/verify", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -55,7 +58,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       if (!response.ok) throw new Error(result?.error || "Verification request failed (HTTP " + response.status + ").");
       if (!result?.success) throw new Error(result?.error || "The TXT record was not verified. Check the host and value, allow DNS propagation, and retry.");
       setDomains(current => current.map(item => item.id === id ? { ...item, verification_status: result.verification_status || "verified" } : item));
-      setMessage(result.note || "Domain ownership verified. DNS routing and HTTPS activation are separate steps."); setMessageType("success");
+      setMessage(result.note || "TXT ownership verified. A and CNAME routing plus HTTPS still need to be confirmed."); setMessageType("success");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "DNS verification failed. Please retry."); setMessageType("error");
     } finally { setBusyId(null); }
@@ -71,20 +74,24 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       <div style={{ minWidth: 0, flex: 1 }}>
         <strong>{d.domain}</strong><small>Ownership: {d.verification_status} · SSL: {d.ssl_status || "pending"}</small>
         <div className="domain-dns">
-          <small>DNS TXT ownership record</small>
-          <code>Host: _ekhaya-hub.{d.domain}</code>
-          <code>Value: {d.verification_token}</code>
-          <button className="button button-outline" type="button" onClick={() => copyValue(d.id, d.verification_token)}>{copied === d.id ? "Copied ✓" : "Copy TXT value"}</button>
+          <small>DNS records — add all three at your registrar</small>
+          <p><strong>1. Root domain</strong></p><code>Host: @</code><code>Type: A</code><code>Value: {RENDER_IP}</code>
+          <button className="button button-outline" type="button" onClick={() => copyValue(d.id + "-a", RENDER_IP)}>{copied === d.id + "-a" ? "Copied ✓" : "Copy A value"}</button>
+          <p><strong>2. WWW subdomain</strong></p><code>Host: www</code><code>Type: CNAME</code><code>Value: {RENDER_HOST}</code>
+          <button className="button button-outline" type="button" onClick={() => copyValue(d.id + "-cname", RENDER_HOST)}>{copied === d.id + "-cname" ? "Copied ✓" : "Copy CNAME value"}</button>
+          <p><strong>3. Ownership verification</strong></p><code>Host: _ekhaya-hub.{d.domain}</code><code>Type: TXT</code><code>Value: {d.verification_token}</code>
+          <button className="button button-outline" type="button" onClick={() => copyValue(d.id + "-txt", d.verification_token)}>{copied === d.id + "-txt" ? "Copied ✓" : "Copy TXT value"}</button>
+          <p>Do not change nameservers, existing website records, or email/MX records. Add these records alongside your current settings.</p>
         </div>
         {d.verification_status !== "verified" && d.verification_status !== "active" && <label className="domain-confirmation">
           <input type="checkbox" checked={!!recordsAdded[d.id]} onChange={event => setRecordsAdded(current => ({ ...current, [d.id]: event.target.checked }))} />
-          I have added this TXT record at my domain registrar.
+          I have added all three DNS records at my domain registrar.
         </label>}
       </div>
       <button className="button button-outline" type="button" disabled={busyId !== null || !recordsAdded[d.id] || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>
         {busyId === d.id ? "Checking DNS…" : d.verification_status === "verified" || d.verification_status === "active" ? "Ownership verified" : "Verify DNS"}
       </button>
     </article>)}</div>}
-    <div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>This checks domain ownership using a TXT record only. Website routing and HTTPS activation are separate steps. Do not change your nameservers or email (MX) records to complete this ownership check.</p></div>
+    <div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>This button verifies the TXT ownership record only. The A record, CNAME routing, and HTTPS activation must also be checked before the domain is live.</p></div>
   </div>;
 }
