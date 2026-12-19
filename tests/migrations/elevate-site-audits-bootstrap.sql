@@ -16,6 +16,8 @@ CREATE TABLE public.stores(
 GRANT USAGE ON SCHEMA public,auth TO anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon,authenticated,service_role;
 GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public TO authenticated,service_role;
+-- Supabase grants table access to authenticated roles by default; emulate that for tables created by migrations too.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT,INSERT,UPDATE,DELETE ON TABLES TO authenticated,service_role;
 GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA auth TO service_role;
 INSERT INTO auth.users(id,email) VALUES
  ('11111111-1111-4111-8111-111111111111','owner1@example.test'),
