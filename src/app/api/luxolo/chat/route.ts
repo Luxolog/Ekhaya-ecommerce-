@@ -48,7 +48,11 @@ export async function POST(request: NextRequest) {
 
   let body: { messages?: unknown };
   try {
-    body = await request.json();
+    const rawBody = await request.text();
+    if (rawBody.length > 16_000) {
+      return NextResponse.json({ error: "That message is too large. Please shorten it and try again." }, { status: 413 });
+    }
+    body = JSON.parse(rawBody) as { messages?: unknown };
   } catch {
     return NextResponse.json({ error: "Please send a valid message." }, { status: 400 });
   }
