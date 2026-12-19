@@ -9,14 +9,28 @@ import BookingEnquiryForm from "./booking-enquiry-form";
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
+  const { data: databaseStore } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
+  // Inganathi is a bespoke merchant site, not a generic product-storefront record.
+  // Render its approved dedicated page even if the platform store row is absent.
+  const store = databaseStore ?? (slug === "inganathi-driving-academy" ? {
+    id: "cc665ab4-a67c-4dff-80b6-8855a5549391",
+    name: "Inganathi Driving Academy",
+    slug,
+    description: "Driving lessons, learner licence support and vehicle hire. Enquire with Inganathi to arrange your next step.",
+    logo_url: null,
+    favicon_url: null,
+    currency: "ZAR",
+    country_code: "ZA",
+    storefront_theme_id: "driving",
+    storefront_appearance: {},
+  } : null);
   if (!store) notFound();
 
-  const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
+  const [{ data: products }, { data: collections }, { data: images }] = databaseStore ? await Promise.all([
     supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").limit(12),
     supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position"),
     supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position"),
-  ]);
+  ]) : [{ data: [] }, { data: [] }, { data: [] }];
 
   const theme = getStoreTheme(store.storefront_theme_id);
   const visibleProducts = theme.id === "driving" ? (products ?? []).filter((product) => !/bike/i.test(`${product.name ?? ""} ${product.category ?? ""} ${product.description ?? ""}`)) : products;
