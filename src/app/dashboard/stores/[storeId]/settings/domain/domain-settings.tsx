@@ -12,7 +12,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [recordsByDomain, setRecordsByDomain] = useState<Record<string, DnsRecord[]>>({});
-  const [copied, setCopied] = useState("");
+  const [copied, setCopied] = useState("");\n  const [recordsAdded, setRecordsAdded] = useState<Record<string, boolean>>({});\n  const [verificationResults, setVerificationResults] = useState<Record<string, string>>({});
 
   async function copyRecord(key: string, value: string) {
     try {
@@ -81,7 +81,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
           </div>}
         </div>
         <div className="domain-actions">
-          <button className="button button-outline" type="button" disabled={busy || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>Verify DNS</button>
+          <button className="button button-outline" type="button" disabled={busy || !recordsAdded[d.id] || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>Verify DNS</button>
           {d.verification_status === "verified" && <button className="button button-primary" type="button" disabled={busy} onClick={() => provision(d.id)}>Connect to hosting →</button>}
         </div>
       </article>)}</div>}
