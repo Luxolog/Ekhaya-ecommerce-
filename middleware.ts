@@ -11,8 +11,12 @@ const CUSTOM_DOMAIN_STORES: Record<string, string> = {
 export async function middleware(request: NextRequest) {
   const forwardedHost = request.headers.get("x-forwarded-host") || "";
   const host = request.headers.get("host") || "";
-  const rawHost = forwardedHost || host;
-  const hostname = rawHost.split(",")[0].trim().split(":")[0].toLowerCase().replace(/\.$/, "");
+  const normalizeHost = (value: string) => value.split(",")[0].trim().split(":")[0].toLowerCase().replace(/\.$/, "");
+  const hostName = normalizeHost(host);
+  const forwardedHostname = normalizeHost(forwardedHost);
+  // Proxies may set x-forwarded-host to the platform hostname; preserve a known custom domain from Host.
+  const knownCustomDomain = (value: string) => value === "inganathi.co.za" || value === "www.inganathi.co.za";
+  const hostname = knownCustomDomain(hostName) ? hostName : (forwardedHostname || hostName);
   const platformHosts = (process.env.PLATFORM_HOSTNAMES || "digital.ekhayatech.co.za,ekhaya-digital-preview.onrender.com")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   const isPlatformHost = hostname === "localhost" || hostname === "127.0.0.1" ||
