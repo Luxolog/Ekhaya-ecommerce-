@@ -18,6 +18,8 @@ export default function LuxoloAssistant() {
   const [loading, setLoading] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const [failedQuestion, setFailedQuestion] = useState<string | null>(null);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("askLuxolo") === "1") {
@@ -35,11 +37,24 @@ export default function LuxoloAssistant() {
     }
   }, [open, messages, loading]);
 
-  async function sendMessage(text = draft) {
+  useEffect(() => {
+    if (!open) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        launcherRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [open]);
+
+  async function sendMessage(text = draft, history = messages) {
     const content = text.trim();
     if (!content || loading || content.length > 1_200) return;
 
-    const next: ChatMessage[] = [...messages, { role: "user", content }];
+    const next: ChatMessage[] = [...history, { role: "user", content }];
+    setFailedQuestion(null);
     setMessages(next);
     setDraft("");
     setLoading(true);
@@ -55,11 +70,13 @@ export default function LuxoloAssistant() {
         throw new Error(data.error || "I couldn't reach the help service just now.");
       }
       setMessages([...next, { role: "assistant", content: data.reply.trim() }]);
+      setFailedQuestion(null);
     } catch (error) {
       setMessages([...next, {
         role: "assistant",
         content: error instanceof Error ? error.message : "Something went wrong. Please try again.",
       }]);
+      setFailedQuestion(content);
     } finally {
       setLoading(false);
       inputRef.current?.focus();
@@ -77,7 +94,7 @@ export default function LuxoloAssistant() {
             <div className="luxolo-avatar"><Sparkles size={20} /></div>
             <div className="luxolo-head-copy"><strong>Luxolo</strong><span>Your Ekhaya guide · Here to help</span></div>
             {messages.length > 0 && (
-              <button className="luxolo-close" onClick={() => setMessages([])} disabled={loading} aria-label="Start a new conversation" title="New chat">
+              <button className="luxolo-close" onClick={() => { setMessages([]); setFailedQuestion(null); }} disabled={loading} aria-label="Start a new conversation" title="New chat">
                 <RotateCcw size={17} />
               </button>
             )}
@@ -97,6 +114,7 @@ export default function LuxoloAssistant() {
                   <div key={index} className={`luxolo-message ${message.role}`}><span>{message.content}</span></div>
                 ))}
                 {loading && <div className="luxolo-message assistant luxolo-typing"><LoaderCircle size={16} /> Luxolo is thinking…</div>}
+                {failedQuestion && !loading && <button className="luxolo-retry" type="button" onClick={() => void sendMessage(failedQuestion, messages.slice(0, -2))}>Try again</button>}
               </div>
             )}
             <div ref={endRef} />
