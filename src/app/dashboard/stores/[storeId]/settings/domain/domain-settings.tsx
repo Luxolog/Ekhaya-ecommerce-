@@ -11,12 +11,25 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error" | "info">("info");
+  const [recordsAdded, setRecordsAdded] = useState<Record<string, boolean>>({});
+  const [copied, setCopied] = useState<string | null>(null);
+
+  async function copyValue(id: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(id);
+      window.setTimeout(() => setCopied(current => current === id ? null : current), 1600);
+    } catch {
+      setMessage("Copy failed. Select the TXT value and copy it manually.");
+      setMessageType("error");
+    }
+  }
 
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusyId("add"); setMessage(""); setMessageType("info");
-    const normalized = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
-    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) {
+    const normalized = domain.trim().toLowerCase().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) {
       setMessage("Enter a valid domain name without https:// or a path."); setMessageType("error"); setBusyId(null); return;
     }
     try {
@@ -25,7 +38,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
         .select("id,domain,verification_token,verification_status,ssl_status,is_primary").single();
       if (error) throw new Error(error.code === "23505" ? "This domain is already connected to a store." : error.message);
       setDomains(current => [data as Domain, ...current]); setDomain("");
-      setMessage("Domain added. Publish the DNS TXT record below, then click Verify DNS."); setMessageType("success");
+      setMessage("Domain added. Add the TXT ownership record below, confirm you have added it, then verify."); setMessageType("success");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not add the domain. Please retry."); setMessageType("error");
     } finally { setBusyId(null); }
@@ -57,12 +70,21 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     {domains.length === 0 ? <div className="empty-state"><h3>No custom domain added yet.</h3><p>Add the domain you own to begin verification.</p></div> : <div className="store-list">{domains.map(d => <article className="store-row" key={d.id}>
       <div style={{ minWidth: 0, flex: 1 }}>
         <strong>{d.domain}</strong><small>Ownership: {d.verification_status} · SSL: {d.ssl_status || "pending"}</small>
-        <div className="domain-dns"><small>DNS TXT record</small><code>Host: _ekhaya-hub.{d.domain}</code><code>Value: {d.verification_token}</code></div>
+        <div className="domain-dns">
+          <small>DNS TXT ownership record</small>
+          <code>Host: _ekhaya-hub.{d.domain}</code>
+          <code>Value: {d.verification_token}</code>
+          <button className="button button-outline" type="button" onClick={() => copyValue(d.id, d.verification_token)}>{copied === d.id ? "Copied ✓" : "Copy TXT value"}</button>
+        </div>
+        {d.verification_status !== "verified" && d.verification_status !== "active" && <label className="domain-confirmation">
+          <input type="checkbox" checked={!!recordsAdded[d.id]} onChange={event => setRecordsAdded(current => ({ ...current, [d.id]: event.target.checked }))} />
+          I have added this TXT record at my domain registrar.
+        </label>}
       </div>
-      <button className="button button-outline" type="button" disabled={busyId !== null || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>
+      <button className="button button-outline" type="button" disabled={busyId !== null || !recordsAdded[d.id] || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>
         {busyId === d.id ? "Checking DNS…" : d.verification_status === "verified" || d.verification_status === "active" ? "Ownership verified" : "Verify DNS"}
       </button>
     </article>)}</div>}
-    <div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>After ownership is verified, Ekhaya Hub still needs to route the domain to your storefront and provision HTTPS. Do not change your nameservers or email (MX) records to complete this ownership check.</p></div>
+    <div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>This checks domain ownership using a TXT record only. Website routing and HTTPS activation are separate steps. Do not change your nameservers or email (MX) records to complete this ownership check.</p></div>
   </div>;
 }
