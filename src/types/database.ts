@@ -1132,6 +1132,34 @@ export type Database = {
           created_at: string
         }[]
       }
+      create_luxolo_draft_store: {
+        Args: {
+          p_store_name: string
+          p_store_slug: string
+          p_store_description: string
+          p_blueprint: Json
+        }
+        Returns: {
+          country_code: string
+          created_at: string
+          currency: string
+          description: string | null
+          favicon_url: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          owner_user_id: string
+          settings: Json
+          slug: string
+          status: string
+          storefront_theme_id: string
+          storefront_appearance: Json
+          support_email: string | null
+          support_phone: string | null
+          timezone: string
+          updated_at: string
+        }
+      }
       create_store_for_current_user: {
         Args: {
           store_description?: string
