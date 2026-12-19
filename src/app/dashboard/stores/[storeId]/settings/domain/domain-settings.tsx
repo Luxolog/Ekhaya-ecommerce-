@@ -14,7 +14,12 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   const [registrar, setRegistrar] = useState<Registrar>("Domains.co.za");
   const [dnsConfirmed, setDnsConfirmed] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState("");
-  const [routingDns, setRoutingDns] = useState<Record<string, { type: string; host: string; value: string }[]>>(() => {\n    try {\n      const saved = window.localStorage.getItem("ekhaya-domain-routing-dns:" + storeId);\n      return saved ? JSON.parse(saved) as Record<string, { type: string; host: string; value: string }[]> : {};\n    } catch { return {}; }\n  });
+  const [routingDns, setRoutingDns] = useState<Record<string, { type: string; host: string; value: string }[]>>(() => {
+    try {
+      const saved = window.localStorage.getItem("ekhaya-domain-routing-dns:" + storeId);
+      return saved ? JSON.parse(saved) as Record<string, { type: string; host: string; value: string }[]> : {};
+    } catch { return {}; }
+  });
   async function copy(label: string, value: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -39,7 +44,11 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       const response = await fetch("/api/stores/" + storeId + "/domains/provision", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Hosting setup could not be completed.");
-      if (Array.isArray(result.dns)) {\n        const next = { ...routingDns, [id]: result.dns };\n        setRoutingDns(next);\n        try { window.localStorage.setItem("ekhaya-domain-routing-dns:" + storeId, JSON.stringify(next)); } catch { /* DNS records remain available in the provision response; storage may be blocked. */ }\n      }
+      if (Array.isArray(result.dns)) {
+        const next = { ...routingDns, [id]: result.dns };
+        setRoutingDns(next);
+        try { window.localStorage.setItem("ekhaya-domain-routing-dns:" + storeId, JSON.stringify(next)); } catch { /* DNS records remain available in the provision response; storage may be blocked. */ }
+      }
       setMessage(result.message);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Domain provisioning failed."); }
     setBusy(false);
