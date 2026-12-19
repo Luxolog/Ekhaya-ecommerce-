@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import "./industry-themes.css";\nimport "./luxolo/luxolo.css";\nimport LuxoloAssistant from "@/components/LuxoloAssistant";
+import "./industry-themes.css";
+import "./luxolo/luxolo.css";
+import LuxoloAssistant from "@/components/LuxoloAssistant";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 
 export const metadata: Metadata = {
