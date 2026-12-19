@@ -12,7 +12,7 @@ const CUSTOM_DOMAIN_STORES: Record<string, string> = {
 };
 
 export async function middleware(request: NextRequest) {
-  const hostname = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\\.$/, "");
+  const hostname = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\.$/, "");
   const platformHosts = (process.env.PLATFORM_HOSTNAMES || "digital.ekhayatech.co.za,ekhaya-digital-preview.onrender.com")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   const isPlatformHost = hostname === "localhost" || hostname === "127.0.0.1" ||
@@ -66,5 +66,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg,gif,webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
