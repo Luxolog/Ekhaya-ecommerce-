@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -5,27 +6,78 @@ export const dynamic = "force-dynamic";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
-// Best-effort per-instance limiter. For multi-instance production hosting,
-// replace with a shared store/edge rate limiter before public launch.
-const WINDOW_MS = 60_000;
+const WINDOW_SECONDS = 60;
 const MAX_REQUESTS_PER_WINDOW = 12;
-const requestsByIp = new Map<string, number[]>();
+const MAX_BODY_BYTES = 16_000;
+const localRequestsByIp = new Map<string, number[]>();
 
-function rateLimited(ip: string) {
+const RATE_LIMIT_SCRIPT = `
+local count = redis.call("INCR", KEYS[1])
+if count == 1 then redis.call("EXPIRE", KEYS[1], ARGV[1]) end
+return count
+`;
+
+function localRateLimited(ip: string) {
   const now = Date.now();
-  const recent = (requestsByIp.get(ip) ?? []).filter((time) => now - time < WINDOW_MS);
+  const recent = (localRequestsByIp.get(ip) ?? []).filter((time) => now - time < WINDOW_SECONDS * 1_000);
   if (recent.length >= MAX_REQUESTS_PER_WINDOW) {
-    requestsByIp.set(ip, recent);
+    localRequestsByIp.set(ip, recent);
     return true;
   }
   recent.push(now);
-  requestsByIp.set(ip, recent);
-  if (requestsByIp.size > 2_000) {
-    for (const [key, times] of requestsByIp) {
-      if (!times.some((time) => now - time < WINDOW_MS)) requestsByIp.delete(key);
+  localRequestsByIp.set(ip, recent);
+  if (localRequestsByIp.size > 2_000) {
+    for (const [key, times] of localRequestsByIp) {
+      if (!times.some((time) => now - time < WINDOW_SECONDS * 1_000)) localRequestsByIp.delete(key);
     }
   }
   return false;
+}
+
+async function rateLimited(ip: string): Promise<boolean> {
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+
+  if (!redisUrl || !redisToken) {
+    if (process.env.NODE_ENV === "production") throw new Error("shared_rate_limit_not_configured");
+    return localRateLimited(ip);
+  }
+
+  const key = `luxolo:rate:${createHash("sha256").update(ip).digest("hex")}`;
+  const response = await fetch(redisUrl.replace(/\/$/, ""), {
+    method: "POST",
+    headers: { Authorization: `Bearer ${redisToken}`, "Content-Type": "application/json" },
+    body: JSON.stringify(["EVAL", RATE_LIMIT_SCRIPT, "1", key, String(WINDOW_SECONDS)]),
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (!response.ok) throw new Error("shared_rate_limit_unavailable");
+  const result = await response.json() as { result?: number; error?: string };
+  if (typeof result.result !== "number") throw new Error("shared_rate_limit_invalid_response");
+  return result.result > MAX_REQUESTS_PER_WINDOW;
+}
+
+async function readBoundedBody(request: NextRequest): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
 }
 
 const GUIDANCE = `You are Luxolo, the warm and helpful digital guide for Ekhaya Technologies, a South African technology business. Welcome people warmly, speak clearly and naturally, and be practical, encouraging, and concise. Never describe yourself or the product using the term "AI"; call yourself Luxolo, a digital assistant or Ekhaya guide. Do not use that term in customer-facing answers.
@@ -42,14 +94,14 @@ export async function POST(request: NextRequest) {
   }
 
   const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 16_000) {
+  if (contentLength > MAX_BODY_BYTES) {
     return NextResponse.json({ error: "That message is too large. Please shorten it and try again." }, { status: 413 });
   }
 
   let body: { messages?: unknown };
   try {
-    const rawBody = await request.text();
-    if (rawBody.length > 16_000) {
+    const rawBody = await readBoundedBody(request);
+    if (rawBody === null) {
       return NextResponse.json({ error: "That message is too large. Please shorten it and try again." }, { status: 413 });
     }
     body = JSON.parse(rawBody) as { messages?: unknown };
@@ -87,12 +139,36 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(ip)) {
-    return NextResponse.json({ error: "You've sent several messages quickly. Please wait a minute and try again." }, { status: 429 });
+  const clientIp = request.headers.get("cf-connecting-ip")
+    ?? request.headers.get("x-real-ip")
+    ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
+    ?? "unknown";
+  try {
+    if (await rateLimited(clientIp)) {
+      return NextResponse.json({ error: "You've sent several messages quickly. Please wait a minute and try again." }, { status: 429 });
+    }
+  } catch (error) {
+    console.error("Luxolo rate limiter unavailable:", error instanceof Error ? error.message : "unknown_error");
+    return NextResponse.json({ error: "Luxolo is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
 
+  const latestUserMessage = messages[messages.length - 1].content;
   try {
+    const moderation = await fetch("https://api.openai.com/v1/moderations", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "omni-moderation-latest", input: latestUserMessage }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!moderation.ok) {
+      console.error("Luxolo moderation request failed:", moderation.status);
+      return NextResponse.json({ error: "I couldn't safely check that message right now. Please try again shortly." }, { status: 503 });
+    }
+    const moderationResult = await moderation.json() as { results?: Array<{ flagged?: boolean }> };
+    if (moderationResult.results?.[0]?.flagged) {
+      return NextResponse.json({ error: "I can't help with that request. Please ask me about Ekhaya products, services, or general business guidance." }, { status: 400 });
+    }
+
     const upstream = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -105,7 +181,7 @@ export async function POST(request: NextRequest) {
       }),
       signal: AbortSignal.timeout(25_000),
     });
-    const result = await upstream.json();
+    const result = await upstream.json() as { output_text?: string; error?: { code?: string } };
     if (!upstream.ok) {
       console.error("Luxolo provider request failed:", upstream.status, result?.error?.code || "provider_error");
       return NextResponse.json({ error: "I'm having a little trouble answering right now. Please try again in a moment." }, { status: 502 });
