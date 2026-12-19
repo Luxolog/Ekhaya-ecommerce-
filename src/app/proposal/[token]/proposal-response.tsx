@@ -8,7 +8,7 @@ export default function ProposalResponse({ token, status, responseMessage, respo
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
   const final = ["accepted","declined"].includes(status);
-  const open = ["sent","changes_requested"].includes(status);
+  const open = status === "sent";
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setFeedback("");
