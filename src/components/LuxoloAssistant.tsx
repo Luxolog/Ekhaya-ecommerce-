@@ -68,7 +68,7 @@ export default function LuxoloAssistant() {
 
   return (
     <>
-      <button className="luxolo-launcher" onClick={() => setOpen(true)} aria-label="Open Luxolo help assistant">
+      <button ref={launcherRef} className="luxolo-launcher" onClick={() => setOpen(true)} aria-label="Open Luxolo help assistant">
         <MessageCircle size={23} /><span>Ask Luxolo</span>
       </button>
       {open && (
@@ -77,7 +77,7 @@ export default function LuxoloAssistant() {
             <div className="luxolo-avatar"><Sparkles size={20} /></div>
             <div className="luxolo-head-copy"><strong>Luxolo</strong><span>Your Ekhaya guide · Here to help</span></div>
             {messages.length > 0 && (
-              <button className="luxolo-close" onClick={() => setMessages([])} aria-label="Start a new conversation" title="New chat">
+              <button className="luxolo-close" onClick={() => setMessages([])} disabled={loading} aria-label="Start a new conversation" title="New chat">
                 <RotateCcw size={17} />
               </button>
             )}
@@ -88,11 +88,11 @@ export default function LuxoloAssistant() {
               <div className="luxolo-welcome">
                 <div className="luxolo-greeting">Sawubona 👋</div><p>{welcome}</p>
                 <div className="luxolo-suggestions">
-                  {suggestions.map((item) => <button key={item} onClick={() => sendMessage(item)}>{item}<ArrowUpRight size={14} /></button>)}
+                  {suggestions.map((item) => <button key={item} onClick={() => sendMessage(item)} disabled={loading}>{item}<ArrowUpRight size={14} /></button>)}
                 </div>
               </div>
             ) : (
-              <div className="luxolo-messages">
+              <div className="luxolo-messages" role="log" aria-live="polite" aria-relevant="additions text">
                 {messages.map((message, index) => (
                   <div key={index} className={`luxolo-message ${message.role}`}><span>{message.content}</span></div>
                 ))}
