@@ -26,14 +26,20 @@ export default function ElevateProfileForm({storeId,storeName,initial}: {storeId
   const [message,setMessage] = useState("");
   const update = (key:keyof typeof form,value:string) => setForm((old)=>({...old,[key]:value}));
   async function save() {
-    setBusy(true); setMessage("");
-    const supabase=createClient() as any;
-    const {data:auth}=await supabase.auth.getUser();
-    if(!auth.user){setMessage("Please sign in again.");setBusy(false);return;}
-    const payload={...form,store_id:storeId,owner_user_id:auth.user.id,updated_at:new Date().toISOString()};
-    const {error}=await supabase.from("elevate_marketing_profiles").upsert(payload,{onConflict:"store_id"});
-    setMessage(error ? "Couldn’t save yet. Confirm the Elevate database migration has been applied, then retry." : "Business profile saved.");
-    setBusy(false);
+    setBusy(true);
+    setMessage("");
+    try {
+      const supabase=createClient() as any;
+      const {data:auth,error:authError}=await supabase.auth.getUser();
+      if(authError||!auth.user){setMessage("Please sign in again.");return;}
+      const payload={...form,store_id:storeId,owner_user_id:auth.user.id,updated_at:new Date().toISOString()};
+      const {error}=await supabase.from("elevate_marketing_profiles").upsert(payload,{onConflict:"store_id"});
+      setMessage(error ? "Couldn’t save yet. Confirm the Elevate database migration has been applied, then retry." : "Business profile saved.");
+    } catch {
+      setMessage("We couldn't save your profile because of a connection or server issue. Please retry.");
+    } finally {
+      setBusy(false);
+    }
   }
   return <div className="elevate-form">
     <label>Business name<input value={form.business_name} onChange={e=>update("business_name",e.target.value)} required /></label>
