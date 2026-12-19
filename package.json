@@ -12,7 +12,10 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf-upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "build:next": "next build",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
