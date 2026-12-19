@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ElevateProfileForm from "./profile-form";
+import WebsiteAnalysis from "./website-analysis";
 
 export default async function ElevatePage() {
   const supabase = (await createClient()) as any;
@@ -94,6 +95,7 @@ export default async function ElevatePage() {
                   <h3>{store.name}</h3>
                   <p>/{store.slug} · {store.status}</p>
                 </div>
+                <WebsiteAnalysis storeId={store.id} initialUrl={profileByStore.get(store.id)?.website_url ?? ""} />
                 <ElevateProfileForm
                   storeId={store.id}
                   storeName={store.name}
