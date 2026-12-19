@@ -17,9 +17,11 @@ export async function POST(request: Request, context: { params: Promise<{ token:
   if (!["sent", "changes_requested"].includes(proposal.status)) return NextResponse.json({ error: "This proposal is not open for a client response." }, { status: 409 });
   if (proposal.valid_until && proposal.valid_until < new Date().toISOString().slice(0, 10)) return NextResponse.json({ error: "This proposal has expired. Please contact the business for an updated offer." }, { status: 410 });
 
-  const { error } = await admin.from("elevate_proposals").update({
+  // Use the status condition as an atomic guard, then verify a row was actually updated.
+  const { data: updated, error } = await admin.from("elevate_proposals").update({
     status: decision, response_message: message, responded_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-  }).eq("id", proposal.id).eq("public_token", token).in("status", ["sent", "changes_requested"]);
+  }).eq("id", proposal.id).eq("public_token", token).in("status", ["sent", "changes_requested"]).select("id").maybeSingle();
   if (error) return NextResponse.json({ error: "Your response could not be saved. Please contact the business directly." }, { status: 500 });
+  if (!updated) return NextResponse.json({ error: "This proposal has already received a response. Please contact the business if you need to change it." }, { status: 409 });
   return NextResponse.json({ success: true, decision });
 }
