@@ -65,5 +65,6 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
         </div><aside className="domain-visual-success"><span className="domain-success-check">✓</span><div><h3>Next steps after verification</h3><ul><li>Your domain will be connected to your Ekhaya Digital store.</li><li>An SSL certificate will be issued automatically (HTTPS).</li><li>You’ll be able to use {d.domain} to access your live store.</li></ul></div></aside></div>
       </article>;
     })}</div>}
+    </>}
   </div>;
 }
