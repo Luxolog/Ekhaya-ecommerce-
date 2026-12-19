@@ -43,6 +43,7 @@ export default async function DashboardPage() {
         <h1>Welcome{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}.</h1>
         <p className="dashboard-lead">{isDemoMerchant ? "Explore your prepared store, update your catalogue and test the merchant workspace. Your store remains private while you evaluate Ekhaya Hub." : "This is where your online business comes together."}</p>
         {isDemoMerchant && <div className="empty-state"><strong>Evaluation access only</strong><p>You can manage the demo store assigned to your username. Ekhaya retains platform ownership and publishing control until you decide to take ownership.</p></div>}
+        <div className="elevate-dashboard-entry"><div><strong>Ekhaya Elevate</strong><p>Prepare your business profile and improve your marketing readiness.</p></div><Link className="button button-primary" href="/dashboard/elevate">Open Elevate →</Link></div>
         <div className="dashboard-summary">
           <article><span>{isDemoMerchant ? "ACCESS TYPE" : "YOUR PLAN"}</span><strong>{planName}</strong><small>{planStatus}</small></article>
           <article><span>YOUR STORES</span><strong>{stores.length}</strong><small>Stores in your workspace</small></article>
