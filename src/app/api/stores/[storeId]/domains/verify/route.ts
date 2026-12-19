@@ -14,7 +14,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const { data: record } = await supabase.from("store_domains").select("id,domain,verification_token,verification_status").eq("id", body.domainId).eq("store_id", storeId).maybeSingle();
   if (!record) return NextResponse.json({ error: "Domain record not found." }, { status: 404 });
   try {
-    const values = await resolveTxt(`_ekhaya-hub.${record.domain}`);
+    const values = await resolveTxt(`_ekhaya-digital.${record.domain}`);
     const verified = values.flat().includes(record.verification_token);
     if (!verified) return NextResponse.json({ error: "We could not find the expected TXT value yet. Check the DNS host and value, allow time for DNS propagation, then try again." }, { status: 422 });
     const { error } = await supabase.from("store_domains").update({ verification_status: "verified", verified_at: new Date().toISOString() }).eq("id", record.id).eq("store_id", storeId);
