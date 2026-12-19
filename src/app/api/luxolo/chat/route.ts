@@ -139,9 +139,9 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Prefer proxy-provided client IP headers; do not trust user-supplied X-Forwarded-For values.
   const clientIp = request.headers.get("cf-connecting-ip")
     ?? request.headers.get("x-real-ip")
-    ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim()
     ?? "unknown";
   try {
     if (await rateLimited(clientIp)) {
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
     const moderation = await fetch("https://api.openai.com/v1/moderations", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "omni-moderation-latest", input: latestUserMessage }),
+      body: JSON.stringify({ model: "omni-moderation-latest", input: messages.filter((message) => message.role === "user").map((message) => message.content) }),
       signal: AbortSignal.timeout(8_000),
     });
     if (!moderation.ok) {
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "I couldn't safely check that message right now. Please try again shortly." }, { status: 503 });
     }
     const moderationResult = await moderation.json() as { results?: Array<{ flagged?: boolean }> };
-    if (moderationResult.results?.[0]?.flagged) {
+    if (moderationResult.results?.some((item) => item.flagged)) {
       return NextResponse.json({ error: "I can't help with that request. Please ask me about Ekhaya products, services, or general business guidance." }, { status: 400 });
     }
 
@@ -189,6 +189,20 @@ export async function POST(request: NextRequest) {
     const reply = typeof result.output_text === "string" ? result.output_text.trim() : "";
     if (!reply) {
       return NextResponse.json({ error: "I couldn't prepare an answer just now. Please try again." }, { status: 502 });
+    }
+    const outputModeration = await fetch("https://api.openai.com/v1/moderations", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "omni-moderation-latest", input: reply }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!outputModeration.ok) {
+      console.error("Luxolo output moderation failed:", outputModeration.status);
+      return NextResponse.json({ error: "I couldn't safely prepare that answer right now. Please try again shortly." }, { status: 503 });
+    }
+    const outputCheck = await outputModeration.json() as { results?: Array<{ flagged?: boolean }> };
+    if (outputCheck.results?.some((item) => item.flagged)) {
+      return NextResponse.json({ error: "I couldn't prepare a suitable answer to that question. Please try asking another way." }, { status: 502 });
     }
     return NextResponse.json({ reply });
   } catch (error) {
