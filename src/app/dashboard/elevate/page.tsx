@@ -36,9 +36,25 @@ export default async function ElevatePage() {
         .in("store_id", storeList.map((store: { id: string }) => store.id))
     : { data: [] };
 
+  const { data: audits } = storeList.length
+    ? await supabase
+        .from("elevate_site_audits")
+        .select("id,store_id,website_url,score,created_at,report")
+        .eq("owner_user_id", auth.user.id)
+        .in("store_id", storeList.map((store: { id: string }) => store.id))
+        .order("created_at", { ascending: false })
+        .limit(30)
+    : { data: [] };
+
   const profileByStore = new Map<string, { store_id: string; website_url?: string | null; [key: string]: unknown }>(
     (profiles ?? []).map((profile: { store_id: string; website_url?: string | null; [key: string]: unknown }) => [profile.store_id, profile]),
   );
+  const auditsByStore = new Map<string, { id: string; website_url: string; score: number; created_at: string; report: any }[]>();
+  for (const audit of audits ?? []) {
+    const current = auditsByStore.get(audit.store_id) ?? [];
+    if (current.length < 5) current.push(audit);
+    auditsByStore.set(audit.store_id, current);
+  }
 
   return (
     <main className="dashboard-shell">
@@ -96,6 +112,29 @@ export default async function ElevatePage() {
                   <p>/{store.slug} · {store.status}</p>
                 </div>
                 <WebsiteAnalysis storeId={store.id} initialUrl={profileByStore.get(store.id)?.website_url ?? ""} />
+                {(auditsByStore.get(store.id) ?? []).length > 0 && (
+                  <section className="elevate-audit-history" aria-label="Saved website audit history">
+                    <h3>Recent website audits</h3>
+                    <p>Your latest reports are saved privately to this business profile.</p>
+                    <div className="elevate-audit-list">
+                      {(auditsByStore.get(store.id) ?? []).map((audit) => (
+                        <details key={audit.id}>
+                          <summary>
+                            <span><strong>{audit.score}/100</strong> · {new URL(audit.website_url).hostname}</span>
+                            <span>{new Date(audit.created_at).toLocaleString()}</span>
+                          </summary>
+                          <p>{audit.report?.summary ?? "Saved website readiness scan."}</p>
+                          <ul>
+                            {(audit.report?.recommendations ?? []).slice(0, 3).map((item: { key: string; title: string; recommendation: string }) => (
+                              <li key={item.key}><strong>{item.title}:</strong> {item.recommendation}</li>
+                            ))}
+                          </ul>
+                          <p><a href={audit.website_url} target="_blank" rel="noreferrer">Open audited website ↗</a></p>
+                        </details>
+                      ))}
+                    </div>
+                  </section>
+                )}
                 <ElevateProfileForm
                   storeId={store.id}
                   storeName={store.name}
