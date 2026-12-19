@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";\nimport { useRouter } from "next/navigation";\nimport { createClient } from "@/lib/supabase/client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 type Blueprint = {
   businessName: string;
@@ -16,7 +18,10 @@ type Blueprint = {
 };
 
 export default function LuxoloBuilderClient() {
-  const router = useRouter();\n  const [businessBrief, setBusinessBrief] = useState("");\n  const [storeSlug, setStoreSlug] = useState("");\n  const [creatingStore, setCreatingStore] = useState(false);
+  const router = useRouter();
+  const [businessBrief, setBusinessBrief] = useState("");
+  const [storeSlug, setStoreSlug] = useState("");
+  const [creatingStore, setCreatingStore] = useState(false);
   const [blueprint, setBlueprint] = useState<Blueprint | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -34,7 +39,8 @@ export default function LuxoloBuilderClient() {
       });
       const result = await response.json() as { blueprint?: Blueprint; error?: string };
       if (!response.ok || !result.blueprint) throw new Error(result.error || "Luxolo couldn't prepare your draft.");
-      setBlueprint(result.blueprint);\n      setStoreSlug(result.blueprint.businessName.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50));
+      setBlueprint(result.blueprint);
+      setStoreSlug(result.blueprint.businessName.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
@@ -111,7 +117,9 @@ export default function LuxoloBuilderClient() {
           <label>Homepage introduction<textarea rows={4} maxLength={500} value={blueprint.homepageIntro} onChange={(event) => update("homepageIntro", event.target.value)} /></label>
           <label>Suggested theme<select value={blueprint.themeRecommendation} onChange={(event) => update("themeRecommendation", event.target.value)}>{["minimal", "retail", "luxury", "boutique", "beauty", "driving", "insurance", "household"].map((theme) => <option key={theme} value={theme}>{theme}</option>)}</select></label>
           <label>Brand accent color<input type="color" value={blueprint.primaryColor} onChange={(event) => update("primaryColor", event.target.value)} /></label>
-          <label>Categories<textarea rows={3} value={blueprint.categories.join("\n")} onChange={(event) => update("categories", event.target.value.split("\n").map((value) => value.trim()).filter(Boolean).slice(0, 8))} /></label>
+          <label>Categories<textarea rows={3} value={blueprint.categories.join("
+")} onChange={(event) => update("categories", event.target.value.split("
+").map((value) => value.trim()).filter(Boolean).slice(0, 8))} /></label>
           <label>Store URL slug<div className="slug-input"><span>/s/</span><input required pattern="[a-z0-9]+(-[a-z0-9]+)*" minLength={3} maxLength={50} value={storeSlug} onChange={(event) => setStoreSlug(event.target.value.toLowerCase())} /></div></label>
           <button className="button button-primary auth-submit" type="button" disabled={creatingStore || !blueprint.businessName.trim() || storeSlug.length < 3} onClick={createDraftStore}>{creatingStore ? "Creating unpublished store…" : "Create my unpublished store →"}</button>
           <p className="field-hint">This creates a new store on your account, saves the reviewed blueprint and applies the suggested theme. It does not publish the store or create live products.</p>
