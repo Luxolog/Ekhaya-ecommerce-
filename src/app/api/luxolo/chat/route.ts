@@ -152,7 +152,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Luxolo is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
 
-  const latestUserMessage = messages[messages.length - 1].content;
   try {
     const moderation = await fetch("https://api.openai.com/v1/moderations", {
       method: "POST",
