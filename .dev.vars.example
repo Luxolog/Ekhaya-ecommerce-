@@ -1,0 +1,5 @@
+# OpenNext local Cloudflare Worker preview environment
+NEXTJS_ENV=development
+
+# Add local Supabase values only in your untracked .dev.vars file.
+# Never commit secrets or actual credentials.
