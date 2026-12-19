@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import ElevateProfileForm from "./profile-form";
 
 export default async function ElevatePage() {
-  const supabase = await createClient();
+  const supabase = await createClient() as any;
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/login");
 
