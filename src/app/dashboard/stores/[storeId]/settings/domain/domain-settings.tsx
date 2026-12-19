@@ -26,7 +26,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       const response = await fetch("/api/stores/" + storeId + "/domains/provision", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Hosting setup could not be completed.");
-      setMessage(result.message + " DNS record: " + result.dns.type + " | Host: " + result.dns.host + " | Value: " + result.dns.value);
+      setMessage(result.message);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Domain provisioning failed."); }
     setBusy(false);
   }
