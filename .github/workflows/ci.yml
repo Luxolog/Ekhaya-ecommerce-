@@ -166,6 +166,7 @@ jobs:
           set -e
           PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219110000_elevate_site_audits.sql
           PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219140000_elevate_proposals.sql
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219150000_elevate_proposal_client_response.sql
       - name: Reapply proposal migration to verify repeatability
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219140000_elevate_proposals.sql
       - name: Verify proposal ownership and RLS isolation
