@@ -39,9 +39,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
     dns: [
       { type: "A", host: "@", value: "216.24.57.1" },
       { type: "CNAME", host: "www", value: renderHost },
-      { type: "TXT", host: "_ekhaya-digital." + domain.domain, value: domain.verification_token },
     ],
     status: "dns_pending",
-    message: "Domain has been added to Render. Add the A, CNAME and TXT records at your DNS registrar in the order shown. Render will verify routing and provision HTTPS after DNS points to this service.",
+    message: "Domain has been registered with Render. Keep the Ekhaya Digital ownership TXT record in place. Add the A record for the root domain and the www CNAME shown below, remove conflicting AAAA or duplicate routing records, then verify the domain in Render. Render provisions HTTPS after DNS verification succeeds.",
   });
 }
