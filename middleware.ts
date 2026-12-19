@@ -6,7 +6,7 @@ const RESERVED_PREFIXES = ["/api", "/_next", "/dashboard", "/login", "/signup", 
 
 export async function middleware(request: NextRequest) {
   const hostname = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\\.$/, "");
-  const platformHosts = (process.env.PLATFORM_HOSTNAMES || "hub.ekhayatech.co.za,ekhaya-hub.vercel.app")
+  const platformHosts = (process.env.PLATFORM_HOSTNAMES || "digital.ekhayatech.co.za,ekhaya-digital-preview.onrender.com")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   const isPlatformHost = hostname === "localhost" || hostname === "127.0.0.1" ||
     hostname.endsWith(".vercel.app") || platformHosts.includes(hostname);
