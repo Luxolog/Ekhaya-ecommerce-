@@ -111,3 +111,31 @@ jobs:
           done
       - name: Verify demo creation, login, throttling, manager isolation and verified ownership claim
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_demo_test -v ON_ERROR_STOP=1 -f tests/migrations/demo-store-acceptance.sql
+
+  elevate-site-audits-migration-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_elevate_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_elevate_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated Elevate schema and two merchant owners
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f tests/migrations/elevate-site-audits-bootstrap.sql
+      - name: Apply Elevate site audits migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219110000_elevate_site_audits.sql
+      - name: Reapply migration to verify repeatable policy setup
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219110000_elevate_site_audits.sql
+      - name: Verify saved reports and merchant ownership isolation
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f tests/migrations/elevate-site-audits-acceptance.sql
