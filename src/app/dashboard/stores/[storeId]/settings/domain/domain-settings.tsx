@@ -12,7 +12,9 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [recordsByDomain, setRecordsByDomain] = useState<Record<string, DnsRecord[]>>({});
-  const [copied, setCopied] = useState("");\n  const [recordsAdded, setRecordsAdded] = useState<Record<string, boolean>>({});\n  const [verificationResults, setVerificationResults] = useState<Record<string, string>>({});
+  const [copied, setCopied] = useState("");
+  const [recordsAdded, setRecordsAdded] = useState<Record<string, boolean>>({});
+  const [verificationResults, setVerificationResults] = useState<Record<string, string>>({});
 
   async function copyRecord(key: string, value: string) {
     try {
@@ -26,8 +28,8 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
 
   async function addDomain(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setMessage("");
-    const normalized = domain.trim().toLowerCase().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
-    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) {
+    const normalized = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!/^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(normalized)) {
       setMessage("Enter a valid domain name without https:// or a path."); setBusy(false); return;
     }
     const supabase = createClient();
