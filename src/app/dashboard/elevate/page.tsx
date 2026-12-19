@@ -36,8 +36,8 @@ export default async function ElevatePage() {
         .in("store_id", storeList.map((store: { id: string }) => store.id))
     : { data: [] };
 
-  const profileByStore = new Map(
-    (profiles ?? []).map((profile: { store_id: string }) => [profile.store_id, profile]),
+  const profileByStore = new Map<string, { store_id: string; website_url?: string | null; [key: string]: unknown }>(
+    (profiles ?? []).map((profile: { store_id: string; website_url?: string | null; [key: string]: unknown }) => [profile.store_id, profile]),
   );
 
   return (
