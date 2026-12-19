@@ -114,7 +114,7 @@ export default function LuxoloAssistant() {
                   <div key={index} className={`luxolo-message ${message.role}`}><span>{message.content}</span></div>
                 ))}
                 {loading && <div className="luxolo-message assistant luxolo-typing"><LoaderCircle size={16} /> Luxolo is thinking…</div>}
-                {failedQuestion && !loading && <button className="luxolo-retry" type="button" onClick={() => void sendMessage(failedQuestion, messages.slice(0, -2))}>Try again</button>}
+                {failedQuestion && !loading && <button className="luxolo-retry" type="button" onClick={() => void sendMessage(failedQuestion, messages.slice(0, -1))}>Try again</button>}
               </div>
             )}
             <div ref={endRef} />
