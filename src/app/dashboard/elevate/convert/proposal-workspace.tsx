@@ -26,6 +26,7 @@ export default function ProposalWorkspace({ stores, proposals, ownerId }: { stor
   const [validUntil, setValidUntil] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [shareLinks, setShareLinks] = useState<Record<string, string>>({});
 
   async function createProposal(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,6 +52,19 @@ export default function ProposalWorkspace({ stores, proposals, ownerId }: { stor
       router.refresh();
     } catch { setMessage("A connection error prevented saving. Please retry."); }
     finally { setBusy(false); }
+  }
+
+  async function shareProposal(id: string) {
+    setMessage("");
+    try {
+      const response = await fetch("/api/dashboard/elevate/convert/proposals/"+id+"/share", { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) { setMessage(result.error || "Could not create proposal link."); return; }
+      setShareLinks(current => ({ ...current, [id]: result.url }));
+      await navigator.clipboard.writeText(result.url).catch(() => undefined);
+      setMessage("Client link is ready. We attempted to copy it to your clipboard; copy the link below if needed.");
+      router.refresh();
+    } catch { setMessage("A connection error prevented creating the client link."); }
   }
 
   async function changeStatus(id: string, status: string) {
@@ -83,7 +97,7 @@ export default function ProposalWorkspace({ stores, proposals, ownerId }: { stor
       <section className="dashboard-card"><h2>Your proposals</h2><p>Track the client and current status. Mark a proposal as sent only after you’ve shared it outside this dashboard.</p>
         {proposals.length===0?<div className="elevate-proposals-empty"><strong>No proposals yet</strong><p>Your saved proposals will appear here.</p></div>:<div className="elevate-proposals-list">{proposals.map(proposal=><article className="elevate-proposal-row" key={proposal.id}>
           <div className="elevate-proposal-main"><div><h3>{proposal.title}</h3><p>{proposal.client_name} · {proposal.client_email}</p><small>{stores.find(store=>store.id===proposal.store_id)?.name ?? "Business"} · Created {new Date(proposal.created_at).toLocaleDateString("en-ZA")}{proposal.valid_until?" · Valid until "+new Date(proposal.valid_until+"T00:00:00").toLocaleDateString("en-ZA"):""}</small></div><strong>R {Number(proposal.total_amount).toLocaleString("en-ZA",{minimumFractionDigits:2,maximumFractionDigits:2})}</strong></div>
-          <div className="elevate-proposal-actions"><span className={"elevate-proposal-status status-"+proposal.status}>{statusLabels[proposal.status] ?? proposal.status}</span><label className="elevate-proposal-status-control">Update status<select aria-label={"Update status for "+proposal.title} value={proposal.status} onChange={e=>changeStatus(proposal.id,e.target.value)}><option value="draft">Draft</option><option value="sent">Sent · manually</option><option value="accepted">Accepted · recorded</option><option value="declined">Declined</option><option value="changes_requested">Changes requested</option></select></label></div>
+          <div className="elevate-proposal-actions"><span className={"elevate-proposal-status status-"+proposal.status}>{statusLabels[proposal.status] ?? proposal.status}</span><button type="button" className="button-primary" onClick={()=>shareProposal(proposal.id)}>Create / refresh client link</button><label className="elevate-proposal-status-control">Update status<select aria-label={"Update status for "+proposal.title} value={proposal.status} onChange={e=>changeStatus(proposal.id,e.target.value)}><option value="draft">Draft</option><option value="sent">Sent · link published</option><option value="accepted">Accepted · recorded</option><option value="declined">Declined</option><option value="changes_requested">Changes requested</option></select></label></div>{shareLinks[proposal.id] && <p className="elevate-proposal-share-link"><a href={shareLinks[proposal.id]} target="_blank" rel="noreferrer">{shareLinks[proposal.id]}</a></p>}{proposal.status==="changes_requested" && <p className="elevate-proposal-response-note"><strong>Client requested changes:</strong> recorded in proposal details.</p>}
         </article>)}</div>}
       </section>
     </>}
