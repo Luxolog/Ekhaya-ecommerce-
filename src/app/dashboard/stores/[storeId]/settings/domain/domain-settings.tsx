@@ -37,7 +37,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "DNS verification could not be completed.");
       setDomains(domains.map(d => d.id === id ? { ...d, verification_status: "verified" } : d));
-      setMessage("Domain ownership verified. Platform routing and SSL activation still need to be completed before the domain can serve your live store.");
+      setMessage("Domain ownership verified. Connect to hosting to register the domain with Render, then add the A, CNAME and TXT records shown below at your DNS registrar.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Verification failed."); }
     setBusy(false);
   }
@@ -47,7 +47,7 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       <button className="button button-primary" disabled={busy}>{busy ? "Please wait…" : "Add domain →"}</button>
     </form>
     {message && <p className="field-hint" role="status">{message}</p>}
-    {domains.length === 0 ? <div className="empty-state"><h3>No custom domain added yet.</h3><p>Add the domain you own to begin verification.</p></div> : <div className="store-list">{domains.map(d => <article className="store-row" key={d.id}><div style={{ minWidth: 0, flex: 1 }}><strong>{d.domain}</strong><small>Ownership: {d.verification_status} · SSL: {d.ssl_status || "pending"}</small><div className="domain-dns"><small>DNS TXT record</small><code>Host: _ekhaya-hub.{d.domain}</code><code>Value: {d.verification_token}</code></div></div><button className="button button-outline" type="button" disabled={busy || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>Verify DNS</button>{d.verification_status === "verified" && <button className="button button-primary" type="button" disabled={busy} onClick={() => provision(d.id)}>Connect to hosting →</button>}</article>)}</div>}
-    <div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>After ownership is verified, Ekhaya Hub still needs to route the domain to your storefront and provision HTTPS. Do not change your nameservers or email (MX) records to complete this ownership check.</p></div>
+    {domains.length === 0 ? <div className="empty-state"><h3>No custom domain added yet.</h3><p>Add the domain you own to begin verification.</p></div> : <div className="store-list">{domains.map(d => <article className="store-row" key={d.id}><div style={{ minWidth: 0, flex: 1 }}><strong>{d.domain}</strong><small>Ownership: {d.verification_status} · SSL: {d.ssl_status || "pending"}</small><div className="domain-dns"><small>DNS records — add these at your registrar in this order</small><code>1. A | Host: @ | Value: 216.24.57.1</code><code>2. CNAME | Host: www | Value: ekhaya-digital-preview.onrender.com</code><code>3. TXT | Host: _ekhaya-digital.{d.domain} | Value: {d.verification_token}</code></div></div><button className="button button-outline" type="button" disabled={busy || d.verification_status === "verified" || d.verification_status === "active"} onClick={() => verify(d.id)}>Verify DNS</button>{d.verification_status === "verified" && <button className="button button-primary" type="button" disabled={busy} onClick={() => provision(d.id)}>Connect to hosting →</button>}</article>)}</div>}
+    <div className="checkout-payment-note"><strong>Important: verification is not activation.</strong><p>After ownership is verified, Ekhaya Digital must connect this domain to your storefront and provision HTTPS. Do not change your nameservers or email (MX) records to complete this ownership check.</p></div>
   </div>;
 }

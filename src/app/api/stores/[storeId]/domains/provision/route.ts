@@ -12,7 +12,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
 
   const body = await _request.json().catch(() => null) as { domainId?: string } | null;
   if (!body?.domainId) return NextResponse.json({ error: "A domain record is required." }, { status: 400 });
-  const { data: domain } = await supabase.from("store_domains").select("id,domain,verification_status").eq("id", body.domainId).eq("store_id", storeId).maybeSingle();
+  const { data: domain } = await supabase.from("store_domains").select("id,domain,verification_status,verification_token").eq("id", body.domainId).eq("store_id", storeId).maybeSingle();
   if (!domain || domain.verification_status !== "verified") return NextResponse.json({ error: "Verify DNS ownership before provisioning this domain." }, { status: 409 });
 
   const apiKey = process.env.RENDER_API_KEY;
@@ -35,8 +35,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
   return NextResponse.json({
     success: true,
     domain: domain.domain,
-    dns: { type: "CNAME", host: domain.domain.startsWith("www.") ? "www" : domain.domain, value: renderHost },
+    dns: [\n      { type: "A", host: "@", value: "216.24.57.1" },\n      { type: "CNAME", host: "www", value: renderHost },\n      { type: "TXT", host: "_ekhaya-digital." + domain.domain, value: domain.verification_token },\n    ],
     status: "dns_pending",
-    message: "Domain has been added to Render. Add the CNAME record at your DNS registrar. Render will verify routing and provision HTTPS after DNS points to this service.",
+    message: "Domain has been added to Render. Add the A, CNAME and TXT records at your DNS registrar in the order shown. Render will verify routing and provision HTTPS after DNS points to this service.",
   });
 }
