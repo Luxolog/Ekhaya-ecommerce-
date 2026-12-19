@@ -20,7 +20,17 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     else { setDomains([data as Domain, ...domains]); setDomain(""); setMessage("Domain added. Publish the DNS ownership TXT record below to prove ownership."); }
     setBusy(false);
   }
-  async function provision(id: string) {\n    setBusy(true); setMessage("");\n    try {\n      const response = await fetch("/api/stores/" + storeId + "/domains/provision", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "Hosting setup could not be completed.");\n      setMessage(result.message + " DNS record: " + result.dns.type + " | Host: " + result.dns.host + " | Value: " + result.dns.value);\n    } catch (error) { setMessage(error instanceof Error ? error.message : "Domain provisioning failed."); }\n    setBusy(false);\n  }\n  async function verify(id: string) {
+  async function provision(id: string) {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch("/api/stores/" + storeId + "/domains/provision", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Hosting setup could not be completed.");
+      setMessage(result.message + " DNS record: " + result.dns.type + " | Host: " + result.dns.host + " | Value: " + result.dns.value);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Domain provisioning failed."); }
+    setBusy(false);
+  }
+  async function verify(id: string) {
     setBusy(true); setMessage("");
     try {
       const response = await fetch("/api/stores/" + storeId + "/domains/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
