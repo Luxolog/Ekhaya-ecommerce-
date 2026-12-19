@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type Profile = {
   id?: string; business_name?: string; business_category?: string; business_description?: string;
-  public_phone?: string; public_email?: string; website_url?: string; service_area?: string;
+  public_phone?: string; public_email?: string; website_url?: string | null; service_area?: string;
   google_business_profile_url?: string; google_status?: string; marketing_goal?: string;
 } | null;
 
