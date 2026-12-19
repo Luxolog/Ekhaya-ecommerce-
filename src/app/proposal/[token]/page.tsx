@@ -3,6 +3,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import ProposalResponse from "./proposal-response";
 import "./proposal.css";
 
+export const metadata = {
+  title: "Client Proposal | Ekhaya Elevate",
+  robots: { index: false, follow: false },
+};
+
 export default async function PublicProposalPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(token)) notFound();
