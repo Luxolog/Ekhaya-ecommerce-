@@ -58,7 +58,7 @@ begin
   if p.status <> 'accepted' then raise exception 'Only accepted proposals can be converted'; end if;
   if not exists (select 1 from public.stores where id=p.store_id and owner_user_id=requesting_owner_id) then raise exception 'Business ownership could not be verified'; end if;
   insert into public.elevate_invoices(proposal_id,store_id,owner_user_id,client_name,client_email,title,scope,terms,subtotal,tax_amount,total_amount,currency,due_date)
-  values(p.id,p.store_id,p.owner_user_id,p.client_name,p.client_email,p.title,p.scope,p.terms,p.subtotal,p.tax_amount,p.total_amount,p.currency,p.valid_until)
+  values(p.id,p.store_id,p.owner_user_id,p.client_name,p.client_email,p.title,p.scope,p.terms,p.subtotal,p.tax_amount,p.total_amount,p.currency,null)
   on conflict(proposal_id) do nothing;
   select * into i from public.elevate_invoices where proposal_id=p.id;
   insert into public.elevate_sales(invoice_id,proposal_id,store_id,owner_user_id,client_name,client_email,sale_title,amount,currency)
