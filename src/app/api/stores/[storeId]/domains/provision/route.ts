@@ -31,12 +31,16 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
     return NextResponse.json({ error: typeof result.message === "string" ? result.message : "Render could not add this custom domain. Please retry or contact support." }, { status: response.status });
   }
 
-  await supabase.from("store_domains").update({ ssl_status: "pending" }).eq("id", domain.id).eq("store_id", storeId);
+  const { error: statusError } = await supabase.from("store_domains").update({ ssl_status: "pending" }).eq("id", domain.id).eq("store_id", storeId);
+  if (statusError) return NextResponse.json({ error: "Render accepted the domain, but Ekhaya Digital could not save its hosting status. Refresh and retry or contact support." }, { status: 500 });
   return NextResponse.json({
     success: true,
     domain: domain.domain,
-    dns: [\n      { type: "A", host: "@", value: "216.24.57.1" },\n      { type: "CNAME", host: "www", value: renderHost },\n      { type: "TXT", host: "_ekhaya-digital." + domain.domain, value: domain.verification_token },\n    ],
+    dns: [
+      { type: "A", host: "@", value: "216.24.57.1" },
+      { type: "CNAME", host: "www", value: renderHost },
+    ],
     status: "dns_pending",
-    message: "Domain has been added to Render. Add the A, CNAME and TXT records at your DNS registrar in the order shown. Render will verify routing and provision HTTPS after DNS points to this service.",
+    message: "Domain has been registered with Render. Keep the Ekhaya Digital ownership TXT record in place. Add the A record for the root domain and the www CNAME shown below, remove conflicting AAAA or duplicate routing records, then verify the domain in Render. Render provisions HTTPS after DNS verification succeeds.",
   });
 }
