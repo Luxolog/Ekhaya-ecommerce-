@@ -84,7 +84,7 @@ Return a practical draft, not verified facts. Never invent actual prices, invent
                 primaryColor: { type: "string" },
                 categories: { type: "array", items: { type: "string" }, maxItems: 8 },
                 pages: { type: "array", maxItems: 6, items: { type: "object", additionalProperties: false, properties: { title: { type: "string" }, purpose: { type: "string" }, draftCopy: { type: "string" } }, required: ["title", "purpose", "draftCopy"] } },
-                productDrafts: { type: "array", maxItems: 5, items: { type: "object", additionalProperties: false, properties: { name: { type: "string" }, description: { type: "string" }, category: { type: "string" }, price: { type: "null" } }, required: ["name", "description", "category", "price"] },
+                productDrafts: { type: "array", maxItems: 5, items: { type: "object", additionalProperties: false, properties: { name: { type: "string" }, description: { type: "string" }, category: { type: "string" }, price: { type: "null" } }, required: ["name", "description", "category", "price"] } },
                 merchantQuestions: { type: "array", items: { type: "string" }, maxItems: 10 }
               },
               required: ["businessName", "businessDescription", "homepageHeadline", "homepageIntro", "themeRecommendation", "primaryColor", "categories", "pages", "productDrafts", "merchantQuestions"]
