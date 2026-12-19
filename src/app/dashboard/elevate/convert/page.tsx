@@ -30,7 +30,7 @@ export default async function ElevateConvertPage() {
       <section className="dashboard-content">
         <div className="dashboard-section-heading"><div><p className="eyebrow">ELEVATE · SALES</p><h1>Elevate Convert</h1><p>Create professional quotes and proposals, then track each client’s decision in one place.</p></div><span className="status-pill">Phase 1 · Proposal tracking</span></div>
         <ProposalWorkspace stores={stores ?? []} proposals={proposals ?? []} ownerId={auth.user.id} />
-        <p className="elevate-disclaimer">Phase 1 saves proposals and tracks their status inside your merchant dashboard. It does not yet email proposals, create a client-facing share link, collect signatures or payments, or convert an accepted proposal into an invoice. Those are planned next steps. Proposal acceptance is merchant-recorded at this stage.</p>
+        <p className="elevate-disclaimer">Create a secure client proposal link for sharing. Clients can accept, decline or request changes online; the response is recorded in your dashboard. This is not an electronic signature, automated email, payment collection or invoice conversion.</p>
       </section>
     </main>
   );
