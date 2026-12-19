@@ -13,7 +13,8 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   const [message, setMessage] = useState("");
   const [registrar, setRegistrar] = useState<Registrar>("Domains.co.za");
   const [dnsConfirmed, setDnsConfirmed] = useState<Record<string, boolean>>({});
-  const [copied, setCopied] = useState("");\n  const [routingDns, setRoutingDns] = useState<Record<string, { type: string; host: string; value: string }[]>>({});
+  const [copied, setCopied] = useState("");
+  const [routingDns, setRoutingDns] = useState<Record<string, { type: string; host: string; value: string }[]>>({});
   async function copy(label: string, value: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -38,7 +39,8 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
       const response = await fetch("/api/stores/" + storeId + "/domains/provision", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Hosting setup could not be completed.");
-      if (Array.isArray(result.dns)) setRoutingDns({ ...routingDns, [id]: result.dns });\n      setMessage(result.message);
+      if (Array.isArray(result.dns)) setRoutingDns({ ...routingDns, [id]: result.dns });
+      setMessage(result.message);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Domain provisioning failed."); }
     setBusy(false);
   }
@@ -73,7 +75,8 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
         <div className="domain-dns"><strong>DNS setup — {registrar}</strong><p>1. Sign in to your {registrar} account and open the DNS / DNS Zone settings for {d.domain}.</p><p>2. Add this TXT record first to prove domain ownership:</p>
           <code>TXT | Host: _ekhaya-digital.{d.domain} | Value: {d.verification_token}</code>
           <button className="button button-outline" type="button" onClick={() => copy("TXT host", "_ekhaya-digital." + d.domain)}>Copy TXT host</button> <button className="button button-outline" type="button" onClick={() => copy("TXT value", d.verification_token)}>Copy TXT value</button>
-          {d.verification_status === "verified" && <p>3. Ownership is verified. Click “Connect to hosting” below to register this domain with Render.</p>}\n          {routingDns[d.id]?.map((record, index) => <div key={record.type + record.host}><p>{index + 4}. Add the Render routing record:</p><code>{record.type} | Host: {record.host} | Value: {record.value}</code><button className="button button-outline" type="button" onClick={() => copy(record.type + " host", record.host)}>Copy host</button> <button className="button button-outline" type="button" onClick={() => copy(record.type + " value", record.value)}>Copy value</button></div>)}
+          {d.verification_status === "verified" && <p>3. Ownership is verified. Click “Connect to hosting” below to register this domain with Render.</p>}
+          {routingDns[d.id]?.map((record, index) => <div key={record.type + record.host}><p>{index + 4}. Add the Render routing record:</p><code>{record.type} | Host: {record.host} | Value: {record.value}</code><button className="button button-outline" type="button" onClick={() => copy(record.type + " host", record.host)}>Copy host</button> <button className="button button-outline" type="button" onClick={() => copy(record.type + " value", record.value)}>Copy value</button></div>)}
           <label><input type="checkbox" checked={!!dnsConfirmed[d.id]} onChange={e => setDnsConfirmed({ ...dnsConfirmed, [d.id]: e.target.checked })} /> I’ve added the TXT record at my registrar — please check it.</label>
         </div>
       </div>
