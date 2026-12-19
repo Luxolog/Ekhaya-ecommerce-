@@ -16,7 +16,11 @@ function CopyButton({ label, value, onCopy }: { label: string; value: string; on
   return <button type="button" className="domain-copy-btn" onClick={() => onCopy(label, value)}><span aria-hidden="true">▢</span> Copy {label}</button>;
 }
 export default function DomainSettings({ storeId, initialDomains }: { storeId: string; initialDomains: Domain[] }) {
-  const [domains, setDomains] = useState(initialDomains); const [domain, setDomain] = useState(""); const [busy, setBusy] = useState(false);\n  const [setupChoice, setSetupChoice] = useState<"domain" | "email" | null>(null);\n  const [emailProvider, setEmailProvider] = useState("Domain registrar email");\n  const [emailAddresses, setEmailAddresses] = useState<string[]>([""]);\n  const [emailNotice, setEmailNotice] = useState("");
+  const [domains, setDomains] = useState(initialDomains); const [domain, setDomain] = useState(""); const [busy, setBusy] = useState(false);
+  const [setupChoice, setSetupChoice] = useState<"domain" | "email" | null>(null);
+  const [emailProvider, setEmailProvider] = useState("Domain registrar email");
+  const [emailAddresses, setEmailAddresses] = useState<string[]>([""]);
+  const [emailNotice, setEmailNotice] = useState("");
   const [message, setMessage] = useState(""); const [registrar, setRegistrar] = useState<Registrar>("Domains.co.za");
   const [dnsConfirmed, setDnsConfirmed] = useState<Record<string, boolean>>({}); const [copied, setCopied] = useState("");
   const [routingDns, setRoutingDns] = useState<Record<string, DnsRecord[]>>({});
@@ -44,7 +48,9 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     } catch (error) { setMessage(error instanceof Error ? error.message : "Verification failed."); } setBusy(false);
   }
   return <div className="domain-settings domain-visual-page">
-    <div className="domain-visual-intro"><div className="domain-globe-icon" aria-hidden="true">◎</div><div><h1>Domain &amp; Email Setup</h1><p>Choose what you want to configure for your business.</p></div></div>\n    <div className="domain-choice-grid"><button type="button" className={"domain-choice-card "+(setupChoice==="domain"?"selected":"")} onClick={()=>setSetupChoice("domain")}><span className="domain-choice-icon">◎</span><strong>Connect a domain</strong><small>Connect your own website address and verify DNS ownership.</small><span className="domain-choice-cta">Set up domain →</span></button><button type="button" className={"domain-choice-card "+(setupChoice==="email"?"selected":"")} onClick={()=>setSetupChoice("email")}><span className="domain-choice-icon">✉</span><strong>Set up business email</strong><small>Choose a mail provider and configure the addresses you want.</small><span className="domain-choice-cta">Set up email →</span></button></div>\n    {setupChoice==="domain" && <>
+    <div className="domain-visual-intro"><div className="domain-globe-icon" aria-hidden="true">◎</div><div><h1>Domain &amp; Email Setup</h1><p>Choose what you want to configure for your business.</p></div></div>
+    <div className="domain-choice-grid"><button type="button" className={"domain-choice-card "+(setupChoice==="domain"?"selected":"")} onClick={()=>setSetupChoice("domain")}><span className="domain-choice-icon">◎</span><strong>Connect a domain</strong><small>Connect your own website address and verify DNS ownership.</small><span className="domain-choice-cta">Set up domain →</span></button><button type="button" className={"domain-choice-card "+(setupChoice==="email"?"selected":"")} onClick={()=>setSetupChoice("email")}><span className="domain-choice-icon">✉</span><strong>Set up business email</strong><small>Choose a mail provider and configure the addresses you want.</small><span className="domain-choice-cta">Set up email →</span></button></div>
+    {setupChoice==="domain" && <>
     <form className="domain-add-form domain-visual-add" onSubmit={addDomain}><label>Domain name<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="yourbusiness.co.za" required /></label><button className="button button-primary" disabled={busy}>{busy ? "Please wait…" : "Add domain"}</button></form>
     {message && <p className="domain-feedback" role="status">{message}</p>}{copied && <p className="domain-copy-feedback" role="status">✓ {copied}</p>}
     {domains.length === 0 ? <div className="empty-state"><h3>No custom domain connected</h3><p>Add a domain you own to start verification.</p></div> : <div className="domain-cards">{domains.map(d => {
