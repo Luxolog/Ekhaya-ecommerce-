@@ -3,43 +3,41 @@ import { NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
 const RESERVED_PREFIXES = ["/api", "/_next", "/dashboard", "/login", "/signup", "/auth"];
-
-// Explicit merchant-domain routes provide a reliable fallback while the
-// database domain resolver is unavailable or still propagating.
 const CUSTOM_DOMAIN_STORES: Record<string, string> = {
   "inganathi.co.za": "inganathi-driving-academy",
   "www.inganathi.co.za": "inganathi-driving-academy",
 };
 
 export async function middleware(request: NextRequest) {
-  // Render and other reverse proxies may pass the original customer domain
-  // through X-Forwarded-Host while Host reflects the upstream service host.
-  // Prefer the forwarded host, then fall back to Host for direct/local traffic.
-  const rawHost = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
+  const forwardedHost = request.headers.get("x-forwarded-host") || "";
+  const host = request.headers.get("host") || "";
+  const rawHost = forwardedHost || host;
   const hostname = rawHost.split(",")[0].trim().split(":")[0].toLowerCase().replace(/\.$/, "");
   const platformHosts = (process.env.PLATFORM_HOSTNAMES || "digital.ekhayatech.co.za,ekhaya-digital-preview.onrender.com")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   const isPlatformHost = hostname === "localhost" || hostname === "127.0.0.1" ||
     hostname.endsWith(".vercel.app") || platformHosts.includes(hostname);
   const pathname = request.nextUrl.pathname;
+  const isReserved = RESERVED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
+  const explicitStoreSlug = CUSTOM_DOMAIN_STORES[hostname];
 
-  // Public contact requests must bypass session middleware so CORS preflight and POST responses remain intact.
+  // Temporary production diagnostic: logs routing decision without cookies or user data.
+  console.info("[domain-route-check]", JSON.stringify({
+    host, forwardedHost, hostname, pathname, isPlatformHost, isReserved,
+    explicitStoreSlug: explicitStoreSlug || null,
+    destination: explicitStoreSlug && !isReserved ? `/s/${explicitStoreSlug}${pathname === "/" ? "" : pathname}` : "normal-route",
+  }));
+
   if (pathname === "/api/contact" && (request.method === "OPTIONS" || request.method === "POST")) {
     return NextResponse.next();
   }
 
-  const isReserved = RESERVED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
-
-  // A known merchant domain takes precedence over the platform homepage.
-  // Keep dashboard, auth and API paths on the platform routes.
-  const explicitStoreSlug = CUSTOM_DOMAIN_STORES[hostname];
   if (explicitStoreSlug && !isReserved) {
     const url = request.nextUrl.clone();
     url.pathname = `/s/${explicitStoreSlug}${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);
   }
 
-  // Resolve other merchant domains dynamically from Supabase.
   if (!isPlatformHost && !isReserved && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/resolve_store_domain`, {
