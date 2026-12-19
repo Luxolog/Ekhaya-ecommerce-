@@ -117,9 +117,7 @@ export default function LuxoloBuilderClient() {
           <label>Homepage introduction<textarea rows={4} maxLength={500} value={blueprint.homepageIntro} onChange={(event) => update("homepageIntro", event.target.value)} /></label>
           <label>Suggested theme<select value={blueprint.themeRecommendation} onChange={(event) => update("themeRecommendation", event.target.value)}>{["minimal", "retail", "luxury", "boutique", "beauty", "driving", "insurance", "household"].map((theme) => <option key={theme} value={theme}>{theme}</option>)}</select></label>
           <label>Brand accent color<input type="color" value={blueprint.primaryColor} onChange={(event) => update("primaryColor", event.target.value)} /></label>
-          <label>Categories<textarea rows={3} value={blueprint.categories.join("
-")} onChange={(event) => update("categories", event.target.value.split("
-").map((value) => value.trim()).filter(Boolean).slice(0, 8))} /></label>
+          <label>Categories<textarea rows={3} value={blueprint.categories.join("\n")} onChange={(event) => update("categories", event.target.value.split("\n").map((value) => value.trim()).filter(Boolean).slice(0, 8))} /></label>
           <label>Store URL slug<div className="slug-input"><span>/s/</span><input required pattern="[a-z0-9]+(-[a-z0-9]+)*" minLength={3} maxLength={50} value={storeSlug} onChange={(event) => setStoreSlug(event.target.value.toLowerCase())} /></div></label>
           <button className="button button-primary auth-submit" type="button" disabled={creatingStore || !blueprint.businessName.trim() || storeSlug.length < 3} onClick={createDraftStore}>{creatingStore ? "Creating unpublished store…" : "Create my unpublished store →"}</button>
           <p className="field-hint">This creates a new store on your account, saves the reviewed blueprint and applies the suggested theme. It does not publish the store or create live products.</p>
