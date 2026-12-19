@@ -39,7 +39,10 @@ export async function middleware(request: NextRequest) {
   if (explicitStoreSlug && !isReserved) {
     const url = request.nextUrl.clone();
     url.pathname = `/s/${explicitStoreSlug}${pathname === "/" ? "" : pathname}`;
-    return NextResponse.rewrite(url);
+    const response = NextResponse.rewrite(url);
+    response.headers.set("x-ekhaya-domain-route", `store:${explicitStoreSlug}`);
+    response.headers.set("x-ekhaya-domain-host", hostname);
+    return response;
   }
 
   if (!isPlatformHost && !isReserved && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
@@ -68,7 +71,10 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  return updateSession(request);
+  const response = await updateSession(request);
+  response.headers.set("x-ekhaya-domain-route", "normal-route");
+  response.headers.set("x-ekhaya-domain-host", hostname || "unknown");
+  return response;
 }
 
 export const config = {
