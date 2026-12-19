@@ -8,9 +8,17 @@ export const maxDuration = 15;
 type Finding={key:string;title:string;status:"good"|"warning"|"missing";evidence:string;recommendation:string;priority:"high"|"medium"|"low"};
 
 function privateIp(ip:string){
- if(ip.includes(":"))return ip==="::1"||ip==="::"||ip.startsWith("fc")||ip.startsWith("fd")||ip.startsWith("fe80:")||ip.startsWith("::ffff:127.")||ip.startsWith("::ffff:10.")||ip.startsWith("::ffff:192.168.");
+ if(ip.includes(":")){
+  const v=ip.toLowerCase();
+  // Permit only globally routable IPv6 unicast; block mapped, transition,
+  // documentation, loopback, link-local, ULA, multicast and unspecified ranges.
+  if(v==="::"||v==="::1"||v.startsWith("::ffff:")||v.startsWith("::")||v.startsWith("fc")||v.startsWith("fd")||v.startsWith("fe8")||v.startsWith("fe9")||v.startsWith("fea")||v.startsWith("feb")||v.startsWith("ff")||v.startsWith("2002:")||v.startsWith("2001:db8:"))return true;
+  const first=parseInt(v.split(":")[0]||"0",16);
+  return first<0x2000||first>=0x4000;
+ }
  const p=ip.split(".").map(Number);if(p.length!==4||p.some(n=>!Number.isInteger(n)||n<0||n>255))return true;
- const [a,b]=p;return a===0||a===10||a===127||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||a>=224;
+ const [a,b,c]=p;
+ return a===0||a===10||a===127||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===100&&b>=64&&b<=127)||(a===192&&b===0)||(a===192&&b===2)||(a===198&&(b===18||b===19||b===51))||(a===203&&b===0&&c===113)||a>=224;
 }
 async function publicUrl(raw:string){
  const u=new URL(raw);if(!["http:","https:"].includes(u.protocol)||u.username||u.password)throw Error("Enter a public website URL beginning with http:// or https://.");
