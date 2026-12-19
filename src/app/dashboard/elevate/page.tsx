@@ -15,7 +15,7 @@ export default async function ElevatePage() {
   const storeList = stores ?? [];
   const { data: profiles } = storeList.length ? await supabase.from("elevate_marketing_profiles").select("*").in("store_id", storeList.map((store: { id: string }) => store.id)) : { data: [] };
   const { data: audits } = storeList.length ? await supabase.from("elevate_site_audits").select("id,store_id,website_url,score,created_at,report").eq("owner_user_id", auth.user.id).in("store_id", storeList.map((store: { id: string }) => store.id)).order("created_at", { ascending: false }).limit(30) : { data: [] };
-  const profileByStore = new Map<string, { store_id: string; website_url?: string | null; [key: string]: unknown }>((profiles ?? []).map((profile: { store_id: string; website_url?: string | null; [key: string]: unknown }) => [profile.store_id, profile]);
+  const profileByStore = new Map<string, { store_id: string; website_url?: string | null; [key: string]: unknown }>((profiles ?? []).map((profile: { store_id: string; website_url?: string | null; [key: string]: unknown }) => [profile.store_id, profile]));
   const auditsByStore = new Map<string, { id: string; website_url: string; score: number; created_at: string; report: any }[]>();
   for (const audit of audits ?? []) { const current = auditsByStore.get(audit.store_id) ?? []; if (current.length <  5) current.push(audit); auditsByStore.set(audit.store_id, current); }
 
