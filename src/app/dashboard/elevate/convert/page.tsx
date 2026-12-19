@@ -21,7 +21,7 @@ export default async function ElevateConvertPage() {
 
   const storeIds = (stores ?? []).map((store: { id: string }) => store.id);
   const { data: proposals } = storeIds.length
-    ? await supabase.from("elevate_proposals").select("id,store_id,client_name,client_email,title,total_amount,status,valid_until,created_at").eq("owner_user_id", auth.user.id).in("store_id", storeIds).order("created_at", { ascending: false }).limit(100)
+    ? await supabase.from("elevate_proposals").select("id,store_id,client_name,client_email,title,total_amount,status,valid_until,created_at,response_message,responded_at").eq("owner_user_id", auth.user.id).in("store_id", storeIds).order("created_at", { ascending: false }).limit(100)
     : { data: [] };
 
   return (
