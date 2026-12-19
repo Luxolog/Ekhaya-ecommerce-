@@ -1,0 +1,39 @@
+name: Cloudflare OpenNext branch validation
+
+on:
+  push:
+    branches:
+      - fix/cloudflare-opennext-multi-milestone-20261219
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-preview-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: validation-placeholder-public-key
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: validation-placeholder-public-key
+    steps:
+      - name: Checkout isolated migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/cloudflare-opennext-multi-milestone-20261219
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript validation
+        run: npx tsc --noEmit
+      - name: Standard Next.js build
+        run: npm run build:next
+      - name: OpenNext Cloudflare adapter build
+        run: npx @opennextjs/cloudflare build
+      - name: Verify Worker output
+        run: test -f .open-next/worker.js && test -d .open-next/assets
