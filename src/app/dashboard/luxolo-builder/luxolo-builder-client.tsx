@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState } from "react";\nimport { useRouter } from "next/navigation";\nimport { createClient } from "@/lib/supabase/client";
 
 type Blueprint = {
   businessName: string;
@@ -16,7 +16,7 @@ type Blueprint = {
 };
 
 export default function LuxoloBuilderClient() {
-  const [businessBrief, setBusinessBrief] = useState("");
+  const router = useRouter();\n  const [businessBrief, setBusinessBrief] = useState("");\n  const [storeSlug, setStoreSlug] = useState("");\n  const [creatingStore, setCreatingStore] = useState(false);
   const [blueprint, setBlueprint] = useState<Blueprint | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -34,11 +34,35 @@ export default function LuxoloBuilderClient() {
       });
       const result = await response.json() as { blueprint?: Blueprint; error?: string };
       if (!response.ok || !result.blueprint) throw new Error(result.error || "Luxolo couldn't prepare your draft.");
-      setBlueprint(result.blueprint);
+      setBlueprint(result.blueprint);\n      setStoreSlug(result.blueprint.businessName.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function createDraftStore() {
+    if (!blueprint) return;
+    setError("");
+    setCreatingStore(true);
+    try {
+      const supabase = createClient();
+      const { data, error: createError } = await supabase.rpc("create_luxolo_draft_store", {
+        p_store_name: blueprint.businessName.trim(),
+        p_store_slug: storeSlug.trim(),
+        p_store_description: blueprint.businessDescription.trim(),
+        p_blueprint: blueprint as unknown as import("@/types/database").Json,
+      });
+      if (createError) throw createError;
+      const store = Array.isArray(data) ? data[0] : data;
+      if (!store?.id) throw new Error("The draft store was created but its details could not be loaded.");
+      router.push(`/dashboard/stores/${store.id}?notice=Luxolo%20draft%20created%20and%20saved.%20It%20remains%20unpublished.`);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to create your draft store. Please review the URL and try again.");
+    } finally {
+      setCreatingStore(false);
     }
   }
 
@@ -88,6 +112,9 @@ export default function LuxoloBuilderClient() {
           <label>Suggested theme<select value={blueprint.themeRecommendation} onChange={(event) => update("themeRecommendation", event.target.value)}>{["minimal", "retail", "luxury", "boutique", "beauty", "driving", "insurance", "household"].map((theme) => <option key={theme} value={theme}>{theme}</option>)}</select></label>
           <label>Brand accent color<input type="color" value={blueprint.primaryColor} onChange={(event) => update("primaryColor", event.target.value)} /></label>
           <label>Categories<textarea rows={3} value={blueprint.categories.join("\n")} onChange={(event) => update("categories", event.target.value.split("\n").map((value) => value.trim()).filter(Boolean).slice(0, 8))} /></label>
+          <label>Store URL slug<div className="slug-input"><span>/s/</span><input required pattern="[a-z0-9]+(-[a-z0-9]+)*" minLength={3} maxLength={50} value={storeSlug} onChange={(event) => setStoreSlug(event.target.value.toLowerCase())} /></div></label>
+          <button className="button button-primary auth-submit" type="button" disabled={creatingStore || !blueprint.businessName.trim() || storeSlug.length < 3} onClick={createDraftStore}>{creatingStore ? "Creating unpublished store…" : "Create my unpublished store →"}</button>
+          <p className="field-hint">This creates a new store on your account, saves the reviewed blueprint and applies the suggested theme. It does not publish the store or create live products.</p>
           <p className="field-hint">This blueprint is currently a reviewable draft. It has not created a store, saved changes to your account, or published anything.</p>
         </article>
         <article>
