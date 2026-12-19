@@ -55,8 +55,14 @@ Configure runtime variables and secrets in **Settings → Variables and Secrets*
 
 Suggested CI commands after dependency installation:
 
-- Build command: `bun run cf-build` (or the equivalent command for the selected package manager)
-- Preview command: `bun run preview`
+- **Build command:** `npx @opennextjs/cloudflare build`
+- **Deploy command:** leave unset/disabled for this isolated validation branch; do not deploy production.
+- **Branch include filter:** add `fix/cloudflare-opennext-multi-milestone-20261219` (the current configuration only builds `main`, so it will not test these fixes).
+- **Root directory:** `/`
+- **Build caching:** clear/disable cache for the first validation build, then re-enable if desired.
+- **Build variables:** `NEXT_PUBLIC_SUPABASE_URL` and one public key (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_ANON_KEY`), as confirmed against the intended project.
+- **Runtime secrets:** only add server secrets to Worker runtime scope; never put service-role/secret keys in build variables.
+- Preview command: `npx @opennextjs/cloudflare preview`
 
 Do not set a production deploy command or connect production custom domains until preview validation and explicit approval.
 
@@ -85,3 +91,10 @@ Do not set a production deploy command or connect production custom domains unti
 ## Current limitation
 
 Repository changes can be made through the connected GitHub integration, but dependency installation and local Worker preview require a runtime with repository/network access. A successful GitHub file update is not evidence of a successful build or runtime test.
+
+
+## Known Cloudflare Workers Builds failure analysis (2026-12-19)
+
+The reported failed builds were all triggered on `main`; the existing migration branch was never built because the branch include filter was `main` only. The reported build command `npm run build` ran the standard Next.js build, not the OpenNext adapter transformation. This means the previous Cloudflare failure log does not validate the migration branch, and a later Wrangler deploy would not have the `.open-next/worker.js` artifact unless the adapter build is run.
+
+The package scripts have been adjusted so `build` remains `next build` (OpenNext invokes this script internally), while `cf-build` invokes `opennextjs-cloudflare build`. This follows the OpenNext CLI contract and avoids recursive adapter invocation. Configure Workers Builds with `npx @opennextjs/cloudflare build` as its build command.
