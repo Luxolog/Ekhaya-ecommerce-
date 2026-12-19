@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Domain = { id: string; domain: string; verification_token: string; verification_status: string; ssl_status?: string; is_primary: boolean };
@@ -14,12 +14,13 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
   const [registrar, setRegistrar] = useState<Registrar>("Domains.co.za");
   const [dnsConfirmed, setDnsConfirmed] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState("");
-  const [routingDns, setRoutingDns] = useState<Record<string, { type: string; host: string; value: string }[]>>(() => {
+  const [routingDns, setRoutingDns] = useState<Record<string, { type: string; host: string; value: string }[]>>({});
+  useEffect(() => {
     try {
       const saved = window.localStorage.getItem("ekhaya-domain-routing-dns:" + storeId);
-      return saved ? JSON.parse(saved) as Record<string, { type: string; host: string; value: string }[]> : {};
-    } catch { return {}; }
-  });
+      if (saved) setRoutingDns(JSON.parse(saved) as Record<string, { type: string; host: string; value: string }[]>);
+    } catch { /* Ignore unavailable or invalid browser storage. */ }
+  }, [storeId]);
   async function copy(label: string, value: string) {
     try {
       await navigator.clipboard.writeText(value);
