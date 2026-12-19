@@ -61,7 +61,7 @@ function buildReport(h:string,url:string,status:number){
 }
 export async function POST(req:Request){
  try{
-  const supabase=await createClient(),{data:auth}=await supabase.auth.getUser();if(!auth.user)return NextResponse.json({error:"Please sign in to use Elevate Marketing Intelligence."},{status:401});
+  const supabase=(await createClient()) as any,{data:auth}=await supabase.auth.getUser();if(!auth.user)return NextResponse.json({error:"Please sign in to use Elevate Marketing Intelligence."},{status:401});
   const body=await req.json(),storeId=typeof body.storeId==="string"?body.storeId:"",websiteUrl=typeof body.websiteUrl==="string"?body.websiteUrl.trim():"";
   if(!storeId||!websiteUrl||websiteUrl.length>2048)return NextResponse.json({error:"Choose a business and enter a valid website URL."},{status:400});
   const {data:store,error}=await supabase.from("stores").select("id").eq("id",storeId).eq("owner_user_id",auth.user.id).maybeSingle();if(error||!store)return NextResponse.json({error:"We couldn't confirm this store belongs to your account."},{status:403});
