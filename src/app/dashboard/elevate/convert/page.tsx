@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProposalWorkspace from "./proposal-workspace";
+import "./convert.css";
 
 export default async function ElevateConvertPage() {
   const supabase = (await createClient()) as any;
