@@ -26,9 +26,9 @@ export default async function ElevateConvertPage() {
 
   return (
     <main className="dashboard-shell">
-      <header className="dashboard-header"><Link className="brand" href="/dashboard">Ekhaya Digital</Link><nav><Link href="/dashboard">Dashboard</Link><span> / </span><Link href="/dashboard/elevate">Elevate</Link><span> / Convert</span></nav></header>
+      <header className="dashboard-header"><Link className="brand" href="/dashboard">Ekhaya Digital</Link><nav><Link href="/dashboard">Dashboard</Link><span> / </span><Link href="/dashboard/elevate">Elevate</Link><span> / Convert</span><span> · </span><Link href="/dashboard/elevate/convert/invoices">Invoices & Sales</Link></nav></header>
       <section className="dashboard-content">
-        <div className="dashboard-section-heading"><div><p className="eyebrow">ELEVATE · SALES</p><h1>Elevate Convert</h1><p>Create professional quotes and proposals, then track each client’s decision in one place.</p></div><span className="status-pill">Phase 1 · Proposal tracking</span></div>
+        <div className="dashboard-section-heading"><div><p className="eyebrow">ELEVATE · SALES</p><h1>Elevate Convert</h1><p>Create professional quotes and proposals, then track each client’s decision in one place.</p></div><Link className="button-primary" href="/dashboard/elevate/convert/invoices">Open Invoices & Sales</Link></div>
         <ProposalWorkspace stores={stores ?? []} proposals={proposals ?? []} ownerId={auth.user.id} />
         <p className="elevate-disclaimer">Create a secure client proposal link for sharing. Clients can accept, decline or request changes online; the response is recorded in your dashboard. This is not an electronic signature, automated email, payment collection or invoice conversion.</p>
       </section>
