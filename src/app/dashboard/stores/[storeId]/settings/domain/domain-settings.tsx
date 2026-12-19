@@ -7,14 +7,13 @@ type Domain = { id: string; domain: string; verification_token: string; verifica
 type Registrar = "Domains.co.za" | "HostAfrica" | "Cloudflare" | "Other";
 type DnsRecord = { type: string; host: string; value: string };
 
-function StatusPill({ label, status }: { label: string; status: string }) {
-  const good = ["verified", "active", "issued", "ready"].includes(status.toLowerCase());
-  return <span className={`domain-status-pill ${good ? "is-good" : "is-pending"}`}><span className="domain-status-dot" />{label}: {status}</span>;
+function StatusBadge({ label, value }: { label: string; value: string }) {
+  const normalized = value.toLowerCase();
+  const good = ["verified", "active", "issued", "ready"].includes(normalized);
+  return <span className={`domain-visual-status ${good ? "success" : "waiting"}`}><span className="status-icon">{good ? "✓" : "⌑"}</span><span><b>{label}</b><strong>{value}</strong></span></span>;
 }
-function DnsRecordCard({ record, index, copy }: { record: DnsRecord; index: number; copy: (label: string, value: string) => void }) {
-  return <div className="domain-record-card"><div className="domain-record-heading"><span className="domain-step-number">{index}</span><strong>{record.type} record</strong><span className="domain-record-tag">Routing</span></div>
-    <div className="domain-record-fields"><div className="domain-record-field"><span>Host / Name</span><code>{record.host}</code><button type="button" className="button button-outline" onClick={() => copy(record.type + " host", record.host)}>Copy host</button></div>
-    <div className="domain-record-field"><span>Value / Points to</span><code>{record.value}</code><button type="button" className="button button-outline" onClick={() => copy(record.type + " value", record.value)}>Copy value</button></div></div></div>;
+function CopyButton({ label, value, onCopy }: { label: string; value: string; onCopy: (label: string, value: string) => void }) {
+  return <button type="button" className="domain-copy-btn" onClick={() => onCopy(label, value)}><span aria-hidden="true">▢</span> Copy {label}</button>;
 }
 export default function DomainSettings({ storeId, initialDomains }: { storeId: string; initialDomains: Domain[] }) {
   const [domains, setDomains] = useState(initialDomains); const [domain, setDomain] = useState(""); const [busy, setBusy] = useState(false);
@@ -38,25 +37,27 @@ export default function DomainSettings({ storeId, initialDomains }: { storeId: s
     } catch (error) { setMessage(error instanceof Error ? error.message : "Domain provisioning failed."); } setBusy(false);
   }
   async function verify(id: string) {
-    if (!dnsConfirmed[id]) { setMessage("Confirm that you added the TXT ownership record before checking."); return; } setBusy(true); setMessage("");
+    if (!dnsConfirmed[id]) { setMessage("Confirm that you added the DNS records before checking."); return; } setBusy(true); setMessage("");
     try { const response = await fetch("/api/stores/" + storeId + "/domains/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domainId: id }) }); const result = await response.json();
       if (!response.ok) throw new Error(result.error || "DNS verification could not be completed.");
-      setDomains(domains.map(d => d.id === id ? { ...d, verification_status: "verified" } : d)); setMessage("Ownership verified. Next, connect the domain to hosting to receive routing records.");
+      setDomains(domains.map(d => d.id === id ? { ...d, verification_status: "verified" } : d)); setMessage("Ownership verified. Connect hosting to finish setup.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Verification failed."); } setBusy(false);
   }
-  return <div className="domain-settings">
-    <form className="domain-add-form" onSubmit={addDomain}><label>Domain name<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="yourbusiness.co.za" required /></label><button className="button button-primary" disabled={busy}>{busy ? "Please wait…" : "Add domain"}</button></form>
-    <div className="domain-registrar-row"><label>Domain registrar<select value={registrar} onChange={e => setRegistrar(e.target.value as Registrar)}><option>Domains.co.za</option><option>HostAfrica</option><option>Cloudflare</option><option>Other</option></select></label><p>Choose where you manage your domain. Records below can be added at any registrar.</p></div>
+  return <div className="domain-settings domain-visual-page">
+    <div className="domain-visual-intro"><div className="domain-globe-icon" aria-hidden="true">◎</div><div><h1>Connect Your Domain</h1><p>Use your own domain (e.g. inganathi.co.za) with Ekhaya Digital.</p></div></div>
+    <form className="domain-add-form domain-visual-add" onSubmit={addDomain}><label>Domain name<input value={domain} onChange={e => setDomain(e.target.value)} placeholder="yourbusiness.co.za" required /></label><button className="button button-primary" disabled={busy}>{busy ? "Please wait…" : "Add domain"}</button></form>
     {message && <p className="domain-feedback" role="status">{message}</p>}{copied && <p className="domain-copy-feedback" role="status">✓ {copied}</p>}
-    {domains.length === 0 ? <div className="empty-state"><h3>No custom domain connected</h3><p>Add a domain you own to start verification.</p></div> : <div className="domain-cards">{domains.map(d => <article className="domain-setup-card" key={d.id}>
-      <header className="domain-setup-header"><div><span className="domain-section-kicker">CUSTOM DOMAIN</span><h2>{d.domain}</h2></div><div className="domain-status-list"><StatusPill label="Ownership" status={d.verification_status} /><StatusPill label="SSL" status={d.ssl_status || "pending"} /></div></header>
-      <div className="domain-setup-body"><section className="domain-step-card"><div className="domain-step-heading"><span className="domain-step-number">1</span><div><h3>Prove domain ownership</h3><p>Add this TXT record in your {registrar} DNS zone.</p></div></div>
-        <div className="domain-record-fields"><div className="domain-record-field"><span>Type</span><code>TXT</code></div><div className="domain-record-field"><span>Host / Name</span><code>_ekhaya-digital.{d.domain}</code><button type="button" className="button button-outline" onClick={() => copy("TXT host", "_ekhaya-digital." + d.domain)}>Copy host</button></div><div className="domain-record-field"><span>Value</span><code>{d.verification_token}</code><button type="button" className="button button-outline" onClick={() => copy("TXT value", d.verification_token)}>Copy value</button></div></div>
-        <label className="domain-confirm-check"><input type="checkbox" checked={!!dnsConfirmed[d.id]} onChange={e => setDnsConfirmed({ ...dnsConfirmed, [d.id]: e.target.checked })} /><span>I’ve added the TXT record at my registrar.</span></label>
-        <button className="button button-primary domain-action" type="button" disabled={busy || d.verification_status === "verified" || d.verification_status === "active" || !dnsConfirmed[d.id]} onClick={() => verify(d.id)}>{busy ? "Checking…" : d.verification_status === "verified" || d.verification_status === "active" ? "Ownership verified ✓" : "Check TXT ownership"}</button></section>
-        {d.verification_status === "verified" && <section className="domain-step-card"><div className="domain-step-heading"><span className="domain-step-number">2</span><div><h3>Connect domain to hosting</h3><p>Register this domain with Render and retrieve the routing records for your DNS zone.</p></div></div><button className="button button-primary domain-action" type="button" disabled={busy} onClick={() => provision(d.id)}>{busy ? "Connecting…" : "Connect to hosting →"}</button></section>}
-        {!!routingDns[d.id]?.length && <section className="domain-step-card"><div className="domain-step-heading"><span className="domain-step-number">3</span><div><h3>Point your domain to Ekhaya Digital</h3><p>Add these records at your registrar. Do not remove unrelated DNS records.</p></div></div>{routingDns[d.id].map((record, index) => <DnsRecordCard key={record.type + record.host} record={record} index={index + 3} copy={copy} />)}</section>}
-      </div></article>)}</div>}
-    <aside className="domain-safety-note"><span className="domain-safety-icon">!</span><div><strong>Important: ownership verification is not activation</strong><p>HTTPS is provisioned after routing records are configured and DNS verification succeeds. Do not change your nameservers, existing website records, or email (MX) records as part of this process. Keep your current website and email intact unless you have a specific approved change.</p></div></aside>
+    {domains.length === 0 ? <div className="empty-state"><h3>No custom domain connected</h3><p>Add a domain you own to start verification.</p></div> : <div className="domain-cards">{domains.map(d => {
+      const records: DnsRecord[] = [{type:"TXT",host:"_ekhaya-digital."+d.domain,value:d.verification_token},...(routingDns[d.id] || [])];
+      const ownershipGood = ["verified","active"].includes(d.verification_status.toLowerCase());
+      return <article className="domain-visual-card" key={d.id}>
+        <div className="domain-visual-summary"><div className="domain-name-block"><span className="domain-section-kicker">CONNECTED DOMAIN</span><h2><span aria-hidden="true">↗</span> {d.domain}</h2></div><StatusBadge label="Ownership" value={d.verification_status}/><StatusBadge label="SSL Certificate" value={d.ssl_status || "Pending"}/><button type="button" className="domain-refresh-btn" disabled={busy} onClick={() => verify(d.id)}>↻ Re-check Status</button></div>
+        <div className="domain-visual-content"><div className="domain-visual-timeline">
+          <section className="domain-visual-step"><div className="domain-step-bubble">1</div><div className="domain-step-content"><h3>Access your domain DNS settings</h3><p>Sign in to your domain registrar and open the DNS / DNS Zone settings for <strong>{d.domain}</strong>.</p></div><div className="domain-registrar-select"><label>Where did you buy this domain?<select value={registrar} onChange={e => setRegistrar(e.target.value as Registrar)}><option>Domains.co.za</option><option>HostAfrica</option><option>Cloudflare</option><option>Other</option></select></label></div></section>
+          <section className="domain-visual-step"><div className="domain-step-bubble">2</div><div className="domain-step-content domain-step-wide"><h3>Add the DNS records</h3><p>Add the following records exactly as shown below.</p><div className="domain-dns-table-wrap"><table className="domain-dns-table"><thead><tr><th>Type</th><th>Host (Name)</th><th>Value (Points to)</th><th>Action</th></tr></thead><tbody>{records.map((record,i)=><tr key={record.type+record.host}><td><span className={"dns-type dns-"+record.type.toLowerCase()}>{record.type}</span></td><td><code>{record.host}</code></td><td><code>{record.value}</code></td><td className="dns-actions"><CopyButton label="Host" value={record.host} onCopy={copy}/><CopyButton label="Value" value={record.value} onCopy={copy}/></td></tr>)}</tbody></table></div><div className="domain-visual-warning"><span aria-hidden="true">⚠</span><div><strong>Important: Do not change or remove your existing website, email (MX) records, or nameservers.</strong><p>Only add the records shown above.</p></div></div></div></section>
+          <section className="domain-visual-step"><div className="domain-step-bubble">3</div><div className="domain-step-content"><h3>Verify and connect</h3><p>Once you’ve added the DNS records, tick the box below and click Verify.</p><label className="domain-confirm-check"><input type="checkbox" checked={!!dnsConfirmed[d.id]} onChange={e => setDnsConfirmed({ ...dnsConfirmed, [d.id]: e.target.checked })}/><span>I’ve added the DNS records at my registrar</span></label><div className="domain-verify-actions"><button className="button button-outline" type="button" disabled={busy} onClick={() => verify(d.id)}>Check TXT Ownership</button><button className="button button-primary" type="button" disabled={busy || !dnsConfirmed[d.id] || !ownershipGood} onClick={() => provision(d.id)}>{busy ? "Working…" : "✓ Verify & Connect Domain"}</button></div></div></section>
+        </div><aside className="domain-visual-success"><span className="domain-success-check">✓</span><div><h3>Next steps after verification</h3><ul><li>Your domain will be connected to your Ekhaya Digital store.</li><li>An SSL certificate will be issued automatically (HTTPS).</li><li>You’ll be able to use {d.domain} to access your live store.</li></ul></div></aside></div>
+      </article>;
+    })}</div>}
   </div>;
 }
