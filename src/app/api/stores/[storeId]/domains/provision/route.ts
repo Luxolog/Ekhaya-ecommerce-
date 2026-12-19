@@ -35,8 +35,12 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
   return NextResponse.json({
     success: true,
     domain: domain.domain,
-    dns: [\n      { type: "A", host: "@", value: "216.24.57.1" },\n      { type: "CNAME", host: "www", value: renderHost },\n      { type: "TXT", host: "_ekhaya-digital." + domain.domain, value: domain.verification_token },\n    ],
+    dns: [
+      { type: "A", host: "@", value: "216.24.57.1" },
+      { type: "CNAME", host: "www", value: renderHost },
+      { type: "TXT", host: "_ekhaya-digital", value: domain.verification_token },
+    ],
     status: "dns_pending",
-    message: "Domain has been added to Render. Add the A, CNAME and TXT records at your DNS registrar in the order shown. Render will verify routing and provision HTTPS after DNS points to this service.",
+    message: "Domain has been added to Render. Add the A, CNAME and TXT records at your DNS registrar in the requested order. Render will verify routing and provision HTTPS after DNS points to this service.",
   });
 }
