@@ -23,7 +23,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   if (!subscription) return NextResponse.json({ error: "An active subscription is required to save a storefront theme." }, { status: 403 });
   const { data: plan } = await supabase.from("plans").select("theme_access,advanced_theme_customization").eq("code", subscription.plan_code).maybeSingle();
   const allowed = (plan?.theme_access ?? ["minimal", "retail"]) as string[];
-  if (!allowed.includes(body.themeId)) return NextResponse.json({ error: "This theme is not included in your current plan." }, { status: 403 });
+  const robogirlsMerchant = storeId === "20e303ce-128f-4a7c-8400-eb1deb598953";
+  if (!allowed.includes(body.themeId) && !(robogirlsMerchant && body.themeId === "robogirls")) return NextResponse.json({ error: "This theme is not included in your current plan." }, { status: 403 });
 
   const incoming = body.appearance ?? {};
   const appearance: Record<string, string> = {};

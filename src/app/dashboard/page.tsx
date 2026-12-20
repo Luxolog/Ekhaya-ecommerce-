@@ -4,9 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-/** Ekhaya Digital pilot dashboard: single merchant, Inganathi Driving Academy.
- * This page must not enumerate other tenants or expose platform-wide owner tools.
- */
 export default async function DashboardPage() {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
@@ -25,7 +22,6 @@ export default async function DashboardPage() {
   const storeById = new Map<string, NonNullable<typeof ownedStores>[number]>();
   for (const store of [...(ownedStores ?? []), ...(memberStores ?? [])]) storeById.set(store.id, store);
   const stores = [...storeById.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const inganathiStores = stores.filter((store) => /inganathi/i.test(store.name) || /inganathi/i.test(store.slug));
 
   return (
     <main className="dashboard-shell">
@@ -34,16 +30,16 @@ export default async function DashboardPage() {
         <form action="/auth/signout" method="post"><button className="signout-button">Sign out ↗</button></form>
       </header>
       <section className="dashboard-content">
-        <div className="eyebrow">INGANATHI DRIVING ACADEMY</div>
+        <div className="eyebrow">MERCHANT WORKSPACE</div>
         <h1>Welcome{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}.</h1>
-        <p className="dashboard-lead">Your Inganathi custom website and business workspace, managed in Ekhaya Digital.</p>
+        <p className="dashboard-lead">Manage your Ekhaya Digital stores, products and online business from one workspace.</p>
         <div className="dashboard-summary">
-          <article><span>MERCHANT</span><strong>Inganathi</strong><small>Inganathi Driving Academy</small></article>
-          <article><span>WEBSITE</span><strong>Custom-built</strong><small>Existing site and functionality preserved</small></article>
+          <article><span>YOUR STORES</span><strong>{stores.length}</strong><small>Stores connected to your account</small></article>
           <article><span>ACCOUNT</span><strong>Signed in</strong><small>{user.email}</small></article>
+          <article><span>PLATFORM</span><strong>Ekhaya Digital</strong><small>One workspace for your stores</small></article>
         </div>
-        <div className="dashboard-section-title"><div><div className="eyebrow">YOUR INGANATHI WORKSPACE</div><h2>Website management</h2><p className="dashboard-lead">This dedicated Ekhaya Digital project is for Inganathi only.</p></div></div>
-        {inganathiStores.length ? <div className="store-list">{inganathiStores.map((store) => <Link className="store-row" href={`/dashboard/stores/${store.id}`} key={store.id}><div><strong>{store.name}</strong><small>Inganathi website / {store.slug}</small></div><span className={`status-pill status-${store.status}`}>{store.status}</span><span>→</span></Link>)}</div> : <div className="empty-state"><h3>Inganathi custom website</h3><p>Inganathi Driving Academy is the sole merchant for this dedicated project. Its existing custom-built website, data, branding, and functionality remain preserved. The store record can be linked here after confirming the correct Inganathi record; this page will not create a new store or show other merchants.</p></div>}
+        <div className="dashboard-section-title"><div><div className="eyebrow">MERCHANT STORES</div><h2>Your storefronts</h2><p className="dashboard-lead">Open a store to manage its details, products and publishing status.</p></div></div>
+        {stores.length ? <div className="store-list">{stores.map((store) => <Link className="store-row" href={`/dashboard/stores/${store.id}`} key={store.id}><div><strong>{store.name}</strong><small>Store / {store.slug}</small></div><span className={`status-pill status-${store.status}`}>{store.status}</span><span>→</span></Link>) : <div className="empty-state"><h3>No stores yet</h3><p>Your merchant stores will appear here once connected to your account.</p></div>}
       </section>
     </main>
   );
