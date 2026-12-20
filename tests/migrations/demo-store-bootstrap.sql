@@ -100,3 +100,5 @@ UPDATE public.store_subscriptions SET plan_code='starter', status='active';
 
 INSERT INTO auth.users(id,email,email_confirmed_at,raw_app_meta_data)
 VALUES ('11111111-1111-4111-8111-111111111111','luxolog@ekhayatech.co.za',now(),'{}'::jsonb);
+INSERT INTO public.store_subscriptions(user_id,plan_code,status,billing_provider)
+VALUES ('11111111-1111-4111-8111-111111111111','starter','active','test');
