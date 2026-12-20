@@ -139,3 +139,67 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219110000_elevate_site_audits.sql
       - name: Verify saved reports and merchant ownership isolation
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f tests/migrations/elevate-site-audits-acceptance.sql
+
+  elevate-proposals-migration-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_elevate_proposals_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_elevate_proposals_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated Elevate schema and two merchant owners
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f tests/migrations/elevate-site-audits-bootstrap.sql
+      - name: Apply site audits and proposals migrations
+        run: |
+          set -e
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219110000_elevate_site_audits.sql
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219140000_elevate_proposals.sql
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219150000_elevate_proposal_client_response.sql
+      - name: Reapply proposal migration to verify repeatability
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219140000_elevate_proposals.sql
+      - name: Verify proposal ownership and RLS isolation
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_proposals_test -v ON_ERROR_STOP=1 -f tests/migrations/elevate-proposals-acceptance.sql
+
+  elevate-customer-accounts-migration-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_elevate_customer_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_elevate_customer_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated Elevate schema and merchant owners
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_customer_test -v ON_ERROR_STOP=1 -f tests/migrations/elevate-site-audits-bootstrap.sql
+      - name: Apply proposals, invoice, payment and customer migrations
+        run: |
+          set -e
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_customer_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219140000_elevate_proposals.sql
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_customer_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219150000_elevate_proposal_client_response.sql
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_customer_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219160000_elevate_accepted_proposal_invoices_sales.sql
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_customer_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261220100000_elevate_invoice_payment_tracking.sql
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_customer_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261220110000_elevate_customer_accounts_statements.sql
+      - name: Verify customer seeding, account totals and owner isolation
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_customer_test -v ON_ERROR_STOP=1 -f tests/migrations/elevate-customer-accounts-acceptance.sql
