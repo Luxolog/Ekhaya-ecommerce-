@@ -8,6 +8,7 @@ type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?:
 
 export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
+  const robogirls = theme.id === "robogirls";
   return (
     <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
       <header className="public-store-header">
@@ -23,7 +24,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
         </nav>
       </header>
       {children}
-      <footer className="public-store-footer inganathi-contact-footer"><div><strong>{store.name}</strong><p>Find us at Mthatha LoveLife Y. Center</p><p>Office: 047 110 9117 · 047 531 1013</p><p>WhatsApp: 071 326 4047 · 083 723 1725 · 083 464 0487</p><a href="https://wa.me/27713264047" target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp ↗</a></div><span>Powered by <a href="https://ekhayatech.co.za" target="_blank" rel="noopener noreferrer">Ekhaya Digital</a></span></footer>
+      <footer className={`public-store-footer ${robogirls ? "robogirls-footer" : "inganathi-contact-footer"}`}><div><strong>{store.name}</strong>{robogirls ? <p>Fashion, fun and colourful everyday style.</p> : <><p>Find us at Mthatha LoveLife Y. Center</p><p>Office: 047 110 9117 · 047 531 1013</p><p>WhatsApp: 071 326 4047 · 083 723 1725 · 083 464 0487</p><a href="https://wa.me/27713264047" target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp ↗</a></>}</div><span>Powered by <a href="https://ekhayatech.co.za" target="_blank" rel="noopener noreferrer">Ekhaya Digital</a></span></footer>
     </main>
   );
 }
@@ -38,7 +39,7 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
         <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
         <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
       </div>
-      {theme.id === "driving" ? <div className="public-store-hero-art inganathi-hero-services"><span>{store.name}</span><div className="inganathi-hero-services-content"><h2>Our Services</h2><ul><li>Learners Licence Lessons using computer gadgets</li><li>Code 8 &amp; Code 10 Driving Training Lessons</li><li>We also offer Automatic Vehicle Driving Lessons</li><li>We offer Students (Special) Package, Retail Employees Package, etc.</li><li>Professional and Friendly Services</li></ul></div></div> : <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>}
+      {theme.id === "robogirls" ? <div className="public-store-hero-art robogirls-hero-art"><span>ROBOGIRLS</span><i/><b>COLOURFUL<br/>CONFIDENT<br/>YOUR STYLE</b><small>FASHION · FUN · EVERYDAY</small></div> : theme.id === "driving" ? <div className="public-store-hero-art inganathi-hero-services"><span>{store.name}</span><div className="inganathi-hero-services-content"><h2>Our Services</h2><ul><li>Learners Licence Lessons using computer gadgets</li><li>Code 8 &amp; Code 10 Driving Training Lessons</li><li>We also offer Automatic Vehicle Driving Lessons</li><li>We offer Students (Special) Package, Retail Employees Package, etc.</li><li>Professional and Friendly Services</li></ul></div></div> : <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>}
     </section>
   );
 }
