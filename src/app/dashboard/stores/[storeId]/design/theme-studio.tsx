@@ -91,6 +91,16 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
         })}
       </div>
       <section className="theme-customizer">
+        <div className="eyebrow">WEBSITE BRANDING</div>
+        <h2>Browser tab favicon</h2>
+        <p>Upload a small icon for this merchant website. It is saved for this store only; Ekhaya Digital’s dashboard icon stays the same.</p>
+        <div className="theme-customizer-grid">
+          <label>Favicon file (PNG, ICO or SVG; max 512 KB)<input type="file" accept=".png,.ico,.svg,image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml" onChange={uploadFavicon} disabled={faviconSaving} /></label>
+          {faviconUrl ? <div><img src={faviconUrl} alt="Current merchant favicon" width={48} height={48} style={{ objectFit: "contain" }} /><small>Current favicon preview</small></div> : <small>No merchant favicon uploaded. The platform default will be used.</small>}
+        </div>
+        <div className="theme-save-row"><span role="status">{faviconSaving ? "Uploading…" : faviconMessage}</span></div>
+      </section>
+      <section className="theme-customizer">
         <div className="eyebrow">BRAND CUSTOMISATION</div>
         <h2>Make it yours</h2>
         <p>Match your storefront to your existing brand identity. Your selected industry layout and store functionality will remain unchanged.</p>
