@@ -719,3 +719,28 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .domain-email-setup h2{margin:0 0 8px;font-size:23px;color:#101a30}.domain-email-setup>p{font-size:14px;line-height:1.6;color:#52617a}.domain-email-setup>label{display:grid;gap:8px;max-width:500px;margin:18px 0;font-size:13px;font-weight:800;color:#34435b}.domain-email-setup select,.domain-email-address-row input{width:100%;min-width:0;padding:12px;border:1px solid #b8cbe2;border-radius:8px;background:#fff;color:#17233a;font:inherit}
 .domain-email-address-list{padding:18px;border:1px solid #e0e8f2;border-radius:11px;background:#f8fbff}.domain-email-address-list h3{margin:0 0 6px;font-size:17px}.domain-email-address-list p{font-size:13px;line-height:1.5;color:#52617a}.domain-email-address-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:10px 0}.domain-email-address-list .button{margin-top:8px}.domain-email-address-list .pricing-footnote{margin:18px 0;padding:12px;border-radius:8px;background:#fff5d9;color:#76500b;font-size:12px;line-height:1.55}
 @media(max-width:650px){.domain-choice-grid{grid-template-columns:1fr}.domain-choice-card{padding:17px}.domain-email-setup{padding:15px}.domain-email-address-list{padding:12px}.domain-email-address-row{grid-template-columns:1fr}.domain-email-address-row button{justify-self:start}}
+
+/* RoboGirls creative product option cards: pastel pink, plum and sunshine accents */
+.robogirls-options{display:grid;gap:18px;margin:24px 0;color:#35104e}
+.robogirls-option-section{padding:18px 20px;background:linear-gradient(135deg,#fff9fd,#fff);border:1px solid #f0d9ec;border-radius:16px;box-shadow:0 7px 22px rgba(105,39,99,.06)}
+.robogirls-option-section h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:17px;font-weight:850;color:#421257}
+.robogirls-option-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#fbe3f4;color:#c32383;font-size:21px;font-weight:850}
+.robogirls-age-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.robogirls-age-grid button{min-height:48px;padding:8px 5px;border:1px solid #ead5e9;border-radius:12px;background:#fff;color:#431455;font-size:12px;font-weight:750;cursor:pointer;transition:.15s}
+.robogirls-age-grid button:hover,.robogirls-age-grid button.selected{border-color:#9c1788;background:#8d137c;color:#fff;box-shadow:0 4px 12px #8d137c25}
+.robogirls-fit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.robogirls-fit-grid button{display:grid;gap:5px;text-align:left;padding:14px 15px;border:1px solid #e7d3e8;border-radius:13px;background:#fff;color:#421257;cursor:pointer}
+.robogirls-fit-grid button.selected{border:2px solid #9c1788;background:#fff2fc;padding:13px 14px}
+.robogirls-fit-grid strong{font-size:14px}.robogirls-fit-grid small{font-size:12px;color:#755c7b}
+.robogirls-colour-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.robogirls-colour-grid button{display:grid;justify-items:center;gap:8px;padding:10px 5px;border:1px solid #ead5e9;border-radius:12px;background:#fff;color:#431455;font-size:12px;cursor:pointer}
+.robogirls-colour-grid button.selected{border:2px solid #c32383;background:#fff2fc;padding:9px 4px}
+.robogirls-colour-grid button span{width:34px;height:34px;border:1px solid #d8c9d8;border-radius:50%;box-shadow:inset 0 0 0 3px #fff}
+.robogirls-measurements{padding:18px 20px;border:1px solid #f0d9ec;border-radius:16px;background:linear-gradient(135deg,#fae8f7,#fff4fc)}
+.robogirls-measurements>div{display:flex;align-items:center;gap:11px}.robogirls-measurements h3{margin:0;font-size:17px;color:#421257}.robogirls-measurements p{margin:4px 0 0;font-size:12px;color:#765b7d}
+.robogirls-measurements dl{margin:14px 0 0;padding:0;border:1px solid #ead6e9;border-radius:10px;overflow:hidden;background:#fff}
+.robogirls-measurements dl>div{display:flex;justify-content:space-between;gap:12px;padding:10px 13px;border-bottom:1px solid #f0e4f0;font-size:13px}.robogirls-measurements dl>div:last-child{border-bottom:0}
+.robogirls-measurements dt{color:#725779}.robogirls-measurements dd{margin:0;color:#35104e;font-weight:800}
+.robogirls-selection-summary{margin:0;color:#6b4c75;font-size:12px;font-weight:750}
+.robogirls-options .public-add-cart-controls{display:grid;gap:10px}.robogirls-options .public-add-cart{width:100%;background:#ffe52e;color:#35104e;border-color:#ffe52e;font-weight:850}
+@media(max-width:540px){.robogirls-options{gap:12px}.robogirls-option-section,.robogirls-measurements{padding:14px}.robogirls-age-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.robogirls-age-grid button{min-height:43px;font-size:11px}.robogirls-colour-grid{gap:6px}.robogirls-colour-grid button{font-size:10px;padding:8px 3px}.robogirls-colour-grid button span{width:28px;height:28px}.robogirls-fit-grid button{padding:11px}.robogirls-fit-grid button.selected{padding:10px}}
