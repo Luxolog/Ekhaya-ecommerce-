@@ -10,7 +10,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
-  if (!store) notFound();
+  if (!store) notFound();\n  const { data: merchantSettings } = await supabase.from("stores").select("settings").eq("id", store.id).maybeSingle();\n  const rawSettings = merchantSettings?.settings && typeof merchantSettings.settings === "object" && !Array.isArray(merchantSettings.settings) ? merchantSettings.settings as Record<string, unknown> : {};\n  const websiteContent = rawSettings.websiteContent && typeof rawSettings.websiteContent === "object" && !Array.isArray(rawSettings.websiteContent) ? rawSettings.websiteContent as Record<string, string> : {};
 
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
     supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").limit(12),
