@@ -23,7 +23,9 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
   const settings = (store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings : {}) as Settings;
   const storefront = settings.storefront ?? {};
   const allowedThemes = (plan?.theme_access ?? ["minimal", "retail"]) as ThemeId[];
-  const selectedTheme = allowedThemes.includes(storefront.themeId as ThemeId) ? storefront.themeId as ThemeId : allowedThemes[0] ?? "minimal";
+  const robogirlsMerchant = storeId === "20e303ce-128f-4a7c-8400-eb1deb598953";
+  const merchantAllowedThemes = robogirlsMerchant ? [...new Set([...allowedThemes, "robogirls" as ThemeId])] : allowedThemes;
+  const selectedTheme = merchantAllowedThemes.includes(storefront.themeId as ThemeId) ? storefront.themeId as ThemeId : robogirlsMerchant ? "robogirls" : allowedThemes[0] ?? "minimal";
 
   return (
     <main className="dashboard-shell">
@@ -35,8 +37,8 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
         <div className="eyebrow">STORE WORKSPACE / DESIGN</div>
         <h1>Store design</h1>
         <p className="dashboard-lead">Choose and customise the storefront for {store.name}.</p>
-        <div className="theme-plan-note"><strong>{(plan as { name?: string } | null)?.name?.toUpperCase() ?? subscription?.plan_code?.toUpperCase() ?? "FREE"} PLAN</strong><span>{STORE_THEMES.filter((theme) => allowedThemes.includes(theme.id)).length} themes available on your plan</span></div>
-        <ThemeStudio storeId={storeId} initialTheme={selectedTheme} initialAppearance={storefront.appearance ?? {}} allowedThemes={allowedThemes} advancedCustomization={plan?.advanced_theme_customization ?? false} />
+        <div className="theme-plan-note"><strong>{(plan as { name?: string } | null)?.name?.toUpperCase() ?? subscription?.plan_code?.toUpperCase() ?? "FREE"} PLAN</strong><span>{STORE_THEMES.filter((theme) => merchantAllowedThemes.includes(theme.id)).length} themes available on your plan</span></div>
+        <ThemeStudio storeId={storeId} initialTheme={selectedTheme} initialAppearance={storefront.appearance ?? {}} allowedThemes={merchantAllowedThemes} advancedCustomization={plan?.advanced_theme_customization ?? false} />
       </section>
     </main>
   );
