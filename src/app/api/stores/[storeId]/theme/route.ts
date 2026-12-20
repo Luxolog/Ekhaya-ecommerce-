@@ -17,7 +17,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   }
 
   const { data: store } = await supabase.from("stores").select("id,owner_user_id,settings").eq("id", storeId).maybeSingle();
-  if (!store) return NextResponse.json({ error: "Store not found or you do not have access." }, { status: 404 });
+  if (!store || store.owner_user_id !== user.id) return NextResponse.json({ error: "Store not found or you do not have access." }, { status: 404 });
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (!subscription) return NextResponse.json({ error: "An active subscription is required to save a storefront theme." }, { status: 403 });
@@ -28,7 +28,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const incoming = body.appearance ?? {};
   const appearance: Record<string, string> = {};
   if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
-  // Every plan can apply its primary brand colour. Advanced controls remain plan-gated.
   if (isHex(incoming.accent)) appearance.accent = incoming.accent;
   if (plan?.advanced_theme_customization) {
     if (isHex(incoming.background)) appearance.background = incoming.background;
@@ -38,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const current = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, Json> : {};
   const existingStorefront = current.storefront && typeof current.storefront === "object" && !Array.isArray(current.storefront) ? current.storefront as Record<string, Json> : {};
   const nextSettings = { ...current, storefront: { ...existingStorefront, themeId: body.themeId, appearance } } as Json;
-  const { error } = await supabase.from("stores").update({ settings: nextSettings, storefront_theme_id: body.themeId, storefront_appearance: appearance }).eq("id", storeId);
+  const { error } = await supabase.from("stores").update({ settings: nextSettings, storefront_theme_id: body.themeId, storefront_appearance: appearance }).eq("id", storeId).eq("owner_user_id", user.id);
   if (error) return NextResponse.json({ error: "We could not save the design. Please try again." }, { status: 400 });
   return NextResponse.json({ success: true, themeId: body.themeId as ThemeId });
 }
