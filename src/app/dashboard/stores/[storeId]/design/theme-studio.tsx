@@ -15,17 +15,17 @@ type Props = {
 
 const validHex = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
 
-export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization }: Props) {
+export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization, initialFaviconUrl = "" }: Props) {
   const [selected, setSelected] = useState<ThemeId>(initialTheme);
   const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState("");\n  const [faviconUrl, setFaviconUrl] = useState(initialFaviconUrl);\n  const [faviconMessage, setFaviconMessage] = useState("");\n  const [faviconSaving, setFaviconSaving] = useState(false);
   const selectedTheme = useMemo(() => STORE_THEMES.find((theme) => theme.id === selected) ?? STORE_THEMES[0], [selected]);
   const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedTheme.preview.accent;
   const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedTheme.preview.background;
   const text = appearance.text && validHex(appearance.text) ? appearance.text : selectedTheme.preview.ink;
 
-  async function saveTheme() {
+  async function uploadFavicon(event: React.ChangeEvent<HTMLInputElement>) {\n    const file = event.target.files?.[0];\n    if (!file) return;\n    setFaviconSaving(true); setFaviconMessage("");\n    try {\n      const form = new FormData(); form.append("favicon", file);\n      const response = await fetch(`/api/stores/${storeId}/favicon`, { method: "POST", body: form });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error ?? "Could not upload favicon.");\n      setFaviconUrl(result.faviconUrl); setFaviconMessage("Favicon saved. It will appear on your merchant website.");\n    } catch (error) { setFaviconMessage(error instanceof Error ? error.message : "Upload failed."); }\n    finally { setFaviconSaving(false); event.target.value = ""; }\n  }\n\n  async function saveTheme() {
     setSaving(true);
     setMessage("");
     try {
