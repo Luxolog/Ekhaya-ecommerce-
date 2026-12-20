@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useState } from "react";
 
 const ages = ["4–5 years","5–6 years","6–7 years","7–8 years","8–9 years","9–10 years","10–11 years","11–12 years","12–13 years","13–14 years"];
 const fits = [{id:"regular",name:"Regular Fit",note:"Classic & comfortable"},{id:"comfort",name:"Comfort Fit",note:"Roomier & relaxed"}];
