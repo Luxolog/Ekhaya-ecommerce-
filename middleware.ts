@@ -35,9 +35,16 @@ export async function middleware(request: NextRequest) {
     ...normalizeHostHeader(request.headers.get("x-forwarded-host")),
   ].filter((host, index, all) => all.indexOf(host) === index);
 
-  const isPlatformRequest = hostCandidates.some((host) =>
-    platformHosts.includes(host) || host.endsWith(".vercel.app") || host === "localhost" || host === "127.0.0.1"
-  );
+  const requestHost =
+    normalizeHostHeader(request.headers.get("x-forwarded-host"))[0] ??
+    normalizeHostHeader(request.headers.get("host"))[0] ??
+    request.nextUrl.hostname.toLowerCase();
+
+  const isPlatformRequest =
+    platformHosts.includes(requestHost) ||
+    requestHost.endsWith(".vercel.app") ||
+    requestHost === "localhost" ||
+    requestHost === "127.0.0.1";
   const isAdminPath = ["/dashboard", "/login", "/signup", "/auth"].some(
     (prefix) => pathname === prefix || pathname.startsWith(prefix + "/"),
   );
