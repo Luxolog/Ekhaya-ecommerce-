@@ -1,6 +1,11 @@
 \set ON_ERROR_STOP on
-INSERT INTO public.store_subscriptions(user_id,plan_code,status)
-VALUES ('11111111-1111-4111-8111-111111111111','starter','active');
+UPDATE public.store_subscriptions
+SET plan_code='starter', status='active'
+WHERE user_id='11111111-1111-4111-8111-111111111111';
+
+DO $ BEGIN
+  IF NOT FOUND THEN RAISE EXCEPTION 'Expected bootstrap merchant subscription is missing'; END IF;
+END $;
 
 DO $$
 DECLARE
