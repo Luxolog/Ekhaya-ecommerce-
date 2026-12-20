@@ -22,6 +22,36 @@ function normalizeHostHeader(value: string | null): string[] {
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
+  const platformHosts = (
+    process.env.PLATFORM_HOSTNAMES ||
+    "digital.ekhayatech.co.za,hub.ekhayatech.co.za,localhost,127.0.0.1"
+  )
+    .split(",")
+    .map((host) => host.trim().toLowerCase())
+    .filter(Boolean);
+
+  const hostCandidates = [
+    ...normalizeHostHeader(request.headers.get("host")),
+    ...normalizeHostHeader(request.headers.get("x-forwarded-host")),
+  ].filter((host, index, all) => all.indexOf(host) === index);
+
+  const isPlatformRequest = hostCandidates.some((host) =>
+    platformHosts.includes(host) || host.endsWith(".vercel.app") || host === "localhost" || host === "127.0.0.1"
+  );
+  const isAdminPath = ["/dashboard", "/login", "/signup", "/auth"].some(
+    (prefix) => pathname === prefix || pathname.startsWith(prefix + "/"),
+  );
+
+  // Admin/login pages always live on Ekhaya Digital's platform host.
+  // If opened from a merchant custom domain, preserve path and query while
+  // redirecting to the platform domain; merchant domains serve public pages only.
+  if (!isPlatformRequest && isAdminPath) {
+    const url = request.nextUrl.clone();
+    url.host = "digital.ekhayatech.co.za";
+    url.protocol = "https:";
+    return NextResponse.redirect(url, 308);
+  }
+
   if (
     pathname === "/api/contact" &&
     (request.method === "OPTIONS" || request.method === "POST")
