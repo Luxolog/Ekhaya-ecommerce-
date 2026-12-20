@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import AddToCartButton from "@/app/s/[slug]/products/[productSlug]/add-to-cart-button";
 
 const ages = ["4–5 years","5–6 years","6–7 years","7–8 years","8–9 years","9–10 years","10–11 years","11–12 years","12–13 years","13–14 years"];
 const fits = [{id:"regular",name:"Regular Fit",note:"Classic & comfortable"},{id:"comfort",name:"Comfort Fit",note:"Roomier & relaxed"}];
@@ -11,13 +12,16 @@ const colours = [
   {id:"white",name:"White",hex:"#ffffff"},
   {id:"black",name:"Black",hex:"#26232b"},
 ];
-
+type Product={id:string;slug:string;name:string;price:number;imageUrl?:string};
 export type RoboGirlsMeasurements = {label:string;value:string}[];
 
-export default function RoboGirlsProductOptions({measurements=[]}:{measurements?:RoboGirlsMeasurements}) {
+export default function RoboGirlsProductOptions({storeSlug,product,measurements=[]}:{storeSlug:string;product:Product;measurements?:RoboGirlsMeasurements}) {
   const [age,setAge]=useState("");
   const [fit,setFit]=useState("regular");
   const [colour,setColour]=useState("purple");
+  const selectedFit=fits.find(value=>value.id===fit)?.name ?? "Regular Fit";
+  const selectedColour=colours.find(value=>value.id===colour)?.name ?? "Purple";
+  const option=[age||"Age not selected",selectedFit,selectedColour].join(" / ");
   return <div className="robogirls-options">
     <section className="robogirls-option-section">
       <h3><span className="robogirls-option-icon">♡</span> Choose her age</h3>
@@ -32,7 +36,7 @@ export default function RoboGirlsProductOptions({measurements=[]}:{measurements?
       <div className="robogirls-colour-grid">{colours.map(value=><button type="button" key={value.id} className={colour===value.id?"selected":""} onClick={()=>setColour(value.id)} aria-pressed={colour===value.id}><span style={{background:value.hex}}/><strong>{value.name}</strong></button>)}</div>
     </section>
     {measurements.length>0?<section className="robogirls-measurements"><div><span className="robogirls-option-icon">↔</span><div><h3>Size & measurements</h3><p>Product measurements to help you choose with confidence.</p></div></div><dl>{measurements.map(item=><div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl></section>:null}
-    <p className="robogirls-selection-summary">Your selection: {age||"Choose age"} · {fits.find(value=>value.id===fit)?.name} · {colours.find(value=>value.id===colour)?.name}</p>
-    <input type="hidden" name="robogirls-options" value={[age,fit,colours.find(value=>value.id===colour)?.name].join(" / ")}/>
+    <p className="robogirls-selection-summary">Your selection: {age||"Choose age"} · {selectedFit} · {selectedColour}</p>
+    <AddToCartButton storeSlug={storeSlug} product={{...product,options:[option]}}/>
   </div>;
 }
