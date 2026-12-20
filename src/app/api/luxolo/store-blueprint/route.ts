@@ -41,7 +41,7 @@ async function rateLimited(ip: string, userId: string): Promise<boolean> {
     return localRateLimited(`${ip}:${userId}`);
   }
   const key = `luxolo:blueprint:${createHash("sha256").update(`${ip}:${userId}`).digest("hex")}`;
-  const response = await fetch(redisUrl.replace(/\\/$/, ""), {
+  const response = await fetch(redisUrl.replace(/\/$/, ""), {
     method: "POST",
     headers: { Authorization: `Bearer ${redisToken}`, "Content-Type": "application/json" },
     body: JSON.stringify(["EVAL", RATE_LIMIT_SCRIPT, "1", key, String(WINDOW_SECONDS)]),
