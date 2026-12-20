@@ -16,7 +16,8 @@ export type RoboGirlsMeasurements = {label:string;value:string}[];
 
 export default function RoboGirlsProductOptions({storeSlug,product,measurements=[]}:{storeSlug:string;product:Product;measurements?:RoboGirlsMeasurements}) {
   const [age,setAge]=useState("");
-  const [ageError,setAgeError]=useState(false);\n  const [added,setAdded]=useState(false);
+  const [ageError,setAgeError]=useState(false);
+  const [added,setAdded]=useState(false);
   const [fit,setFit]=useState("regular");
   const [colour,setColour]=useState("purple");
   const selectedFit=fits.find(value=>value.id===fit)?.name ?? "Regular Fit";
@@ -37,7 +38,8 @@ export default function RoboGirlsProductOptions({storeSlug,product,measurements=
       <div className="robogirls-colour-grid">{colours.map(value=><button type="button" key={value.id} className={colour===value.id?"selected":""} onClick={()=>setColour(value.id)} aria-pressed={colour===value.id}><span style={{background:value.hex}}/><strong>{value.name}</strong></button>)}</div>
     </section>
     {measurements.length>0?<section className="robogirls-measurements"><div><span className="robogirls-option-icon">↔</span><div><h3>Size & measurements</h3><p>Product measurements to help you choose with confidence.</p></div></div><dl>{measurements.map(item=><div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl></section>:null}
-    {ageError?<p role="alert" className="robogirls-age-error">Please choose her age before adding to your bag.</p>:null}\n    <p className="robogirls-selection-summary">Your selection: {age||"Choose age"} · {selectedFit} · {selectedColour}</p>
+    {ageError?<p role="alert" className="robogirls-age-error">Please choose her age before adding to your bag.</p>:null}
+    <p className="robogirls-selection-summary">Your selection: {age||"Choose age"} · {selectedFit} · {selectedColour}</p>
     <button type="button" className="public-store-button public-add-cart" onClick={addToCart}>{added?"Added to cart ✓":"Add to cart →"}</button>
   </div>;
 }
