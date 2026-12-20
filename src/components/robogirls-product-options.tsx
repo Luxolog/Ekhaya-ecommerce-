@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import AddToCartButton from "@/app/s/[slug]/products/[productSlug]/add-to-cart-button";
 import { useState } from "react";
 
 const ages = ["4–5 years","5–6 years","6–7 years","7–8 years","8–9 years","9–10 years","10–11 years","11–12 years","12–13 years","13–14 years"];
@@ -18,13 +17,13 @@ export type RoboGirlsMeasurements = {label:string;value:string}[];
 
 export default function RoboGirlsProductOptions({storeSlug,product,measurements=[]}:{storeSlug:string;product:Product;measurements?:RoboGirlsMeasurements}) {
   const [age,setAge]=useState("");
-  const [ageError,setAgeError]=useState(false);
+  const [ageError,setAgeError]=useState(false);\n  const [added,setAdded]=useState(false);
   const [fit,setFit]=useState("regular");
   const [colour,setColour]=useState("purple");
   const selectedFit=fits.find(value=>value.id===fit)?.name ?? "Regular Fit";
   const selectedColour=colours.find(value=>value.id===colour)?.name ?? "Purple";
   const option=[age,selectedFit,selectedColour].join(" / ");
-  function addToCart(){if(!age){setAgeError(true);return;}setAgeError(false);document.getElementById("robogirls-add-cart")?.click();}
+  function addToCart(){if(!age){setAgeError(true);return;}setAgeError(false);try{const key=`ekhaya-cart:${storeSlug}`;const items=JSON.parse(localStorage.getItem(key)||"[]") as {productId:string;slug:string;name:string;price:number;quantity:number;imageUrl?:string;selectedOption?:string}[];const selected=[age,selectedFit,selectedColour].join(" / ");const existing=items.find(item=>item.productId===product.id&&item.selectedOption===selected);if(existing)existing.quantity=Math.min(existing.quantity+1,99);else items.push({productId:product.id,slug:product.slug,name:product.name,price:product.price,quantity:1,imageUrl:product.imageUrl,selectedOption:selected});localStorage.setItem(key,JSON.stringify(items));setAdded(true);window.setTimeout(()=>setAdded(false),1800);}catch{setAdded(false);}}
   return <div className="robogirls-options">
     <section className="robogirls-option-section">
       <h3><span className="robogirls-option-icon">♡</span> Choose her age</h3>
@@ -40,6 +39,6 @@ export default function RoboGirlsProductOptions({storeSlug,product,measurements=
     </section>
     {measurements.length>0?<section className="robogirls-measurements"><div><span className="robogirls-option-icon">↔</span><div><h3>Size & measurements</h3><p>Product measurements to help you choose with confidence.</p></div></div><dl>{measurements.map(item=><div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl></section>:null}
     {ageError?<p role="alert" className="robogirls-age-error">Please choose her age before adding to your bag.</p>:null}\n    <p className="robogirls-selection-summary">Your selection: {age||"Choose age"} · {selectedFit} · {selectedColour}</p>
-    <div onClick={addToCart}><div id="robogirls-add-cart"><AddToCartButton storeSlug={storeSlug} product={{...product,selectedOption:option}}/></div></div>
+    <button type="button" className="public-store-button public-add-cart" onClick={addToCart}>{added?"Added to cart ✓":"Add to cart →"}</button>
   </div>;
 }
