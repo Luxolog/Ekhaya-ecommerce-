@@ -14,7 +14,7 @@ export async function middleware(request: NextRequest) {
   const normalizeHost = (value: string) => value.split(",")[0].trim().split(":")[0].toLowerCase().replace(/\.$/, "");
   const hostName = normalizeHost(host);
   const forwardedHostname = normalizeHost(forwardedHost);
-  // Proxies may set x-forwarded-host to the platform hostname; preserve a known custom domain from Host.
+  // Prefer the actual request Host for known custom domains; proxies may forward the platform host.
   const knownCustomDomain = (value: string) => value === "inganathi.co.za" || value === "www.inganathi.co.za";
   const hostname = knownCustomDomain(hostName) ? hostName : (forwardedHostname || hostName);
   const platformHosts = (process.env.PLATFORM_HOSTNAMES || "digital.ekhayatech.co.za,ekhaya-digital-preview.onrender.com")
@@ -25,7 +25,6 @@ export async function middleware(request: NextRequest) {
   const isReserved = RESERVED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/"));
   const explicitStoreSlug = CUSTOM_DOMAIN_STORES[hostname];
 
-  // Temporary production diagnostic: logs routing decision without cookies or user data.
   console.info("[domain-route-check]", JSON.stringify({
     host, forwardedHost, hostname, pathname, isPlatformHost, isReserved,
     explicitStoreSlug: explicitStoreSlug || null,
@@ -39,10 +38,12 @@ export async function middleware(request: NextRequest) {
   if (explicitStoreSlug && !isReserved) {
     const url = request.nextUrl.clone();
     url.pathname = `/s/${explicitStoreSlug}${pathname === "/" ? "" : pathname}`;
-    const response = NextResponse.rewrite(url);
-    response.headers.set("x-ekhaya-domain-route", `store:${explicitStoreSlug}`);
-    response.headers.set("x-ekhaya-domain-host", hostname);
-    return response;
+    return NextResponse.rewrite(url, {
+      headers: {
+        "x-ekhaya-domain-route": `store:${explicitStoreSlug}`,
+        "x-ekhaya-domain-host": hostname,
+      },
+    });
   }
 
   if (!isPlatformHost && !isReserved && process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
@@ -55,15 +56,20 @@ export async function middleware(request: NextRequest) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ p_domain: hostname }),
-        cache: "force-cache",
-        next: { revalidate: 60 },
+        // Domain mappings can be verified or changed; avoid serving stale resolver results.
+        cache: "no-store",
       });
       if (response.ok) {
         const slug = await response.json() as string | null;
         if (typeof slug === "string" && slug.length > 0) {
           const url = request.nextUrl.clone();
           url.pathname = `/s/${slug}${pathname === "/" ? "" : pathname}`;
-          return NextResponse.rewrite(url);
+          return NextResponse.rewrite(url, {
+            headers: {
+              "x-ekhaya-domain-route": `store:${slug}`,
+              "x-ekhaya-domain-host": hostname,
+            },
+          });
         }
       }
     } catch {
@@ -72,7 +78,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const response = await updateSession(request);
-  response.headers.set("x-ekhaya-domain-route", "normal-route");
+  response.headers.set("x-ekhaya-domain-route", isPlatformHost ? "platform-host" : "lookup-miss-or-error");
   response.headers.set("x-ekhaya-domain-host", hostname || "unknown");
   return response;
 }
