@@ -28,15 +28,15 @@ export function StorefrontShell({ store, children, content = {} }: { store: Publ
   );
 }
 
-export function StorefrontHero({ store }: { store: PublicStore }) {
+export function StorefrontHero({ store, content = {} }: { store: PublicStore; content?: Record<string, string> }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
     <section className="public-store-hero">
       <div className="public-store-hero-copy">
         <span className="public-store-eyebrow">{theme.heroEyebrow ?? "THE OFFICIAL ONLINE STORE"}</span>
-        <h1>{getStorefrontHeadline(store)}</h1>
-        <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
-        <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
+        <h1>{content.homepageTitle || getStorefrontHeadline(store)}</h1>
+        <p>{content.homepageSubtitle || store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
+        <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{content.heroButtonText || theme.heroCta || "Explore the collection"} <span>→</span></Link>
       </div>
       {theme.id === "driving" ? <div className="public-store-hero-art inganathi-hero-services"><span>{store.name}</span><div className="inganathi-hero-services-content"><h2>Our Services</h2><ul><li>Learners Licence Lessons using computer gadgets</li><li>Code 8 &amp; Code 10 Driving Training Lessons</li><li>We also offer Automatic Vehicle Driving Lessons</li><li>We offer Students (Special) Package, Retail Employees Package, etc.</li><li>Professional and Friendly Services</li></ul></div></div> : <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>}
     </section>
