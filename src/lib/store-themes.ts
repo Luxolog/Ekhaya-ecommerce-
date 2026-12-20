@@ -1,4 +1,4 @@
-export type ThemeId = "minimal" | "luxury" | "boutique" | "retail" | "beauty" | "driving" | "insurance" | "household";
+export type ThemeId = "minimal" | "luxury" | "boutique" | "retail" | "beauty" | "driving" | "insurance" | "household" | "robogirls";
 
 export type StoreTheme = {
   id: ThemeId;
@@ -95,6 +95,18 @@ export const STORE_THEMES: StoreTheme[] = [
     heroDescription: "Discover useful home, kitchen and household essentials selected for everyday life.",
     heroCta: "Shop household essentials",
     heroEyebrow: "THOUGHTFUL FINDS FOR YOUR HOME",
+  },
+  {
+    id: "robogirls",
+    name: "RoboGirls Fashion",
+    category: "Fashion, kidswear & accessories",
+    description: "A bright, playful fashion storefront with pink, purple and yellow accents, product-first shopping and clear size guidance.",
+    access: "business",
+    preview: { background: "#fff5fb", surface: "#ffffff", ink: "#32133f", accent: "#8b36b5", hero: "#f6dff1" },
+    heroHeadline: "Style made for every little personality.",
+    heroDescription: "Explore colourful T-shirts, tracksuits, dresses and accessories. Choose the right age, fit and colour with helpful measurement guidance.",
+    heroCta: "Shop the collection",
+    heroEyebrow: "ROBOGIRLS · FASHION & FUN",
   },
 ];
 
