@@ -12,16 +12,17 @@ type Props = {
   allowedThemes: ThemeId[];
   advancedCustomization: boolean;
   initialFaviconUrl?: string;
+  initialLogoUrl?: string;
 };
 
 const validHex = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
 
-export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization, initialFaviconUrl = "" }: Props) {
+export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization, initialFaviconUrl = "", initialLogoUrl = "" }: Props) {
   const [selected, setSelected] = useState<ThemeId>(initialTheme);
   const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [faviconUrl, setFaviconUrl] = useState(initialFaviconUrl);
+  const [faviconUrl, setFaviconUrl] = useState(initialFaviconUrl);\n  const [logoUrl, setLogoUrl] = useState(initialLogoUrl);\n  const [logoMessage, setLogoMessage] = useState("");\n  const [logoSaving, setLogoSaving] = useState(false);
   const [faviconMessage, setFaviconMessage] = useState("");
   const [faviconSaving, setFaviconSaving] = useState(false);
   const selectedTheme = useMemo(() => STORE_THEMES.find((theme) => theme.id === selected) ?? STORE_THEMES[0], [selected]);
@@ -43,7 +44,7 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
     finally { setFaviconSaving(false); event.target.value = ""; }
   }
 
-  async function saveTheme() {
+  async function uploadLogo(event: React.ChangeEvent<HTMLInputElement>) {\n    const file = event.target.files?.[0]; if (!file) return; setLogoSaving(true); setLogoMessage("");\n    try { const form = new FormData(); form.append("logo", file); const response = await fetch(`/api/stores/${storeId}/logo`, { method: "POST", body: form }); const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "Could not upload logo."); setLogoUrl(result.logoUrl); setLogoMessage("Logo saved for this merchant website."); } catch (error) { setLogoMessage(error instanceof Error ? error.message : "Upload failed."); } finally { setLogoSaving(false); event.target.value = ""; }\n  }\n\n  async function saveTheme() {
     setSaving(true);
     setMessage("");
     try {
@@ -90,9 +91,7 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
           );
         })}
       </div>
-      <section className="theme-customizer">
-        <div className="eyebrow">WEBSITE BRANDING</div>
-        <h2>Browser tab favicon</h2>
+      <section className="theme-customizer">\n        <div className="eyebrow">WEBSITE BRANDING</div>\n        <h2>Business logo &amp; browser favicon</h2>\n        <p>Manage the logo shown on your merchant website and its browser tab icon. These assets are saved separately for this merchant.</p>\n        <div className="theme-customizer-grid">\n          <label>Business logo (PNG, JPG, WebP or SVG; max 2 MB)<input type="file" accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml" onChange={uploadLogo} disabled={logoSaving} /></label>\n          {logoUrl ? <div><img src={logoUrl} alt="Current merchant logo" width={120} height={60} style={{ objectFit: "contain" }} /><small>Current logo preview</small></div> : <small>No merchant logo uploaded yet.</small>}\n        </div>\n        <div className="theme-save-row"><span role="status">{logoSaving ? "Uploading logo…" : logoMessage}</span></div>\n        <h3>Browser tab favicon</h3>
         <p>Upload a small icon for this merchant website. It is saved for this store only; Ekhaya Digital’s dashboard icon stays the same.</p>
         <div className="theme-customizer-grid">
           <label>Favicon file (PNG, ICO or SVG; max 512 KB)<input type="file" accept=".png,.ico,.svg,image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml" onChange={uploadFavicon} disabled={faviconSaving} /></label>
