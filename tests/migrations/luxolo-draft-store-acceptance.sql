@@ -4,7 +4,9 @@ SET plan_code='starter', status='active'
 WHERE user_id='11111111-1111-4111-8111-111111111111';
 
 DO $ BEGIN
-  IF NOT FOUND THEN RAISE EXCEPTION 'Expected bootstrap merchant subscription is missing'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.store_subscriptions WHERE user_id='11111111-1111-4111-8111-111111111111' AND plan_code='starter' AND status='active') THEN
+    RAISE EXCEPTION 'Expected bootstrap merchant subscription is missing';
+  END IF;
 END $;
 
 DO $$
