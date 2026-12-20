@@ -90,5 +90,13 @@ GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated, service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA auth TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA private TO service_role;
+CREATE TABLE public.plans (
+  code text PRIMARY KEY,
+  max_stores integer NOT NULL CHECK (max_stores > 0)
+);
+ALTER TABLE public.store_subscriptions ADD COLUMN created_at timestamptz NOT NULL DEFAULT now();
+INSERT INTO public.plans(code,max_stores) VALUES ('starter',1);
+UPDATE public.store_subscriptions SET plan_code='starter', status='active';
+
 INSERT INTO auth.users(id,email,email_confirmed_at,raw_app_meta_data)
 VALUES ('11111111-1111-4111-8111-111111111111','luxolog@ekhayatech.co.za',now(),'{}'::jsonb);
