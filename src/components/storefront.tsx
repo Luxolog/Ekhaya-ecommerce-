@@ -6,7 +6,7 @@ import { getStoreTheme } from "@/lib/store-themes";
 
 type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
 
-export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
+export function StorefrontShell({ store, children, content = {} }: { store: PublicStore; children: ReactNode; content?: Record<string, string> }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
     <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
@@ -23,7 +23,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
         </nav>
       </header>
       {children}
-      <footer className="public-store-footer inganathi-contact-footer"><div><strong>{store.name}</strong><p>Find us in Mthatha, Eastern Cape</p><p>Office: 047 110 9117 · 047 531 1013</p><p>WhatsApp: 071 326 4047 · 083 723 1725 · 083 464 0487</p><a href="https://wa.me/27713264047" target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp ↗</a></div><span>Powered by <a href="https://ekhayatech.co.za" target="_blank" rel="noopener noreferrer">Ekhaya Digital</a></span></footer>
+      <footer className="public-store-footer"><div><strong>{store.name}</strong>{content.footerText ? <p>{content.footerText}</p> : null}{content.address ? <p>{content.address}</p> : null}{content.phone ? <p>Phone: {content.phone}</p> : null}{content.email ? <p>Email: <a href={`mailto:${content.email}`}>{content.email}</a></p> : null}{content.whatsapp ? <p>WhatsApp: <a href={`https://wa.me/${content.whatsapp.replace(/[^0-9]/g, "")}`}>{content.whatsapp}</a></p> : null}{content.businessHours ? <p>Business hours: {content.businessHours}</p> : null}<nav aria-label="Policies">{content.privacyPolicy ? <Link href={`/s/${store.slug}/policies/privacy`}>Privacy policy</Link> : null}{content.terms ? <Link href={`/s/${store.slug}/policies/terms`}>Terms &amp; conditions</Link> : null}{content.returnsPolicy ? <Link href={`/s/${store.slug}/policies/returns`}>Returns &amp; cancellations</Link> : null}{content.deliveryPolicy ? <Link href={`/s/${store.slug}/policies/delivery`}>Delivery policy</Link> : null}</nav></div><span>Powered by <a href="https://ekhayatech.co.za" target="_blank" rel="noopener noreferrer">Ekhaya Digital</a></span></footer>
     </main>
   );
 }
