@@ -23,7 +23,8 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
   const settings = (store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings : {}) as Settings;
   const storefront = settings.storefront ?? {};
   const allowedThemes = (plan?.theme_access ?? ["minimal", "retail"]) as ThemeId[];
-  const selectedTheme = allowedThemes.includes(storefront.themeId as ThemeId) ? storefront.themeId as ThemeId : allowedThemes[0] ?? "minimal";\n  const initialFaviconUrl = typeof storefront.faviconPath === "string" ? supabase.storage.from("store-assets").getPublicUrl(storefront.faviconPath).data.publicUrl : "";
+  const selectedTheme = allowedThemes.includes(storefront.themeId as ThemeId) ? storefront.themeId as ThemeId : allowedThemes[0] ?? "minimal";
+  const initialFaviconUrl = typeof storefront.faviconPath === "string" ? supabase.storage.from("store-assets").getPublicUrl(storefront.faviconPath).data.publicUrl : "";
 
   return (
     <main className="dashboard-shell">
