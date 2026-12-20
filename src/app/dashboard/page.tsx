@@ -38,8 +38,22 @@ export default async function DashboardPage() {
           <article><span>ACCOUNT</span><strong>Signed in</strong><small>{user.email}</small></article>
           <article><span>PLATFORM</span><strong>Ekhaya Digital</strong><small>One workspace for your stores</small></article>
         </div>
-        <div className="dashboard-section-title"><div><div className="eyebrow">MERCHANT STORES</div><h2>Your storefronts</h2><p className="dashboard-lead">Open a store to manage its details, products and publishing status.</p></div></div>
-        {stores.length ? <div className="store-list">{stores.map((store) => <Link className="store-row" href={`/dashboard/stores/${store.id}`} key={store.id}><div><strong>{store.name}</strong><small>Store / {store.slug}</small></div><span className={`status-pill status-${store.status}`}>{store.status}</span><span>→</span></Link>) : <div className="empty-state"><h3>No stores yet</h3><p>Your merchant stores will appear here once connected to your account.</p></div>}
+        <div className="dashboard-section-title">
+          <div><div className="eyebrow">MERCHANT STORES</div><h2>Your storefronts</h2><p className="dashboard-lead">Open a store to manage its details, products and publishing status.</p></div>
+        </div>
+        {stores.length > 0 ? (
+          <div className="store-list">
+            {stores.map((store) => (
+              <Link className="store-row" href={`/dashboard/stores/${store.id}`} key={store.id}>
+                <div><strong>{store.name}</strong><small>Store / {store.slug}</small></div>
+                <span className={`status-pill status-${store.status}`}>{store.status}</span>
+                <span>→</span>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state"><h3>No stores yet</h3><p>Your merchant stores will appear here once connected to your account.</p></div>
+        )}
       </section>
     </main>
   );
