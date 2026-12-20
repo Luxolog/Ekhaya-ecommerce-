@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import PublicStorePage from "./s/[slug]/page";
 import { createClient } from "@/lib/supabase/server";
 
 export const revalidate = 300;
@@ -14,6 +16,13 @@ const descriptions:Record<string,string>={free:"A simple starting point for your
 const money=(v:number|string)=>new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",maximumFractionDigits:0}).format(Number(v)||0);
 
 export default async function DigitalEntryPage(){
+ const requestHeaders = await headers();
+ const rawHost = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host") || "";
+ const hostHeader = rawHost.split(",")[0].trim().toLowerCase().split(":")[0].replace(/\\.$/, "");
+ if (hostHeader === "inganathi.co.za" || hostHeader === "www.inganathi.co.za") {
+  return <PublicStorePage params={Promise.resolve({ slug: "inganathi-driving-academy" })} />;
+ }
+
  let plans=fallback;
  try{
   const supabase=await createClient();
