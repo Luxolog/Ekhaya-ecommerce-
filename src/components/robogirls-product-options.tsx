@@ -1,0 +1,38 @@
+"use client";
+
+import { useState } from "react";
+
+const ages = ["4–5 years","5–6 years","6–7 years","7–8 years","8–9 years","9–10 years","10–11 years","11–12 years","12–13 years","13–14 years"];
+const fits = [{id:"regular",name:"Regular Fit",note:"Classic & comfortable"},{id:"comfort",name:"Comfort Fit",note:"Roomier & relaxed"}];
+const colours = [
+  {id:"pink",name:"Pink",hex:"#ef8bbd"},
+  {id:"purple",name:"Purple",hex:"#9c77dc"},
+  {id:"yellow",name:"Yellow",hex:"#f6d846"},
+  {id:"white",name:"White",hex:"#ffffff"},
+  {id:"black",name:"Black",hex:"#26232b"},
+];
+
+export type RoboGirlsMeasurements = {label:string;value:string}[];
+
+export default function RoboGirlsProductOptions({measurements=[]}:{measurements?:RoboGirlsMeasurements}) {
+  const [age,setAge]=useState("");
+  const [fit,setFit]=useState("regular");
+  const [colour,setColour]=useState("purple");
+  return <div className="robogirls-options">
+    <section className="robogirls-option-section">
+      <h3><span className="robogirls-option-icon">♡</span> Choose her age</h3>
+      <div className="robogirls-age-grid">{ages.map(value=><button type="button" key={value} className={age===value?"selected":""} onClick={()=>setAge(value)} aria-pressed={age===value}>{value}</button>)}</div>
+    </section>
+    <section className="robogirls-option-section">
+      <h3><span className="robogirls-option-icon">♧</span> Find her fit</h3>
+      <div className="robogirls-fit-grid">{fits.map(value=><button type="button" key={value.id} className={fit===value.id?"selected":""} onClick={()=>setFit(value.id)} aria-pressed={fit===value.id}><strong>{value.name}</strong><small>{value.note}</small></button>)}</div>
+    </section>
+    <section className="robogirls-option-section">
+      <h3><span className="robogirls-option-icon">✿</span> Pick her colour</h3>
+      <div className="robogirls-colour-grid">{colours.map(value=><button type="button" key={value.id} className={colour===value.id?"selected":""} onClick={()=>setColour(value.id)} aria-pressed={colour===value.id}><span style={{background:value.hex}}/><strong>{value.name}</strong></button>)}</div>
+    </section>
+    {measurements.length>0?<section className="robogirls-measurements"><div><span className="robogirls-option-icon">↔</span><div><h3>Size & measurements</h3><p>Product measurements to help you choose with confidence.</p></div></div><dl>{measurements.map(item=><div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl></section>:null}
+    <p className="robogirls-selection-summary">Your selection: {age||"Choose age"} · {fits.find(value=>value.id===fit)?.name} · {colours.find(value=>value.id===colour)?.name}</p>
+    <input type="hidden" name="robogirls-options" value={[age,fit,colours.find(value=>value.id===colour)?.name].join(" / ")}/>
+  </div>;
+}
