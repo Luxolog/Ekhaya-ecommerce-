@@ -70,17 +70,35 @@ type Blueprint = {
 function isBlueprint(value: unknown): value is Blueprint {
   if (!value || typeof value !== "object") return false;
   const item = value as Record<string, unknown>;
-  return typeof item.businessName === "string"
-    && typeof item.businessDescription === "string"
-    && typeof item.homepageHeadline === "string"
-    && typeof item.homepageIntro === "string"
+  const boundedString = (candidate: unknown, max: number, min = 1) =>
+    typeof candidate === "string" && candidate.trim().length >= min && candidate.length <= max;
+  const categories = item.categories;
+  const pages = item.pages;
+  const products = item.productDrafts;
+  const questions = item.merchantQuestions;
+
+  return boundedString(item.businessName, 80)
+    && boundedString(item.businessDescription, 300)
+    && boundedString(item.homepageHeadline, 100)
+    && boundedString(item.homepageIntro, 500)
     && THEMES.includes(item.themeRecommendation as typeof THEMES[number])
     && typeof item.primaryColor === "string"
     && /^#[0-9a-fA-F]{6}$/.test(item.primaryColor)
-    && Array.isArray(item.categories) && item.categories.length <= 8
-    && Array.isArray(item.pages) && item.pages.length <= 6
-    && Array.isArray(item.productDrafts) && item.productDrafts.length <= 5
-    && Array.isArray(item.merchantQuestions) && item.merchantQuestions.length <= 10;
+    && Array.isArray(categories) && categories.length <= 8
+    && categories.every((entry) => boundedString(entry, 60))
+    && Array.isArray(pages) && pages.length <= 6
+    && pages.every((entry) => entry && typeof entry === "object"
+      && boundedString((entry as Record<string, unknown>).title, 80)
+      && boundedString((entry as Record<string, unknown>).purpose, 200)
+      && boundedString((entry as Record<string, unknown>).draftCopy, 1_000))
+    && Array.isArray(products) && products.length <= 5
+    && products.every((entry) => entry && typeof entry === "object"
+      && boundedString((entry as Record<string, unknown>).name, 100)
+      && boundedString((entry as Record<string, unknown>).description, 1_000)
+      && boundedString((entry as Record<string, unknown>).category, 60)
+      && (entry as Record<string, unknown>).price === null)
+    && Array.isArray(questions) && questions.length <= 10
+    && questions.every((entry) => boundedString(entry, 300));
 }
 
 export async function POST(request: NextRequest) {
