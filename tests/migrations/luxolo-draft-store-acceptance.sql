@@ -1,13 +1,7 @@
-CREATE TABLE public.plans (
-  code text PRIMARY KEY,
-  max_stores integer NOT NULL
-);
-ALTER TABLE public.store_subscriptions ADD COLUMN created_at timestamptz NOT NULL DEFAULT now();
-INSERT INTO public.plans(code,max_stores) VALUES ('starter',1);
+\set ON_ERROR_STOP on
 INSERT INTO public.store_subscriptions(user_id,plan_code,status)
 VALUES ('11111111-1111-4111-8111-111111111111','starter','active');
 
-\set ON_ERROR_STOP on
 DO $$
 DECLARE
   v_owner uuid := '11111111-1111-4111-8111-111111111111';
