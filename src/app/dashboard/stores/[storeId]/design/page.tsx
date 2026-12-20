@@ -4,7 +4,7 @@ import ThemeStudio from "./theme-studio";
 import { createClient } from "@/lib/supabase/server";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
 
-type Settings = { storefront?: { themeId?: string; appearance?: { accent?: string; background?: string; text?: string; headline?: string } } };
+type Settings = { storefront?: { themeId?: string; faviconPath?: string; appearance?: { accent?: string; background?: string; text?: string; headline?: string } } };
 
 export default async function StoreDesignPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
@@ -12,7 +12,7 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings,logo_url").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings,logo_url").eq("id", storeId).eq("owner_user_id", user.id).maybeSingle();
   if (!store) notFound();
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -36,7 +36,7 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
         <div className="eyebrow">STORE WORKSPACE / DESIGN</div>
         <h1>Store design</h1>
         <p className="dashboard-lead">Choose and customise the storefront for {store.name}.</p>
-        <div className="theme-plan-note"><strong>{(plan as { name?: string } | null)?.name?.toUpperCase() ?? subscription?.plan_code?.toUpperCase() ?? "FREE"} PLAN</strong><span>{STORE_THEMES.filter((theme) => allowedThemes.includes(theme.id)).length} themes available on your plan</span></div>
+        <div className="theme-plan-note"><strong>{subscription?.plan_code?.toUpperCase() ?? "FREE"} PLAN</strong><span>{STORE_THEMES.filter((theme) => allowedThemes.includes(theme.id)).length} themes available on your plan</span></div>
         <ThemeStudio storeId={storeId} initialTheme={selectedTheme} initialAppearance={storefront.appearance ?? {}} allowedThemes={allowedThemes} advancedCustomization={plan?.advanced_theme_customization ?? false} initialFaviconUrl={initialFaviconUrl} initialLogoUrl={store.logo_url ?? ""} />
       </section>
     </main>
