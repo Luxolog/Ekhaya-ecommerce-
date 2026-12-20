@@ -67,6 +67,34 @@ jobs:
       - name: Verify all-time ZAR-only owner revenue totals
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f tests/migrations/owner-portal-revenue-summary-acceptance.sql
 
+  luxolo-draft-store-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_luxolo_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_luxolo_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated Hub store schema
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_luxolo_test -v ON_ERROR_STOP=1 -f tests/migrations/demo-store-bootstrap.sql
+      - name: Apply Luxolo draft store migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_luxolo_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219090000_luxolo_draft_store_creation.sql
+      - name: Verify Luxolo draft creation, unpublished state, quota and RPC permissions
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_luxolo_test -v ON_ERROR_STOP=1 -f tests/migrations/luxolo-draft-store-acceptance.sql
+      - name: Verify Luxolo migration safely replays
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_luxolo_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261219090000_luxolo_draft_store_creation.sql
+
   demo-store-migration-smoke:
     runs-on: ubuntu-latest
     services:
