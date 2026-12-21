@@ -43,12 +43,13 @@ export async function POST(request: Request) {
   if (!store) return NextResponse.json({ error: "Store not found." }, { status: 404 });
 
   // Reuse a verified existing account by email; otherwise send a password-setup invitation.
-  let user: { id: string; email?: string } | null = null;
+  let user: { id: string; email?: string; emailConfirmed: boolean } | null = null;
+  let invitedNow = false;
   for (let page = 1; page <= 100; page += 1) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) return NextResponse.json({ error: "Unable to check merchant account." }, { status: 500 });
     const match = data.users.find((candidate) => candidate.email?.trim().toLowerCase() === email);
-    if (match) { user = { id: match.id, email: match.email ?? email }; break; }
+    if (match) { user = { id: match.id, email: match.email ?? email, emailConfirmed: Boolean(match.email_confirmed_at) }; break; }
     if (data.users.length < 1000) break;
   }
 
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
       redirectTo: `${origin}/auth/callback?next=/dashboard`,
     });
     if (error || !data.user) return NextResponse.json({ error: error?.message ?? "Invitation could not be sent." }, { status: 400 });
-    user = { id: data.user.id, email: data.user.email ?? email };
+    user = { id: data.user.id, email: data.user.email ?? email, emailConfirmed: Boolean(data.user.email_confirmed_at) };\n    invitedNow = true;
   }
 
   const { error: membershipError } = await admin.from("store_members")
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
     action: "merchant.custom_access_assigned",
     resource_type: "store_members",
     resource_id: user.id,
-    metadata: { merchantEmail: email, merchantName, accessRole: "owner", invited: !user.email },
+    metadata: { merchantEmail: email, merchantName, accessRole: "owner", invited: invitedNow },
   });
 
   return NextResponse.json({ success: true, merchantEmail: email, storeName: store.name, storeSlug: store.slug, userId: user.id, message: "Merchant account linked to the selected store." });
