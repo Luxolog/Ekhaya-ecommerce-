@@ -1,4 +1,8 @@
 import Link from "next/link";
+
+// This is an authenticated, cookie-dependent page. Do not prerender it during
+// the build: Supabase credentials belong to the runtime environment.
+export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
