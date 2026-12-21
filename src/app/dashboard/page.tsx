@@ -37,7 +37,7 @@ export default async function DashboardPage() {
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
-        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-digital-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
+        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-digital-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> digital</span></span></Link>
         <form action="/auth/signout" method="post"><button className="signout-button">Sign out ↗</button></form>
       </header>
       <section className="dashboard-content">
