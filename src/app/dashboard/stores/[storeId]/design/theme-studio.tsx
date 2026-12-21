@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
 
-type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroDescription?: string; heroCta?: string };
+type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroDescription?: string; heroCta?: string; heroEyebrow?: string; heroArt?: "show" | "hide" };
 type Props = {
   storeId: string;
   initialTheme: ThemeId;
@@ -114,6 +114,8 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
           <label>Homepage headline<input value={appearance.headline ?? ""} maxLength={90} placeholder="A great headline for your store" onChange={(event) => setAppearance((current) => ({ ...current, headline: event.target.value }))} /></label>
           <label>Hero description<textarea value={appearance.heroDescription ?? ""} maxLength={240} rows={3} placeholder="Tell visitors what makes your store special" onChange={(event) => setAppearance((current) => ({ ...current, heroDescription: event.target.value }))} /></label>
           <label>Hero button text<input value={appearance.heroCta ?? ""} maxLength={35} placeholder="Shop now" onChange={(event) => setAppearance((current) => ({ ...current, heroCta: event.target.value }))} /></label>
+          <label>Hero eyebrow / section label<input value={appearance.heroEyebrow ?? ""} maxLength={60} placeholder="THE OFFICIAL ONLINE STORE" onChange={(event) => setAppearance((current) => ({ ...current, heroEyebrow: event.target.value }))} /></label>
+          <label>Hero artwork visibility<select value={appearance.heroArt ?? "show"} onChange={(event) => setAppearance((current) => ({ ...current, heroArt: event.target.value as "show" | "hide" }))}><option value="show">Show decorative artwork</option><option value="hide">Hide artwork for a clean layout</option></select></label>
           <label>Primary brand colour<input type="color" value={accent} onChange={(event) => setAppearance((current) => ({ ...current, accent: event.target.value }))} /></label>
           <label>Page background<input type="color" value={background} disabled={!advancedCustomization} onChange={(event) => setAppearance((current) => ({ ...current, background: event.target.value }))} /></label>
           <label>Text colour<input type="color" value={text} disabled={!advancedCustomization} onChange={(event) => setAppearance((current) => ({ ...current, text: event.target.value }))} /></label>
@@ -125,8 +127,8 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
         <div className="theme-preview-toolbar"><div><div className="eyebrow">UNPUBLISHED DESIGN PREVIEW</div><p>See your draft in desktop and mobile layouts before publishing.</p></div><div role="group" aria-label="Preview device"><button type="button" aria-pressed={previewMode === "desktop"} className={previewMode === "desktop" ? "button button-primary" : "button button-outline"} onClick={() => setPreviewMode("desktop")}>Desktop</button><button type="button" aria-pressed={previewMode === "mobile"} className={previewMode === "mobile" ? "button button-primary" : "button button-outline"} onClick={() => setPreviewMode("mobile")}>Mobile</button></div></div>
         <div className={`theme-preview-canvas ${previewMode === "mobile" ? "theme-preview-canvas-mobile" : "theme-preview-canvas-desktop"}`} style={{ background, color: text, borderColor: accent }}>
           <header><strong>{selectedTheme.name.toUpperCase()}</strong><nav>SHOP　 COLLECTIONS　 CART</nav></header>
-          <section style={{ background: selectedTheme.preview.hero }}><small>{selectedTheme.category.toUpperCase()}</small><h3>{appearance.headline?.trim() || selectedTheme.heroHeadline || selectedTheme.name + " for your brand"}</h3><p>{appearance.heroDescription?.trim() || selectedTheme.heroDescription || selectedTheme.description}</p><span style={{ background: accent, color: "#fff" }}>{appearance.heroCta?.trim() || selectedTheme.heroCta || "SHOP COLLECTION"}</span></section>
-          <div className="theme-preview-canvas-products"><article/><article/><article/></div>
+          <section style={{ background: selectedTheme.preview.hero }}><small>{(appearance.heroEyebrow?.trim() || selectedTheme.category).toUpperCase()}</small><h3>{appearance.headline?.trim() || selectedTheme.heroHeadline || selectedTheme.name + " for your brand"}</h3><p>{appearance.heroDescription?.trim() || selectedTheme.heroDescription || selectedTheme.description}</p><span style={{ background: accent, color: "#fff" }}>{appearance.heroCta?.trim() || selectedTheme.heroCta || "SHOP COLLECTION"}</span></section>
+          {appearance.heroArt !== "hide" && <div className="theme-preview-canvas-products"><article/><article/><article/></div>}
         </div>
       </aside>
     </div>
