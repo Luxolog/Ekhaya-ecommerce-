@@ -66,7 +66,8 @@ export async function POST(request: Request) {
       redirectTo: `${origin}/auth/callback?next=/dashboard`,
     });
     if (error || !data.user) return NextResponse.json({ error: error?.message ?? "Invitation could not be sent." }, { status: 400 });
-    user = { id: data.user.id, email: data.user.email ?? email, emailConfirmed: Boolean(data.user.email_confirmed_at) };\n    invitedNow = true;
+    user = { id: data.user.id, email: data.user.email ?? email, emailConfirmed: Boolean(data.user.email_confirmed_at) };
+    invitedNow = true;
   }
 
   const { error: membershipError } = await admin.from("store_members")
