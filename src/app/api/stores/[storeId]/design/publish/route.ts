@@ -28,6 +28,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
   if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
   if (typeof incoming.heroDescription === "string") appearance.heroDescription = incoming.heroDescription.trim().slice(0, 240);
   if (typeof incoming.heroCta === "string") appearance.heroCta = incoming.heroCta.trim().slice(0, 35);
+  if (typeof incoming.heroEyebrow === "string") appearance.heroEyebrow = incoming.heroEyebrow.trim().slice(0, 60);
+  if (incoming.heroArt === "show" || incoming.heroArt === "hide") appearance.heroArt = incoming.heroArt;
   if (typeof incoming.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(incoming.accent)) appearance.accent = incoming.accent;
   if (plan?.advanced_theme_customization) {
     if (typeof incoming.background === "string" && /^#[0-9a-fA-F]{6}$/.test(incoming.background)) appearance.background = incoming.background;
