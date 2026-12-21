@@ -18,7 +18,7 @@ const validHex = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
 export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization }: Props) {
   const [selected, setSelected] = useState<ThemeId>(initialTheme);
   const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [publishing, setPublishing] = useState(false);
   const [message, setMessage] = useState("");
   const selectedTheme = useMemo(() => STORE_THEMES.find((theme) => theme.id === selected) ?? STORE_THEMES[0], [selected]);
   const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedTheme.preview.accent;
@@ -36,7 +36,7 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Could not save your theme.");
-      setMessage("Your storefront design has been saved.");
+      setMessage("Draft saved. It is not live until you publish it.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save your theme.");
     } finally {
@@ -83,10 +83,10 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
           <label>Text colour<input type="color" value={text} disabled={!advancedCustomization} onChange={(event) => setAppearance((current) => ({ ...current, text: event.target.value }))} /></label>
         </div>
         {!advancedCustomization && <p className="theme-upgrade-note">Your primary brand colour and homepage headline are available on every plan. Business and Growth also unlock page background and text colour controls.</p>}
-        <div className="theme-save-row"><span role="status">{message}</span><button className="button button-primary" type="button" onClick={saveTheme} disabled={saving}>{saving ? "Saving…" : "Save storefront design"}</button></div>
+        <div className="theme-save-row"><span role="status">{message}</span><button className="button button-outline" type="button" onClick={rollbackDraft} disabled={saving || publishing}>{publishing ? "Working…" : "Discard draft / restore live design"}</button><button className="button button-outline" type="button" onClick={saveTheme} disabled={saving || publishing}>{saving ? "Saving…" : "Save draft"}</button><button className="button button-primary" type="button" onClick={publishDraft} disabled={saving || publishing}>{publishing ? "Publishing…" : "Publish design"}</button></div>
       </section>
       <aside className="theme-live-preview" style={{ background, color: text, borderColor: accent }}>
-        <div className="eyebrow">DESIGN PREVIEW</div><h3>{appearance.headline?.trim() || selectedTheme.name + " for your brand"}</h3><p>{selectedTheme.description}</p><span style={{ background: accent, color: "#fff" }}>SHOP COLLECTION</span>
+        <div className="eyebrow">UNPUBLISHED DESIGN PREVIEW</div><h3>{appearance.headline?.trim() || selectedTheme.name + " for your brand"}</h3><p>{selectedTheme.description}</p><span style={{ background: accent, color: "#fff" }}>SHOP COLLECTION</span>
       </aside>
     </div>
   );
