@@ -25,9 +25,9 @@ export default async function DashboardPage() {
   for (const store of [...(ownedStores ?? []), ...(memberStores ?? [])]) storeById.set(store.id, store);
   const stores = [...storeById.values()].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
-  const planName = isDemoMerchant ? "DEMO ACCESS" : (subscription?.plan as { name?: string } | null)?.name ?? subscription?.plan_code?.toUpperCase() ?? "FREE";
+  const planName = isDemoMerchant ? "EVALUATION ACCESS" : (subscription?.plan as { name?: string } | null)?.name ?? subscription?.plan_code?.toUpperCase() ?? "FREE";
   const planStatus = isDemoMerchant
-    ? "Private evaluation workspace · no public store"
+    ? "Merchant evaluation workspace · no public storefront"
     : subscription?.status === "trialing"
       ? `Business trial · ends ${subscription.current_period_end ? new Date(subscription.current_period_end).toLocaleDateString("en-ZA") : "date to be confirmed"}`
       : subscription?.status ?? "Free plan · no monthly fee";
@@ -35,22 +35,22 @@ export default async function DashboardPage() {
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
-        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
+        <Link className="brand" href="/"><span className="brand-mark">E</span><span>Ekhaya<span className="brand-light"> Digital</span></span></Link>
         <form action="/auth/signout" method="post"><button className="signout-button">Sign out ↗</button></form>
       </header>
       <section className="dashboard-content">
-        <div className="eyebrow">{isDemoMerchant ? "PRIVATE MERCHANT EVALUATION" : "YOUR BUSINESS WORKSPACE"}</div>
+        <div className="eyebrow">{isDemoMerchant ? "MERCHANT EVALUATION" : "YOUR BUSINESS WORKSPACE"}</div>
         <h1>Welcome{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}.</h1>
-        <p className="dashboard-lead">{isDemoMerchant ? "Explore your prepared store, update your catalogue and test the merchant workspace. Your store remains private while you evaluate Ekhaya Hub." : "This is where your online business comes together."}</p>
+        <p className="dashboard-lead">{isDemoMerchant ? "Explore your assigned store, update your catalogue and test the merchant workspace. Your store remains private while you evaluate Ekhaya Digital." : "This is where your online business comes together."}</p>
         {isDemoMerchant && <div className="empty-state"><strong>Evaluation access only</strong><p>You can manage the demo store assigned to your username. Ekhaya retains platform ownership and publishing control until you decide to take ownership.</p></div>}
         <div className="dashboard-summary">
           <article><span>{isDemoMerchant ? "ACCESS TYPE" : "YOUR PLAN"}</span><strong>{planName}</strong><small>{planStatus}</small></article>
           <article><span>YOUR STORES</span><strong>{stores.length}</strong><small>Stores in your workspace</small></article>
-          <article><span>ACCOUNT</span><strong>{isDemoMerchant ? "Demo" : "Verified"}</strong><small>{isDemoMerchant ? "Private evaluation account" : user.email}</small></article>
+          <article><span>ACCOUNT</span><strong>{isDemoMerchant ? "Demo" : "Verified"}</strong><small>{isDemoMerchant ? "Evaluation merchant account" : user.email}</small></article>
         </div>
         {!isDemoMerchant && !demoAccessError && <div className="dashboard-section-title"><div><div className="eyebrow">PLATFORM OWNER TOOLS</div><h2>Demo storefronts</h2><p className="dashboard-lead">Manage isolated showcase stores for prospective merchants.</p></div><Link className="button button-primary" href="/dashboard/demo-stores">Open Demo Store Manager →</Link></div>}
         <div className="dashboard-section-title"><div><div className="eyebrow">{isDemoMerchant ? "YOUR DEMO STORE" : "YOUR STOREFRONTS"}</div><h2>{isDemoMerchant ? "Store workspace" : "Stores you manage"}</h2></div>{!isDemoMerchant && <Link className="button button-primary" href="/dashboard/stores/new">Create a store <span>→</span></Link>}</div>
-        {stores.length ? <div className="store-list">{stores.map((store) => <Link className="store-row" href={`/dashboard/stores/${store.id}`} key={store.id}><div><strong>{store.name}</strong><small>ekhaya store / {store.slug}</small></div><span className={`status-pill status-${store.status}`}>{store.status}</span><span>→</span></Link>)}</div> : <div className="empty-state"><div className="empty-icon">E</div><h3>{isDemoMerchant ? "Your demo workspace is not assigned yet." : "Your first store starts here."}</h3><p>{isDemoMerchant ? "Please contact the Ekhaya platform owner to confirm your demo access." : "Create your free storefront, add your products and publish when you're ready."}</p>{!isDemoMerchant && <Link className="text-link" href="/dashboard/stores/new">Create your store →</Link>}</div>}
+        {stores.length ? <div className="store-list">{stores.map((store) => <Link className="store-row" href={`/dashboard/stores/${store.id}`} key={store.id}><div><strong>{store.name}</strong><small>ekhaya store / {store.slug}</small></div><span className={`status-pill status-${store.status}`}>{store.status}</span><span>→</span></Link>)}</div> : <div className="empty-state"><div className="empty-icon">E</div><h3>{isDemoMerchant ? "Your evaluation store is not assigned yet." : "Your first store starts here."}</h3><p>{isDemoMerchant ? "Please contact the Ekhaya platform owner to confirm your demo access." : "Create your free storefront, add your products and publish when you're ready."}</p>{!isDemoMerchant && <Link className="text-link" href="/dashboard/stores/new">Create your store →</Link>}</div>}
       </section>
     </main>
   );
