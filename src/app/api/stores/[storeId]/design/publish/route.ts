@@ -24,7 +24,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
   if (!allowed.includes(themeId)) return NextResponse.json({ error: "This theme is no longer included in your plan." }, { status: 403 });
 
   const incoming = draft?.appearance && typeof draft.appearance === "object" && !Array.isArray(draft.appearance) ? draft.appearance as Record<string, unknown> : {};
-  const appearance: Record<string, string> = {};
+  const appearance: Record<string, unknown> = {};
   if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
   if (typeof incoming.heroDescription === "string") appearance.heroDescription = incoming.heroDescription.trim().slice(0, 240);
   if (typeof incoming.heroCta === "string") appearance.heroCta = incoming.heroCta.trim().slice(0, 35);
@@ -34,6 +34,19 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
   if (plan?.advanced_theme_customization) {
     if (typeof incoming.background === "string" && /^#[0-9a-fA-F]{6}$/.test(incoming.background)) appearance.background = incoming.background;
     if (typeof incoming.text === "string" && /^#[0-9a-fA-F]{6}$/.test(incoming.text)) appearance.text = incoming.text;
+  }
+  if (Array.isArray(incoming.sections)) {
+    const supported = ["hero", "collections", "products"];
+    const seen = new Set<string>();
+    const sections = incoming.sections.filter((item): item is { id: string; visible: boolean; title: string } => {
+      if (!item || typeof item !== "object") return false;
+      const candidate = item as Record<string, unknown>;
+      if (typeof candidate.id !== "string" || !supported.includes(candidate.id) || seen.has(candidate.id) || typeof candidate.visible !== "boolean" || typeof candidate.title !== "string") return false;
+      seen.add(candidate.id);
+      return true;
+    }).slice(0, supported.length).map((item) => ({ id: item.id, visible: item.visible, title: item.title.trim().slice(0, 70) }));
+    if (sections.length !== supported.length) return NextResponse.json({ error: "The design draft must include hero, collections and products exactly once." }, { status: 400 });
+    appearance.sections = sections;
   }
 
   const { error } = await supabase.from("stores").update({ storefront_theme_id: themeId, storefront_appearance: appearance }).eq("id", storeId).eq("owner_user_id", user.id);
