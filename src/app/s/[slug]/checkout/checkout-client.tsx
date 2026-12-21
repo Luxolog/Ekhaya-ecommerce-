@@ -69,6 +69,12 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    if(rpcError)throw rpcError;
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
+   if(fulfilment==="delivery"&&shipping.enabled&&shipping.method==="quote"){
+    localStorage.removeItem(key);
+    setPaymentStartMessage("Your order is saved as unpaid. The merchant will confirm the delivery fee and send payment instructions. Please wait for their confirmation before paying.");
+    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
+    return;
+   }
    const paymentResponse = await fetch("/api/payments/payfast/start", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -116,6 +122,6 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
   </div>}{fulfilment==="collection"&&<p className="public-cart-note">Collection selected. The store will contact you with collection arrangements. No delivery fee is added.</p>}</section>
   <div className="checkout-payment-note"><strong>Secure payment with PayFast.</strong><p>You will be redirected to PayFast to complete your payment. {fulfilment==="collection"?"You selected collection; the store will confirm collection arrangements.":shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store's current delivery settings.":"The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} PayFast will confirm your payment securely before the order is marked as paid.</p></div>
   {error&&<div className="form-error" role="alert">{error}</div>}
-  <button className="public-store-button" disabled={busy}>{busy?"Placing order…": "Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
+  <button className="public-store-button" disabled={busy}>{busy?"Placing order…":fulfilment==="delivery"&&shipping.enabled&&shipping.method==="quote"?"Place order · delivery fee to be confirmed":"Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
  </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}<div className="checkout-summary-item"><span>{fulfilment==="collection"?"Store collection":shipping.delivery_name||"Delivery"}{fulfilment==="delivery"&&shipping.enabled&&shipping.method==="quote"?" · fee to be confirmed":fulfilment==="delivery"&&shipping.enabled&&shipping.method==="flat_rate"&&shipping.free_threshold!==null&&subtotal>=shipping.free_threshold?" · free":""}</span><strong>{fulfilment==="delivery"&&shipping.enabled&&shipping.method==="quote"?"To be confirmed":formatStorePrice(shippingFee,currency)}</strong></div>{shipping.enabled&&shipping.notes&&<p className="public-cart-note">{shipping.notes}</p>}<div className="checkout-summary-total"><span>Estimated total</span><strong>{formatStorePrice(estimatedTotal,currency)}</strong></div></aside></div>;
 }
