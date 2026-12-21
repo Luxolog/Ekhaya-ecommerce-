@@ -4,7 +4,8 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-export default function SignupPage() {\n  const [journey, setJourney] = useState<\"store\" | \"elevate\">(\"store\");
+export default function SignupPage() {
+  const [journey, setJourney] = useState<"store" | "elevate">("store");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,7 +19,8 @@ export default function SignupPage() {\n  const [journey, setJourney] = useState
     setLoading(true);
     try {
       const supabase = createClient();
-      const next = journey === \"elevate\" ? \"/dashboard/elevate\" : \"/dashboard\";\n      const { error: authError } = await supabase.auth.signUp({
+      const next = journey === "elevate" ? "/dashboard/elevate" : "/dashboard";
+      const { error: authError } = await supabase.auth.signUp({
         email,
         password,
         options: {
