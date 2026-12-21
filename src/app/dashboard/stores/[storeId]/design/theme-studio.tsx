@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
 
-type Appearance = { accent?: string; background?: string; text?: string; headline?: string };
+type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroDescription?: string; heroCta?: string };
 type Props = {
   storeId: string;
   initialTheme: ThemeId;
@@ -112,6 +112,8 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
         <p>Match your storefront to your existing brand identity. Your selected industry layout and store functionality will remain unchanged.</p>
         <div className="theme-customizer-grid">
           <label>Homepage headline<input value={appearance.headline ?? ""} maxLength={90} placeholder="A great headline for your store" onChange={(event) => setAppearance((current) => ({ ...current, headline: event.target.value }))} /></label>
+          <label>Hero description<textarea value={appearance.heroDescription ?? ""} maxLength={240} rows={3} placeholder="Tell visitors what makes your store special" onChange={(event) => setAppearance((current) => ({ ...current, heroDescription: event.target.value }))} /></label>
+          <label>Hero button text<input value={appearance.heroCta ?? ""} maxLength={35} placeholder="Shop now" onChange={(event) => setAppearance((current) => ({ ...current, heroCta: event.target.value }))} /></label>
           <label>Primary brand colour<input type="color" value={accent} onChange={(event) => setAppearance((current) => ({ ...current, accent: event.target.value }))} /></label>
           <label>Page background<input type="color" value={background} disabled={!advancedCustomization} onChange={(event) => setAppearance((current) => ({ ...current, background: event.target.value }))} /></label>
           <label>Text colour<input type="color" value={text} disabled={!advancedCustomization} onChange={(event) => setAppearance((current) => ({ ...current, text: event.target.value }))} /></label>
