@@ -30,6 +30,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
   if (typeof incoming.heroDescription === "string") appearance.heroDescription = incoming.heroDescription.trim().slice(0, 240);
   if (typeof incoming.heroCta === "string") appearance.heroCta = incoming.heroCta.trim().slice(0, 35);
+  if (typeof incoming.heroEyebrow === "string") appearance.heroEyebrow = incoming.heroEyebrow.trim().slice(0, 60);
+  if (incoming.heroArt === "show" || incoming.heroArt === "hide") appearance.heroArt = incoming.heroArt;
   // Every plan can apply its primary brand colour. Advanced controls remain plan-gated.
   if (isHex(incoming.accent)) appearance.accent = incoming.accent;
   if (plan?.advanced_theme_customization) {
