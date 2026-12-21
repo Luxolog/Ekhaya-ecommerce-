@@ -37,13 +37,13 @@ export default async function DashboardPage() {
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
-        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
+        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-digital-mark.svg" alt="" /><span>ekhaya<span className="brand-light"> hub</span></span></Link>
         <form action="/auth/signout" method="post"><button className="signout-button">Sign out ↗</button></form>
       </header>
       <section className="dashboard-content">
         <div className="eyebrow">{isDemoMerchant ? "PRIVATE MERCHANT EVALUATION" : "YOUR BUSINESS WORKSPACE"}</div>
         <h1>Welcome{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}.</h1>
-        <p className="dashboard-lead">{isDemoMerchant ? "Explore your prepared store, update your catalogue and test the merchant workspace. Your store remains private while you evaluate Ekhaya Hub." : "This is where your online business comes together."}</p>
+        <p className="dashboard-lead">{isDemoMerchant ? "Explore your prepared store, update your catalogue and test the merchant workspace. Your store remains private while you evaluate Ekhaya Digital." : "This is where your online business comes together."}</p>
         {isDemoMerchant && <div className="empty-state"><strong>Evaluation access only</strong><p>You can manage the demo store assigned to your username. Ekhaya retains platform ownership and publishing control until you decide to take ownership.</p></div>}
         <div className="dashboard-summary">
           <article><span>{isDemoMerchant ? "ACCESS TYPE" : "YOUR PLAN"}</span><strong>{planName}</strong><small>{planStatus}</small></article>
