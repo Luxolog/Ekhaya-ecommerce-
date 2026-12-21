@@ -12,7 +12,7 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings,storefront_theme_id,storefront_appearance").eq("id", storeId).maybeSingle();
   if (!store) notFound();
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
@@ -21,7 +21,7 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
     : { data: null };
 
   const settings = (store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings : {}) as Settings;
-  const storefront = settings.storefront ?? {};
+  const storefront = settings.storefront ?? { themeId: store.storefront_theme_id, appearance: store.storefront_appearance };
   const allowedThemes = (plan?.theme_access ?? ["minimal", "retail"]) as ThemeId[];
   const selectedTheme = allowedThemes.includes(storefront.themeId as ThemeId) ? storefront.themeId as ThemeId : allowedThemes[0] ?? "minimal";
 
