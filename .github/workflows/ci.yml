@@ -67,6 +67,32 @@ jobs:
       - name: Verify all-time ZAR-only owner revenue totals
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_analytics_test -v ON_ERROR_STOP=1 -f tests/migrations/owner-portal-revenue-summary-acceptance.sql
 
+  checkout-fulfilment-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_checkout_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_checkout_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated checkout schema
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/checkout-fulfilment-bootstrap.sql
+      - name: Apply checkout fulfilment and server totals migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261221190000_server_checkout_fulfilment_shipping_totals.sql
+      - name: Verify collection, flat rate, free threshold and quote delivery totals
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/checkout-fulfilment-acceptance.sql
+
   demo-store-migration-smoke:
     runs-on: ubuntu-latest
     services:
