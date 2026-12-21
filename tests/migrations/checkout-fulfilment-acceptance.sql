@@ -52,3 +52,30 @@ begin
  );
  if q.shipping_total<>0 or q.grand_total<>200 then raise exception 'Quote delivery initial totals incorrect'; end if;
 end $$;
+
+-- Invalid fulfilment values and incomplete delivery addresses must be rejected.
+DO $$
+DECLARE
+ rejected boolean := false;
+begin
+ begin
+  perform * from public.place_storefront_order(
+   'shipping-test','{"first_name":"Test","last_name":"Invalid","email":"invalid-fulfilment@example.com"}',
+   '[{"product_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","quantity":1}]',
+   null,'{"fulfilment_method":"drone"}'
+  );
+ exception when others then rejected := true;
+ end;
+ if not rejected then raise exception 'Unsupported fulfilment method was accepted'; end if;
+
+ rejected := false;
+ begin
+  perform * from public.place_storefront_order(
+   'shipping-test','{"first_name":"Test","last_name":"Missing Address","email":"missing-address@example.com"}',
+   '[{"product_id":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","quantity":1}]',
+   null,'{"fulfilment_method":"delivery","address_line1":"","city":"","postal_code":"","country":""}'
+  );
+ exception when others then rejected := true;
+ end;
+ if not rejected then raise exception 'Incomplete delivery address was accepted'; end if;
+end $$;
