@@ -16,3 +16,7 @@ begin
   end if;
 end
 $$;
+
+-- Supabase grants authenticated users access to auth.uid() for RLS checks.
+grant usage on schema auth to authenticated;
+grant execute on function auth.uid() to authenticated;
