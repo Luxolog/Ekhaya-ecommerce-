@@ -9,6 +9,8 @@ export default async function DashboardPage() {
   if (!user) redirect("/login");
 
   const isDemoMerchant = user.app_metadata?.account_type === "demo_merchant";
+  const platformAdmins = (process.env.EKHAYA_PLATFORM_ADMIN_EMAILS ?? "").split(",").map((value) => value.trim().toLowerCase()).filter(Boolean);
+  const isPlatformAdmin = Boolean(user.email && platformAdmins.includes(user.email.trim().toLowerCase()));
   const [{ data: profile }, { data: ownedStores }, { data: memberships }, { data: subscription }, { error: demoAccessError }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.from("stores").select("id,name,slug,status,created_at").eq("owner_user_id", user.id).order("created_at", { ascending: false }),
@@ -49,6 +51,7 @@ export default async function DashboardPage() {
           <article><span>YOUR STORES</span><strong>{stores.length}</strong><small>Stores in your workspace</small></article>
           <article><span>ACCOUNT</span><strong>{isDemoMerchant ? "Demo" : "Verified"}</strong><small>{isDemoMerchant ? "Evaluation merchant account" : user.email}</small></article>
         </div>
+        {isPlatformAdmin && <div className="dashboard-section-title"><div><div className="eyebrow">CUSTOM-BUILT STORES</div><h2>Merchant accounts</h2><p className="dashboard-lead">Assign a secure merchant login to a store Ekhaya built for them.</p></div><Link className="button button-primary" href="/dashboard/merchant-access">Create merchant access →</Link></div>}
         {!isDemoMerchant && !demoAccessError && <div className="dashboard-section-title"><div><div className="eyebrow">PLATFORM OWNER TOOLS</div><h2>Demo storefronts</h2><p className="dashboard-lead">Manage isolated showcase stores for prospective merchants.</p></div><Link className="button button-primary" href="/dashboard/demo-stores">Open Demo Store Manager →</Link></div>}
         <div className="dashboard-section-title"><div><div className="eyebrow">{isDemoMerchant ? "YOUR DEMO STORE" : "YOUR STOREFRONTS"}</div><h2>{isDemoMerchant ? "Store workspace" : "Stores you manage"}</h2></div>{!isDemoMerchant && <Link className="button button-primary" href="/dashboard/stores/new">Create a store <span>→</span></Link>}</div>
         {stores.length ? <div className="store-list">{stores.map((store) => <Link className="store-row" href={`/dashboard/stores/${store.id}`} key={store.id}><div><strong>{store.name}</strong><small>ekhaya store / {store.slug}</small></div><span className={`status-pill status-${store.status}`}>{store.status}</span><span>→</span></Link>)}</div> : <div className="empty-state"><div className="empty-icon">E</div><h3>{isDemoMerchant ? "Your evaluation store is not assigned yet." : "Your first store starts here."}</h3><p>{isDemoMerchant ? "Please contact the Ekhaya platform owner to confirm your demo access." : "Create your free storefront, add your products and publish when you're ready."}</p>{!isDemoMerchant && <Link className="text-link" href="/dashboard/stores/new">Create your store →</Link>}</div>}
