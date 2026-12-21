@@ -53,6 +53,12 @@ export async function POST(request: Request) {
     if (data.users.length < 1000) break;
   }
 
+  if (user && !user.emailConfirmed) {
+    return NextResponse.json({
+      error: "An account already exists for this email but is not verified. Ask the merchant to complete their existing email verification, then retry. No store access was assigned.",
+    }, { status: 409 });
+  }
+
   if (!user) {
     const origin = new URL(request.url).origin;
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
