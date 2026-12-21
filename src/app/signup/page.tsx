@@ -49,11 +49,12 @@ export default function SignupPage() {
             <div className="success-panel"><strong>Check your inbox.</strong><p>We've sent a confirmation link to {email}. Verify your email address to continue.</p><Link href="/login">Back to sign in →</Link></div>
           ) : (
             <form onSubmit={handleSubmit} className="auth-form">
+              <label>Account type<select value={journey} onChange={(e) => setJourney(e.target.value as "store" | "elevate")}><option value="store">Ekhaya online store</option><option value="elevate">Standalone Ekhaya Elevate</option></select></label>
               <label>Your name<input type="text" autoComplete="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full name" /></label>
               <label>Business email<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@business.co.za" /></label>
               <label>Create password<input type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" /></label>
               {error && <div className="form-error" role="alert">{error}</div>}
-              <button className="button button-primary auth-submit" disabled={loading}>{loading ? "Creating account…" : "Create account"} <span>→</span></button>
+              <button className="button button-primary auth-submit" disabled={loading}>{loading ? "Creating account…" : journey === "elevate" ? "Create Elevate account" : "Create store account"} <span>→</span></button>
               <small className="form-terms">By creating an account, you agree to our terms and privacy policy.</small>
             </form>
           )}
