@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      elevate_accounts: {
+        Row: {
+          business_name: string | null
+          created_at: string
+          onboarding_status: string
+          updated_at: string
+          user_id: string
+          website_platform: string
+          website_url: string | null
+        }
+        Insert: {
+          business_name?: string | null
+          created_at?: string
+          onboarding_status?: string
+          updated_at?: string
+          user_id: string
+          website_platform?: string
+          website_url?: string | null
+        }
+        Update: {
+          business_name?: string | null
+          created_at?: string
+          onboarding_status?: string
+          updated_at?: string
+          user_id?: string
+          website_platform?: string
+          website_url?: string | null
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
