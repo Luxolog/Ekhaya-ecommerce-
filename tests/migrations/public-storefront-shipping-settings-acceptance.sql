@@ -1,4 +1,4 @@
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 insert into public.stores(id,slug,status,currency,settings) values
  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','public-shipping-view','published','ZAR',
   '{"shipping":{"enabled":true,"method":"flat_rate","fee":65,"free_threshold":400,"delivery_name":"Courier delivery","notes":"Delivery takes 2–4 business days"}}'),
