@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";\nimport Link from "next/link";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 type Invoice = { id:string; proposal_id:string; store_id:string; invoice_number:number; client_name:string; client_email:string; title:string; total_amount:number; currency:string; status:string; issued_at:string; due_date:string|null; created_at:string };
 type Sale = { id:string; invoice_id:string; proposal_id:string; store_id:string; client_name:string; sale_title:string; amount:number; currency:string; status:string; recorded_at:string };
