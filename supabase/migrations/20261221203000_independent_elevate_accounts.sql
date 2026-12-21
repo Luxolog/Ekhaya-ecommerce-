@@ -21,7 +21,12 @@ create policy "Elevate account owner can read own account"
   on public.elevate_accounts for select to authenticated
   using (user_id = (select auth.uid()));
 
-drop policy if exists "Elevate account owner can create own account" on public.elevate_accounts;\ncreate policy "Elevate account owner can create own account"\n  on public.elevate_accounts for insert to authenticated\n  with check (user_id = (select auth.uid()));\n\ndrop policy if exists "Elevate account owner can update own account" on public.elevate_accounts;
+drop policy if exists "Elevate account owner can create own account" on public.elevate_accounts;
+create policy "Elevate account owner can create own account"
+  on public.elevate_accounts for insert to authenticated
+  with check (user_id = (select auth.uid()));
+
+drop policy if exists "Elevate account owner can update own account" on public.elevate_accounts;
 create policy "Elevate account owner can update own account"
   on public.elevate_accounts for update to authenticated
   using (user_id = (select auth.uid()))
