@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
-import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
+import { formatStorePrice, getStorefrontHeadline, getStorefrontHeroDescription, getStorefrontHeroCta, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 
 type ProductCardProps = {
@@ -40,8 +40,8 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
       <div className="public-store-hero-copy">
         <span className="public-store-eyebrow">{theme.heroEyebrow ?? "THE OFFICIAL ONLINE STORE"}</span>
         <h1>{getStorefrontHeadline(store)}</h1>
-        <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
-        <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
+        <p>{getStorefrontHeroDescription(store)}</p>
+        <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{getStorefrontHeroCta(store)} <span>→</span></Link>
       </div>
       <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
