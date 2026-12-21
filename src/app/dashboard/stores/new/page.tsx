@@ -1,4 +1,7 @@
 import Link from "next/link";
+
+// This route depends on the signed-in user and request cookies; render at runtime.
+export const dynamic = "force-dynamic";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import NewStoreForm from "./new-store-form";
