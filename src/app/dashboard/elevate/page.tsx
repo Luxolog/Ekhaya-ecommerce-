@@ -12,8 +12,7 @@ export default async function ElevateWorkspacePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const db = supabase as any;
-  const { data: account, error } = await db.from("elevate_accounts")
+  const { data: account, error } = await supabase.from("elevate_accounts")
     .select("business_name,website_url,website_platform,onboarding_status")
     .eq("user_id", user.id)
     .maybeSingle();
