@@ -141,3 +141,31 @@ jobs:
           done
       - name: Verify demo creation, login, throttling, manager isolation and verified ownership claim
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_demo_test -v ON_ERROR_STOP=1 -f tests/migrations/demo-store-acceptance.sql
+
+  elevate-account-migration-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_elevate_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_elevate_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated Supabase Auth-compatible schema
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f tests/migrations/elevate-account-bootstrap.sql
+      - name: Apply standalone Elevate account migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261221203000_independent_elevate_accounts.sql
+      - name: Verify signup provisioning and owner-only profile access
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f tests/migrations/elevate-account-acceptance.sql
+      - name: Verify migration safely replays
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_elevate_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261221203000_independent_elevate_accounts.sql
