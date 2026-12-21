@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ElevateProfileForm from "./profile-form";
 import WebsiteAnalysis from "./website-analysis";
+import MerchantPilotChecklist from "./merchant-pilot-checklist";
 
 export default async function ElevatePage() {
   const supabase = (await createClient()) as any;
@@ -15,6 +16,7 @@ export default async function ElevatePage() {
   const storeList = stores ?? [];
   const { data: profiles } = storeList.length ? await supabase.from("elevate_marketing_profiles").select("*").in("store_id", storeList.map((store: { id: string }) => store.id)) : { data: [] };
   const { data: audits } = storeList.length ? await supabase.from("elevate_site_audits").select("id,store_id,website_url,score,created_at,report").eq("owner_user_id", auth.user.id).in("store_id", storeList.map((store: { id: string }) => store.id)).order("created_at", { ascending: false }).limit(30) : { data: [] };
+  const { data: proposals } = storeList.length ? await supabase.from("elevate_proposals").select("id,store_id").eq("owner_user_id", auth.user.id).in("store_id", storeList.map((store: { id: string }) => store.id)).limit(100) : { data: [] };
   const profileByStore = new Map<string, { store_id: string; website_url?: string | null; [key: string]: unknown }>((profiles ?? []).map((profile: { store_id: string; website_url?: string | null; [key: string]: unknown }) => [profile.store_id, profile]));
   const auditsByStore = new Map<string, { id: string; website_url: string; score: number; created_at: string; report: any }[]>();
   for (const audit of audits ?? []) { const current = auditsByStore.get(audit.store_id) ?? []; if (current.length <  5) current.push(audit); auditsByStore.set(audit.store_id, current); }
@@ -23,6 +25,7 @@ export default async function ElevatePage() {
     <header className="dashboard-header"><Link className="brand" href="/dashboard">Ekhaya Digital</Link><nav><Link href="/dashboard">Dashboard</Link><span> / Elevate</span></nav></header>
     <section className="dashboard-content">
       <div className="dashboard-section-heading"><div><p className="eyebrow">MARKETING & BUSINESS GROWTH</p><h1>Ekhaya Elevate</h1><p>One workspace to prepare your business for discovery, create client proposals, and build toward growth.</p></div><span className="status-pill">Unified workspace</span></div>
+      <MerchantPilotChecklist storeCount={storeList.length} profileCount={(profiles ?? []).length} auditCount={(audits ?? []).length} proposalCount={(proposals ?? []).length} />
       <div className="elevate-feature-grid">
         <article className="dashboard-card"><span className="elevate-icon">01</span><h2>Elevate Discover</h2><p>Build a clear business profile, check website readiness, and save audit reports to help prepare your online presence for local discovery.</p><a href="#discover-tools">Open Discover tools ↓</a></article>
         <article className="dashboard-card"><span className="elevate-icon">02</span><h2>Elevate Convert</h2><p>Draft client proposals, share a secure proposal link, and track client acceptances, declines, and requests for changes.</p><Link className="button-primary" href="/dashboard/elevate/convert">Open Convert →</Link><small>Client responses are recorded online. No e-signature, payment, or invoice conversion yet.</small></article>
