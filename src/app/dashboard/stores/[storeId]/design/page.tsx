@@ -36,6 +36,7 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
         <div className="eyebrow">STORE WORKSPACE / DESIGN</div>
         <h1>Store design</h1>
         <p className="dashboard-lead">Choose and customise the storefront for {store.name}.</p>
+        <p className="field-hint">Studio sections: customise the hero headline, supporting text, CTA, section label and artwork visibility. Changes stay in draft until you publish.</p>
         <div className="theme-plan-note"><strong>{(plan as { name?: string } | null)?.name?.toUpperCase() ?? subscription?.plan_code?.toUpperCase() ?? "FREE"} PLAN</strong><span>{STORE_THEMES.filter((theme) => allowedThemes.includes(theme.id)).length} themes available on your plan</span></div>
         <ThemeStudio storeId={storeId} initialTheme={selectedTheme} initialAppearance={storefront.appearance ?? {}} allowedThemes={allowedThemes} advancedCustomization={plan?.advanced_theme_customization ?? false} />
       </section>
