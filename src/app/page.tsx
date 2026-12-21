@@ -13,7 +13,7 @@ const fallback:Plan[]=[
 const descriptions:Record<string,string>={free:"Start selling online with your first five products.",starter:"Build your catalogue and brand with room for 30 products.",growth:"Grow your store, reach customers and understand performance.",business:"A bigger catalogue and the full toolkit for an established business."};
 const money=(v:number|string)=>new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR",maximumFractionDigits:0}).format(Number(v)||0);
 
-export default async function HubEntryPage(){
+export default async function EkhayaDigitalHomePage(){
  let plans=fallback;
  try{
   const supabase=await createClient();
@@ -22,25 +22,25 @@ export default async function HubEntryPage(){
  }catch{/* Keep the public page available if the plan lookup is temporarily unavailable. */}
  return <main>
   <header className="site-header">
-   <Link className="brand" href="/" aria-label="Ekhaya Hub home"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt=""/><span>ekhaya<span className="brand-light"> hub</span></span></Link>
+   <Link className="brand" href="/" aria-label="Ekhaya Digital home"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt=""/><span>Ekhaya<span className="brand-light"> Digital</span></span></Link>
    <nav className="nav-links" aria-label="Main navigation"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#pricing">Pricing</a></nav>
-   <div style={{display:"flex",gap:14,alignItems:"center"}}><Link className="text-link" href="/login">Sign in</Link><Link className="button button-dark header-cta" href="/signup">Create your store <span>→</span></Link></div>
+   <div style={{display:"flex",gap:14,alignItems:"center"}}><Link className="text-link" href="/login">Sign in</Link><Link className="button button-dark header-cta" href="/signup">Choose your journey <span>→</span></Link></div>
   </header>
   <section className="hero">
-   <div><div className="eyebrow"><span className="eyebrow-dot"/> YOUR BUSINESS DESERVES A HOME</div><h1>Your business.<br/><em>Your own online store.</em></h1>
-    <p className="hero-description">Create a home for your products online. Ekhaya Hub helps you set up your store, organise your catalogue and manage customer orders in one place.</p>
-    <div className="hero-actions"><Link className="button button-primary" href="/signup">Start with a free store <span>→</span></Link><Link className="text-link" href="#pricing">Explore plans <span>↓</span></Link></div>
+   <div><div className="eyebrow"><span className="eyebrow-dot"/> YOUR BUSINESS DESERVES A HOME</div><h1>Your business.<br/><em>Your own digital home.</em></h1>
+    <p className="hero-description">Ekhaya Digital brings two business journeys together under one account: build and manage your online store, or use Ekhaya Elevate to improve your business and website visibility. Choose the workspace you need after signing up.</p>
+    <div className="hero-actions"><Link className="button button-primary" href="/signup">Create one Ekhaya account <span>→</span></Link><Link className="text-link" href="#journeys">Explore both journeys <span>↓</span></Link></div>
     <div className="hero-note"><span className="note-line"/> Start free. Choose a plan when you need more.</div>
    </div>
    <div className="hero-visual" aria-label="Illustration of an online store"><div className="visual-orbit"/><div className="visual-orbit orbit-two"/>
-    <div className="store-window"><div className="window-top"><span className="window-dots"><i/><i/><i/></span><span>YOUR ONLINE STORE</span><span>EKHAYA HUB</span></div>
+    <div className="store-window"><div className="window-top"><span className="window-dots"><i/><i/><i/></span><span>YOUR ONLINE STORE</span><span>EKHAYA DIGITAL</span></div>
      <div className="store-banner"><span className="store-kicker">A STORE THAT IS YOURS</span><strong>Made to<br/>make it yours.</strong><span className="store-shop">EXPLORE THE COLLECTION ↗</span></div>
      <div className="store-products"><div className="product-tile"><span>FEATURED PRODUCT</span><div className="product-shape shape-one"/><b>Your product</b><small>R 249.00</small></div><div className="product-tile"><span>NEW ARRIVAL</span><div className="product-shape shape-two"/><b>Your next best seller</b><small>R 189.00</small></div></div>
     </div><div className="floating-card sales-card"><span className="float-icon">✓</span><div><small>STORE STATUS</small><strong>Ready to grow</strong></div></div><div className="floating-card domain-card"><span className="domain-icon">↗</span><div><small>YOUR BRAND</small><strong>Your own online space</strong></div></div><div className="hero-stamp"><span>BUILT FOR</span><strong>Local<br/>business</strong></div>
    </div>
   </section>
   <div className="trust-strip"><div><i/><b>YOUR OWN STOREFRONT</b></div><div><i/><b>PRODUCT MANAGEMENT</b></div><div><i/><b>ORDER MANAGEMENT</b></div><div><i/><b>ROOM TO GROW</b></div></div>
-  <section className="section" id="features"><div className="section-heading"><div><div className="eyebrow">A HOME FOR YOUR BUSINESS</div><h2>Everything in one<br/><em>simple workspace.</em></h2></div><p>Spend less time figuring out your online presence and more time serving your customers.</p></div>
+  <section className="section" id="journeys"><div className="section-heading"><div><div className="eyebrow">ONE PLATFORM · ONE LOGIN</div><h2>Two ways to<br/><em>grow your business.</em></h2></div><p>Choose a journey at signup. You can access your store and Elevate from the same Ekhaya identity without creating a second login.</p></div><div className="feature-grid"><article className="feature-card"><span className="feature-number">01 / STORE</span><h3>Ekhaya Digital Store</h3><p>Create a storefront, add products, manage orders and grow your online sales as a merchant.</p><Link className="text-link" href="/signup">Start a store journey →</Link></article><article className="feature-card"><span className="feature-number">02 / VISIBILITY</span><h3>Ekhaya Elevate</h3><p>Set up a business visibility workspace for your website or business. No Ekhaya store is required.</p><Link className="text-link" href="/signup">Start an Elevate journey →</Link></article></div></section>\n  <section className="section" id="features"><div className="section-heading"><div><div className="eyebrow">A HOME FOR YOUR BUSINESS</div><h2>Everything in one<br/><em>simple workspace.</em></h2></div><p>Spend less time figuring out your online presence and more time serving your customers.</p></div>
    <div className="feature-grid">{[
     ["01","Your online storefront","Choose from professional store templates and customise your pages in a visual Studio."],
     ["02","Products and collections","Organise your catalogue with product details, images, bundles and digital products."],
@@ -50,7 +50,7 @@ export default async function HubEntryPage(){
     ["06","Insights to grow","Understand sales, orders, conversion and campaign performance through store analytics."]
    ].map(([n,title,description])=><article className="feature-card" key={n}><span className="feature-number">{n} / 06</span><span className="feature-arrow">↗</span><h3>{title}</h3><p>{description}</p></article>)}</div>
   </section>
-  <section className="how-section" id="how-it-works"><div className="how-intro"><div className="eyebrow">GET STARTED IN A FEW STEPS</div><h2>From idea to<br/><em>online store.</em></h2><p>You do not need to build a website from scratch. Set up your store and manage the essentials from your Ekhaya Hub workspace.</p><Link className="button button-primary" href="/signup">Create your free store <span>→</span></Link></div>
+  <section className="how-section" id="how-it-works"><div className="how-intro"><div className="eyebrow">GET STARTED IN A FEW STEPS</div><h2>From idea to<br/><em>online store.</em></h2><p>You do not need to build a website from scratch. Set up your store or use Elevate from your Ekhaya Digital workspace.</p><Link className="button button-primary" href="/signup">Create your Ekhaya account <span>→</span></Link></div>
    <div className="steps">{[["01","Create your account","Register with your email and verify your account."],["02","Set up your store","Add your business details, store name and branding."],["03","Add your products","Upload product details, images and collections."],["04","Publish when ready","Choose your plan and publish your online storefront."]].map(([n,title,description])=><article className="step" key={n}><span>{n}</span><div><h3>{title}</h3><p>{description}</p></div></article>)}</div>
   </section>
   <section className="section pricing-section" id="pricing"><div className="pricing-heading"><div className="eyebrow">CLEAR, SIMPLE PRICING</div><h2>A plan for <em>every next step.</em></h2><p>Start free. Upgrade when your business needs more room.</p></div>
