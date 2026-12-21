@@ -4,7 +4,8 @@ import ThemeStudio from "./theme-studio";
 import { createClient } from "@/lib/supabase/server";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
 
-type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroDescription?: string; heroCta?: string };\ntype Settings = { storefront?: { themeId?: string; appearance?: Appearance } };
+type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroDescription?: string; heroCta?: string };
+type Settings = { storefront?: { themeId?: string; appearance?: Appearance } };
 
 export default async function StoreDesignPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
