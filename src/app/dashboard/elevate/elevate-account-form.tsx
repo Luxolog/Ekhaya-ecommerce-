@@ -39,8 +39,7 @@ export default function ElevateAccountForm({ initialName, initialUrl, initialPla
       const supabase = createClient();
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) throw new Error("Please sign in again to save your Elevate profile.");
-      const db = supabase as any;
-      const { error: saveError } = await db.from("elevate_accounts").upsert({
+      const { error: saveError } = await supabase.from("elevate_accounts").upsert({
         user_id: user.id,
         business_name: name,
         website_url: url || null,
