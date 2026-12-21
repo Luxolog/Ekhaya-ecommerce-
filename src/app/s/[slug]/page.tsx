@@ -17,7 +17,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
     supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position"),
   ]);
 
-  const liveTheme = getStoreTheme(store.storefront_theme_id);\n  const appearance = store.storefront_appearance && typeof store.storefront_appearance === "object" ? store.storefront_appearance as Record<string, unknown> : {};\n  const theme = liveTheme;
+  const theme = getStoreTheme(store.storefront_theme_id);
   const sectionLabels = theme.id === "driving"
     ? { browse: "LESSON CATEGORIES", collections: "Explore lesson packages", featured: "POPULAR LESSONS", products: "Driving lessons & learner resources" }
     : theme.id === "insurance"
