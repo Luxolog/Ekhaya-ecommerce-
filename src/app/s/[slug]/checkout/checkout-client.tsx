@@ -32,6 +32,10 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem(key)||"[]") as CartItem[])}catch{setItems([])}setReady(true)},[key]);
  useEffect(()=>{
   const params=new URLSearchParams(window.location.search);
+  if(params.get("payment")==="cancelled"){
+   setPaymentNotice("You cancelled the PayFast payment. Your order may still be saved as unpaid; contact the store before placing another order.");
+   return;
+  }
   if(params.get("payment")!=="return")return;
   const ref=params.get("ref");
   if(!ref)return;
