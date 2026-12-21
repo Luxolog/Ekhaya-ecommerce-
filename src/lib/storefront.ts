@@ -12,6 +12,10 @@ export type StorefrontAppearance = {
   background?: string;
   text?: string;
   headline?: string;
+  heroDescription?: string;
+  heroCta?: string;
+  heroEyebrow?: string;
+  heroArt?: "show" | "hide";
 };
 
 const isHex = (value: unknown): value is string =>
@@ -39,6 +43,30 @@ export function getStorefrontHeadline(store: PublicStore) {
   return typeof appearance.headline === "string" && appearance.headline.trim()
     ? appearance.headline.trim()
     : getStoreTheme(store.storefront_theme_id).heroHeadline ?? `Welcome to ${store.name}`;
+}
+
+export function getStorefrontHeroDescription(store: PublicStore) {
+  const raw = store.storefront_appearance as StorefrontAppearance | Json;
+  const appearance = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as StorefrontAppearance : {};
+  return typeof appearance.heroDescription === "string" && appearance.heroDescription.trim() ? appearance.heroDescription.trim() : store.description || getStoreTheme(store.storefront_theme_id).heroDescription || "Discover the latest products from our store.";
+}
+
+export function getStorefrontHeroEyebrow(store: PublicStore) {
+  const raw = store.storefront_appearance as StorefrontAppearance | Json;
+  const appearance = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as StorefrontAppearance : {};
+  return typeof appearance.heroEyebrow === "string" && appearance.heroEyebrow.trim() ? appearance.heroEyebrow.trim() : getStoreTheme(store.storefront_theme_id).heroEyebrow ?? "THE OFFICIAL ONLINE STORE";
+}
+
+export function shouldShowStorefrontHeroArt(store: PublicStore) {
+  const raw = store.storefront_appearance as StorefrontAppearance | Json;
+  const appearance = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as StorefrontAppearance : {};
+  return appearance.heroArt !== "hide";
+}
+
+export function getStorefrontHeroCta(store: PublicStore) {
+  const raw = store.storefront_appearance as StorefrontAppearance | Json;
+  const appearance = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as StorefrontAppearance : {};
+  return typeof appearance.heroCta === "string" && appearance.heroCta.trim() ? appearance.heroCta.trim() : getStoreTheme(store.storefront_theme_id).heroCta || "Explore the collection";
 }
 
 export function formatStorePrice(price: number, currency: string) {

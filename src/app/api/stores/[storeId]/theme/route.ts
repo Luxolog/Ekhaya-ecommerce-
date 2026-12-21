@@ -28,6 +28,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const incoming = body.appearance ?? {};
   const appearance: Record<string, string> = {};
   if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
+  if (typeof incoming.heroDescription === "string") appearance.heroDescription = incoming.heroDescription.trim().slice(0, 240);
+  if (typeof incoming.heroCta === "string") appearance.heroCta = incoming.heroCta.trim().slice(0, 35);
+  if (typeof incoming.heroEyebrow === "string") appearance.heroEyebrow = incoming.heroEyebrow.trim().slice(0, 60);
+  if (incoming.heroArt === "show" || incoming.heroArt === "hide") appearance.heroArt = incoming.heroArt;
   // Every plan can apply its primary brand colour. Advanced controls remain plan-gated.
   if (isHex(incoming.accent)) appearance.accent = incoming.accent;
   if (plan?.advanced_theme_customization) {
@@ -37,7 +41,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const current = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, Json> : {};
   const nextSettings = { ...current, storefront: { themeId: body.themeId, appearance } } as Json;
-  const { error } = await supabase.from("stores").update({ settings: nextSettings, storefront_theme_id: body.themeId, storefront_appearance: appearance }).eq("id", storeId);
+  const { error } = await supabase.from("stores").update({ settings: nextSettings }).eq("id", storeId);
   if (error) return NextResponse.json({ error: "We could not save the design. Please try again." }, { status: 400 });
   return NextResponse.json({ success: true, themeId: body.themeId as ThemeId });
 }

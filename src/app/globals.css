@@ -435,3 +435,28 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .shipping-field select,.shipping-settings-form input:not([type=checkbox]),.shipping-settings-form textarea{width:100%;border:1px solid var(--line);border-radius:4px;padding:11px;background:#fff;font:12px inherit}
 .shipping-settings-form .product-form-grid label{display:grid;gap:7px;font-size:10px;color:#536157}
 .shipping-settings-form .product-form-grid small{font-size:9px;color:var(--muted)}
+
+/* Merchant Studio responsive draft preview */
+.theme-preview-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+.theme-preview-toolbar>div:last-child{display:flex;gap:8px}
+.theme-preview-toolbar .button{padding:9px 12px;font-size:10px}
+.theme-preview-toolbar p{font-size:10px;opacity:.7;margin:6px 0 0}
+.theme-preview-canvas{border:1px solid;border-radius:4px;overflow:hidden;margin:0 auto;transition:max-width .2s}
+.theme-preview-canvas-desktop{max-width:100%}
+.theme-preview-canvas-mobile{max-width:375px;box-shadow:0 12px 35px #00000012}
+.theme-preview-canvas>header{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:15px 18px;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);font-size:9px}
+.theme-preview-canvas>header nav{font-size:8px;opacity:.7}
+.theme-preview-canvas>section{padding:30px 24px;min-height:170px}
+.theme-preview-canvas>section small{font-size:7px;letter-spacing:1.3px;opacity:.7}
+.theme-preview-canvas>section h3{font:clamp(22px,4vw,36px)/1.1 'Playfair Display',serif;margin:12px 0}
+.theme-preview-canvas>section p{font-size:10px;line-height:1.6;max-width:450px;opacity:.75}
+.theme-preview-canvas>section span{display:inline-block;padding:10px 13px;font-size:8px;letter-spacing:.8px;margin-top:8px}
+.theme-preview-canvas-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px}
+.theme-preview-canvas-products article{height:65px;background:color-mix(in srgb,currentColor 8%,transparent);border-radius:3px}
+.theme-preview-canvas-mobile>header nav{display:none}
+.theme-preview-canvas-mobile>section{padding:24px 17px}
+.theme-preview-canvas-mobile>section h3{font-size:26px}
+.theme-preview-canvas-mobile>section p{font-size:9px}
+.theme-preview-canvas-mobile .theme-preview-canvas-products{gap:7px;padding:10px}
+.theme-preview-canvas-mobile .theme-preview-canvas-products article{height:50px}
+@media(max-width:600px){.theme-preview-toolbar{align-items:flex-start;flex-direction:column}.theme-preview-toolbar>div:last-child{width:100%}.theme-preview-toolbar button{flex:1}.theme-preview-canvas>header{padding:12px}.theme-preview-canvas>section{min-height:150px}}
