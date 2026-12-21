@@ -41,7 +41,7 @@ export default async function DashboardPage() {
       <section className="dashboard-content">
         <div className="eyebrow">{isDemoMerchant ? "MERCHANT EVALUATION" : "YOUR BUSINESS WORKSPACE"}</div>
         <h1>Welcome{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}.</h1>
-        <p className="dashboard-lead">{isDemoMerchant ? "Explore your assigned store, update your catalogue and test the merchant workspace. Your store remains private while you evaluate Ekhaya Digital." : "This is where your online business comes together."}</p>
+        <p className="dashboard-lead">{isDemoMerchant ? "Explore your assigned store, update your catalogue and test the merchant workspace. Your store remains private while you evaluate Ekhaya Digital." : "This is where your online business comes together."}</p>\n        {!isDemoMerchant && <div className="empty-state"><strong>Use Ekhaya Elevate on its own or alongside your store</strong><p>Set up a business visibility workspace, connect an external website later, and manage both products with the same Ekhaya login. No second account or Ekhaya store is required for Elevate.</p><Link className="button button-primary" href="/dashboard/elevate">Open Elevate workspace →</Link></div>}
         {isDemoMerchant && <div className="empty-state"><strong>Evaluation access only</strong><p>You can manage the demo store assigned to your username. Ekhaya retains platform ownership and publishing control until you decide to take ownership.</p></div>}
         <div className="dashboard-summary">
           <article><span>{isDemoMerchant ? "ACCESS TYPE" : "YOUR PLAN"}</span><strong>{planName}</strong><small>{planStatus}</small></article>
