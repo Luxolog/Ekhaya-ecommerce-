@@ -28,7 +28,9 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
     : { data: [] };
 
   const imageByProduct = new Map<string, string>();
+  const imageCountByProduct = new Map<string, number>();
   for (const image of images ?? []) {
+    imageCountByProduct.set(image.product_id, (imageCountByProduct.get(image.product_id) ?? 0) + 1);
     if (!imageByProduct.has(image.product_id)) {
       imageByProduct.set(image.product_id, supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl);
     }
@@ -85,7 +87,7 @@ export default async function ProductsPage({ params }: { params: Promise<{ store
               const productContent = (
                 <>
                   <div className="product-row-image" style={image ? { backgroundImage: `url("${image}")` } : undefined}>{image ? null : <span>◇</span>}</div>
-                  <div className="product-row-main"><strong>{product.name}</strong><small>{product.sku || product.slug} · {product.product_type}</small></div>
+                  <div className="product-row-main"><strong>{product.name}</strong><small>{product.sku || product.slug} · {product.product_type}</small>{!isLocked && <small className="product-image-action">{imageCountByProduct.get(product.id) ? `Manage images · ${imageCountByProduct.get(product.id)} uploaded` : "No product photo yet · Upload images →"}</small>}</div>
                   <div className="product-row-stock">{product.track_inventory ? `${product.inventory_quantity} in stock` : "Inventory not tracked"}</div>
                   <div className="product-row-price">R {Number(product.price).toFixed(2)}</div>
                   {isLocked ? <span className="product-locked-pill">Upgrade to edit</span> : <span className={`status-pill status-${product.status}`}>{product.status}</span>}
