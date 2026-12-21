@@ -19,7 +19,7 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
   const [selected, setSelected] = useState<ThemeId>(initialTheme);
   const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
   const [saving, setSaving] = useState(false);\n  const [publishing, setPublishing] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState("");\n  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
   const selectedTheme = useMemo(() => STORE_THEMES.find((theme) => theme.id === selected) ?? STORE_THEMES[0], [selected]);
   const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedTheme.preview.accent;
   const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedTheme.preview.background;
