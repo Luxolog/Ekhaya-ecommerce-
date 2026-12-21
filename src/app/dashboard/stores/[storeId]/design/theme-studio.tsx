@@ -18,8 +18,10 @@ const validHex = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
 export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization }: Props) {
   const [selected, setSelected] = useState<ThemeId>(initialTheme);
   const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
-  const [saving, setSaving] = useState(false);\n  const [publishing, setPublishing] = useState(false);
-  const [message, setMessage] = useState("");\n  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
+  const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [message, setMessage] = useState("");
+  const [previewMode, setPreviewMode] = useState<"desktop" | "mobile">("desktop");
   const selectedTheme = useMemo(() => STORE_THEMES.find((theme) => theme.id === selected) ?? STORE_THEMES[0], [selected]);
   const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedTheme.preview.accent;
   const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedTheme.preview.background;
