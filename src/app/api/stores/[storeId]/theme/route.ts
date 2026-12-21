@@ -18,6 +18,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const { data: store } = await supabase.from("stores").select("id,owner_user_id,settings").eq("id", storeId).maybeSingle();
   if (!store) return NextResponse.json({ error: "Store not found or you do not have access." }, { status: 404 });
+  if (store.owner_user_id !== user.id) return NextResponse.json({ error: "Only the store owner can change this design." }, { status: 403 });
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (!subscription) return NextResponse.json({ error: "An active subscription is required to save a storefront theme." }, { status: 403 });
