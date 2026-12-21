@@ -460,3 +460,10 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .theme-preview-canvas-mobile .theme-preview-canvas-products{gap:7px;padding:10px}
 .theme-preview-canvas-mobile .theme-preview-canvas-products article{height:50px}
 @media(max-width:600px){.theme-preview-toolbar{align-items:flex-start;flex-direction:column}.theme-preview-toolbar>div:last-child{width:100%}.theme-preview-toolbar button{flex:1}.theme-preview-canvas>header{padding:12px}.theme-preview-canvas>section{min-height:150px}}
+
+/* Merchant Studio section editor layout */
+.section-editor-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:end;padding:14px 0;border-bottom:1px solid var(--line)}
+.section-visibility{display:flex!important;align-items:center;gap:8px;white-space:nowrap;padding:10px 0}
+.section-visibility input{width:16px;height:16px;accent-color:#735b2c}
+.section-editor-row>div{display:flex;gap:7px;flex-wrap:wrap}
+@media(max-width:760px){.section-editor-row{grid-template-columns:1fr}.section-editor-row>div .button{flex:1}}
