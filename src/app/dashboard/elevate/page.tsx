@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./elevate.css";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ElevateProfileForm from "./profile-form";
