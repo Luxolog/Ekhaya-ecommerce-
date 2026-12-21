@@ -46,6 +46,38 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
     }
   }
 
+  async function publishDraft() {
+    setPublishing(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/stores/${storeId}/design/publish`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Could not publish the design.");
+      setMessage("Design published to your live storefront.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not publish the design.");
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  async function rollbackDraft() {
+    setPublishing(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/stores/${storeId}/design/rollback`, { method: "POST" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Could not restore the live design.");
+      setSelected(result.draft.themeId);
+      setAppearance(result.draft.appearance ?? {});
+      setMessage("Draft restored from the current live storefront design.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not restore the live design.");
+    } finally {
+      setPublishing(false);
+    }
+  }
+
   return (
     <div className="theme-studio">
       <div className="theme-studio-heading">
