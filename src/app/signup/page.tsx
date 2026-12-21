@@ -44,7 +44,7 @@ export default function SignupPage() {
   return (
     <main className="auth-shell">
       <section className="auth-panel">
-        <Link className="brand" href="/"><span className="brand-mark">E</span><span>Ekhaya<span className="brand-light"> Digital</span></span></Link>
+        <Link className="brand" href="/"><img className="brand-mark-image" src="/brand/ekhaya-hub-mark.svg" alt="" /><span>Ekhaya<span className="brand-light"> Digital</span></span></Link>
         <div className="auth-content">
           <div className="eyebrow">START YOUR NEXT CHAPTER</div>
           <h1>{isElevate ? <>Grow your<br /><em>business visibility.</em></> : <>Let's build<br /><em>your business.</em></>}</h1>

@@ -8,10 +8,10 @@ export async function middleware(request: NextRequest) {
   const rawHost = (request.headers.get("host") || "").split(":")[0].toLowerCase().replace(/\.$/, "");
   // Treat www and apex as the same merchant domain unless separately registered.
   const hostname = rawHost.startsWith("www.") ? rawHost.slice(4) : rawHost;
-  const platformHosts = (process.env.PLATFORM_HOSTNAMES || "hub.ekhayatech.co.za,ekhaya-hub.vercel.app")
+  const platformHosts = (process.env.PLATFORM_HOSTNAMES || "digital.ekhayatech.co.za,ekhaya-digital.onrender.com")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   const isPlatformHost = hostname === "localhost" || hostname === "127.0.0.1" ||
-    hostname.endsWith(".vercel.app") || platformHosts.includes(hostname);
+    platformHosts.includes(hostname);
   const pathname = request.nextUrl.pathname;
 
   // Public contact requests must bypass session middleware so CORS preflight and POST responses remain intact.
