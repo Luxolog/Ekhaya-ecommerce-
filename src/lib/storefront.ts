@@ -14,6 +14,8 @@ export type StorefrontAppearance = {
   headline?: string;
   heroDescription?: string;
   heroCta?: string;
+  heroEyebrow?: string;
+  heroArt?: "show" | "hide";
 };
 
 const isHex = (value: unknown): value is string =>
@@ -47,6 +49,18 @@ export function getStorefrontHeroDescription(store: PublicStore) {
   const raw = store.storefront_appearance as StorefrontAppearance | Json;
   const appearance = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as StorefrontAppearance : {};
   return typeof appearance.heroDescription === "string" && appearance.heroDescription.trim() ? appearance.heroDescription.trim() : store.description || getStoreTheme(store.storefront_theme_id).heroDescription || "Discover the latest products from our store.";
+}
+
+export function getStorefrontHeroEyebrow(store: PublicStore) {
+  const raw = store.storefront_appearance as StorefrontAppearance | Json;
+  const appearance = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as StorefrontAppearance : {};
+  return typeof appearance.heroEyebrow === "string" && appearance.heroEyebrow.trim() ? appearance.heroEyebrow.trim() : getStoreTheme(store.storefront_theme_id).heroEyebrow ?? "THE OFFICIAL ONLINE STORE";
+}
+
+export function shouldShowStorefrontHeroArt(store: PublicStore) {
+  const raw = store.storefront_appearance as StorefrontAppearance | Json;
+  const appearance = raw && typeof raw === "object" && !Array.isArray(raw) ? raw as StorefrontAppearance : {};
+  return appearance.heroArt !== "hide";
 }
 
 export function getStorefrontHeroCta(store: PublicStore) {
