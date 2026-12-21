@@ -88,7 +88,12 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
         <div className="theme-save-row"><span role="status">{message}</span><button className="button button-outline" type="button" onClick={rollbackDraft} disabled={saving || publishing}>{publishing ? "Working…" : "Discard draft / restore live design"}</button><button className="button button-outline" type="button" onClick={saveTheme} disabled={saving || publishing}>{saving ? "Saving…" : "Save draft"}</button><button className="button button-primary" type="button" onClick={publishDraft} disabled={saving || publishing}>{publishing ? "Publishing…" : "Publish design"}</button></div>
       </section>
       <aside className="theme-live-preview" style={{ background, color: text, borderColor: accent }}>
-        <div className="eyebrow">UNPUBLISHED DESIGN PREVIEW</div><h3>{appearance.headline?.trim() || selectedTheme.name + " for your brand"}</h3><p>{selectedTheme.description}</p><span style={{ background: accent, color: "#fff" }}>SHOP COLLECTION</span>
+        <div className="theme-preview-toolbar"><div><div className="eyebrow">UNPUBLISHED DESIGN PREVIEW</div><p>See your draft in desktop and mobile layouts before publishing.</p></div><div role="group" aria-label="Preview device"><button type="button" aria-pressed={previewMode === "desktop"} className={previewMode === "desktop" ? "button button-primary" : "button button-outline"} onClick={() => setPreviewMode("desktop")}>Desktop</button><button type="button" aria-pressed={previewMode === "mobile"} className={previewMode === "mobile" ? "button button-primary" : "button button-outline"} onClick={() => setPreviewMode("mobile")}>Mobile</button></div></div>
+        <div className={`theme-preview-canvas ${previewMode === "mobile" ? "theme-preview-canvas-mobile" : "theme-preview-canvas-desktop"}`} style={{ background, color: text, borderColor: accent }}>
+          <header><strong>{selectedTheme.name.toUpperCase()}</strong><nav>SHOP　 COLLECTIONS　 CART</nav></header>
+          <section style={{ background: selectedTheme.preview.hero }}><small>{selectedTheme.category.toUpperCase()}</small><h3>{appearance.headline?.trim() || selectedTheme.heroHeadline || selectedTheme.name + " for your brand"}</h3><p>{selectedTheme.heroDescription || selectedTheme.description}</p><span style={{ background: accent, color: "#fff" }}>{selectedTheme.heroCta || "SHOP COLLECTION"}</span></section>
+          <div className="theme-preview-canvas-products"><article/><article/><article/></div>
+        </div>
       </aside>
     </div>
   );
