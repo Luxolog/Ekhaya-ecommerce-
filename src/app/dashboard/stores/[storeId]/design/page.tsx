@@ -4,7 +4,7 @@ import ThemeStudio from "./theme-studio";
 import { createClient } from "@/lib/supabase/server";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
 
-type Settings = { storefront?: { themeId?: string; appearance?: { accent?: string; background?: string; text?: string; headline?: string } } };
+type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroDescription?: string; heroCta?: string };\ntype Settings = { storefront?: { themeId?: string; appearance?: Appearance } };
 
 export default async function StoreDesignPage({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
@@ -21,7 +21,7 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
     : { data: null };
 
   const settings = (store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings : {}) as Settings;
-  const storefront = settings.storefront ?? { themeId: store.storefront_theme_id, appearance: store.storefront_appearance };
+  const storefront: { themeId?: string; appearance?: Appearance } = settings.storefront ?? { themeId: store.storefront_theme_id, appearance: (store.storefront_appearance && typeof store.storefront_appearance === "object" && !Array.isArray(store.storefront_appearance) ? store.storefront_appearance : {}) as Appearance };
   const allowedThemes = (plan?.theme_access ?? ["minimal", "retail"]) as ThemeId[];
   const selectedTheme = allowedThemes.includes(storefront.themeId as ThemeId) ? storefront.themeId as ThemeId : allowedThemes[0] ?? "minimal";
 
