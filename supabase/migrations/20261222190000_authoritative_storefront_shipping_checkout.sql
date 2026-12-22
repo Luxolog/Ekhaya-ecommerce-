@@ -24,6 +24,7 @@ begin
  if jsonb_typeof(p_customer)<>'object' or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>50 then raise exception 'Invalid checkout details.'; end if;
  if (select count(distinct value->>'product_id') from jsonb_array_elements(p_items))<>jsonb_array_length(p_items) then raise exception 'Duplicate products in cart. Please refresh your shopping bag.'; end if;
  v_email:=lower(trim(coalesce(p_customer->>'email','')));
+ if length(trim(coalesce(p_customer->>'first_name','')))<1 or length(trim(coalesce(p_customer->>'last_name','')))<1 then raise exception 'Enter your first and last name.'; end if;
  if v_email='' or length(v_email)>254 or v_email !~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' then raise exception 'Enter a valid email address.'; end if;
  if p_shipping_address is not null and (jsonb_typeof(p_shipping_address)<>'object' or length(trim(coalesce(p_shipping_address->>'address_line1','')))<3 or length(trim(coalesce(p_shipping_address->>'city','')))<2 or length(trim(coalesce(p_shipping_address->>'postal_code','')))<3 or length(trim(coalesce(p_shipping_address->>'country','')))<2) then raise exception 'Complete the required delivery address fields.'; end if;
  select * into v_store from public.stores where slug=p_store_slug and status='published' limit 1;
@@ -46,6 +47,7 @@ begin
  v_shipping_settings:=coalesce(v_store.settings->'shipping','{}'::jsonb);
  v_shipping_enabled:=lower(coalesce(v_shipping_settings->>'enabled','false'))='true';
  v_shipping_method:=lower(coalesce(v_shipping_settings->>'method','quote'));
+ if v_shipping_enabled and v_shipping_method<>'none' and p_shipping_address is null then raise exception 'A delivery address is required for this store.'; end if;
  if v_shipping_method not in ('flat_rate','quote','none') then v_shipping_method:='quote'; end if;
  if coalesce(v_shipping_settings->>'fee','') ~ '^[0-9]+(\.[0-9]{1,2})?$' then
   v_shipping_fee:=(v_shipping_settings->>'fee')::numeric;
