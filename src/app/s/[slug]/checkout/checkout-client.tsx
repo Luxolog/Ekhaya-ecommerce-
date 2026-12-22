@@ -76,7 +76,15 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    if(!isDrivingSchool){
     const paymentResponse=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:order.order_id})});
     const paymentData=await paymentResponse.json();
-    if(!paymentResponse.ok||!paymentData.action||!paymentData.fields)throw new Error(paymentData.error||"Order placed, but PayFast could not be started. Your order remains unpaid; contact the store before retrying.");
+    if(!paymentResponse.ok||!paymentData.action||!paymentData.fields){
+     // The order RPC already committed the order. Do not leave the cart available
+     // for a second submission, which could create a duplicate order.
+     localStorage.removeItem(key);
+     setItems([]);
+     setPaymentStartMessage(paymentData.error||"PayFast could not be started. Your order is recorded as unpaid; contact the store and quote this order number before attempting another payment.");
+     setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
+     return;
+    }
     localStorage.removeItem(key);
     const paymentForm=document.createElement("form");
     paymentForm.method="POST";
