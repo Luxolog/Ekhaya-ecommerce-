@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptSmtpPassword } from "@/lib/smtp-vault";
 
@@ -20,11 +20,16 @@ function appUrl() {
 }
 export async function POST(request: Request) {
   try {
-    const { orderId } = await request.json();
-    if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
+    const { orderId, checkoutToken } = await request.json();
+    if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId) || typeof checkoutToken !== "string" || !/^[0-9a-f]{64}$/i.test(checkoutToken)) return NextResponse.json({ error: "Invalid checkout authorization." }, { status: 400 });
     const admin = createAdminClient();
-    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status,status").eq("id", orderId).maybeSingle();
+    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status,status,checkout_token_hash").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    const expectedTokenHash = typeof order.checkout_token_hash === "string" ? order.checkout_token_hash : "";
+    const suppliedTokenHash = createHash("sha256").update(checkoutToken).digest("hex");
+    const expectedBytes = Buffer.from(expectedTokenHash, "hex");
+    const suppliedBytes = Buffer.from(suppliedTokenHash, "hex");
+    if (expectedBytes.length !== suppliedBytes.length || expectedBytes.length !== 32 || !timingSafeEqual(expectedBytes, suppliedBytes)) return NextResponse.json({ error: "Checkout authorization failed. Please return to the storefront and try again." }, { status: 403 });
     if (order.payment_status === "paid") return NextResponse.json({ error: "This order has already been paid." }, { status: 409 });
     if (order.status !== "pending") return NextResponse.json({ error: "Payment can only be started for a pending order. Please contact the merchant if you need help." }, { status: 409 });
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
