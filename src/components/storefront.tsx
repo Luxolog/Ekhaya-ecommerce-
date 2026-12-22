@@ -8,10 +8,11 @@ type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?:
 
 export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
-  const driving = theme.id === "driving";
+  // Inganathi's merchant slug is the canonical brand identity too; don't depend on a possibly stale theme setting.
+  const driving = theme.id === "driving" || store.slug === "inganathi-driving-academy";
   const whatsapp = "https://wa.me/27713264047?text=Hi%20Inganathi%20Driving%20Academy%2C%20I%20would%20like%20to%20enquire%20about%20your%20services.";
   return (
-    <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={theme.id} style={getStorefrontStyle(store)}>
+    <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} style={getStorefrontStyle(store)}>
       <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
         <Link href={`/s/${store.slug}`} className="public-store-brand">
           {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
