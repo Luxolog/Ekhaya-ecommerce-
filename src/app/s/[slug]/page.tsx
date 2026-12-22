@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/storefront";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
+import InganathiHomepage from "@/components/inganathi-homepage";
 
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -11,20 +12,20 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
   if (!store) notFound();
 
+  const theme = getStoreTheme(store.storefront_theme_id);
+  if (theme.id === "driving") return <InganathiHomepage store={store} />;
+
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
     supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").limit(12),
     supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position"),
     supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position"),
   ]);
 
-  const theme = getStoreTheme(store.storefront_theme_id);
-  const sectionLabels = theme.id === "driving"
-    ? { browse: "LESSON CATEGORIES", collections: "Explore lesson packages", featured: "POPULAR LESSONS", products: "Driving lessons & learner resources" }
-    : theme.id === "insurance"
-      ? { browse: "COVER OPTIONS", collections: "Explore cover options", featured: "PROTECTION OPTIONS", products: "Explore available cover" }
-      : theme.id === "household"
-        ? { browse: "SHOP BY CATEGORY", collections: "Explore home collections", featured: "EVERYDAY FAVOURITES", products: "Household essentials" }
-        : { browse: "BROWSE BY CATEGORY", collections: "Explore collections", featured: "CURATED FOR YOU", products: "Featured products" };
+  const sectionLabels = theme.id === "insurance"
+    ? { browse: "COVER OPTIONS", collections: "Explore cover options", featured: "PROTECTION OPTIONS", products: "Explore available cover" }
+    : theme.id === "household"
+      ? { browse: "SHOP BY CATEGORY", collections: "Explore home collections", featured: "EVERYDAY FAVOURITES", products: "Household essentials" }
+      : { browse: "BROWSE BY CATEGORY", collections: "Explore collections", featured: "CURATED FOR YOU", products: "Featured products" };
 
   const imageByProduct = new Map<string,string>();
   for (const image of (images ?? []) as PublicImage[]) {
