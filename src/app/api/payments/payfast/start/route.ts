@@ -43,6 +43,16 @@ export async function POST(request: Request) {
     const origin = appUrl();
     const amount = Number(order.grand_total);
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
+    // Consume the guest checkout capability atomically before creating a payment session.
+    // The conditional update makes simultaneous requests unable to start multiple sessions.
+    const { data: claimedOrder, error: claimError } = await admin.from("orders")
+      .update({ checkout_token_hash: null })
+      .eq("id", order.id)
+      .eq("checkout_token_hash", expectedTokenHash)
+      .select("id")
+      .maybeSingle();
+    if (claimError || !claimedOrder) return NextResponse.json({ error: "This checkout authorization has already been used. Please contact the store if payment did not open." }, { status: 409 });
+
     const { data: tx, error: txError } = await admin.from("payment_transactions").insert({
       store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
       provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
