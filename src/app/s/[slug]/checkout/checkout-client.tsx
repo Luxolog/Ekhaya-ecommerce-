@@ -61,6 +61,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
   event.preventDefault();setError("");
   if(!items.length){setError("Your shopping bag is empty.");return;}
   setBusy(true);
+  let committedOrder:{order_number:number;grand_total:number;shipping_total:number}|null=null;
   try{
    const supabase=createClient();
    const {data,error:rpcError}=await supabase.rpc("place_storefront_order",{
@@ -73,6 +74,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    if(rpcError)throw rpcError;
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
+   committedOrder={order_number:order.order_number,grand_total:Number(order.grand_total),shipping_total:Number(order.shipping_total)};
    if(!isDrivingSchool){
     const paymentResponse=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:order.order_id})});
     const paymentData=await paymentResponse.json();
@@ -100,7 +102,13 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    localStorage.removeItem(key);
    setPaymentStartMessage("Your order has been placed unpaid. Follow the merchant's configured offline EFT instructions and use your name and surname as the payment reference.");
    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
-  }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
+  }catch(err){
+   if(committedOrder){
+    localStorage.removeItem(key);setItems([]);
+    setPaymentStartMessage("Your order is recorded as unpaid, but checkout could not open PayFast. Contact the store and quote this order number before attempting another payment.");
+    setComplete({number:committedOrder.order_number,total:committedOrder.grand_total,shipping:committedOrder.shipping_total});
+   }else setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");
+  }
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
