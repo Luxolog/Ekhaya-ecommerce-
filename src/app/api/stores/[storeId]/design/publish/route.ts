@@ -49,7 +49,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ st
     appearance.sections = sections;
   }
 
-  const { error } = await supabase.from("stores").update({ storefront_theme_id: themeId, storefront_appearance: appearance }).eq("id", storeId).eq("owner_user_id", user.id);
+  const { error } = await supabase.from("stores").update({ storefront_theme_id: themeId, storefront_appearance: appearance as never }).eq("id", storeId).eq("owner_user_id", user.id);
   if (error) return NextResponse.json({ error: "We could not publish the design. Please try again." }, { status: 400 });
   return NextResponse.json({ success: true, themeId });
 }
