@@ -1197,6 +1197,7 @@ export type Database = {
           subtotal: number
           shipping_total: number
           grand_total: number
+          checkout_token: string
         }[]
       }
     }
