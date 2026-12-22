@@ -25,7 +25,12 @@ function isInCidr(ip: string, cidr: string): boolean {
 }
 function validPayFastSource(request: Request, sandbox: boolean): boolean {
   if (sandbox) return true;
-  const ip = request.headers.get("x-real-ip")?.trim() || "";
+  // Render fronts services with Cloudflare and does not consistently provide x-real-ip.
+  // Its True-Client-IP header is the edge-provided visitor address for the origin.
+  // On non-Render hosts, use the deployment's configured x-real-ip proxy header.
+  const ip = (process.env.RENDER === "true"
+    ? request.headers.get("true-client-ip")
+    : request.headers.get("x-real-ip"))?.trim() || "";
   const ranges = [
     "197.97.145.144/28",
     "41.74.179.192/27",
