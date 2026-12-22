@@ -8,28 +8,22 @@ type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?:
 
 export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
-  const driving = theme.id === "driving";
-  const whatsapp = "https://wa.me/27713264047?text=Hi%20Inganathi%20Driving%20Academy%2C%20I%20would%20like%20to%20enquire%20about%20your%20services.";
   return (
-    <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={theme.id} style={getStorefrontStyle(store)}>
-      <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
+    <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
+      <header className="public-store-header">
         <Link href={`/s/${store.slug}`} className="public-store-brand">
-          {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
-          {driving ? <span className="driving-brand-tagline">LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</span> : <strong>{store.name}</strong>}
+          {store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
+          <strong>{store.name}</strong>
         </Link>
         <nav aria-label="Store navigation">
           <Link href={`/s/${store.slug}`}>Home</Link>
-          {driving ? <><Link href={`/s/${store.slug}#why-inganathi`}>Why Inganathi</Link><Link href={`/s/${store.slug}#our-services`}>Our Services</Link></> : null}
-          <Link href={`/s/${store.slug}/collections`}>{driving ? "Packages" : "Collections"}</Link>
-          {driving ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Contact</a> : null}
-          <Link href={`/s/${store.slug}/cart`}>{driving ? "Cart" : "Cart"}</Link>
+          <Link href={`/s/${store.slug}/collections`}>Collections</Link>
+          <Link href={`/s/${store.slug}/cart`}>Cart</Link>
         </nav>
-        {driving ? <><a className="driving-header-phone" href="tel:+27713264047">☎ <span>+27 71 326 4047</span></a><a className="driving-header-cta" href={whatsapp} target="_blank" rel="noopener noreferrer">Enquire Now ↗</a></> : null}
       </header>
       {children}
-      <footer className={`public-store-footer ${driving ? "driving-store-footer" : ""}`}>
-        <strong>{store.name}</strong><span>{driving ? "Learner’s Licence & Driving Lessons Support · Road Safety Protects Lives" : "Powered by Ekhaya Ecommerce"}</span>
-        {driving ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a> : null}
+      <footer className="public-store-footer">
+        <strong>{store.name}</strong><span>Powered by Ekhaya Ecommerce</span>
       </footer>
     </main>
   );
