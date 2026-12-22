@@ -1,23 +1,56 @@
-/* Industry-specific storefront theme treatments */
-.public-storefront[data-theme="driving"] .public-store-header{border-bottom:3px solid var(--sf-accent)}
-.public-storefront[data-theme="driving"] .public-store-hero-art{background:linear-gradient(145deg,#172433,#26394d);color:#f0c43b}
-.public-storefront[data-theme="driving"] .public-store-hero-art>i{width:210px;height:210px;border:12px solid currentColor;border-radius:50%;background:radial-gradient(circle,#26394d 0 23%,transparent 24%);box-shadow:none}
-.public-storefront[data-theme="driving"] .public-store-hero-art>i:before{top:72px;left:72px;width:42px;height:42px;border-radius:50%;background:currentColor}
-.public-storefront[data-theme="driving"] .public-store-hero-art>b{color:#fff;letter-spacing:1px}
-.public-storefront[data-theme="driving"] .public-store-button{font-weight:700}
-.public-storefront[data-theme="driving"] .public-collection-card{border-bottom:4px solid var(--sf-accent)}
-
-.public-storefront[data-theme="insurance"] .public-store-hero-art{background:linear-gradient(145deg,#e4eef1,#d3e3e7);color:#2f8c83}
-.public-storefront[data-theme="insurance"] .public-store-hero-art>i{width:165px;height:195px;border:0;border-radius:0;clip-path:polygon(50% 0,94% 16%,87% 66%,50% 100%,13% 66%,6% 16%);background:linear-gradient(145deg,#fff,#c7dedc);box-shadow:0 25px 45px #173e4b20}
-.public-storefront[data-theme="insurance"] .public-store-hero-art>i:before{top:68px;left:62px;width:42px;height:48px;border-radius:22px 22px 5px 5px;background:var(--sf-accent)}
-.public-storefront[data-theme="insurance"] .public-storefront[data-theme="insurance"] .public-store-hero-art>b{color:#17334b}
-.public-storefront[data-theme="insurance"] .public-store-button{border-radius:3px}
-.public-storefront[data-theme="insurance"] .public-collection-card{border-radius:5px}
-
-.public-storefront[data-theme="household"] .public-store-hero-art{background:linear-gradient(145deg,#f0e6d9,#e8d7c4);color:#a96f42}
-.public-storefront[data-theme="household"] .public-store-hero-art>i{width:155px;height:180px;border:1px solid #a96f42;border-radius:18px 18px 8px 8px;background:linear-gradient(90deg,#d8b18e,#f9f0e5 52%,#c99a70);box-shadow:18px 22px 35px #60452b22}
-.public-storefront[data-theme="household"] .public-store-hero-art>i:before{top:-14px;left:48px;width:58px;height:14px;border-radius:5px 5px 0 0;background:#a96f42}
-.public-storefront[data-theme="household"] .public-store-hero-art>b{color:#5d402a}
-.public-storefront[data-theme="household"] .public-product-image{border-radius:8px;background:#f1e8dc}
-.public-storefront[data-theme="household"] .public-collection-card{border-radius:8px}
-.public-storefront[data-theme="household"] .public-store-button{border-radius:5px}
+/* Inganathi academy styling shared by its full public storefront journey */
+.driving-storefront{--sf-bg:#f3f5f8;--sf-surface:#fff;--sf-ink:#07111d;--sf-accent:#ed100b;background:#f3f5f8;color:#07111d;font-family:Montserrat,Arial,sans-serif}
+.driving-storefront .driving-store-header{height:auto;min-height:94px;padding:10px 2.2%;gap:15px;background:#fff;color:#07111d;border-bottom:5px solid #10243a;display:flex;align-items:center;flex-wrap:wrap}
+.driving-storefront .public-store-brand{display:flex;align-items:center;gap:15px;flex:1;min-width:240px}
+.driving-storefront .public-store-brand .driving-brand-logo{width:245px;height:74px;object-fit:contain;border-radius:0}
+.driving-brand-tagline{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;border-left:2px solid #9aa5b2;padding-left:18px;white-space:nowrap}
+.driving-storefront .public-store-header nav{display:flex;gap:clamp(10px,1.3vw,22px);align-items:center;flex-wrap:wrap}
+.driving-storefront .public-store-header nav a{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;opacity:1;padding:11px 5px}
+.driving-storefront .public-store-header nav a:hover{color:#ed100b}
+.driving-header-phone{border:1px solid #9ca7b5;border-radius:30px;padding:12px 15px;font-size:16px;white-space:nowrap;font-weight:700}
+.driving-header-cta{background:#ed100b;color:#fff!important;border-radius:12px;padding:13px 20px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;white-space:nowrap}
+.driving-storefront .public-store-section{max-width:1450px;padding:48px 3.5% 65px}
+.driving-storefront .public-store-eyebrow{font-family:'Barlow Condensed',sans-serif;color:#ed100b;font-size:13px;font-weight:800;letter-spacing:1.6px}
+.driving-storefront .public-store-section h1,.driving-storefront .public-store-section-heading h2,.driving-storefront .public-product-detail h1{font-family:'Barlow Condensed',sans-serif;font-weight:900;letter-spacing:-.7px;color:#07111d}
+.driving-storefront .public-store-section h1{font-size:clamp(40px,5vw,65px);margin:10px 0 28px!important}
+.driving-storefront .public-store-section-heading h2{font-size:clamp(28px,3vw,42px);margin:8px 0}
+.driving-storefront .public-store-section-heading a{color:#ed100b;font-size:13px;font-weight:800}
+.driving-storefront .public-collection-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.driving-storefront .public-collection-card{background:#07111d;color:#fff;border:2px solid #24364a;border-radius:17px;padding:27px;min-height:165px;box-shadow:0 7px 20px #07111d12}
+.driving-storefront .public-collection-card h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:29px}
+.driving-storefront .public-collection-card p{font-size:13px;line-height:1.6;color:#d5dde6}
+.driving-storefront .public-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.driving-storefront .public-product-card{background:#fff;border:1px solid #cbd4df;border-radius:17px;overflow:hidden;box-shadow:0 8px 22px #07111d0c}
+.driving-storefront .public-product-image{height:auto;aspect-ratio:1.15;background:#e8edf2}
+.driving-storefront .public-product-info{padding:19px 20px 22px}
+.driving-storefront .public-product-info h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:25px;line-height:1.15}
+.driving-storefront .public-product-price{font-size:16px;font-weight:800}
+.driving-storefront .public-product-category{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;letter-spacing:1px;color:#ed100b}
+.driving-storefront .public-product-detail{max-width:1300px;gap:45px;padding:35px 3.5%;margin:20px auto 65px}
+.driving-storefront .public-product-gallery img{border-radius:16px;background:#e8edf2}
+.driving-storefront .public-product-detail h1{font-size:clamp(40px,5vw,64px)!important;line-height:1.02!important}
+.driving-storefront .public-product-description{font-size:15px;line-height:1.8;color:#445164;opacity:1}
+.driving-storefront .public-detail-price{font-size:25px;font-weight:800;color:#ed100b}
+.driving-storefront .public-store-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#ed100b;color:#fff;border:0;border-radius:12px;padding:15px 24px;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;cursor:pointer}
+.driving-storefront .public-store-empty{border:2px dashed #c2cbd5;border-radius:16px;background:#fff;color:#435064;opacity:1}
+.driving-storefront .public-breadcrumb{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:#657183;opacity:1}
+.driving-storefront .public-cart-item{border-color:#d5dce5}
+.driving-storefront .public-cart-item a{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700}
+.driving-storefront .public-cart-total{font-size:18px;font-weight:800}
+.driving-storefront .checkout-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:58px}
+.driving-storefront .checkout-intro{font-size:14px;color:#435064}
+.driving-storefront .checkout-form .product-form-section,.driving-storefront .checkout-summary,.driving-storefront .checkout-success{border:1px solid #cbd4df;border-radius:15px;box-shadow:0 8px 20px #07111d0a}
+.driving-storefront .checkout-form .product-form-section h2,.driving-storefront .checkout-summary h2{font-family:'Barlow Condensed',sans-serif;font-size:29px;font-weight:800}
+.driving-storefront .checkout-form label{font-size:12px;font-weight:700;color:#435064}
+.driving-storefront .checkout-form input,.driving-storefront .checkout-form textarea{border:1px solid #cbd4df;border-radius:9px;padding:13px;font-family:Montserrat,Arial,sans-serif;font-size:13px}
+.driving-storefront .checkout-summary{background:#07111d;color:#fff}
+.driving-storefront .checkout-summary-item{border-color:#304054}
+.driving-storefront .checkout-summary-total{border-color:#304054}
+.driving-storefront .checkout-payment-note{background:#fff7f5;border-color:#f4c9c4;border-radius:10px}
+.driving-storefront .checkout-payment-note strong{color:#b90d08}
+.driving-storefront .checkout-payment-note p{color:#435064}
+.driving-storefront .driving-store-footer{background:#07111d;color:#fff;opacity:1;border:0;padding:26px 3.5%;font-size:12px;align-items:center}
+.driving-storefront .driving-store-footer span{color:#c9d1dc}
+.driving-storefront .driving-store-footer a{color:#fff;background:#ed100b;border-radius:9px;padding:11px 16px;font-weight:800}
+@media(max-width:1100px){.driving-storefront .driving-store-header{justify-content:center}.driving-storefront .public-store-brand{flex:1 1 100%;justify-content:center}.driving-storefront .public-store-header nav{justify-content:center}.driving-storefront .public-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.driving-storefront .driving-store-header{padding:12px 4%;gap:10px}.driving-storefront .public-store-brand .driving-brand-logo{width:205px;height:60px}.driving-brand-tagline{display:none}.driving-storefront .public-store-header nav{width:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;gap:15px}.driving-storefront .public-store-header nav a{font-size:16px;white-space:nowrap}.driving-header-phone{font-size:14px;padding:9px 12px}.driving-header-cta{font-size:16px;padding:10px 13px}.driving-storefront .public-store-section{padding:32px 18px 45px}.driving-storefront .public-collection-grid,.driving-storefront .public-product-grid{grid-template-columns:1fr}.driving-storefront .public-product-detail{grid-template-columns:1fr;padding:0 18px;gap:25px}.driving-storefront .public-store-footer{flex-direction:column;text-align:center}.driving-storefront .checkout-title{font-size:45px}}
