@@ -17,6 +17,9 @@ declare
  v_store public.stores%rowtype; v_customer_id uuid; v_order_id uuid; v_order_number bigint;
  v_subtotal numeric(12,2):=0; v_item jsonb; v_product public.products%rowtype;
  v_quantity integer; v_line_total numeric(12,2); v_email text;
+ v_shipping_settings jsonb; v_shipping_total numeric(12,2):=0;
+ v_shipping_enabled boolean:=false; v_shipping_method text:='quote';
+ v_shipping_fee numeric(12,2):=0; v_free_threshold numeric(12,2);
 begin
  if jsonb_typeof(p_customer)<>'object' or jsonb_typeof(p_items)<>'array' or jsonb_array_length(p_items)<1 or jsonb_array_length(p_items)>50 then raise exception 'Invalid checkout details.'; end if;
  if (select count(distinct value->>'product_id') from jsonb_array_elements(p_items))<>jsonb_array_length(p_items) then raise exception 'Duplicate products in cart. Please refresh your shopping bag.'; end if;
