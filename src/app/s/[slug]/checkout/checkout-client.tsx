@@ -75,6 +75,12 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
    committedOrder={order_number:order.order_number,grand_total:Number(order.grand_total),shipping_total:Number(order.shipping_total)};
+   if(!isDrivingSchool&&shipping.enabled&&shipping.method==="quote"){
+    localStorage.removeItem(key);setItems([]);
+    setPaymentStartMessage("Your order request is recorded. Delivery pricing needs to be confirmed by the store before payment. Please wait for the merchant to provide the final total and payment instructions.");
+    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
+    return;
+   }
    if(!isDrivingSchool){
     const paymentResponse=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:order.order_id})});
     const paymentData=await paymentResponse.json();
