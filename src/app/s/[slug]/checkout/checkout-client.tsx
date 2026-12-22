@@ -82,7 +82,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    const paymentResponse = await fetch("/api/payments/payfast/start", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ orderId: order.order_id })
+    body: JSON.stringify({ orderId: order.order_id, checkoutToken: order.checkout_token })
    });
    const payment = await paymentResponse.json();
    if (paymentResponse.ok && payment.action && payment.fields) {
