@@ -73,8 +73,24 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    if(rpcError)throw rpcError;
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
+   if(!isDrivingSchool){
+    const paymentResponse=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:order.id})});
+    const paymentData=await paymentResponse.json();
+    if(!paymentResponse.ok||!paymentData.action||!paymentData.fields)throw new Error(paymentData.error||"Order placed, but PayFast could not be started. Your order remains unpaid; contact the store before retrying.");
+    localStorage.removeItem(key);
+    const paymentForm=document.createElement("form");
+    paymentForm.method="POST";
+    paymentForm.action=paymentData.action;
+    paymentForm.style.display="none";
+    for(const [name,value] of Object.entries(paymentData.fields as Record<string,string>)){
+     const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;paymentForm.appendChild(input);
+    }
+    document.body.appendChild(paymentForm);
+    paymentForm.submit();
+    return;
+   }
    localStorage.removeItem(key);
-   setPaymentStartMessage("Your order has been placed as unpaid. Please use the store offline payment instructions or contact the academy to confirm payment details.");
+   setPaymentStartMessage("Your order has been placed unpaid. Follow the merchant's configured offline EFT instructions and use your name and surname as the payment reference.");
    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
   }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
   finally{setBusy(false);}
