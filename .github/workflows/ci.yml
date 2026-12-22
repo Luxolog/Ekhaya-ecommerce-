@@ -92,6 +92,10 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261221190000_server_checkout_fulfilment_shipping_totals.sql
       - name: Verify collection, flat rate, free threshold and quote delivery totals
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/checkout-fulfilment-acceptance.sql
+      - name: Apply checkout payment capability migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261222100000_checkout_payment_capability.sql
+      - name: Verify order-scoped guest payment capability token
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/checkout-payment-capability-acceptance.sql
       - name: Apply public storefront shipping settings view migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261221191000_public_storefront_shipping_settings_view.sql
       - name: Verify public shipping view exposes only published delivery settings
