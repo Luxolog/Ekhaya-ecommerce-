@@ -74,7 +74,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
    if(!isDrivingSchool){
-    const paymentResponse=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:order.id})});
+    const paymentResponse=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:order.order_id})});
     const paymentData=await paymentResponse.json();
     if(!paymentResponse.ok||!paymentData.action||!paymentData.fields)throw new Error(paymentData.error||"Order placed, but PayFast could not be started. Your order remains unpaid; contact the store before retrying.");
     localStorage.removeItem(key);
