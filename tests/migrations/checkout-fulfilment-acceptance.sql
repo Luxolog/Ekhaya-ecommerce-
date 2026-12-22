@@ -79,3 +79,56 @@ begin
  end;
  if not rejected then raise exception 'Incomplete delivery address was accepted'; end if;
 end $$;
+
+-- Reject cross-merchant/unpublished products and quantities exceeding stock.
+insert into public.stores(id,slug,status,currency,settings) values
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','other-merchant','published','ZAR','{}'),
+ ('ffffffff-ffff-4fff-8fff-ffffffffffff','unpublished-merchant','draft','ZAR','{}');
+insert into public.products(id,store_id,name,slug,sku,product_type,category,status,price,track_inventory,allow_backorder,inventory_quantity)
+values
+ ('11111111-1111-4111-8111-111111111111','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+  'Other merchant item','other-item','OTHER-1','physical','test','published',25,false,false,5),
+ ('22222222-2222-4222-8222-222222222222','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'Stocked item','stocked-item','SKU-2','physical','test','published',100,true,false,2),
+ ('33333333-3333-4333-8333-333333333333','ffffffff-ffff-4fff-8fff-ffffffffffff',
+  'Unpublished item','unpublished-item','SKU-3','physical','test','published',50,false,false,5);
+
+DO $$
+DECLARE
+ rejected boolean := false;
+begin
+ begin
+  perform * from public.place_storefront_order(
+   'shipping-test','{"first_name":"Test","last_name":"Cross Store","email":"cross-store@example.com"}',
+   '[{"product_id":"11111111-1111-4111-8111-111111111111","quantity":1}]',
+   null,'{"fulfilment_method":"collection"}'
+  );
+ exception when others then rejected := true;
+ end;
+ if not rejected then raise exception 'Cross-merchant product was accepted'; end if;
+
+ rejected := false;
+ begin
+  perform * from public.place_storefront_order(
+   'shipping-test','{"first_name":"Test","last_name":"Unpublished","email":"unpublished@example.com"}',
+   '[{"product_id":"33333333-3333-4333-8333-333333333333","quantity":1}]',
+   null,'{"fulfilment_method":"collection"}'
+  );
+ exception when others then rejected := true;
+ end;
+ if not rejected then raise exception 'Unpublished store product was accepted'; end if;
+
+ rejected := false;
+ begin
+  perform * from public.place_storefront_order(
+   'shipping-test','{"first_name":"Test","last_name":"No Stock","email":"no-stock@example.com"}',
+   '[{"product_id":"22222222-2222-4222-8222-222222222222","quantity":3}]',
+   null,'{"fulfilment_method":"collection"}'
+  );
+ exception when others then rejected := true;
+ end;
+ if not rejected then raise exception 'Order exceeding stock was accepted'; end if;
+ if (select inventory_quantity from public.products where id='22222222-2222-4222-8222-222222222222')<>2 then
+  raise exception 'Rejected order changed stock quantity';
+ end if;
+end $$;
