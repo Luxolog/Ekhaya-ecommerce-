@@ -13,7 +13,7 @@ declare o record;
 begin
  select * into o from public.place_storefront_order('flat','{"first_name":"A","last_name":"B","email":"flat@example.com"}','[{"product_id":"20000000-0000-0000-0000-000000000001","quantity":1}]'::jsonb,null,'{"address_line1":"10 Main Street","city":"Pretoria","postal_code":"0001","country":"South Africa"}'::jsonb);
  if o.grand_total<>175 or o.shipping_total<>75 then raise exception 'Flat-rate shipping total incorrect: %',row_to_json(o); end if;
- select * into o from public.place_storefront_order('flat','{"first_name":"A","last_name":"B","email":"free@example.com"}','[{"product_id":"20000000-0000-0000-0000/000000000002","quantity":1}]'::jsonb,null,'{"address_line1":"10 Main Street","city":"Pretoria","postal_code":"0001","country":"South Africa"}'::jsonb);
+ select * into o from public.place_storefront_order('flat','{"first_name":"A","last_name":"B","email":"free@example.com"}','[{"product_id":"20000000-0000-0000-0000-000000000002","quantity":1}]'::jsonb,null,'{"address_line1":"10 Main Street","city":"Pretoria","postal_code":"0001","country":"South Africa"}'::jsonb);
  if o.grand_total<>500 or o.shipping_total<>0 then raise exception 'Free-threshold shipping incorrect: %',row_to_json(o); end if;
  select * into o from public.place_storefront_order('quote','{"first_name":"A","last_name":"B","email":"quote@example.com"}','[{"product_id":"20000000-0000-0000-0000-000000000003","quantity":1}]'::jsonb,null,'{"address_line1":"10 Main Street","city":"Pretoria","postal_code":"0001","country":"South Africa"}'::jsonb);
  if o.grand_total<>200 or o.shipping_total<>0 then raise exception 'Quote order must not collect unknown shipping: %',row_to_json(o); end if;
