@@ -11,8 +11,10 @@
 - Server-only service role access; never expose service-role credentials to browser code.
 
 ## Deployment
-- Dedicated Vercel project for Ekhaya Ecommerce.
-- Keep this project, Supabase project, environment variables and deployment separate from Ekhaya Scents and Ekhaya Price Checker.
+- Ekhaya Digital is hosted on Render only. Vercel is not an approved hosting or preview target.
+- Changes must be built and validated on the designated Render staging service first.
+- Do not promote, publish, deploy to production, or alter live merchant domains without Luxolo's explicit `APPROVE`.
+- Keep the dedicated Supabase project, environment variables and deployment separate from Ekhaya Scents and Ekhaya Price Checker.
 
 ## Reuse strategy
 Reuse reviewed patterns and components from existing Ekhaya Technologies work where appropriate: authentication flows, subscription/entitlement checks, billing records, payment integration patterns, notification queues, referral logic, audit events and admin UI. Rebuild tenant isolation and data access for this product; do not copy production credentials or couple the new platform to an existing production database.
