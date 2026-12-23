@@ -12,7 +12,7 @@ export default async function CollectionsPage({params}:{params:Promise<{slug:str
  const theme=getStoreTheme(store.storefront_theme_id);
  // Inganathi's Packages navigation should display the actual academy website,
  // not the empty generic ecommerce collection placeholder.
- if(theme.id==="driving") redirect(`/s/${slug}`);
+ if(slug==="inganathi-driving-academy") redirect(`/s/${slug}`);
  const [{data:collections},{data:products},{data:images}]=await Promise.all([
   supabase.from("storefront_collections").select("*").eq("store_id",store.id).order("position"),
   supabase.from("storefront_products").select("*").eq("store_id",store.id).order("name").limit(24),
@@ -20,7 +20,7 @@ export default async function CollectionsPage({params}:{params:Promise<{slug:str
  ]);
  const imageByProduct=new Map<string,string>();
  for(const image of (images??[]) as PublicImage[]){if(!imageByProduct.has(image.product_id))imageByProduct.set(image.product_id,supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl)}
- const driving=theme.id==="driving";
+ const driving=slug==="inganathi-driving-academy";
  return <StorefrontShell store={store}>
   <section className={`public-store-section ${driving?"driving-packages-page":""}`}>
    <div className="public-store-section-heading driving-packages-heading">
