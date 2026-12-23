@@ -48,11 +48,11 @@ export async function POST(request: NextRequest) {
   const pass = process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
   const port = Number(process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
   const from = process.env.CONTACT_FROM_EMAIL || user;
-  const recipients = (process.env.INGANATHI_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
+  const recipients = (process.env.INGANATHI_ENQUIRY_EMAILS || process.env.STOREFRONT_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
 
   if (!host || !user || !pass || !from || !Number.isInteger(port) || recipients.length === 0 ||
       recipients.some(address => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))) {
-    return NextResponse.json({ error: "Inganathi enquiry email is not configured yet. Please contact the academy directly." }, { status: 503 });
+    return NextResponse.json({ error: "This merchant has not configured enquiry email delivery yet. Please contact the business directly." }, { status: 503 });
   }
 
   try {
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
       text: [`Customer: ${name}`, `Email: ${email}`, `Phone: ${phone}`, `Interested in: ${service}`, `Specific service/package: ${product || "Not specified"}`,
         `Licence code: ${licenceCode || "Not specified"}`, `Transmission: ${transmission || "Not specified"}`, `Merchant slug: ${slug}`,
         "", "Message / preferred contact details:", message || "No additional message provided.",
-        "", "Office follow-up required: contact the customer directly to arrange dates, lesson times and next steps."].join("\n"),
+        "", "Merchant follow-up required: contact the customer directly to discuss the enquiry."].join("\n"),
     });
     return NextResponse.json({ ok: true });
   } catch {
