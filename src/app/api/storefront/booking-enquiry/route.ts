@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import nodemailer from "nodemailer";\nimport { decryptSmtpPassword } from "@/lib/smtp-vault";
+import nodemailer from "nodemailer";
+import { decryptSmtpPassword } from "@/lib/smtp-vault";
 
 export const runtime = "nodejs";
 
@@ -38,7 +39,9 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("id,industry,storefront_theme_id").eq("slug", slug).maybeSingle();
   if (!store) return NextResponse.json({ error: "Business not found." }, { status: 404 });
-  const { data: settings } = await supabase.from("stores").select("settings").eq("id", store.id).maybeSingle();\n  const { data: smtpRows } = await (supabase as any).rpc("get_store_smtp_settings", { p_store_id: store.id });\n  const merchantSmtp = Array.isArray(smtpRows) ? smtpRows[0] : null;
+  const { data: settings } = await supabase.from("stores").select("settings").eq("id", store.id).maybeSingle();
+  const { data: smtpRows } = await (supabase as any).rpc("get_store_smtp_settings", { p_store_id: store.id });
+  const merchantSmtp = Array.isArray(smtpRows) ? smtpRows[0] : null;
   const websiteMode = settings?.settings && typeof settings.settings === "object" && !Array.isArray(settings.settings) && (settings.settings as Record<string, unknown>).commerce_mode === "website";
   const driving = store.industry === "driving_school" || store.industry === "driving" || store.storefront_theme_id === "driving";
   if (!websiteMode && !driving) return NextResponse.json({ error: "This business is not accepting enquiries." }, { status: 404 });
@@ -66,7 +69,8 @@ export async function POST(request: NextRequest) {
       text: [`Customer: ${name}`, `Email: ${email}`, `Phone: ${phone}`, `Interested in: ${service}`, `Specific service/package: ${product || "Not specified"}`,
         `Licence code: ${licenceCode || "Not specified"}`, `Transmission: ${transmission || "Not specified"}`, `Merchant slug: ${slug}`,
         "", "Message / preferred contact details:", message || "No additional message provided.",
-        "", "Merchant follow-up required: contact the customer directly to discuss the enquiry."].join("\n"),
+        "", "Merchant follow-up required: contact the customer directly to discuss the enquiry."].join("
+"),
     });
     return NextResponse.json({ ok: true });
   } catch {
