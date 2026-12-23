@@ -5,8 +5,8 @@ import "./inganathi-homepage.css";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 
 export const metadata: Metadata = {
-  title: "Inganathi Driving Academy | Learner’s Licence & Driving Lessons Support",
-  description: "We develop responsible drivers who value and protect lives. Learner’s licence support, driving lessons and road safety education.",
+  title: "Ekhaya Digital | Your Own Online Store",
+  description: "Create and manage your own online store with Ekhaya Digital.",
   icons: { icon: "/icon.svg" },
 };
 
