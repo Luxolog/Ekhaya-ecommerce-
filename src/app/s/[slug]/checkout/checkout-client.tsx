@@ -24,6 +24,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
+ const [retryOrderId,setRetryOrderId]=useState("");
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
@@ -52,6 +53,18 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
  const shippingFee=shipping.enabled&&shipping.method==="flat_rate"&&!(shipping.free_threshold!==null&&subtotal>=shipping.free_threshold)?Number(shipping.fee||0):0;
  const estimatedTotal=subtotal+shippingFee;
+ async function retryPayFast(orderId:string){
+  setBusy(true);setError("");
+  try{
+   const response=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId})});
+   const payment=await response.json();
+   if(!response.ok||!payment.action||!payment.fields)throw new Error(payment.error||"PayFast could not be started. Please try again later.");
+   const form=document.createElement("form");form.method="POST";form.action=payment.action;
+   for(const [name,value] of Object.entries(payment.fields as Record<string,string>)){const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;form.appendChild(input);}
+   document.body.appendChild(form);form.submit();
+  }catch(err){setPaymentStartMessage(err instanceof Error?err.message:"Unable to start payment.");}
+  finally{setBusy(false);}
+ }
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setError("");
   if(!items.length){setError("Your shopping bag is empty.");return;}
@@ -68,34 +81,16 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    if(rpcError)throw rpcError;
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
-   const paymentResponse = await fetch("/api/payments/payfast/start", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ orderId: order.order_id })
-   });
-   const payment = await paymentResponse.json();
-   if (paymentResponse.ok && payment.action && payment.fields) {
-    localStorage.removeItem(key);
-    const form = document.createElement("form");
-    form.method = "POST";
-    form.action = payment.action;
-    for (const [name, value] of Object.entries(payment.fields as Record<string,string>)) {
-     const input = document.createElement("input");
-     input.type = "hidden"; input.name = name; input.value = value;
-     form.appendChild(input);
-    }
-    document.body.appendChild(form);
-    form.submit();
-    return;
-   }
    localStorage.removeItem(key);
-   setPaymentStartMessage(payment.error || "Your order was saved, but PayFast could not be started. Please contact the store before placing another order.");
+   setRetryOrderId(order.order_id);
    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
+   await retryPayFast(order.order_id);
+   return;
   }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
- if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Your order is recorded as unpaid because the payment could not be started."}</p><button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
+ if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been saved and sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentStartMessage || "Payment is pending. Complete payment before the store fulfils your order."}</p>{retryOrderId&&<button className="public-store-button" disabled={busy} onClick={()=>retryPayFast(retryOrderId)}>{busy?"Opening PayFast…":"Retry secure payment"}</button>}<button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
  if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p></>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
