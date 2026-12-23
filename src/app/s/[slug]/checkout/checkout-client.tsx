@@ -129,7 +129,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    <label className="field-wide">Phone number (optional)<input type="tel" maxLength={40} value={phone} onChange={e=>setPhone(e.target.value)}/></label>
    <label className="field-wide">Order note (optional)<textarea rows={3} maxLength={1000} value={note} onChange={e=>setNote(e.target.value)} placeholder="Any details the store should know?"/></label>
   </div></section>
-  {!isDrivingSchool && <section className="product-form-section"><h2>Delivery address</h2><div className="product-form-grid">
+  {!isDrivingSchool && shipping.enabled && shipping.method!=="none" && <section className="product-form-section"><h2>Delivery address</h2><div className="product-form-grid">
    <label className="field-wide">Street address<input required maxLength={160} autoComplete="address-line1" value={addressLine1} onChange={e=>setAddressLine1(e.target.value)}/></label>
    <label className="field-wide">Apartment, unit or complex (optional)<input maxLength={120} autoComplete="address-line2" value={addressLine2} onChange={e=>setAddressLine2(e.target.value)}/></label>
    <label>City / town<input required maxLength={80} autoComplete="address-level2" value={city} onChange={e=>setCity(e.target.value)}/></label>
