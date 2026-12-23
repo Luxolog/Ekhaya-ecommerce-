@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("id,industry,storefront_theme_id").eq("slug", slug).maybeSingle();
   if (!store) return NextResponse.json({ error: "Business not found." }, { status: 404 });
-  const { data: settings } = await supabase.from("stores").select("settings").eq("id", store.id).maybeSingle();
+  const { data: settings } = await supabase.from("stores").select("settings,contact_email").eq("id", store.id).maybeSingle();
   const websiteMode = settings?.settings && typeof settings.settings === "object" && !Array.isArray(settings.settings) && (settings.settings as Record<string, unknown>).commerce_mode === "website";
   const driving = store.industry === "driving_school" || store.industry === "driving" || store.storefront_theme_id === "driving";
   if (!websiteMode && !driving) return NextResponse.json({ error: "This business is not accepting enquiries." }, { status: 404 });
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
   const pass = process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
   const port = Number(process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
   const from = process.env.CONTACT_FROM_EMAIL || user;
-  const recipients = (process.env.INGANATHI_ENQUIRY_EMAILS || process.env.STOREFRONT_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
+  const merchantEmail = typeof settings?.contact_email === "string" ? settings.contact_email.trim() : "";\n  const recipients = merchantEmail && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(merchantEmail) ? [merchantEmail] : (process.env.INGANATHI_ENQUIRY_EMAILS || process.env.STOREFRONT_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
 
   if (!host || !user || !pass || !from || !Number.isInteger(port) || recipients.length === 0 ||
       recipients.some(address => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))) {
@@ -70,6 +70,6 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ error: "We could not send your enquiry. Please try again or contact the academy directly." }, { status: 502 });
+    return NextResponse.json({ error: "We could not send your enquiry. Please try again or contact the business directly." }, { status: 502 });
   }
 }
