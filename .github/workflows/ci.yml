@@ -33,6 +33,37 @@ jobs:
 
 # Re-run checks after demo merchant evaluation access updates.
 
+
+  checkout-migration-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ekhaya_checkout_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ekhaya_checkout_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Bootstrap isolated auth and private schemas
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/checkout-bootstrap.sql
+      - name: Apply real ecommerce platform schema
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261126192423_initial_ecommerce_platform_schema.sql
+      - name: Apply authoritative checkout shipping migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261223100000_authoritative_checkout_shipping_totals.sql
+      - name: Verify migration safely replays
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261223100000_authoritative_checkout_shipping_totals.sql
+      - name: Verify checkout totals, shipping, stock and tenant validation
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/checkout-acceptance.sql
+
   analytics-migration-smoke:
     runs-on: ubuntu-latest
     services:
