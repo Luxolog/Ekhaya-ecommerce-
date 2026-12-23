@@ -27,13 +27,10 @@ begin
  select * into v_store from public.stores where slug=p_store_slug and status='published' limit 1;
  if not found then raise exception 'This storefront is not available.'; end if;
  v_shipping_settings:=case when jsonb_typeof(v_store.settings->'shipping')='object' then v_store.settings->'shipping' else '{}'::jsonb end;
- v_shipping_enabled:=coalesce((v_shipping_settings->>'enabled')::boolean,false);
+ v_shipping_enabled:=coalesce(v_shipping_settings->>'enabled','false')='true';
  v_shipping_method:=coalesce(v_shipping_settings->>'method','quote');
  if coalesce(v_shipping_settings->>'fee','') ~ '^\d+(\.\d{1,2})?$' then v_shipping_fee:=(v_shipping_settings->>'fee')::numeric; end if;
  if coalesce(v_shipping_settings->>'free_threshold','') ~ '^\d+(\.\d{1,2})?$' then v_free_threshold:=(v_shipping_settings->>'free_threshold')::numeric; end if;
- if v_shipping_enabled and v_shipping_method='flat_rate' and (v_free_threshold is null or v_subtotal < v_free_threshold) then
-   v_shipping:=least(greatest(v_shipping_fee,0),100000);
- end if;
  select id into v_customer_id from public.customers where store_id=v_store.id and lower(email)=v_email limit 1;
  if v_customer_id is null then
   insert into public.customers(store_id,email,first_name,last_name,phone) values(v_store.id,v_email,nullif(trim(p_customer->>'first_name'),''),nullif(trim(p_customer->>'last_name'),''),nullif(trim(p_customer->>'phone'),'')) returning id into v_customer_id;
