@@ -25,7 +25,14 @@ function isInCidr(ip: string, cidr: string): boolean {
 }
 function validPayFastSource(request: Request, sandbox: boolean): boolean {
   if (sandbox) return true;
-  const ip = request.headers.get("x-real-ip")?.trim() || "";
+  // Render is fronted by Cloudflare. Prefer Cloudflare's edge-set client IP
+  // header, then Render's documented X-Forwarded-For client-first value.
+  // Do not select the rightmost XFF entry: that is a proxy hop, and incoming
+  // XFF values may contain client-supplied entries.
+  const ip = request.headers.get("cf-connecting-ip")?.trim()
+    || request.headers.get("true-client-ip")?.trim()
+    || (request.headers.get("x-forwarded-for") || "").split(",").map(value => value.trim()).filter(Boolean)[0]
+    || "";
   const ranges = [
     "197.97.145.144/28",
     "41.74.179.192/27",
@@ -36,7 +43,9 @@ function validPayFastSource(request: Request, sandbox: boolean): boolean {
   return ranges.some(range => isInCidr(ip, range));
 }
 function encode(value: string) {
-  return encodeURIComponent(value).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  // PayFast ITN signatures follow PHP urlencode(trim(value)): uppercase escapes,
+  // spaces as +, and the reserved characters !'()* escaped.
+  return encodeURIComponent(value.trim()).replace(/%20/g, "+").replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 }
 function safeEqual(a: string, b: string) {
   const left = Buffer.from(a.toLowerCase());
@@ -47,22 +56,39 @@ export async function POST(request: Request) {
   try {
     const raw = await request.text();
     const params = new URLSearchParams(raw);
-    const data: Record<string,string> = {};
-    for (const [key,value] of params.entries()) data[key] = value;
+    const entries = [...params.entries()];
+    const seen = new Set<string>();
+    for (const [key] of entries) {
+      if (seen.has(key)) return new NextResponse("Duplicate ITN parameter", { status: 400 });
+      seen.add(key);
+    }
+    // PayFast's published ITN sample stops signature reconstruction at the
+    // signature field. Require it exactly once and last to avoid ambiguity.
+    if (entries.length === 0 || entries[entries.length - 1][0] !== "signature") {
+      return new NextResponse("Malformed ITN signature field", { status: 400 });
+    }
+    const data: Record<string,string> = Object.fromEntries(entries);
     const receivedSignature = data.signature || "";
-    if (!receivedSignature || !data.m_payment_id || !data.pf_payment_id || !data.merchant_id || !data.amount_gross || !data.payment_status) {
+    if (!/^[a-f0-9]{32}$/i.test(receivedSignature) || !data.m_payment_id || !data.pf_payment_id || !data.merchant_id || !data.amount_gross || !data.payment_status) {
       return new NextResponse("Missing ITN fields", { status: 400 });
     }
     const admin = createAdminClient();
     const { data: tx } = await admin.from("payment_transactions").select("id,store_id,order_id,amount,status,provider_payload").eq("provider","payfast").eq("provider_payload->>merchant_payment_id",data.m_payment_id).maybeSingle();
     if (!tx || !tx.order_id) return new NextResponse("Unknown payment reference", { status: 404 });
+    const expectedNotifyToken = typeof tx.provider_payload?.notify_token === "string" ? tx.provider_payload.notify_token : "";
+    const suppliedNotifyToken = new URL(request.url).searchParams.get("token") || "";
+    if (!expectedNotifyToken || !suppliedNotifyToken || expectedNotifyToken.length !== suppliedNotifyToken.length ||
+        !timingSafeEqual(Buffer.from(expectedNotifyToken), Buffer.from(suppliedNotifyToken))) {
+      return new NextResponse("Invalid payment notification token", { status: 403 });
+    }
     const { data: secret } = await admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id",tx.store_id).eq("provider","payfast").maybeSingle();
     if (!secret) return new NextResponse("Merchant credentials unavailable", { status: 400 });
     if (!validPayFastSource(request, secret.environment === "sandbox")) return new NextResponse("Untrusted notification source", { status: 403 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id:string; passphrase:string };
     if (data.merchant_id !== credentials.merchant_id) return new NextResponse("Merchant mismatch", { status: 400 });
-    const unsigned = [...params.entries()].filter(([key]) => key !== "signature").map(([key,value]) => `${key}=${encode(value)}`).join("&");
-    const expected = createHash("md5").update(credentials.passphrase ? `${unsigned}&passphrase=${encode(credentials.passphrase)}` : unsigned).digest("hex");
+    const unsigned = entries.slice(0, -1).map(([key,value]) => `${key}=${encode(value)}`).join("&");
+    const passphrase = credentials.passphrase?.trim();
+    const expected = createHash("md5").update(passphrase ? `${unsigned}&passphrase=${encode(passphrase)}` : unsigned).digest("hex");
     if (!safeEqual(receivedSignature, expected)) return new NextResponse("Invalid ITN signature", { status: 400 });
     const validationHost = secret.environment === "sandbox" ? "sandbox.payfast.co.za" : "www.payfast.co.za";
     const validation = await fetch(`https://${validationHost}/eng/query/validate`, {

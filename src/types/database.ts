@@ -1211,7 +1211,6 @@ export type Database = {
         Returns: {
           order_id: string
           order_number: number
-          subtotal: number
           shipping_total: number
           grand_total: number
         }[]

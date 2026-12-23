@@ -43,7 +43,8 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
   (async()=>{
    for(let attempt=0;attempt<8&&!cancelled;attempt++){
     try{
-     const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}`,{cache:"no-store"});
+     const returnToken=params.get("token")||"";
+     const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(returnToken)}`,{cache:"no-store"});
      const result=await response.json();
      if(response.ok&&result.status==="succeeded"){setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");return;}
      if(response.ok&&result.status==="failed"){setPaymentNotice("The payment was not completed. Please contact the store before trying again.");return;}
@@ -61,6 +62,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
   event.preventDefault();setError("");
   if(!items.length){setError("Your shopping bag is empty.");return;}
   setBusy(true);
+  let committedOrder:{order_number:number;grand_total:number;shipping_total:number}|null=null;
   try{
    const supabase=createClient();
    const {data,error:rpcError}=await supabase.rpc("place_storefront_order",{
@@ -73,10 +75,47 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    if(rpcError)throw rpcError;
    const order=data?.[0];
    if(!order)throw new Error("We could not confirm your order. Please try again.");
+   committedOrder={order_number:order.order_number,grand_total:Number(order.grand_total),shipping_total:Number(order.shipping_total)};
+   if(!isDrivingSchool&&shipping.enabled&&shipping.method==="quote"){
+    localStorage.removeItem(key);setItems([]);
+    setPaymentStartMessage("Your order request is recorded. Delivery pricing needs to be confirmed by the store before payment. Please wait for the merchant to provide the final total and payment instructions.");
+    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
+    return;
+   }
+   if(!isDrivingSchool){
+    const paymentResponse=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:order.order_id})});
+    const paymentData=await paymentResponse.json();
+    if(!paymentResponse.ok||!paymentData.action||!paymentData.fields){
+     // The order RPC already committed the order. Do not leave the cart available
+     // for a second submission, which could create a duplicate order.
+     localStorage.removeItem(key);
+     setItems([]);
+     setPaymentStartMessage(paymentData.error||"PayFast could not be started. Your order is recorded as unpaid; contact the store and quote this order number before attempting another payment.");
+     setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
+     return;
+    }
+    localStorage.removeItem(key);
+    const paymentForm=document.createElement("form");
+    paymentForm.method="POST";
+    paymentForm.action=paymentData.action;
+    paymentForm.style.display="none";
+    for(const [name,value] of Object.entries(paymentData.fields as Record<string,string>)){
+     const input=document.createElement("input");input.type="hidden";input.name=name;input.value=value;paymentForm.appendChild(input);
+    }
+    document.body.appendChild(paymentForm);
+    paymentForm.submit();
+    return;
+   }
    localStorage.removeItem(key);
-   setPaymentStartMessage("Your order has been placed as unpaid. Please use the store offline payment instructions or contact the academy to confirm payment details.");
+   setPaymentStartMessage("Your order has been placed unpaid. Follow the merchant's configured offline EFT instructions and use your name and surname as the payment reference.");
    setComplete({number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total)});
-  }catch(err){setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");}
+  }catch(err){
+   if(committedOrder){
+    localStorage.removeItem(key);setItems([]);
+    setPaymentStartMessage("Your order is recorded as unpaid, but checkout could not open PayFast. Contact the store and quote this order number before attempting another payment.");
+    setComplete({number:committedOrder.order_number,total:committedOrder.grand_total,shipping:committedOrder.shipping_total});
+   }else setError(err instanceof Error?err.message:"Unable to place your order. Please try again.");
+  }
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
@@ -90,7 +129,7 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
    <label className="field-wide">Phone number (optional)<input type="tel" maxLength={40} value={phone} onChange={e=>setPhone(e.target.value)}/></label>
    <label className="field-wide">Order note (optional)<textarea rows={3} maxLength={1000} value={note} onChange={e=>setNote(e.target.value)} placeholder="Any details the store should know?"/></label>
   </div></section>
-  {!isDrivingSchool && <section className="product-form-section"><h2>Delivery address</h2><div className="product-form-grid">
+  {!isDrivingSchool && shipping.enabled && shipping.method!=="none" && <section className="product-form-section"><h2>Delivery address</h2><div className="product-form-grid">
    <label className="field-wide">Street address<input required maxLength={160} autoComplete="address-line1" value={addressLine1} onChange={e=>setAddressLine1(e.target.value)}/></label>
    <label className="field-wide">Apartment, unit or complex (optional)<input maxLength={120} autoComplete="address-line2" value={addressLine2} onChange={e=>setAddressLine2(e.target.value)}/></label>
    <label>City / town<input required maxLength={80} autoComplete="address-level2" value={city} onChange={e=>setCity(e.target.value)}/></label>
