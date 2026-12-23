@@ -41,7 +41,9 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
   (async()=>{
    for(let attempt=0;attempt<8&&!cancelled;attempt++){
     try{
-     const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}`,{cache:"no-store"});
+     const savedOrder=JSON.parse(localStorage.getItem(unpaidKey)||"null") as {email?:string}|null;
+     const statusEmail=savedOrder?.email||email;
+     const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}&email=${encodeURIComponent(statusEmail)}`,{cache:"no-store"});
      const result=await response.json();
      if(response.ok&&result.status==="succeeded"){localStorage.removeItem(unpaidKey);setRetryOrderId("");setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");return;}
      if(response.ok&&result.status==="failed"){setPaymentNotice("The payment was not completed. Please contact the store before trying again.");return;}
