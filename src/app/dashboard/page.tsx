@@ -15,7 +15,7 @@ export default async function DashboardPage() {
   const isDemoMerchant = user.app_metadata?.account_type === "demo_merchant";
   const platformAdmins = (process.env.EKHAYA_PLATFORM_ADMIN_EMAILS ?? "").split(",").map((value) => value.trim().toLowerCase()).filter(Boolean);
   const isPlatformAdmin = Boolean(user.email && platformAdmins.includes(user.email.trim().toLowerCase()));
-  const [{ data: profile }, { data: ownedStores }, { data: memberships }, { data: subscription }, { error: demoAccessError }] = await Promise.all([
+  const [{ data: profile }, { data: ownedStores }, { data: memberships }, { data: subscription }, { data: assignedDemos, error: demoAccessError }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.from("stores").select("id,name,slug,status,created_at").eq("owner_user_id", user.id).order("created_at", { ascending: false }),
     supabase.from("store_members").select("store_id").eq("user_id", user.id),
@@ -24,8 +24,14 @@ export default async function DashboardPage() {
   ]);
 
   const memberStoreIds = (memberships ?? []).map((membership) => membership.store_id);
-  const { data: memberStores } = memberStoreIds.length
-    ? await supabase.from("stores").select("id,name,slug,status,created_at").in("id", memberStoreIds).order("created_at", { ascending: false })
+  // Assigned demo merchants may not be store owners or regular store_members.
+  // Resolve their store through the platform's scoped demo assignment RPC.
+  const assignedStoreIds = isDemoMerchant
+    ? ((assignedDemos ?? []) as Array<{ store_id?: string; demo_user_id?: string | null; demo_status?: string }>).filter((item) => item.demo_user_id === user.id && item.demo_status === "active").map((item) => item.store_id).filter((id): id is string => Boolean(id))
+    : [];
+  const visibleStoreIds = [...new Set([...memberStoreIds, ...assignedStoreIds])];
+  const { data: memberStores } = visibleStoreIds.length
+    ? await supabase.from("stores").select("id,name,slug,status,created_at").in("id", visibleStoreIds).order("created_at", { ascending: false })
     : { data: [] };
   const storeById = new Map<string, NonNullable<typeof ownedStores>[number]>();
   for (const store of [...(ownedStores ?? []), ...(memberStores ?? [])]) storeById.set(store.id, store);
