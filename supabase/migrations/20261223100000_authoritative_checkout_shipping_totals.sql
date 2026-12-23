@@ -1,5 +1,7 @@
 -- Apply merchant-configured shipping charges inside the authoritative order RPC.
 -- Prevents checkout estimates from diverging from persisted order totals or PayFast amounts.
+-- Remove the legacy 4-argument RPC so clients cannot bypass shipping calculation.
+drop function if exists public.place_storefront_order(text,jsonb,jsonb,text);
 create or replace function public.place_storefront_order(
  p_store_slug text,
  p_customer jsonb,
@@ -7,7 +9,7 @@ create or replace function public.place_storefront_order(
  p_customer_note text default null,
  p_shipping_address jsonb default null
 )
-returns table(order_id uuid,order_number bigint,grand_total numeric)
+returns table(order_id uuid,order_number bigint,grand_total numeric,shipping_total numeric)
 language plpgsql
 security definer
 set search_path=public,private
@@ -64,7 +66,7 @@ begin
   values(v_order_id,v_product.id,v_product.name,v_product.sku,v_quantity,v_product.price,v_line_total,jsonb_build_object('slug',v_product.slug,'product_type',v_product.product_type,'category',v_product.category));
   if v_product.track_inventory and not v_product.allow_backorder then update public.products set inventory_quantity=inventory_quantity-v_quantity where id=v_product.id; end if;
  end loop;
- return query select v_order_id,v_order_number,v_grand_total;
+ return query select v_order_id,v_order_number,v_grand_total,v_shipping;
 end $$;
 revoke all on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) from public,authenticated;
 grant execute on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) to anon,authenticated;
