@@ -1,4 +1,4 @@
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 insert into public.stores(id,slug,status,currency,settings) values
  ('30000000-0000-0000-0000-000000000001','stock-recovery','published','ZAR','{"shipping":{"enabled":false,"method":"none"}}');
 insert into public.products(id,store_id,status,name,slug,sku,product_type,category,price,track_inventory,inventory_quantity,allow_backorder) values
