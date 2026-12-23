@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
   const pass = merchantSmtp ? decryptSmtpPassword(merchantSmtp) : process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
   const port = Number(merchantSmtp?.port || process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
   const from = merchantSmtp?.from_email || process.env.CONTACT_FROM_EMAIL || user;
-  const merchantEmail = typeof settings?.contact_email === "string" ? settings.contact_email.trim() : "";\n  const recipients = merchantSmtp?.from_email ? [merchantSmtp.from_email] : (process.env.INGANATHI_ENQUIRY_EMAILS || process.env.STOREFRONT_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
+  const recipients = merchantSmtp?.reply_to ? [merchantSmtp.reply_to] : merchantSmtp?.from_email ? [merchantSmtp.from_email] : (process.env.INGANATHI_ENQUIRY_EMAILS || process.env.STOREFRONT_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
 
   if (!host || !user || !pass || !from || !Number.isInteger(port) || recipients.length === 0 ||
       recipients.some(address => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))) {
