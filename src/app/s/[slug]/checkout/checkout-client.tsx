@@ -43,7 +43,8 @@ export default function CheckoutClient({storeSlug,currency,shipping,isDrivingSch
   (async()=>{
    for(let attempt=0;attempt<8&&!cancelled;attempt++){
     try{
-     const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}`,{cache:"no-store"});
+     const returnToken=params.get("token")||"";
+     const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(returnToken)}`,{cache:"no-store"});
      const result=await response.json();
      if(response.ok&&result.status==="succeeded"){setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");return;}
      if(response.ok&&result.status==="failed"){setPaymentNotice("The payment was not completed. Please contact the store before trying again.");return;}
