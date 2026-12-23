@@ -34,7 +34,8 @@ export async function POST(request: Request) {
     if (!secret || !store) return NextResponse.json({ error: "PayFast has not been configured for this store." }, { status: 409 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id: string; merchant_key: string; passphrase: string };
     if (!credentials.merchant_id || !credentials.merchant_key || !credentials.passphrase) return NextResponse.json({ error: "PayFast credentials are incomplete. Save the merchant ID, merchant key and passphrase." }, { status: 409 });
-    const origin = appUrl(); // Validate callback URLs before creating a pending payment transaction.\n    const amount = Number(order.grand_total);
+    const origin = appUrl(); // Validate callback URLs before creating a pending payment transaction.
+    const amount = Number(order.grand_total);
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
     const { data: tx, error: txError } = await admin.from("payment_transactions").insert({
       store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
