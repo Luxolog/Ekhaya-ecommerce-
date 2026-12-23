@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { StorefrontShell, ProductCard } from "@/components/storefront";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
@@ -9,7 +9,7 @@ export default async function CollectionsPage({params}:{params:Promise<{slug:str
  const {slug}=await params; const supabase=await createClient();
  const {data:store}=await supabase.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();
  if(!store) notFound();
- const theme=getStoreTheme(store.storefront_theme_id);
+ const theme=getStoreTheme(store.storefront_theme_id);\n // Inganathi is a custom academy website, not a generic ecommerce collection page.\n // Route its legacy “collections/packages” link back to the complete custom storefront.\n if(theme.id==="driving") redirect(`/s/${slug}#driving-school-options`);
  const [{data:collections},{data:products},{data:images}]=await Promise.all([
   supabase.from("storefront_collections").select("*").eq("store_id",store.id).order("position"),
   supabase.from("storefront_products").select("*").eq("store_id",store.id).order("name").limit(24),
