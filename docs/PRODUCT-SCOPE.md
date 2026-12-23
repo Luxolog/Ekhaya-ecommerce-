@@ -103,5 +103,7 @@ Not yet implemented:
 - Storefront theme settings render from dedicated store theme fields; the theme studio saves those fields.
 - Product images are served from the public store-assets bucket.
 - A store-specific browser shopping bag supports adding products, changing quantities and removing items.
-- Checkout and payment processing are deliberately not enabled yet; cart prices and quantities must be revalidated server-side before any payment session is created.
+- Storefront cart and checkout UI plus PayFast payment-start and ITN confirmation handlers are present in the codebase. This is not yet evidence of successful live/sandbox payment completion: merchant-specific credentials, correct staging callback URL, provider validation, and an end-to-end test order must be verified before declaring payments pilot-ready.
+- Order, payment and fulfilment flows require a controlled test order and database verification; never manually mark payment as paid from a browser.
+- Platform subscription billing, trial expiry/downgrade automation, and merchant SMTP delivery remain documented gaps unless separately validated.
 - Public data is exposed through security-invoker views. Anonymous users have column-level access only to storefront-safe fields; merchant owner IDs, cost prices, SKU/barcode, stock counts and private digital asset paths remain inaccessible.
