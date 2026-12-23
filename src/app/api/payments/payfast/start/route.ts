@@ -36,6 +36,9 @@ export async function POST(request: Request) {
     if (store.slug === "inganathi-driving-academy" && secret.environment !== "sandbox") return NextResponse.json({ error: "Inganathi checkout is restricted to PayFast Sandbox until live payment testing is approved." }, { status: 409 });
     const credentials = JSON.parse(decryptSmtpPassword({ password_ciphertext: secret.credentials_ciphertext, password_iv: secret.credentials_iv, password_auth_tag: secret.credentials_auth_tag })) as { merchant_id: string; merchant_key: string; passphrase: string };
     if (!credentials.merchant_id || !credentials.merchant_key || !credentials.passphrase) return NextResponse.json({ error: "PayFast credentials are incomplete. Save the merchant ID, merchant key and passphrase." }, { status: 409 });
+    // PayFast processes South African Rand. Never send a merchant order in a different
+    // storefront currency as if that number were ZAR; no FX conversion is configured.
+    if (order.currency !== "ZAR") return NextResponse.json({ error: "PayFast currently supports checkout totals in ZAR only. This store uses a different currency, so payment cannot be started safely." }, { status: 409 });
     const amount = Number(order.grand_total);
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
     // Validate return/notify URL before creating a pending transaction so configuration errors do not leave orphan payment records.
