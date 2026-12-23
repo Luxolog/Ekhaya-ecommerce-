@@ -39,11 +39,39 @@ export async function POST(request: Request) {
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
     // Validate return/notify URL before creating a pending transaction so configuration errors do not leave orphan payment records.
     const origin = appUrl();
-    const { data: tx, error: txError } = await admin.from("payment_transactions").insert({
-      store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
-      provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
-    }).select("id,provider_payload").single();
-    if (txError || !tx) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+    // Reuse an existing pending attempt for this order. A partial unique index in
+    // the companion migration also closes the race between concurrent start calls.
+    const { data: existingTx, error: existingTxError } = await admin.from("payment_transactions")
+      .select("id,provider_payload")
+      .eq("order_id", order.id)
+      .eq("provider", "payfast")
+      .eq("status", "pending")
+      .maybeSingle();
+    if (existingTxError) return NextResponse.json({ error: "Could not check the existing payment attempt." }, { status: 500 });
+    let tx = existingTx;
+    if (!tx) {
+      const { data: createdTx, error: txError } = await admin.from("payment_transactions").insert({
+        store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
+        provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
+      }).select("id,provider_payload").single();
+      if (txError || !createdTx) {
+        // If another request won the unique-index race, reuse its pending attempt.
+        const { data: racedTx } = await admin.from("payment_transactions")
+          .select("id,provider_payload")
+          .eq("order_id", order.id)
+          .eq("provider", "payfast")
+          .eq("status", "pending")
+          .maybeSingle();
+        if (!racedTx) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+        tx = racedTx;
+      } else {
+        tx = createdTx;
+      }
+    }
+    const merchantPaymentId = typeof tx.provider_payload?.merchant_payment_id === "string"
+      ? tx.provider_payload.merchant_payment_id
+      : "";
+    if (!merchantPaymentId) return NextResponse.json({ error: "The pending payment attempt is missing its provider reference." }, { status: 409 });
     const buyerFirst = customer?.first_name || "Customer";
     const buyerLast = customer?.last_name || "";
     const fields: Record<string,string> = {
@@ -55,7 +83,7 @@ export async function POST(request: Request) {
       name_first: buyerFirst,
       name_last: buyerLast,
       email_address: order.customer_email,
-      m_payment_id: String(tx.provider_payload.merchant_payment_id),
+      m_payment_id: merchantPaymentId,
       amount: amount.toFixed(2),
       item_name: `Order #${order.order_number} - ${store.name}`
     };
