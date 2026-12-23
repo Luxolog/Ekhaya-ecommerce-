@@ -23,8 +23,14 @@ export async function POST(request: Request) {
     const { orderId } = await request.json();
     if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
     const admin = createAdminClient();
-    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status").eq("id", orderId).maybeSingle();
+    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status,status").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    // Prevent an unauthenticated caller from initiating payment for another buyer\u2019s order.
+    // Public guest checkout orders must be recovered through the same browser session only;\n    // caller must present the customer email stored on the order for retry.
+    const body = await request.clone().json().catch(() => ({}));
+    if (typeof body.customerEmail !== "string" || body.customerEmail.trim().toLowerCase() !== String(order.customer_email || "").trim().toLowerCase()) {
+      return NextResponse.json({ error: "Please use the email address from your saved order to resume payment." }, { status: 403 });
+    }
     if (order.payment_status === "paid") return NextResponse.json({ error: "This order has already been paid." }, { status: 409 });
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
       admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
