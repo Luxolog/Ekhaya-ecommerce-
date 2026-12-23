@@ -8,6 +8,7 @@ export default function NewStoreForm() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [commerceMode, setCommerceMode] = useState<"website" | "online_store">("online_store");
   const [slugEdited, setSlugEdited] = useState(false);
   const [slug, setSlug] = useState("");
   const [error, setError] = useState("");
@@ -29,6 +30,10 @@ export default function NewStoreForm() {
       if (createError) throw createError;
       const store = Array.isArray(data) ? data[0] : data;
       if (!store?.id) throw new Error("The store was created but its details could not be loaded.");
+      if (commerceMode === "website") {
+        const { error: modeError } = await supabase.from("stores").update({ settings: { commerce_mode: "website" } }).eq("id", store.id);
+        if (modeError) throw new Error("Store created, but website mode could not be saved. Open Business mode in its dashboard to finish setup.");
+      }
       router.push(`/dashboard/stores/${store.id}`);
       router.refresh();
     } catch (err) {
@@ -43,6 +48,8 @@ export default function NewStoreForm() {
       <label>Store name<input required maxLength={80} value={name} onChange={(e) => { setName(e.target.value); if (!slugEdited) setSlug(""); }} placeholder="e.g. The Local Edit" /></label>
       <label>Store address<div className="slug-input"><span>hub.ekhayatech.co.za/s/</span><input required pattern="[a-z0-9]+(-[a-z0-9]+)*" minLength={3} maxLength={50} value={finalSlug} onChange={(e) => { setSlugEdited(true); setSlug(e.target.value.toLowerCase()); }} placeholder="your-store-name" /></div></label>
       <small className="field-hint">Use lowercase letters, numbers and hyphens. You can connect your own domain on an eligible plan.</small>
+      <label>Business type<select value={commerceMode} onChange={(e) => setCommerceMode(e.target.value as "website" | "online_store")}><option value="website">Business website — showcase products/services and receive enquiries</option><option value="online_store">Online store — catalogue, cart, checkout and orders</option></select></label>
+      <small className="field-hint">You can switch between website and online store later without rebuilding your catalogue.</small>
       <label>Short description <span className="optional-label">OPTIONAL</span><textarea rows={3} maxLength={300} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tell customers what your business offers." /></label>
       {error && <div className="form-error" role="alert">{error}</div>}
       <button className="button button-primary auth-submit" disabled={loading || !name.trim() || finalSlug.length < 3}>{loading ? "Creating your store…" : "Create store"} <span>→</span></button>
