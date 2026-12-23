@@ -28,7 +28,8 @@ create table public.products (
  price numeric(12,2) not null,
  track_inventory boolean not null default false,
  inventory_quantity integer not null default 0,
- allow_backorder boolean not null default false
+ allow_backorder boolean not null default false,
+ updated_at timestamptz default now()
 );
 create table public.orders (
  id uuid primary key default gen_random_uuid(),
@@ -46,6 +47,18 @@ create table public.orders (
  customer_email text not null,
  customer_note text,
  shipping_address jsonb,
+ updated_at timestamptz default now()
+);
+create table public.payment_transactions (
+ id uuid primary key default gen_random_uuid(),
+ store_id uuid not null references public.stores(id),
+ order_id uuid references public.orders(id),
+ provider text not null,
+ amount numeric(12,2) not null,
+ currency char(3) not null,
+ status text not null,
+ provider_payload jsonb not null default '{}'::jsonb,
+ created_at timestamptz default now(),
  updated_at timestamptz default now()
 );
 create table public.order_items (
