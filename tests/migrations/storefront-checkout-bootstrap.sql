@@ -18,6 +18,7 @@ create table public.stores (
  slug text unique not null,
  status text not null,
  currency char(3) not null default 'ZAR',
+ storefront_theme_id text,
  settings jsonb not null default '{}'::jsonb
 );
 create table public.customers (
