@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       const { data: createdTx, error: txError } = await admin.from("payment_transactions").insert({
         store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
         provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
-      }).select("id,provider_payload").single();
+      }).select("id,amount,provider_payload").single();
       if (txError || !createdTx) {
         // If another request won the unique-index race, reuse its pending attempt.
         const { data: racedTx } = await admin.from("payment_transactions")
