@@ -46,11 +46,11 @@ export async function POST(request: NextRequest) {
   const driving = store.industry === "driving_school" || store.industry === "driving" || store.storefront_theme_id === "driving";
   if (!websiteMode && !driving) return NextResponse.json({ error: "This business is not accepting enquiries." }, { status: 404 });
 
-  const host = merchantSmtp?.host || process.env.CONTACT_SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
-  const user = merchantSmtp?.username || process.env.CONTACT_SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
-  const pass = merchantSmtp ? decryptSmtpPassword(merchantSmtp) : process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
-  const port = Number(merchantSmtp?.port || process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
-  const from = merchantSmtp?.from_email || process.env.CONTACT_FROM_EMAIL || user;
+  const host = merchantSmtp?.host;
+  const user = merchantSmtp?.username;
+  const pass = merchantSmtp ? decryptSmtpPassword(merchantSmtp) : "";
+  const port = Number(merchantSmtp?.port || 465);
+  const from = merchantSmtp?.from_email || "";
   const recipients = merchantSmtp?.reply_to ? [merchantSmtp.reply_to] : merchantSmtp?.from_email ? [merchantSmtp.from_email] : [];
 
   if (!host || !user || !pass || !from || !Number.isInteger(port) || recipients.length === 0 ||
@@ -69,8 +69,7 @@ export async function POST(request: NextRequest) {
       text: [`Customer: ${name}`, `Email: ${email}`, `Phone: ${phone}`, `Interested in: ${service}`, `Specific service/package: ${product || "Not specified"}`,
         `Licence code: ${licenceCode || "Not specified"}`, `Transmission: ${transmission || "Not specified"}`, `Merchant slug: ${slug}`,
         "", "Message / preferred contact details:", message || "No additional message provided.",
-        "", "Merchant follow-up required: contact the customer directly to discuss the enquiry."].join("
-"),
+        "", "Merchant follow-up required: contact the customer directly to discuss the enquiry."].join("\n"),
     });
     return NextResponse.json({ ok: true });
   } catch {
