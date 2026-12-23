@@ -79,6 +79,17 @@ export async function POST(request: Request) {
       ? tx.provider_payload.merchant_payment_id
       : "";
     if (!merchantPaymentId) return NextResponse.json({ error: "The pending payment attempt is missing its provider reference." }, { status: 409 });
+    let notifyToken = typeof tx.provider_payload?.notify_token === "string" ? tx.provider_payload.notify_token : "";
+    if (!notifyToken) {
+      notifyToken = crypto.randomUUID();
+      const { data: securedTx, error: secureTxError } = await admin.from("payment_transactions")
+        .update({ provider_payload: { ...tx.provider_payload, notify_token: notifyToken } })
+        .eq("id", tx.id)
+        .eq("status", "pending")
+        .select("id")
+        .maybeSingle();
+      if (secureTxError || !securedTx) return NextResponse.json({ error: "Could not secure the payment notification endpoint. Please retry." }, { status: 500 });
+    }
     const buyerFirst = customer?.first_name || "Customer";
     const buyerLast = customer?.last_name || "";
     const fields: Record<string,string> = {
@@ -86,7 +97,7 @@ export async function POST(request: Request) {
       merchant_key: credentials.merchant_key,
       return_url: `${origin}/s/${store.slug}/checkout?payment=return&ref=${tx.id}`,
       cancel_url: `${origin}/s/${store.slug}/checkout?payment=cancelled`,
-      notify_url: `${origin}/api/payments/payfast/itn`,
+      notify_url: `${origin}/api/payments/payfast/itn?token=${encodeURIComponent(notifyToken)}`,
       name_first: buyerFirst,
       name_last: buyerLast,
       email_address: order.customer_email,
