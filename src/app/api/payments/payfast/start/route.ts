@@ -41,7 +41,6 @@ export async function POST(request: Request) {
       provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
     }).select("id,provider_payload").single();
     if (txError || !tx) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
-    const origin = appUrl();
     const buyerFirst = customer?.first_name || "Customer";
     const buyerLast = customer?.last_name || "";
     const fields: Record<string,string> = {
