@@ -75,6 +75,12 @@ export async function POST(request: Request) {
     const admin = createAdminClient();
     const { data: tx } = await admin.from("payment_transactions").select("id,store_id,order_id,amount,status,provider_payload").eq("provider","payfast").eq("provider_payload->>merchant_payment_id",data.m_payment_id).maybeSingle();
     if (!tx || !tx.order_id) return new NextResponse("Unknown payment reference", { status: 404 });
+    const expectedNotifyToken = typeof tx.provider_payload?.notify_token === "string" ? tx.provider_payload.notify_token : "";
+    const suppliedNotifyToken = new URL(request.url).searchParams.get("token") || "";
+    if (!expectedNotifyToken || !suppliedNotifyToken || expectedNotifyToken.length !== suppliedNotifyToken.length ||
+        !timingSafeEqual(Buffer.from(expectedNotifyToken), Buffer.from(suppliedNotifyToken))) {
+      return new NextResponse("Invalid payment notification token", { status: 403 });
+    }
     const { data: secret } = await admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id",tx.store_id).eq("provider","payfast").maybeSingle();
     if (!secret) return new NextResponse("Merchant credentials unavailable", { status: 400 });
     if (!validPayFastSource(request, secret.environment === "sandbox")) return new NextResponse("Untrusted notification source", { status: 403 });
