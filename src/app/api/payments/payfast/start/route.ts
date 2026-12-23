@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     // Reuse an existing pending attempt for this order. A partial unique index in
     // the companion migration also closes the race between concurrent start calls.
     const { data: existingTx, error: existingTxError } = await admin.from("payment_transactions")
-      .select("id,provider_payload")
+      .select("id,amount,provider_payload")
       .eq("order_id", order.id)
       .eq("provider", "payfast")
       .eq("status", "pending")
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
       if (txError || !createdTx) {
         // If another request won the unique-index race, reuse its pending attempt.
         const { data: racedTx } = await admin.from("payment_transactions")
-          .select("id,provider_payload")
+          .select("id,amount,provider_payload")
           .eq("order_id", order.id)
           .eq("provider", "payfast")
           .eq("status", "pending")
@@ -68,6 +68,12 @@ export async function POST(request: Request) {
       } else {
         tx = createdTx;
       }
+    }
+    // A pending attempt must retain the same authoritative amount as the order.
+    // If an order total changed after the attempt was created, never redirect with
+    // a new amount while the ITN handler still expects the old transaction amount.
+    if (Math.abs(Number(tx.amount) - amount) > 0.01) {
+      return NextResponse.json({ error: "The order total changed after this payment attempt was created. Please contact the merchant before paying." }, { status: 409 });
     }
     const merchantPaymentId = typeof tx.provider_payload?.merchant_payment_id === "string"
       ? tx.provider_payload.merchant_payment_id
