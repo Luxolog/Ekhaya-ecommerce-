@@ -94,6 +94,10 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261222190000_authoritative_storefront_shipping_checkout.sql
       - name: Verify flat rate, free threshold, quote shipping, pickup and address validation
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-checkout-acceptance.sql
+      - name: Apply PayFast pending-attempt and inventory recovery migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261223100000_payfast_pending_attempt_and_inventory_recovery.sql
+      - name: Verify PayFast failure releases inventory only once
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/payfast-failure-recovery-acceptance.sql
 
   demo-store-migration-smoke:
     runs-on: ubuntu-latest
