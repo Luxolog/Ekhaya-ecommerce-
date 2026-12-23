@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/storefront";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
-import InganathiHomepage from "@/components/inganathi-homepage";
+import InganathiExactHomepage from "@/components/inganathi-exact-homepage";
 
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -13,7 +13,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   if (!store) notFound();
 
   const theme = getStoreTheme(store.storefront_theme_id);
-  if (theme.id === "driving") return <InganathiHomepage store={store} />;
+  if (theme.id === "driving") return <InganathiExactHomepage store={store} />;
 
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
     supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").limit(12),
