@@ -29,7 +29,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
  const key=`ekhaya-cart:${storeSlug}`;
- useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem(key)||"[]") as CartItem[])}catch{setItems([])}setReady(true)},[key]);
+ const unpaidKey=`ekhaya-unpaid-order:${storeSlug}`;
+ useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem(key)||"[]") as CartItem[]);const saved=localStorage.getItem(unpaidKey);if(saved){const pending=JSON.parse(saved) as {orderId:string;number:number;total:number;shipping:number};if(pending.orderId){setRetryOrderId(pending.orderId);setComplete({number:pending.number,total:pending.total,shipping:pending.shipping});}}}catch{setItems([])}setReady(true)},[key,unpaidKey]);
  useEffect(()=>{
   const params=new URLSearchParams(window.location.search);
   if(params.get("payment")!=="return")return;
@@ -41,7 +42,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     try{
      const response=await fetch(`/api/payments/payfast/status?ref=${encodeURIComponent(ref)}`,{cache:"no-store"});
      const result=await response.json();
-     if(response.ok&&result.status==="succeeded"){setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");return;}
+     if(response.ok&&result.status==="succeeded"){localStorage.removeItem(unpaidKey);setRetryOrderId("");setPaymentNotice("Payment confirmed. Your order is paid and the store has been notified.");return;}
      if(response.ok&&result.status==="failed"){setPaymentNotice("The payment was not completed. Please contact the store before trying again.");return;}
     }catch{}
     await new Promise(resolve=>setTimeout(resolve,2000));
