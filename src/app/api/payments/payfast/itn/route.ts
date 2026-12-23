@@ -25,7 +25,11 @@ function isInCidr(ip: string, cidr: string): boolean {
 }
 function validPayFastSource(request: Request, sandbox: boolean): boolean {
   if (sandbox) return true;
-  const ip = request.headers.get("x-real-ip")?.trim() || "";
+  // Render documents X-Forwarded-For for client IPs; take the rightmost
+  // address added by the trusted edge/proxy, not a client-supplied leftmost value.
+  // X-Real-IP is not documented by Render as its canonical client-IP header.
+  const forwarded = request.headers.get("x-forwarded-for") || "";
+  const ip = forwarded.split(",").map(value => value.trim()).filter(Boolean).at(-1) || "";
   const ranges = [
     "197.97.145.144/28",
     "41.74.179.192/27",
