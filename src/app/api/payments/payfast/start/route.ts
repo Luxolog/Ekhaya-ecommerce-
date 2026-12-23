@@ -23,9 +23,10 @@ export async function POST(request: Request) {
     const { orderId } = await request.json();
     if (typeof orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(orderId)) return NextResponse.json({ error: "Invalid order." }, { status: 400 });
     const admin = createAdminClient();
-    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status").eq("id", orderId).maybeSingle();
+    const { data: order, error: orderError } = await admin.from("orders").select("id,store_id,order_number,grand_total,currency,customer_email,customer_id,payment_status,status").eq("id", orderId).maybeSingle();
     if (orderError || !order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
     if (order.payment_status === "paid") return NextResponse.json({ error: "This order has already been paid." }, { status: 409 });
+    if (order.payment_status === "failed" || order.status === "cancelled") return NextResponse.json({ error: "This order was cancelled after a failed payment. Please place a new order to try again." }, { status: 409 });
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
       admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
       admin.from("stores").select("slug,name").eq("id", order.store_id).maybeSingle(),
