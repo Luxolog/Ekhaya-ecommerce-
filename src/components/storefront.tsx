@@ -11,7 +11,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
   const robogirls = theme.id === "robogirls";
   return (
     <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
-      <header className="public-store-header">
+      {theme.id !== "driving" ? <header className="public-store-header">
         <Link href={`/s/${store.slug}`} className="public-store-brand">
           {store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
           <strong>{store.name}</strong>
@@ -22,7 +22,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
           {theme.id === "driving" ? <><Link href={`/s/${store.slug}#booking-enquiry-form`}>Book / Enquire</Link><Link href={`/s/${store.slug}/contact`}>Contact</Link></> : null}
           {theme.id !== "driving" ? <Link href={`/s/${store.slug}/cart`}>Cart</Link> : null}
         </nav>
-      </header>
+      </header> : null}
       {children}
       <footer className={`public-store-footer ${robogirls ? "robogirls-footer" : "inganathi-contact-footer"}`}><div><strong>{store.name}</strong>{robogirls ? <p>Fashion, fun and colourful everyday style.</p> : <><p>Find us at Mthatha LoveLife Y. Center</p><p>Office: 047 110 9117 · 047 531 1013</p><p>WhatsApp: 071 326 4047 · 083 723 1725 · 083 464 0487</p><a href="https://wa.me/27713264047" target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp ↗</a></>}</div><span>Powered by <a href="https://ekhayatech.co.za" target="_blank" rel="noopener noreferrer">Ekhaya Digital</a></span></footer>
     </main>
