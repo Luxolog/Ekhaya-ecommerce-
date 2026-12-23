@@ -52,11 +52,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
           </div>
           <div className="inganathi-stat-panel"><div><strong>96%</strong><span>Learner’s licence pass rate*</span></div><div><strong>2009</strong><span>Established in Mthatha</span></div><div><strong>Hundreds</strong><span>Prepared for the road and their next opportunity</span></div><small>*Pass rate achieved over the years since CLLT introduction.</small></div>
         </section>
-        <section className="public-store-section inganathi-empowerment" id="our-story">
-          <div className="inganathi-empowerment-heading"><span className="public-store-eyebrow">MORE THAN A DRIVING SCHOOL</span><h2>Empowering drivers.<br/><em>Building safer communities.</em></h2></div>
-          <p>Since 2009, Inganathi has helped hundreds of learners in Mthatha and surrounding areas prepare for and pass their learner’s licence and driving tests. We believe pertinent knowledge, practical preparation and confidence can open doors—to independence, education and employment.</p>
-          <div className="inganathi-pillars"><article><span>01</span><h3>Knowledge</h3><p>Build the road knowledge and understanding you need to become a safer, more confident driver.</p></article><article><span>02</span><h3>Confidence</h3><p>Start from the basics, learn at your pace and prepare with purpose for your test.</p></article><article><span>03</span><h3>Opportunity</h3><p>Take a step towards greater independence, new opportunities and a future you shape.</p></article></div>
-        </section>
+
         <section className="public-store-section inganathi-programmes"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">FIND YOUR NEXT STEP</span><h2>Learn. Prepare. Move forward.</h2></div><Link href="#booking-enquiry-form">Enquire now ↗</Link></div>
           <div className="inganathi-programme-grid"><article><span>01 / START WITH THE BASICS</span><h3>Beginner’s Course</h3><p>Build your understanding from the ground up with approachable guidance and essential driving knowledge.</p></article><article><span>02 / GET TEST-READY</span><h3>Learner’s Licence Preparation</h3><p>Prepare with pertinent knowledge and focused support for your learner’s licence test.</p></article><article><span>03 / TAKE THE NEXT STEP</span><h3>Car & Truck Hire for Driving Tests</h3><p>Ask us about vehicle hire options to support your driving test journey.</p></article></div>
         </section>
