@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import nodemailer from "nodemailer";
+import nodemailer from "nodemailer";\nimport { decryptSmtpPassword } from "@/lib/smtp-vault";
 
 export const runtime = "nodejs";
 
@@ -38,17 +38,17 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("id,industry,storefront_theme_id").eq("slug", slug).maybeSingle();
   if (!store) return NextResponse.json({ error: "Business not found." }, { status: 404 });
-  const { data: settings } = await supabase.from("stores").select("settings,contact_email").eq("id", store.id).maybeSingle();
+  const { data: settings } = await supabase.from("stores").select("settings").eq("id", store.id).maybeSingle();\n  const { data: smtpRows } = await (supabase as any).rpc("get_store_smtp_settings", { p_store_id: store.id });\n  const merchantSmtp = Array.isArray(smtpRows) ? smtpRows[0] : null;
   const websiteMode = settings?.settings && typeof settings.settings === "object" && !Array.isArray(settings.settings) && (settings.settings as Record<string, unknown>).commerce_mode === "website";
   const driving = store.industry === "driving_school" || store.industry === "driving" || store.storefront_theme_id === "driving";
   if (!websiteMode && !driving) return NextResponse.json({ error: "This business is not accepting enquiries." }, { status: 404 });
 
-  const host = process.env.CONTACT_SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
-  const user = process.env.CONTACT_SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
-  const pass = process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
-  const port = Number(process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
-  const from = process.env.CONTACT_FROM_EMAIL || user;
-  const merchantEmail = typeof settings?.contact_email === "string" ? settings.contact_email.trim() : "";\n  const recipients = merchantEmail && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(merchantEmail) ? [merchantEmail] : (process.env.INGANATHI_ENQUIRY_EMAILS || process.env.STOREFRONT_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
+  const host = merchantSmtp?.host || process.env.CONTACT_SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
+  const user = merchantSmtp?.username || process.env.CONTACT_SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
+  const pass = merchantSmtp ? decryptSmtpPassword(merchantSmtp) : process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
+  const port = Number(merchantSmtp?.port || process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
+  const from = merchantSmtp?.from_email || process.env.CONTACT_FROM_EMAIL || user;
+  const merchantEmail = typeof settings?.contact_email === "string" ? settings.contact_email.trim() : "";\n  const recipients = merchantSmtp?.from_email ? [merchantSmtp.from_email] : (process.env.INGANATHI_ENQUIRY_EMAILS || process.env.STOREFRONT_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
 
   if (!host || !user || !pass || !from || !Number.isInteger(port) || recipients.length === 0 ||
       recipients.some(address => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))) {
