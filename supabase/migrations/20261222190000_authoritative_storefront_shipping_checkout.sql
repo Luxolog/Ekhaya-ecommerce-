@@ -44,27 +44,63 @@ begin
   if v_product.track_inventory and not v_product.allow_backorder and v_product.inventory_quantity<v_quantity then raise exception 'Insufficient stock for %.',v_product.name; end if;
   v_subtotal:=v_subtotal+round(v_product.price*v_quantity,2);
  end loop;
- v_shipping_settings:=coalesce(v_store.settings->'shipping','{}'::jsonb);
- v_shipping_enabled:=lower(coalesce(v_shipping_settings->>'enabled','false'))='true';
- v_shipping_method:=lower(coalesce(v_shipping_settings->>'method','quote'));
- if v_shipping_enabled and v_shipping_method<>'none' and p_shipping_address is null then raise exception 'A delivery address is required for this store.'; end if;
- if v_shipping_enabled and v_shipping_method<>'none' and
-    (length(trim(coalesce(p_shipping_address->>'address_line1','')))<3 or
-     length(trim(coalesce(p_shipping_address->>'city','')))<2 or
-     length(trim(coalesce(p_shipping_address->>'postal_code','')))<3 or
-     length(trim(coalesce(p_shipping_address->>'country','')))<2) then
-  raise exception 'Complete the required delivery address fields.';
- end if;
- if v_shipping_method not in ('flat_rate','quote','none') then v_shipping_method:='quote'; end if;
- if coalesce(v_shipping_settings->>'fee','') ~ '^[0-9]+(\.[0-9]{1,2})?$' then
-  v_shipping_fee:=(v_shipping_settings->>'fee')::numeric;
- end if;
- if coalesce(v_shipping_settings->>'free_threshold','') ~ '^[0-9]+(\.[0-9]{1,2})?$' then
-  v_free_threshold:=(v_shipping_settings->>'free_threshold')::numeric;
- end if;
- if v_shipping_enabled and v_shipping_method='flat_rate'
-    and (v_free_threshold is null or v_subtotal<v_free_threshold) then
-  v_shipping_total:=round(v_shipping_fee,2);
+ -- Driving-school storefronts sell lessons and learner resources, not shipped goods.
+ -- The storefront theme is stored on the authoritative store row; never trust a client flag.
+ if v_store.storefront_theme_id <> 'driving' then
+   v_shipping_settings:=coalesce(v_store.settings->'shipping','{}'::jsonb);
+   v_shipping_enabled:=lower(coalesce(v_shipping_settings->>'enabled','false'))='true';
+   v_shipping_method:=lower(coalesce(v_shipping_settings->>'method','quote'));
+   if v_shipping_enabled and v_shipping_method<>'none' and p_shipping_address is null then raise exception 'A delivery address is required for this store.'; end if;
+   if v_shipping_enabled and v_shipping_method<>'none' and
+      (length(trim(coalesce(p_shipping_address->>'address_line1','')))<3 or
+       length(trim(coalesce(p_shipping_address->>'city','')))<2 or
+       length(trim(coalesce(p_shipping_address->>'postal_code','')))<3 or
+       length(trim(coalesce(p_shipping_address->>'country','')))<2) then
+    raise exception 'Complete the required delivery address fields.';
+   end if;
+   if v_shipping_method not in ('flat_rate','quote','none') then v_shipping_method:='quote'; end if;
+   if coalesce(v_shipping_settings->>'fee','') ~ '^[0-9]+(\.[0-9]{1,2})?
+ insert into public.orders(store_id,customer_id,status,payment_status,currency,subtotal,discount_total,shipping_total,tax_total,grand_total,customer_email,customer_note,shipping_address)
+ values(v_store.id,v_customer_id,'pending','unpaid',v_store.currency,v_subtotal,0,v_shipping_total,0,v_subtotal+v_shipping_total,v_email,nullif(trim(p_customer_note),''),p_shipping_address)
+ returning id,orders.order_number into v_order_id,v_order_number;
+ for v_item in select value from jsonb_array_elements(p_items) loop
+  v_quantity:=(v_item->>'quantity')::integer;
+  select * into v_product from public.products where id=(v_item->>'product_id')::uuid and store_id=v_store.id and status='published' for update;
+  v_line_total:=round(v_product.price*v_quantity,2);
+  insert into public.order_items(order_id,product_id,product_name,sku,quantity,unit_price,line_total,product_snapshot)
+  values(v_order_id,v_product.id,v_product.name,v_product.sku,v_quantity,v_product.price,v_line_total,jsonb_build_object('slug',v_product.slug,'product_type',v_product.product_type,'category',v_product.category));
+  if v_product.track_inventory and not v_product.allow_backorder then update public.products set inventory_quantity=inventory_quantity-v_quantity where id=v_product.id; end if;
+ end loop;
+ return query select v_order_id,v_order_number,v_subtotal+v_shipping_total,v_shipping_total;
+end $$;
+revoke all on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) from public,authenticated;
+grant execute on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) to anon,authenticated;
+ then
+    v_shipping_fee:=(v_shipping_settings->>'fee')::numeric;
+   end if;
+   if coalesce(v_shipping_settings->>'free_threshold','') ~ '^[0-9]+(\.[0-9]{1,2})?
+ insert into public.orders(store_id,customer_id,status,payment_status,currency,subtotal,discount_total,shipping_total,tax_total,grand_total,customer_email,customer_note,shipping_address)
+ values(v_store.id,v_customer_id,'pending','unpaid',v_store.currency,v_subtotal,0,v_shipping_total,0,v_subtotal+v_shipping_total,v_email,nullif(trim(p_customer_note),''),p_shipping_address)
+ returning id,orders.order_number into v_order_id,v_order_number;
+ for v_item in select value from jsonb_array_elements(p_items) loop
+  v_quantity:=(v_item->>'quantity')::integer;
+  select * into v_product from public.products where id=(v_item->>'product_id')::uuid and store_id=v_store.id and status='published' for update;
+  v_line_total:=round(v_product.price*v_quantity,2);
+  insert into public.order_items(order_id,product_id,product_name,sku,quantity,unit_price,line_total,product_snapshot)
+  values(v_order_id,v_product.id,v_product.name,v_product.sku,v_quantity,v_product.price,v_line_total,jsonb_build_object('slug',v_product.slug,'product_type',v_product.product_type,'category',v_product.category));
+  if v_product.track_inventory and not v_product.allow_backorder then update public.products set inventory_quantity=inventory_quantity-v_quantity where id=v_product.id; end if;
+ end loop;
+ return query select v_order_id,v_order_number,v_subtotal+v_shipping_total,v_shipping_total;
+end $$;
+revoke all on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) from public,authenticated;
+grant execute on function public.place_storefront_order(text,jsonb,jsonb,text,jsonb) to anon,authenticated;
+ then
+    v_free_threshold:=(v_shipping_settings->>'free_threshold')::numeric;
+   end if;
+   if v_shipping_enabled and v_shipping_method='flat_rate'
+      and (v_free_threshold is null or v_subtotal<v_free_threshold) then
+    v_shipping_total:=round(v_shipping_fee,2);
+   end if;
  end if;
  insert into public.orders(store_id,customer_id,status,payment_status,currency,subtotal,discount_total,shipping_total,tax_total,grand_total,customer_email,customer_note,shipping_address)
  values(v_store.id,v_customer_id,'pending','unpaid',v_store.currency,v_subtotal,0,v_shipping_total,0,v_subtotal+v_shipping_total,v_email,nullif(trim(p_customer_note),''),p_shipping_address)
