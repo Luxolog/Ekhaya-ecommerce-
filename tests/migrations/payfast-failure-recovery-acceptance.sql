@@ -24,3 +24,41 @@ begin
  select inventory_quantity into v_stock from public.products where id='40000000-0000-0000-0000-000000000001';
  if v_result is distinct from true or v_stock<>7 then raise exception 'Repeated failure released stock twice: stock %',v_stock; end if;
 end $$;
+
+-- Successful confirmation updates transaction and order together; replay is idempotent.
+insert into public.orders(id,store_id,status,payment_status,currency,subtotal,discount_total,shipping_total,tax_total,grand_total,customer_email)
+ values('50000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','pending','unpaid','ZAR',75,0,0,0,75,'success@example.com');
+insert into public.payment_transactions(id,store_id,order_id,provider,amount,currency,status,provider_payload)
+ values('60000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000002','payfast',75,'ZAR','pending','{}');
+
+do $$
+declare v_result boolean; v_tx_status text; v_order_status text; v_payment_status text;
+begin
+ select public.confirm_payfast_payment('60000000-0000-0000-0000-000000000002','pf-success-1',75,'{"payment_status":"COMPLETE"}'::jsonb) into v_result;
+ if v_result is distinct from true then raise exception 'Valid payment confirmation failed'; end if;
+ select status into v_tx_status from public.payment_transactions where id='60000000-0000-0000-0000-000000000002';
+ select status,payment_status into v_order_status,v_payment_status from public.orders where id='50000000-0000-0000-0000-000000000002';
+ if v_tx_status<>'succeeded' or v_order_status<>'paid' or v_payment_status<>'paid' then raise exception 'Success did not mark transaction/order paid'; end if;
+ select public.confirm_payfast_payment('60000000-0000-0000-0000-000000000002','pf-success-1',75,'{"payment_status":"COMPLETE"}'::jsonb) into v_result;
+ if v_result is distinct from true then raise exception 'Duplicate success callback is not idempotent'; end if;
+ select public.fail_payfast_payment('60000000-0000-0000-0000-000000000002','{"payment_status":"FAILED"}'::jsonb) into v_result;
+ if v_result is distinct from false then raise exception 'Failure callback incorrectly changed a succeeded payment'; end if;
+ select status,payment_status into v_order_status,v_payment_status from public.orders where id='50000000-0000-0000-0000-000000000002';
+ if v_order_status<>'paid' or v_payment_status<>'paid' then raise exception 'Late failure downgraded a paid order'; end if;
+end $$;
+
+-- A delayed COMPLETE notification after failure must be rejected without mutation.
+insert into public.orders(id,store_id,status,payment_status,currency,subtotal,discount_total,shipping_total,tax_total,grand_total,customer_email)
+ values('50000000-0000-0000-0000-000000000003','30000000-0000-0000-0000-000000000001','cancelled','failed','ZAR',50,0,0,0,50,'late@example.com');
+insert into public.payment_transactions(id,store_id,order_id,provider,amount,currency,status,provider_payload)
+ values('60000000-0000-0000-0000-000000000003','30000000-0000-0000-0000-000000000001','50000000-0000-0000-0000-000000000003','payfast',50,'ZAR','failed','{}');
+
+do $$
+declare v_result boolean; v_tx_status text; v_order_status text; v_payment_status text;
+begin
+ select public.confirm_payfast_payment('60000000-0000-0000-0000-000000000003','pf-late-1',50,'{"payment_status":"COMPLETE"}'::jsonb) into v_result;
+ if v_result is distinct from false then raise exception 'Late success after failure was accepted'; end if;
+ select status into v_tx_status from public.payment_transactions where id='60000000-0000-0000-0000-000000000003';
+ select status,payment_status into v_order_status,v_payment_status from public.orders where id='50000000-0000-0000-0000-000000000003';
+ if v_tx_status<>'failed' or v_order_status<>'cancelled' or v_payment_status<>'failed' then raise exception 'Late success mutated failed payment/order state'; end if;
+end $$;
