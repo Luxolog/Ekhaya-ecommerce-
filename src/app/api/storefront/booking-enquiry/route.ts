@@ -56,10 +56,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const transporter = nodemailer.createTransport({ host, port, secure: port === 465, requireTLS: port !== 465,
+    const transporter = nodemailer.createTransport({ host, port, secure: merchantSmtp ? merchantSmtp.secure_mode === "ssl" : port === 465, requireTLS: merchantSmtp ? merchantSmtp.secure_mode === "starttls" : port !== 465,
       auth: { user, pass }, connectionTimeout: 12000, greetingTimeout: 12000, socketTimeout: 20000 });
     await transporter.sendMail({
-      from: { name: "Ekhaya Merchant Website", address: from },
+      from: { name: merchantSmtp?.from_name || "Ekhaya Merchant Website", address: from },
       to: recipients,
       replyTo: { name, address: email },
       subject: `Website enquiry: ${service} — ${name} (${slug})`,
