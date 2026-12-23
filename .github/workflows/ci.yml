@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: \${{ github.workflow }}-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -88,6 +88,8 @@ jobs:
         uses: actions/checkout@v4
       - name: Bootstrap isolated commerce schema
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-checkout-bootstrap.sql
+      - name: Apply PayFast confirmation RPC migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261130210000_payfast_transaction_confirmation.sql
       - name: Apply authoritative checkout migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261222190000_authoritative_storefront_shipping_checkout.sql
       - name: Verify checkout migration is safely repeatable
@@ -96,7 +98,7 @@ jobs:
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/storefront-checkout-acceptance.sql
       - name: Apply PayFast pending-attempt and inventory recovery migration
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261223100000_payfast_pending_attempt_and_inventory_recovery.sql
-      - name: Verify PayFast failure releases inventory only once
+      - name: Verify PayFast failure, success and late-callback lifecycle
         run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d ekhaya_checkout_test -v ON_ERROR_STOP=1 -f tests/migrations/payfast-failure-recovery-acceptance.sql
 
   demo-store-migration-smoke:
