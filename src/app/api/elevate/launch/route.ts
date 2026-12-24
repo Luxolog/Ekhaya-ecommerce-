@@ -16,7 +16,13 @@ export async function GET() {
   }
   const target = process.env.ELEVATE_APP_URL;
   if (!target) return NextResponse.json({ error: "Elevate bridge is not configured" }, { status: 503 });
-  const bridgeKey = process.env.ELEVATE_BRIDGE_ENCRYPTION_KEY;\n  if (!bridgeKey || !/^[a-f0-9]{64}$/i.test(bridgeKey)) return NextResponse.json({ error: "Bridge encryption is not configured" }, { status: 503 });\n  const code = randomBytes(32).toString("base64url");\n  const iv = randomBytes(12);\n  const cipher = createCipheriv("aes-256-gcm", Buffer.from(bridgeKey, "hex"), iv);\n  const encrypted = Buffer.concat([cipher.update(JSON.stringify({ access_token: session.access_token, refresh_token: session.refresh_token }), "utf8"), cipher.final()]);\n  const sealed = Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url");
+  const bridgeKey = process.env.ELEVATE_BRIDGE_ENCRYPTION_KEY;
+  if (!bridgeKey || !/^[a-f0-9]{64}$/i.test(bridgeKey)) return NextResponse.json({ error: "Bridge encryption is not configured" }, { status: 503 });
+  const code = randomBytes(32).toString("base64url");
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", Buffer.from(bridgeKey, "hex"), iv);
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify({ access_token: session.access_token, refresh_token: session.refresh_token }), "utf8"), cipher.final()]);
+  const sealed = Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64url");
   const codeHash = createHash("sha256").update(code).digest("hex");
   const admin = createAdminClient();
   const { error } = await admin.from("elevate_session_bridge").insert({
