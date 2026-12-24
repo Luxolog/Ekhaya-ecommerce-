@@ -67,7 +67,7 @@ export default async function PrivateDemoPreviewPage({ params }: { params: Promi
             {product.category && <span className="public-product-category">{product.category}</span>}
             <h3>{product.name ?? 'Product'}</h3>
             {product.description && <p>{product.description}</p>}
-            <div className="public-product-price"><strong>{priceUnconfirmed ? "Price to be confirmed" : formatStorePrice(Number(product.price),store.currency)}</strong></div>
+            <div className="public-product-price"><strong>{priceUnconfirmed ? "Price to be confirmed" : formatStorePrice(Number(product.price),store.currency ?? 'ZAR')}</strong></div>
           </div>
         </article>;
       })}</div> : <div className="public-store-empty">This business catalogue is being prepared. Product and service details will be confirmed with the owner.</div>}
