@@ -1,9 +1,11 @@
 "use client";
 import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type Platform = "not_connected" | "woocommerce" | "shopify" | "wordpress" | "custom" | "other";
 export default function ElevateAccountForm({ initialName, initialUrl, initialPlatform }: { initialName: string; initialUrl: string; initialPlatform: Platform }) {
+  const router = useRouter();
   const [businessName, setBusinessName] = useState(initialName);
   const [websiteUrl, setWebsiteUrl] = useState(initialUrl);
   const [platform, setPlatform] = useState<Platform>(initialPlatform);
@@ -23,7 +25,8 @@ export default function ElevateAccountForm({ initialName, initialUrl, initialPla
       if (authError || !user) throw new Error("Please sign in again to save your Elevate profile.");
       const { error: saveError } = await elevateDb.from("elevate_accounts").upsert({ user_id: user.id, business_name: name, website_url: url || null, website_platform: url ? platform : "not_connected", onboarding_status: url ? "connection_pending" : "ready" }, { onConflict: "user_id" });
       if (saveError) throw saveError;
-      setMessage(url ? "Profile saved. Website recorded; data connection and sync still need configuration and verification." : "Profile saved. You can use Elevate without a website.");
+      setMessage(url ? "Your profile is saved. Website checks and data sync will be enabled once the connection is verified." : "Your profile is saved. You can use Elevate without a website.");
+      router.refresh();
     } catch (err) { setError(err instanceof Error ? err.message : "Unable to save your Elevate profile."); }
     finally { setSaving(false); }
   }
