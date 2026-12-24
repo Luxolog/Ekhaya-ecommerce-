@@ -55,6 +55,44 @@ export type Database = {
           },
         ]
       }
+      elevate_accounts: {
+        Row: {
+          user_id: string
+          business_name: string | null
+          website_url: string | null
+          website_platform: string
+          onboarding_status: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          user_id: string
+          business_name?: string | null
+          website_url?: string | null
+          website_platform?: string
+          onboarding_status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          user_id?: string
+          business_name?: string | null
+          website_url?: string | null
+          website_platform?: string
+          onboarding_status?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "elevate_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       collection_products: {
         Row: {
           collection_id: string
