@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createDecipheriv, createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -16,5 +16,5 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("consume_elevate_session_bridge", { p_code_hash: codeHash });
   if (error || !data?.length) return NextResponse.json({ error: "Expired or already-used code" }, { status: 401 });
-  return NextResponse.json({ user_id: data[0].user_id, access_token: data[0].access_token, refresh_token: data[0].refresh_token }, { headers: { "Cache-Control": "no-store" } });
+  const key = process.env.ELEVATE_BRIDGE_ENCRYPTION_KEY;\n  if (!key || !/^[a-f0-9]{64}$/i.test(key)) return NextResponse.json({ error: "Bridge encryption is not configured" }, { status: 503 });\n  try {\n    const sealed = Buffer.from(data[0].access_token, "base64url");\n    const decipher = createDecipheriv("aes-256-gcm", Buffer.from(key, "hex"), sealed.subarray(0, 12));\n    decipher.setAuthTag(sealed.subarray(12, 28));\n    const tokens = JSON.parse(Buffer.concat([decipher.update(sealed.subarray(28)), decipher.final()]).toString("utf8"));\n    return NextResponse.json({ user_id: data[0].user_id, ...tokens }, { headers: { "Cache-Control": "no-store" } });\n  } catch { return NextResponse.json({ error: "Invalid encrypted bridge payload" }, { status: 500 }); }
 }
