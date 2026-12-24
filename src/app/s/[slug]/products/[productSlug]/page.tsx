@@ -24,7 +24,7 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
         <div className="public-detail-price"><strong>{formatStorePrice(Number(product.price ?? 0),store.currency ?? 'ZAR')}</strong>{product.compare_at_price && product.compare_at_price>(product.price ?? 0)?<del>{formatStorePrice(Number(product.compare_at_price),store.currency ?? 'ZAR')}</del>:null}</div>
         {product.description?<p className="public-product-description">{product.description}</p>:null}
         {product.product_type === "service" || product.product_type === "booking" ? <p className="public-product-description">Contact the store for availability and booking details.</p>:null}
-        <AddToCartButton storeSlug={slug} product={{id:product.id,slug:product.slug,name:product.name ?? 'Product',price:Number(product.price ?? 0),imageUrl:primaryImage}} />
+        <AddToCartButton storeSlug={slug} product={{id:product.id,slug:product.slug ?? productSlug,name:product.name ?? 'Product',price:Number(product.price ?? 0),imageUrl:primaryImage}} />
         <p className="public-product-category" style={{marginTop:18}}>Secure checkout will be available when this store enables payments.</p>
       </div>
     </section>
