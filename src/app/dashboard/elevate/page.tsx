@@ -50,7 +50,7 @@ export default async function ElevateWorkspacePage() {
           <strong>{workspace.label}</strong>
           <p>{workspace.description}</p>
           <p>{workspace.action}</p>
-          <a className="text-link" href="#business-profile">{workspace.id === "discover" ? "Set up profile ↓" : "View readiness ↓"}</a>
+          <Link className="text-link" href={`/dashboard/elevate/${workspace.id}`}>Open {workspace.name} →</Link>
         </article>)}
       </div>
 
