@@ -9,10 +9,10 @@ export default async function PublicProductPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
   if (!store) notFound();
-  const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id).eq("slug", productSlug).maybeSingle();
+  const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id ?? "").eq("slug", productSlug).maybeSingle();
   if (!product) notFound();
-  const { data: images } = await supabase.from("storefront_product_images").select("id,storage_path,alt_text,position").eq("product_id", product.id).order("position");
-  const imageUrls = (images ?? []).map((image) => ({url:supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl,alt:image.alt_text || product.name || 'Product'}));
+  const { data: images } = await supabase.from("storefront_product_images").select("id,storage_path,alt_text,position").eq("product_id", product.id ?? "").order("position");
+  const imageUrls = (images ?? []).map((image) => ({url:supabase.storage.from("store-assets").getPublicUrl(image.storage_path ?? "").data.publicUrl,alt:image.alt_text || product.name || 'Product'}));
   const primaryImage = imageUrls[0]?.url;
   return <StorefrontShell store={store}>
     <div className="public-breadcrumb">HOME / {product.category?.toUpperCase() || "PRODUCTS"} / {(product.name ?? 'Product').toUpperCase()}</div>
