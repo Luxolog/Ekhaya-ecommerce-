@@ -15,8 +15,8 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
     <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} style={getStorefrontStyle(store)}>
       <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
         <Link href={`/s/${store.slug}`} className="public-store-brand">
-          {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
-          {driving ? <span className="driving-brand-tagline">LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</span> : <strong>{store.name}</strong>}
+          {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{(store.name ?? 'Store').slice(0,1).toUpperCase()}</span>}
+          {driving ? <span className="driving-brand-tagline">LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</span> : <strong>{store.name ?? 'Store'}</strong>}
         </Link>
         <nav aria-label="Store navigation">
           <Link href={`/s/${store.slug}`}>Home</Link>
@@ -29,7 +29,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
       </header>
       {children}
       <footer className={`public-store-footer ${driving ? "driving-store-footer" : ""}`}>
-        <strong>{store.name}</strong><span>{driving ? "Learner’s Licence & Driving Lessons Support · Road Safety Protects Lives" : "Powered by Ekhaya Ecommerce"}</span>
+        <strong>{store.name ?? 'Store'}</strong><span>{driving ? "Learner’s Licence & Driving Lessons Support · Road Safety Protects Lives" : "Powered by Ekhaya Ecommerce"}</span>
         {driving ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a> : null}
       </footer>
     </main>
@@ -46,7 +46,7 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
         <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
         <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
       </div>
-      <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
+      <div className="public-store-hero-art"><span>{store.name ?? 'Store'}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
   );
 }
@@ -55,15 +55,15 @@ export function ProductCard({ store, product, imageUrl }: ProductCardProps) {
   return (
     <article className="public-product-card">
       <Link href={`/s/${store.slug}/products/${product.slug}`} className="public-product-image">
-        {imageUrl ? <img src={imageUrl} alt={product.name} loading="lazy" /> : <span className="public-product-placeholder">◇</span>}
-        {product.compare_at_price && product.compare_at_price > product.price ? <span className="public-sale-tag">SALE</span> : null}
+        {imageUrl ? <img src={imageUrl} alt={product.name ?? 'Product'} loading="lazy" /> : <span className="public-product-placeholder">◇</span>}
+        {product.compare_at_price && product.compare_at_price > (product.price ?? 0) ? <span className="public-sale-tag">SALE</span> : null}
       </Link>
       <div className="public-product-info">
         {product.category ? <span className="public-product-category">{product.category}</span> : null}
-        <Link href={`/s/${store.slug}/products/${product.slug}`}><h3>{product.name}</h3></Link>
+        <Link href={`/s/${store.slug}/products/${product.slug}`}><h3>{product.name ?? 'Product'}</h3></Link>
         <div className="public-product-price">
-          <strong>{formatStorePrice(Number(product.price), store.currency)}</strong>
-          {product.compare_at_price && product.compare_at_price > product.price ? <del>{formatStorePrice(Number(product.compare_at_price), store.currency)}</del> : null}
+          <strong>{formatStorePrice(Number(product.price ?? 0), store.currency ?? 'ZAR')}</strong>
+          {product.compare_at_price && product.compare_at_price > (product.price ?? 0) ? <del>{formatStorePrice(Number(product.compare_at_price), store.currency ?? 'ZAR')}</del> : null}
         </div>
       </div>
     </article>

@@ -24,8 +24,8 @@ export async function createDemoStoreAction(formData: FormData) {
   const { data, error } = await supabase.rpc("create_demo_store", {
     p_name: name,
     p_slug: slug,
-    p_description: description || null,
-    p_support_email: supportEmail || null,
+    p_description: description || undefined,
+    p_support_email: supportEmail || undefined,
   });
   if (error) fail(error.message);
   revalidatePath("/dashboard");
