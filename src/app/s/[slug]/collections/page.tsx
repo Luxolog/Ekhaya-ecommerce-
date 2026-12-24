@@ -16,7 +16,7 @@ export default async function CollectionsPage({params}:{params:Promise<{slug:str
  const [{data:collections},{data:products},{data:images}]=await Promise.all([
   supabase.from("storefront_collections").select("*").eq("store_id",store.id ?? "").order("position"),
   supabase.from("storefront_products").select("*").eq("store_id",store.id ?? "").order("name").limit(24),
-  supabase.from("storefront_product_images").select("*").eq("store_id",store.id).order("position"),
+  supabase.from("storefront_product_images").select("*").eq("store_id",store.id ?? "").order("position"),
  ]);
  const imageByProduct=new Map<string,string>();
  for(const image of (images??[]) as PublicImage[]){if(image.product_id && image.storage_path && !imageByProduct.has(image.product_id))imageByProduct.set(image.product_id,supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl)}
