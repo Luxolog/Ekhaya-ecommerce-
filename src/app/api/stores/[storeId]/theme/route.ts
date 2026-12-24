@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const current = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, Json> : {};
   const nextSettings: Json = { ...current, storefront: { themeId: body.themeId, appearance } };
-  const { error } = await supabase.from("stores").update({ settings: nextSettings, storefront_theme_id: body.themeId, storefront_appearance: appearance as Json }).eq("id", storeId);
+  const { error } = await supabase.from("stores").update({ settings: nextSettings, storefront_theme_id: body.themeId, storefront_appearance: appearance as Exclude<Json, null> }).eq("id", storeId);
   if (error) return NextResponse.json({ error: "We could not save the design. Please try again." }, { status: 400 });
   return NextResponse.json({ success: true, themeId: body.themeId as ThemeId });
 }
