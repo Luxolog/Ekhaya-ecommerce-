@@ -6,7 +6,7 @@ import { getStoreTheme } from "@/lib/store-themes";
 
 type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
 
-export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
+export function StorefrontShell({ store, children, commerceMode = "online_store" }: { store: PublicStore; children: ReactNode; commerceMode?: "website" | "online_store" }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   const robogirls = theme.id === "robogirls";
   return (
@@ -20,7 +20,7 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
           <Link href={`/s/${store.slug}`}>Home</Link>
           <Link href={theme.id === "driving" ? `/s/${store.slug}#driving-school-options` : `/s/${store.slug}/collections`}>{theme.id === "driving" ? "Shop" : "Collections"}</Link>
           {theme.id === "driving" ? <><Link href={`/s/${store.slug}#booking-enquiry-form`}>Book / Enquire</Link><Link href={`/s/${store.slug}/contact`}>Contact</Link></> : null}
-          {theme.id !== "driving" ? <Link href={`/s/${store.slug}/cart`}>Cart</Link> : null}
+          {theme.id !== "driving" && commerceMode === "online_store" ? <Link href={`/s/${store.slug}/cart`}>Cart</Link> : null}
         </nav>
       </header>
       {children}

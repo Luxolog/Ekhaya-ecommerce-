@@ -16,7 +16,9 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const { data: store } = await supabase.from("stores").select("*").eq("id", storeId).maybeSingle();
   if (!store) notFound();
   const isDrivingSchool = store.industry === "driving_school" || store.industry === "driving";
-  const isWebsiteBusiness = isDrivingSchool;
+  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string,unknown> : {};
+  const commerceMode = settings.commerce_mode === "website" ? "website" : "online_store";
+  const isWebsiteBusiness = isDrivingSchool || commerceMode === "website";
   const canManageDemoPreview = !isDemoMerchant && (managedDemos ?? []).some(
     (item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active"
   );
@@ -51,7 +53,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
           <article><div className="eyebrow">SALES</div><h2>Orders</h2><p>Review customer orders, payment state and fulfilment progress.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/orders`}>Manage orders →</Link></article>
           <article><div className="eyebrow">YOUR DOMAIN</div><h2>Domain settings</h2><p>{domains?.length ? domains.map((d) => d.domain).join(", ") : "Connect a domain you already own and verify ownership with DNS."}</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/domain`}>Connect your domain →</Link></article>
           <article><div className="eyebrow">EMAIL</div><h2>Email notifications</h2><p>Connect your own SMTP provider for branded order confirmations and store notifications.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/email`}>Configure store email →</Link></article>
-          <article><div className="eyebrow">CHECKOUT</div><h2>Payments</h2><p>Connect your own supported payment gateway account.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/payments`}>Configure payment gateways →</Link></article>
+          {commerceMode === "online_store" && <article><div className="eyebrow">CHECKOUT</div><h2>Payments</h2><p>Connect your own supported payment gateway account.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/payments`}>Configure payment gateways →</Link></article>
           {!isWebsiteBusiness && <article><div className="eyebrow">FULFILMENT</div><h2>Delivery & shipping</h2><p>Configure delivery fees, free delivery and customer delivery notes.</p><Link className="text-link" href={`/dashboard/stores/${storeId}/settings/shipping`}>Manage delivery settings →</Link></article>}
         </div>
       </section>

@@ -8,6 +8,8 @@ export default async function CheckoutPage({params}:{params:Promise<{slug:string
  const supabase=await createClient();
  const {data:store}=await supabase.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();
  if(!store)notFound();
+ const {data:businessSettings}=await supabase.from("stores").select("settings").eq("id",store.id).maybeSingle();
+ if(businessSettings?.settings&&typeof businessSettings.settings==="object"&&!Array.isArray(businessSettings.settings)&&(businessSettings.settings as Record<string,unknown>).commerce_mode==="website")notFound();
  const {data:shipping}=await supabase.from("storefront_shipping_settings").select("*").eq("store_id",store.id).maybeSingle();
  const delivery=shipping??{enabled:false,method:"quote",fee:0,free_threshold:null,delivery_name:"Delivery",notes:""};
  const isDrivingSchool = store.industry === "driving_school" || store.industry === "driving";
