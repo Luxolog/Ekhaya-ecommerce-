@@ -9,7 +9,7 @@ export default async function ConvertPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const db = supabase as any;
+  const db = supabase;
   const { data: account, error } = await db.from("elevate_accounts")
     .select("business_name,onboarding_status")
     .eq("user_id", user.id).maybeSingle();
