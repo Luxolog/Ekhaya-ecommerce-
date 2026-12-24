@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createDemoStoreAction, createDemoUsernameAction, setDemoStoreStatusAction } from "./actions";
 
+// Platform-owner page uses authenticated Supabase data; defer rendering to request time.
+export const dynamic = "force-dynamic";
+
 type DemoStore = {
   store_id: string;
   name: string;
