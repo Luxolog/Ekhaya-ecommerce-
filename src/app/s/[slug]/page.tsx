@@ -16,8 +16,8 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   if (theme.id === "driving") return <InganathiExactHomepage store={store} />;
 
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
-    supabase.from("storefront_products").select("*").eq("store_id", store.id).order("name").limit(12),
-    supabase.from("storefront_collections").select("*").eq("store_id", store.id).order("position"),
+    supabase.from("storefront_products").select("*").eq("store_id", store.id ?? "").order("name").limit(12),
+    supabase.from("storefront_collections").select("*").eq("store_id", store.id ?? "").order("position"),
     supabase.from("storefront_product_images").select("*").eq("store_id", store.id).order("position"),
   ]);
 
@@ -29,7 +29,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
 
   const imageByProduct = new Map<string,string>();
   for (const image of (images ?? []) as PublicImage[]) {
-    if (!imageByProduct.has(image.product_id)) imageByProduct.set(image.product_id, supabase.storage.from("store-assets").getPublicUrl(image.storage_path ?? '').data.publicUrl);
+    if (image.product_id && image.storage_path && !imageByProduct.has(image.product_id)) imageByProduct.set(image.product_id, supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl);
   }
 
   return (
@@ -37,7 +37,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
       <StorefrontHero store={store}/>
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug ?? collection.id}`} key={collection.id}><h3>{collection.name ?? 'Collection'}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
       <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
-        {products?.length ? <div className="public-product-grid">{(products as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id)}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
+        {products?.length ? <div className="public-product-grid">{(products as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id ?? "")}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
       </section>
     </StorefrontShell>
   );
