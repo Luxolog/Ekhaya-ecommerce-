@@ -6,6 +6,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import NewStoreForm from "./new-store-form";
 
+// Authenticated store creation is request-time functionality, not static build data.
+export const dynamic = "force-dynamic";
+
 export default async function NewStorePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

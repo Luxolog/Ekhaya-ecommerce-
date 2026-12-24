@@ -5,6 +5,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createDemoStoreAction, createDemoUsernameAction, setDemoStoreStatusAction } from "./actions";
 
+// This owner-only page needs authenticated Supabase access at request time.
+// Prevent Next.js from executing the Supabase client while statically prerendering
+// this route during builds that do not have production runtime credentials.
+export const dynamic = "force-dynamic";
+
 type DemoStore = {
   store_id: string;
   name: string;
