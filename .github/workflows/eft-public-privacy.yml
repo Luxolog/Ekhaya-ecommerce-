@@ -1,0 +1,45 @@
+name: EFT privacy regression
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["fix/m1-4-blocker-closeout-clean"]
+jobs:
+  eft-public-privacy:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: eft_privacy_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d eft_privacy_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bootstrap minimal isolated EFT schema
+        run: |
+          PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d eft_privacy_test -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create table public.stores (id uuid primary key, status text not null);
+          create table public.store_eft_settings (
+            store_id uuid primary key references public.stores(id),
+            enabled boolean not null default false,
+            bank_name text, account_name text, account_number text,
+            branch_code text, account_type text, payment_instructions text,
+            updated_at timestamptz default now()
+          );
+          grant usage on schema public to anon, authenticated;
+          grant select on public.stores, public.store_eft_settings to anon;
+          SQL
+      - name: Apply EFT privacy migration
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d eft_privacy_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261217100000_restrict_public_eft_to_enabled_flag.sql
+      - name: Run EFT privacy regression assertions
+        run: PGPASSWORD=postgres psql -h 127.0.0.1 -U postgres -d eft_privacy_test -v ON_ERROR_STOP=1 -f tests/migrations/eft-public-privacy-acceptance.sql
