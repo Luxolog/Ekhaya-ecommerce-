@@ -19,9 +19,16 @@ const scopes = [
 export const googleScopes = () => scopes;
 
 export function googleRedirectUri() {
-  const configured = process.env.NEXT_PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || "https://ekhaya-digital-staging.onrender.com";
-  const base = configured.replace(/\/$/, "");
-  return base + "/api/google/callback";
+  // Google requires this value to match the OAuth client's Authorized redirect URI byte-for-byte.
+  // Prefer the explicit OAuth callback setting in Render; use app URL only as a safe fallback.
+  const explicit = process.env.GOOGLE_OAUTH_REDIRECT_URI?.trim();
+  const fallbackBase = (process.env.NEXT_PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || "https://ekhaya-digital-staging.onrender.com").replace(/\/$/, "");
+  const redirect = explicit || fallbackBase + "/api/google/callback";
+  const parsed = new URL(redirect);
+  if (parsed.protocol !== "https:" || parsed.pathname !== "/api/google/callback" || parsed.search || parsed.hash) {
+    throw new Error("GOOGLE_OAUTH_REDIRECT_URI must be the HTTPS app callback URL ending /api/google/callback");
+  }
+  return parsed.toString();
 }
 
 export function googleOAuthUrl(state: string) {
