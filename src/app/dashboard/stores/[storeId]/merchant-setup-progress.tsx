@@ -50,7 +50,7 @@ export default function MerchantSetupProgress({ storeId, initialSteps }: { store
           {steps.map((step) => (
             <label className="setup-progress-item" key={step.id}>
               <input type="checkbox" checked={Boolean(completed[step.id])} onChange={(event) => toggle(step.id, event.target.checked)} disabled={pending || savingStep === step.id} />
-              <span><strong>{step.label}</strong><small>{step.detail}</small></span>
+              <span className="setup-step-copy"><strong>{step.label}</strong><small>{step.detail}</small></span>
             </label>
           ))}
         </div>
