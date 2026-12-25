@@ -1,10 +1,77 @@
 import "server-only";
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-const env=(n:string)=>{const v=process.env[n];if(!v)throw new Error("Missing Google OAuth environment variable: "+n);return v};
-const scopes=["openid","email","profile","https://www.googleapis.com/auth/business.manage","https://www.googleapis.com/auth/webmasters","https://www.googleapis.com/auth/content"];
-export const googleScopes=()=>scopes;
-export function googleRedirectUri(){const base=(process.env.NEXT_PUBLIC_APP_URL||process.env.RENDER_EXTERNAL_URL||"https://ekhaya-digital-staging.onrender.com").replace(/\\/$/,"");return base+"/api/google/callback"}\nexport function googleOAuthUrl(state:string){const u=new URL("https://accounts.google.com/o/oauth2/v2/auth");u.searchParams.set("client_id",env("GOOGLE_OAUTH_CLIENT_ID"));u.searchParams.set("redirect_uri",googleRedirectUri());u.searchParams.set("response_type","code");u.searchParams.set("scope",scopes.join(" "));u.searchParams.set("access_type","offline");u.searchParams.set("prompt","consent");u.searchParams.set("state",state);return u.toString()}
-function key(){const k=Buffer.from(env("GOOGLE_TOKEN_ENCRYPTION_KEY"),"hex");if(k.length!==32)throw new Error("Google token key must be 64 hex chars");return k}
-export function encryptGoogleToken(v:string){const iv=randomBytes(12),c=createCipheriv("aes-256-gcm",key(),iv),body=Buffer.concat([c.update(v,"utf8"),c.final()]);return [iv.toString("hex"),c.getAuthTag().toString("hex"),body.toString("hex")].join(".")}
-export async function exchangeGoogleCode(code:string){const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:env("GOOGLE_OAUTH_CLIENT_ID"),client_secret:env("GOOGLE_OAUTH_CLIENT_SECRET"),redirect_uri:googleRedirectUri(),grant_type:"authorization_code"}),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error_description||"Google token exchange failed");return d as {access_token:string;refresh_token?:string;expires_in:number;scope:string}}
-export async function googleUserInfo(token:string){const r=await fetch("https://www.googleapis.com/oauth2/v2/userinfo",{headers:{authorization:"Bearer "+token},cache:"no-store"});if(!r.ok)throw new Error("Google account profile fetch failed");return await r.json() as {email?:string;id?:string}}
+import { createCipheriv, randomBytes } from "node:crypto";
+
+const env = (name: string) => {
+  const value = process.env[name];
+  if (!value) throw new Error("Missing Google OAuth environment variable: " + name);
+  return value;
+};
+
+const scopes = [
+  "openid",
+  "email",
+  "profile",
+  "https://www.googleapis.com/auth/business.manage",
+  "https://www.googleapis.com/auth/webmasters",
+  "https://www.googleapis.com/auth/content",
+];
+
+export const googleScopes = () => scopes;
+
+export function googleRedirectUri() {
+  const configured = process.env.NEXT_PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || "https://ekhaya-digital-staging.onrender.com";
+  const base = configured.replace(/\/$/, "");
+  return base + "/api/google/callback";
+}
+
+export function googleOAuthUrl(state: string) {
+  const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  url.searchParams.set("client_id", env("GOOGLE_OAUTH_CLIENT_ID"));
+  url.searchParams.set("redirect_uri", googleRedirectUri());
+  url.searchParams.set("response_type", "code");
+  url.searchParams.set("scope", scopes.join(" "));
+  url.searchParams.set("access_type", "offline");
+  url.searchParams.set("prompt", "consent");
+  url.searchParams.set("state", state);
+  return url.toString();
+}
+
+function encryptionKey() {
+  const key = Buffer.from(env("GOOGLE_TOKEN_ENCRYPTION_KEY"), "hex");
+  if (key.length !== 32) throw new Error("Google token key must be 64 hex chars");
+  return key;
+}
+
+export function encryptGoogleToken(value: string) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
+  return [iv.toString("hex"), cipher.getAuthTag().toString("hex"), encrypted.toString("hex")].join(".");
+}
+
+export async function exchangeGoogleCode(code: string) {
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: env("GOOGLE_OAUTH_CLIENT_ID"),
+      client_secret: env("GOOGLE_OAUTH_CLIENT_SECRET"),
+      redirect_uri: googleRedirectUri(),
+      grant_type: "authorization_code",
+    }),
+    cache: "no-store",
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error_description || "Google token exchange failed");
+  return data as { access_token: string; refresh_token?: string; expires_in: number; scope: string };
+}
+
+export async function googleUserInfo(token: string) {
+  const response = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+    headers: { authorization: "Bearer " + token },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("Google account profile fetch failed");
+  return await response.json() as { email?: string; id?: string };
+}
