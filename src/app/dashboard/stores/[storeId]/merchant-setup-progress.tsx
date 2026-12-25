@@ -17,7 +17,7 @@ const steps = [
 export default function MerchantSetupProgress({ storeId, initialSteps }: { storeId: string; initialSteps: Record<string, boolean> }) {
   const [completed, setCompleted] = useState(initialSteps);
   const [status, setStatus] = useState("Your progress is saved to your account.");
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useTransition();\n  const [savingStep, setSavingStep] = useState<string | null>(null);
   const done = steps.filter((step) => completed[step.id]).length;
 
   function toggle(stepId: (typeof steps)[number]["id"], checked: boolean) {
@@ -46,7 +46,7 @@ export default function MerchantSetupProgress({ storeId, initialSteps }: { store
         <div className="setup-progress-list">
           {steps.map((step) => (
             <label className="setup-progress-item" key={step.id}>
-              <input type="checkbox" checked={Boolean(completed[step.id])} onChange={(event) => toggle(step.id, event.target.checked)} disabled={pending} />
+              <input type="checkbox" checked={Boolean(completed[step.id])} onChange={(event) => toggle(step.id, event.target.checked)} disabled={pending || savingStep === step.id} />
               <span><strong>{step.label}</strong><small>{step.detail}</small></span>
             </label>
           ))}
