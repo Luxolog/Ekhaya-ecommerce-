@@ -63,7 +63,7 @@ export async function getMerchantGoogleFeed(storeId: string) {
     const availability = product.track_inventory && product.inventory_quantity <= 0 && !product.allow_backorder
       ? "out_of_stock"
       : "in_stock";
-    const identifier = product.gtin ?? product.barcode ?? product.sku;
+    const identifier = product.barcode ?? product.sku;
     const issues = [
       !product.description?.trim() && "missing description",
       !imageUrl && "missing product image",
@@ -92,7 +92,7 @@ export async function getMerchantGoogleFeed(storeId: string) {
       <g:product_type>${escapeXml(product.product_type || "Products")}</g:product_type>
       ${issueNote}
     </item>`;
-  }).join("\\n");
+  }).join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
