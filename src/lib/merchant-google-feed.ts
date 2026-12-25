@@ -93,7 +93,6 @@ export async function getMerchantGoogleFeed(storeId: string) {
       ${mpn ? `<g:mpn>${escapeXml(mpn)}</g:mpn>` : ""}
       <g:identifier_exists>${identifier ? "yes" : "no"}</g:identifier_exists>
       <g:product_type>${escapeXml(product.product_type || "Products")}</g:product_type>
-      ${issueNote}
     </item>`;
   }).join("\n");
 
