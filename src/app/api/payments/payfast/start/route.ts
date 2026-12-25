@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     }
     // Only orders in the live pending/unpaid checkout state may start a new PayFast session.
     // Reject cancelled, fulfilled, refunded, or otherwise transitioned orders.
-    if (order.status !== "pending" || order.payment_status !== "unpaid") {
+    if (order.status !== "pending" || !["unpaid", "failed"].includes(order.payment_status)) {
       return NextResponse.json({ error: "This order is no longer awaiting payment." }, { status: 409 });
     }
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
