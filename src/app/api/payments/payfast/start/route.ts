@@ -36,17 +36,6 @@ export async function POST(request: Request) {
     if (order.status !== "pending" || order.payment_status !== "unpaid") {
       return NextResponse.json({ error: "This order is no longer awaiting payment." }, { status: 409 });
     }
-    // Keep PayFast start aligned with the payment method selected at checkout.
-    // The current checkout creates PayFast-only orders; EFT orders must not be redirected here.
-    const { data: orderPaymentMethod, error: methodError } = await admin
-      .from("orders")
-      .select("payment_method")
-      .eq("id", order.id)
-      .maybeSingle();
-    if (methodError) return NextResponse.json({ error: "Unable to verify this order's payment method." }, { status: 500 });
-    if (orderPaymentMethod?.payment_method && orderPaymentMethod.payment_method !== "payfast") {
-      return NextResponse.json({ error: "This order uses a different payment method." }, { status: 409 });
-    }
     const [{ data: secret }, { data: store }, { data: customer }] = await Promise.all([
       admin.from("store_payment_secrets").select("credentials_ciphertext,credentials_iv,credentials_auth_tag,environment").eq("store_id", order.store_id).eq("provider", "payfast").maybeSingle(),
       admin.from("stores").select("slug,name").eq("id", order.store_id).maybeSingle(),
