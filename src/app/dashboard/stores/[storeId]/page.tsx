@@ -20,11 +20,10 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
     (item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active"
   );
 
-  const [{ count: productCount }, { count: orderCount }, { data: domains }, { data: setupProgress }] = await Promise.all([
+  const [{ count: productCount }, { count: orderCount }, { data: domains }] = await Promise.all([
     supabase.from("products").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("orders").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("store_domains").select("domain,verification_status,is_primary").eq("store_id", store.id),
-    supabase.from("store_setup_progress" as never).select("steps").eq("store_id", store.id).maybeSingle() as unknown as Promise<{ data: { steps?: Record<string, boolean> } | null; error: unknown }>,
   ]);
 
   return (
@@ -38,7 +37,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
         <h1>{store.name}</h1>
         {notice && <p role="status" className="field-hint">{notice}</p>}
         <p className="dashboard-lead">Store URL path: <code>/s/{store.slug}</code> · <span className={`status-pill status-${store.status}`}>{store.status}</span></p>
-        {!isDemoMerchant && <MerchantSetupProgress storeId={store.id} initialSteps={setupProgress?.steps ?? {}} />}
+        {!isDemoMerchant && <MerchantSetupProgress storeId={store.id} initialSteps={(store.settings as Record<string, unknown> | null)?.merchant_setup_progress as Record<string, boolean> ?? {}} />}
         {isDemoMerchant ? <div className="empty-state"><strong>Private evaluation mode</strong><p>You can customise your catalogue and store settings while you test Ekhaya Digital. The store is not publicly accessible. Publishing and ownership transfer remain under Ekhaya platform control until your evaluation is complete.</p></div> : <div className="store-publish-row"><PublishStoreButton storeId={store.id} status={store.status}/>{store.status === "published" ? <Link className="text-link" href={`/s/${store.slug}`} target="_blank">View live storefront ↗</Link> : <span className="field-hint">This store remains unpublished.</span>}</div>}
         {canManageDemoPreview && <section className="store-settings-grid"><article><div className="eyebrow">PRIVATE SALES PREVIEW</div><h2>Show the prospect</h2><p>Create a private link that displays draft products without publishing the storefront. The link expires after seven days.</p><div className="store-publish-row"><form action={createDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-primary" type="submit">Generate private preview →</button></form><form action={revokeDemoPreviewAction}><input type="hidden" name="store_id" value={store.id}/><button className="button button-secondary" type="submit">Revoke all preview links</button></form></div>{preview && <p className="field-hint">Share this private link with the intended prospect: <Link className="text-link" href={`/preview/${preview}`} target="_blank">Open private preview ↗</Link></p>}</article></section>}
         <div className="dashboard-summary">
