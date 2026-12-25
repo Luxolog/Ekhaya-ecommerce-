@@ -5,6 +5,15 @@ import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/store
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 import InganathiExactHomepage from "@/components/inganathi-exact-homepage";
+import { getStoreSeoMetadata, storeOrganizationJsonLd } from "@/lib/store-seo";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const { data: store } = await supabase.from("storefront_stores").select("name,slug,description,logo_url,status,storefront_theme_id").eq("slug", slug).maybeSingle();
+  if (!store) return { title: "Store not found", robots: { index: false, follow: false } };
+  return getStoreSeoMetadata(store);
+}
 
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -21,6 +30,10 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
     supabase.from("storefront_product_images").select("*").eq("store_id", store.id ?? "").order("position"),
   ]);
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  const canonicalUrl = siteUrl ? `${siteUrl}/s/${store.slug}` : "";
+  const organizationJsonLd = canonicalUrl ? storeOrganizationJsonLd(store, canonicalUrl) : null;
+
   const sectionLabels = theme.id === "insurance"
     ? { browse: "COVER OPTIONS", collections: "Explore cover options", featured: "PROTECTION OPTIONS", products: "Explore available cover" }
     : theme.id === "household"
@@ -34,6 +47,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
 
   return (
     <StorefrontShell store={store}>
+      {organizationJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }} />}
       <StorefrontHero store={store}/>
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug ?? collection.id}`} key={collection.id}><h3>{collection.name ?? 'Collection'}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
       <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
