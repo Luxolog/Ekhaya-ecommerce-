@@ -11,7 +11,7 @@ export default async function CollectionPage({params}:{params:Promise<{slug:stri
  if(!collection) notFound();
  const {data:links}=await supabase.from("storefront_collection_products").select("product_id,position").eq("collection_id",collection.id ?? "").order("position");
  const ids=(links??[]).map((item)=>item.product_id).filter((id): id is string => Boolean(id));
- const {data:products}=ids.length?await supabase.from("storefront_products").select("*").in("id",ids):{data:[]};
+ const {data:products}=ids.length?await supabase.from("products").select("*").in("id",ids).eq("status","published"):{data:[]};
  const {data:images}=ids.length?await supabase.from("storefront_product_images").select("*").in("product_id",ids).order("position"):{data:[]};
  const imageMap=new Map<string,string>();
  for(const image of (images??[]) as PublicImage[]) if(image.product_id && image.storage_path && !imageMap.has(image.product_id)) imageMap.set(image.product_id,supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl);
