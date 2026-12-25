@@ -8,7 +8,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   if (!baseUrl) return [];
   const supabase = await createClient();
-  const { data: stores } = await supabase.from("storefront_stores").select("slug,updated_at,status").eq("status", "published");
+  // The canonical stores table owns publication state and last-updated timestamps.
+  const { data: stores } = await supabase
+    .from("stores")
+    .select("slug,updated_at,status")
+    .eq("status", "published");
   return (stores ?? []).map((store) => ({
     url: `${baseUrl}/s/${store.slug}`,
     lastModified: store.updated_at ? new Date(store.updated_at) : new Date(),
