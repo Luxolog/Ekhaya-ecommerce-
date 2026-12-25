@@ -8,7 +8,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   const { storeId } = await params;
   const result = await getMerchantGoogleFeed(storeId);
   if (result.error || !result.xml) {
-    return NextResponse.json({ error: result.error ?? "Feed is unavailable." }, { status: 404 });
+    return NextResponse.json({ error: result.error ?? "Feed is unavailable." }, { status: result.error?.includes("Store not found") ? 404 : 503 });
   }
   return new NextResponse(result.xml, {
     status: 200,
