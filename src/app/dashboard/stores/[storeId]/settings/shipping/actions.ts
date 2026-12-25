@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export async function saveShippingSettings(storeId:string,formData:FormData){
@@ -27,4 +28,5 @@ export async function saveShippingSettings(storeId:string,formData:FormData){
  if(error)throw new Error("Could not save delivery settings: "+error.message);
  revalidatePath(`/dashboard/stores/${storeId}/settings/shipping`);
  revalidatePath(`/dashboard/stores/${storeId}`);
+ redirect(`/dashboard/stores/${storeId}?notice=${encodeURIComponent("Delivery settings saved successfully.")}`);
 }
