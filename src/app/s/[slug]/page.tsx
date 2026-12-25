@@ -34,7 +34,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   const canonicalUrl = siteUrl ? `${siteUrl}/s/${store.slug}` : "";
-  const organizationJsonLd = canonicalUrl ? storeOrganizationJsonLd({ ...store, name: store.name ?? store.slug ?? "Store" }, canonicalUrl) : null;
+  const organizationJsonLd = canonicalUrl ? storeOrganizationJsonLd({ ...store, name: store.name ?? store.slug ?? "Store", slug: store.slug ?? slug }, canonicalUrl) : null;
 
   const sectionLabels = theme.id === "insurance"
     ? { browse: "COVER OPTIONS", collections: "Explore cover options", featured: "PROTECTION OPTIONS", products: "Explore available cover" }
