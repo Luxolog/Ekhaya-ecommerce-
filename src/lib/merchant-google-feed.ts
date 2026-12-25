@@ -54,7 +54,7 @@ export async function getMerchantGoogleFeed(storeId: string) {
     }
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL)?.replace(/\/$/, "");
   if (!baseUrl) return { error: "NEXT_PUBLIC_SITE_URL must be set to the public storefront base URL before enabling feeds.", xml: null };
 
   const feedItems = ((products ?? []) as FeedProduct[]).map((product) => {
