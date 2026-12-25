@@ -32,6 +32,7 @@ export default function MerchantSetupProgress({ storeId, initialSteps }: { store
         setCompleted((current) => ({ ...current, [stepId]: previous }));
         setStatus(result.message);
       }
+      setSavingStep(null);
     });
   }
 
