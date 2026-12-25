@@ -20,7 +20,7 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
     (item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active"
   );
 
-  const [{ count: productCount }, { count: orderCount }, { data: domains }, { data: paymentConnections }] = await Promise.all([
+  const [{ count: productCount }, { count: orderCount }, { data: domains }] = await Promise.all([
     supabase.from("products").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("orders").select("*", { count: "exact", head: true }).eq("store_id", store.id),
     supabase.from("store_domains").select("domain,verification_status,is_primary").eq("store_id", store.id),
