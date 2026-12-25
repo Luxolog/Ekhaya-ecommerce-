@@ -79,7 +79,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     p_store_slug:storeSlug,
     p_customer:{first_name:firstName,last_name:lastName,email,phone},
     p_items:items.map(item=>({product_id:item.productId,quantity:item.quantity})),
-    p_customer_note:note||null,
+    p_customer_note:note||undefined,
     p_shipping_address:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
    });
    if(rpcError)throw rpcError;
