@@ -69,6 +69,3 @@ export default async function DashboardPage() {
     </main>
   );
 }
-
-
-.merchant-elevate-section{margin:55px 0 65px;padding:30px;background:#f3f8fc;border:1px solid #dce7f0;border-radius:16px}.merchant-elevate-section .dashboard-section-title{margin-top:0}.dashboard-elevate-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.dashboard-elevate-grid .elevate-module-card{min-height:250px;padding:20px}.dashboard-elevate-grid .elevate-module-card h3{font-size:26px}@media(max-width:1000px){.dashboard-elevate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.merchant-elevate-section{padding:18px;margin:35px 0}.dashboard-elevate-grid{grid-template-columns:1fr}}
