@@ -19,25 +19,15 @@ export async function saveStoreSetupStep(storeId: string, step: SetupStep, compl
   ]);
   if (!owned && !membership) return { ok: false, message: "You do not have access to this store." };
 
-  // Table is introduced by 20261225090000_store_setup_progress.sql.
-  // Use a narrow cast until the generated Supabase Database types are regenerated.
-  const progressTable = supabase.from("store_setup_progress" as never) as unknown as {
-    select: (...args: unknown[]) => unknown;
-    upsert: (value: { store_id: string; user_id: string; steps: Record<string, boolean>; updated_at: string }, options: { onConflict: string }) => Promise<{ error: { message: string } | null }>;
-  };
-  const { data: existing, error: readError } = await supabase
-    .from("store_setup_progress" as never)
-    .select("steps")
-    .eq("store_id", storeId)
-    .maybeSingle() as unknown as { data: { steps?: Record<string, boolean> } | null; error: { message: string } | null };
+  // New migration table; regenerate Supabase Database types after applying migration.
+  const db = supabase as any;
+  const { data: existing, error: readError } = await db.from("store_setup_progress")
+    .select("steps").eq("store_id", storeId).maybeSingle();
   if (readError) return { ok: false, message: "Progress table is not ready. Apply the pending database migration first." };
 
   const steps = { ...(existing?.steps ?? {}), [step]: complete };
-  const { error } = await progressTable.upsert({
-    store_id: storeId,
-    user_id: user.id,
-    steps,
-    updated_at: new Date().toISOString(),
+  const { error } = await db.from("store_setup_progress").upsert({
+    store_id: storeId, user_id: user.id, steps, updated_at: new Date().toISOString(),
   }, { onConflict: "store_id" });
   if (error) return { ok: false, message: "Your progress could not be saved. Please retry." };
 
