@@ -10,7 +10,7 @@ import { getStoreSeoMetadata, storeOrganizationJsonLd } from "@/lib/store-seo";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: store } = await supabase.from("storefront_stores").select("name,slug,description,logo_url,status,storefront_theme_id").eq("slug", slug).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("name,slug,description,logo_url,status,storefront_theme_id").eq("slug", slug).maybeSingle();
   if (!store) return { title: "Store not found", robots: { index: false, follow: false } };
   return getStoreSeoMetadata(store);
 }
