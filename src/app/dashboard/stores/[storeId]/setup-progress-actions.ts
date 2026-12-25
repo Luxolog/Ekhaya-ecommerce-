@@ -16,18 +16,26 @@ export async function saveStoreSetupStep(storeId: string, step: SetupStep, compl
   const { data: owned } = await supabase.from("stores").select("id").eq("id", storeId).eq("owner_user_id", user.id).maybeSingle();
   if (!owned) return { ok: false, message: "Only the store owner can update the setup checklist." };
 
-  // Service role is not used: ownership was verified above and RLS is the final guard.
-  const db = supabase as any;
-  const { data: existing, error: readError } = await db.from("store_setup_progress")
-    .select("steps,user_id").eq("store_id", storeId).maybeSingle();
-  if (readError) return { ok: false, message: "Progress table is not ready. Apply the pending database migration first." };
-  if (existing?.user_id && existing.user_id !== user.id) return { ok: false, message: "This checklist belongs to another account." };
+  // Persist setup checklist in the existing tenant-owned stores.settings JSONB column.
+  // This avoids requiring a new paid database branch or an unapplied schema migration.
+  const { data: store, error: storeReadError } = await supabase.from("stores")
+    .select("settings").eq("id", storeId).eq("owner_user_id", user.id).maybeSingle();
+  if (storeReadError || !store) return { ok: false, message: "Store settings could not be loaded. Please retry." };
 
-  const steps = { ...(existing?.steps ?? {}), [step]: complete };
-  const { error } = await db.from("store_setup_progress").upsert({
-    store_id: storeId, user_id: user.id, steps, updated_at: new Date().toISOString(),
-  }, { onConflict: "store_id" });
-  if (error) return { ok: false, message: "Your progress could not be saved. Please retry." };
+  const currentSettings = (store.settings && typeof store.settings === "object" && !Array.isArray(store.settings))
+    ? store.settings as Record<string, unknown>
+    : {};
+  const currentProgress = currentSettings.merchant_setup_progress;
+  const steps = {
+    ...(currentProgress && typeof currentProgress === "object" && !Array.isArray(currentProgress)
+      ? currentProgress as Record<string, boolean>
+      : {}),
+    [step]: complete,
+  };
+  const { error: saveError } = await supabase.from("stores").update({
+    settings: { ...currentSettings, merchant_setup_progress: steps },
+  }).eq("id", storeId).eq("owner_user_id", user.id);
+  if (saveError) return { ok: false, message: "Your progress could not be saved. Please retry." };
 
   revalidatePath(`/dashboard/stores/${storeId}`);
   return { ok: true, message: "Progress saved." };
