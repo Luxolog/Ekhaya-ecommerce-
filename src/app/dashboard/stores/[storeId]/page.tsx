@@ -26,6 +26,24 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
     supabase.from("store_domains").select("domain,verification_status,is_primary").eq("store_id", store.id),
   ]);
 
+  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const business = settings.business_profile && typeof settings.business_profile === "object" && !Array.isArray(settings.business_profile) ? settings.business_profile as Record<string, unknown> : {};
+  const brand = settings.branding && typeof settings.branding === "object" && !Array.isArray(settings.branding) ? settings.branding as Record<string, unknown> : {};
+  const design = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
+  const shipping = settings.shipping && typeof settings.shipping === "object" && !Array.isArray(settings.shipping) ? settings.shipping as Record<string, unknown> : {};
+  const seo = settings.seo && typeof settings.seo === "object" && !Array.isArray(settings.seo) ? settings.seo as Record<string, unknown> : {};
+  const verifiedDomain = (domains ?? []).some((domain) => domain.is_primary && domain.verification_status === "verified");
+  const setupSteps = [
+    { id: "profile", label: "Business profile", detail: "Business name, contact and description saved.", complete: Boolean(store.name?.trim() && business.contact_email && business.description), evidence: "Checks saved store profile fields." },
+    { id: "brand", label: "Brand identity", detail: "Logo and brand colour configured.", complete: Boolean(brand.logo_url && (brand.primary_color || brand.accent_color)), evidence: "Checks saved logo and brand colour." },
+    { id: "design", label: "Store design", detail: "A storefront theme is selected.", complete: Boolean(design.themeId || settings.theme), evidence: "Checks the saved theme setting." },
+    { id: "catalogue", label: "Product catalogue", detail: "At least one product exists in your catalogue.", complete: (productCount ?? 0) > 0, evidence: \`\${productCount ?? 0} products found in this store.\` },
+    { id: "checkout", label: "Checkout and payments", detail: "Payment connection and transaction flow must be verified.", complete: false, evidence: "Not marked ready until a real payment test confirms it." },
+    { id: "delivery", label: "Delivery and returns", detail: "Delivery method and fees configured.", complete: shipping.enabled === true && typeof shipping.method === "string" && shipping.method.length > 0, evidence: "Checks saved shipping settings." },
+    { id: "seo", label: "Search engine optimisation", detail: "Store title and SEO description configured.", complete: Boolean(seo.title && seo.description), evidence: "Checks metadata only; does not claim search engine indexing." },
+    { id: "domain", label: "Domain and publishing", detail: "Store is published or primary custom domain verified.", complete: verifiedDomain || store.status === "published", evidence: verifiedDomain ? "Verified primary domain found." : store.status === "published" ? "Published storefront status found." : "No verified domain or published storefront found." },
+  ];
+
   return (
     <main className="dashboard-shell">
       <header className="dashboard-header">
