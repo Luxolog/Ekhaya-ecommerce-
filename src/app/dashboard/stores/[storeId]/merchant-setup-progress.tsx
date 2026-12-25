@@ -17,7 +17,8 @@ const steps = [
 export default function MerchantSetupProgress({ storeId, initialSteps }: { storeId: string; initialSteps: Record<string, boolean> }) {
   const [completed, setCompleted] = useState(initialSteps);
   const [status, setStatus] = useState("Your progress is saved to your account.");
-  const [pending, startTransition] = useTransition();\n  const [savingStep, setSavingStep] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const [savingStep, setSavingStep] = useState<string | null>(null);
   const done = steps.filter((step) => completed[step.id]).length;
 
   function toggle(stepId: (typeof steps)[number]["id"], checked: boolean) {
