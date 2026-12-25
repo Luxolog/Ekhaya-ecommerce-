@@ -47,11 +47,25 @@ export async function POST(request: Request) {
     const origin = appUrl(); // Validate callback URLs before creating a pending payment transaction.
     const amount = Number(order.grand_total);
     if (!Number.isFinite(amount) || amount < 5) return NextResponse.json({ error: "PayFast payments must be at least R5.00." }, { status: 400 });
-    const { data: tx, error: txError } = await admin.from("payment_transactions").insert({
-      store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
-      provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
-    }).select("id,provider_payload").single();
-    if (txError || !tx) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+    // Reuse an existing pending provider transaction so repeat clicks/reloads do not
+    // create multiple active PayFast references for the same order.
+    const { data: existingTx, error: existingTxError } = await admin.from("payment_transactions")
+      .select("id,amount,currency,provider_payload")
+      .eq("store_id", order.store_id).eq("order_id", order.id).eq("provider", "payfast").eq("status", "pending")
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (existingTxError) return NextResponse.json({ error: "Could not check the existing payment session. Please try again." }, { status: 500 });
+    let tx = existingTx;
+    if (tx && (Number(tx.amount) !== amount || tx.currency !== order.currency)) {
+      return NextResponse.json({ error: "The saved payment session does not match this order total." }, { status: 409 });
+    }
+    if (!tx) {
+      const { data: createdTx, error: txError } = await admin.from("payment_transactions").insert({
+        store_id: order.store_id, order_id: order.id, provider: "payfast", amount, currency: order.currency, status: "pending",
+        provider_payload: { merchant_payment_id: crypto.randomUUID(), environment: secret.environment }
+      }).select("id,provider_payload").single();
+      if (txError || !createdTx) return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+      tx = createdTx;
+    }
     const buyerFirst = customer?.first_name || "Customer";
     const buyerLast = customer?.last_name || "";
     const fields: Record<string,string> = {
