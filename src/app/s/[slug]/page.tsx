@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const supabase = await createClient();
   const { data: store } = await supabase.from("stores").select("name,slug,description,logo_url,status,storefront_theme_id").eq("slug", slug).maybeSingle();
   if (!store) return { title: "Store not found", robots: { index: false, follow: false } };
-  return getStoreSeoMetadata(store);
+  return getStoreSeoMetadata({ ...store, name: store.name ?? store.slug ?? "Store" });
 }
 
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -34,7 +34,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   const canonicalUrl = siteUrl ? `${siteUrl}/s/${store.slug}` : "";
-  const organizationJsonLd = canonicalUrl ? storeOrganizationJsonLd(store, canonicalUrl) : null;
+  const organizationJsonLd = canonicalUrl ? storeOrganizationJsonLd({ ...store, name: store.name ?? store.slug ?? "Store" }, canonicalUrl) : null;
 
   const sectionLabels = theme.id === "insurance"
     ? { browse: "COVER OPTIONS", collections: "Explore cover options", featured: "PROTECTION OPTIONS", products: "Explore available cover" }
@@ -53,7 +53,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
       <StorefrontHero store={store}/>
       {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug ?? collection.id}`} key={collection.id}><h3>{collection.name ?? 'Collection'}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
       <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
-        {products?.length ? <div className="public-product-grid">{(products as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id ?? "")}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
+        {products?.length ? <div className="public-product-grid">{(products as unknown as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id ?? "")}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
       </section>
     </StorefrontShell>
   );
