@@ -28,7 +28,7 @@ export default async function StoreDiscoverabilityPage({ params }: { params: Pro
     { title: "Product catalogue", status: (productCount ?? 0) > 0 ? `${productCount} product(s)` : "Needs products", detail: (productCount ?? 0) > 0 ? "Products exist in the store catalogue. Product field completeness still needs a feed/SEO audit." : "Add real product data before building a Google product feed." },
     { title: "Verified primary domain", status: primaryDomain ? "Verified domain found" : "Not verified", detail: primaryDomain ? `${primaryDomain.domain} is listed as verified and primary.` : "Connect and verify your domain in store settings before final canonical and indexing checks." },
     { title: "Technical SEO audit", status: "Not yet audited", detail: "Page titles, descriptions, canonicals, robots directives, sitemap and structured data require a real route-level audit." },
-    { title: "Google Merchant Center feed", status: "Not connected", detail: "No feed submission or Merchant Center approval is confirmed on this screen. Product feed integration remains to be implemented and tested." },
+    { title: "Google product feed", status: "Generator implemented; not submitted", detail: "A merchant-specific RSS feed route is implemented for published stores. Merchant Center submission, diagnostics from Google and approval status are not connected or confirmed." },
     { title: "Elevate-guided improvements", status: "Workspace foundation", detail: "Elevate integration is present as a foundation. Store-specific crawl findings and verified recommendations are not yet displayed here." },
   ];
 
@@ -40,7 +40,7 @@ export default async function StoreDiscoverabilityPage({ params }: { params: Pro
       </header>
       <section className="dashboard-content">
         <div className="eyebrow">MERCHANT DISCOVERABILITY / SEO & GOOGLE FEED</div>
-        <h1>Help customers discover {store.name}.</h1>
+        <h1>Help customers discover {store.name}.</h1>\n        {store.status === "published" ? <p className="dashboard-lead"><a href={`/api/stores/${storeId}/google-product-feed`} target="_blank" rel="noreferrer">Open this store’s Google product feed →</a></p> : null}
         <p className="dashboard-lead">A clear visibility workspace for technical SEO, Google product feed readiness and Elevate-guided improvements. Statuses below reflect currently available store data—not a claim that Google has indexed or approved your store.</p>
         <div className="dashboard-summary">
           <article><span>STORE</span><strong>{store.status}</strong><small>Current platform status</small></article>
