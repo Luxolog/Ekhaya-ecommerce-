@@ -40,7 +40,8 @@ export default async function StoreDiscoverabilityPage({ params }: { params: Pro
       </header>
       <section className="dashboard-content">
         <div className="eyebrow">MERCHANT DISCOVERABILITY / SEO & GOOGLE FEED</div>
-        <h1>Help customers discover {store.name}.</h1>\n        {store.status === "published" ? <p className="dashboard-lead"><a href={`/api/stores/${storeId}/google-product-feed`} target="_blank" rel="noreferrer">Open this store’s Google product feed →</a></p> : null}
+        <h1>Help customers discover {store.name}.</h1>
+        {store.status === "published" ? <p className="dashboard-lead"><a href={`/api/stores/${storeId}/google-product-feed`} target="_blank" rel="noreferrer">Open this store’s Google product feed →</a></p> : null}
         <p className="dashboard-lead">A clear visibility workspace for technical SEO, Google product feed readiness and Elevate-guided improvements. Statuses below reflect currently available store data—not a claim that Google has indexed or approved your store.</p>
         <div className="dashboard-summary">
           <article><span>STORE</span><strong>{store.status}</strong><small>Current platform status</small></article>
