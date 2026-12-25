@@ -7,9 +7,11 @@ import AddToCartButton from "./add-to-cart-button";
 export default async function PublicProductPage({ params }: { params: Promise<{ slug: string; productSlug: string }> }) {
   const { slug, productSlug } = await params;
   const supabase = await createClient();
-  const { data: store } = await supabase.from("storefront_stores").select("*").eq("slug", slug).maybeSingle();
+  const { data: publication } = await supabase.from("stores").select("id,status").eq("slug", slug).maybeSingle();
+  if (!publication || publication.status !== "published") notFound();
+  const { data: store } = await supabase.from("storefront_stores").select("*").eq("id", publication.id).maybeSingle();
   if (!store) notFound();
-  const { data: product } = await supabase.from("storefront_products").select("*").eq("store_id", store.id ?? "").eq("slug", productSlug).maybeSingle();
+  const { data: product } = await supabase.from("products").select("*").eq("store_id", store.id ?? "").eq("slug", productSlug).eq("status", "published").maybeSingle();
   if (!product) notFound();
   const { data: images } = await supabase.from("storefront_product_images").select("id,storage_path,alt_text,position").eq("product_id", product.id ?? "").order("position");
   const imageUrls = (images ?? []).map((image) => ({url:supabase.storage.from("store-assets").getPublicUrl(image.storage_path ?? "").data.publicUrl,alt:image.alt_text || product.name || 'Product'}));
