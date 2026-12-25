@@ -25,6 +25,7 @@ export default function MerchantSetupProgress({ storeId, initialSteps }: { store
     const previous = completed[stepId] ?? false;
     setCompleted((current) => ({ ...current, [stepId]: checked }));
     setStatus("Saving your progress…");
+    setSavingStep(stepId);
     startTransition(async () => {
       const result = await saveStoreSetupStep(storeId, stepId, checked);
       if (result.ok) setStatus("Saved. You can return to this setup after signing out.");
