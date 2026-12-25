@@ -1,9 +1,18 @@
 import { createClient } from "@/lib/supabase/server";
 
-export type MerchantFeedProduct = {
-  id: string; name: string; slug: string; description: string | null; price: number;
-  currency: string; status: string; sku: string | null; inventory_quantity: number | null;
-  track_inventory: boolean; product_type: string; updated_at: string;
+type FeedProduct = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  price: number;
+  sku: string | null;
+  barcode: string | null;
+  inventory_quantity: number;
+  track_inventory: boolean;
+  allow_backorder: boolean;
+  product_type: string;
+  status: string;
 };
 
 export function escapeXml(value: unknown): string {
@@ -14,16 +23,30 @@ export function escapeXml(value: unknown): string {
 
 export async function getMerchantGoogleFeed(storeId: string) {
   const supabase = await createClient();
-  const { data: store, error: storeError } = await supabase.from("storefront_stores").select("id,name,slug,status,description").eq("id", storeId).maybeSingle();
-  if (storeError || !store || store.status !== "published") return { error: "Store not found or not published.", xml: null };
+  // Publication and currency live on the canonical stores table; storefront_stores is a read view.
+  const { data: store, error: storeError } = await supabase
+    .from("stores")
+    .select("id,name,slug,status,description,currency")
+    .eq("id", storeId)
+    .maybeSingle();
+  if (storeError || !store || store.status !== "published") {
+    return { error: "Store not found or not published.", xml: null };
+  }
 
-  const { data: products, error } = await supabase.from("storefront_products")
-    .select("id,name,slug,description,price,currency,status,sku,inventory_quantity,track_inventory,product_type,updated_at")
-    .eq("store_id", store.id).eq("status", "published").order("name");
+  // Inventory, SKU, barcode and product publication are on products, not the storefront view.
+  const { data: products, error } = await supabase
+    .from("products")
+    .select("id,name,slug,description,price,sku,barcode,inventory_quantity,track_inventory,allow_backorder,product_type,status")
+    .eq("store_id", store.id)
+    .eq("status", "active")
+    .order("name");
   if (error) return { error: "Product feed data could not be loaded.", xml: null };
 
-  const { data: images } = await supabase.from("storefront_product_images")
-    .select("product_id,storage_path,position").eq("store_id", store.id).order("position");
+  const { data: images } = await supabase
+    .from("storefront_product_images")
+    .select("product_id,storage_path,position")
+    .eq("store_id", store.id)
+    .order("position");
   const imageByProduct = new Map<string, string>();
   for (const image of images ?? []) {
     if (image.product_id && image.storage_path && !imageByProduct.has(image.product_id)) {
@@ -34,22 +57,25 @@ export async function getMerchantGoogleFeed(storeId: string) {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   if (!baseUrl) return { error: "NEXT_PUBLIC_SITE_URL must be set to the public storefront base URL before enabling feeds.", xml: null };
 
-  const feedItems = (products ?? []).map((product) => {
+  const feedItems = ((products ?? []) as FeedProduct[]).map((product) => {
     const productUrl = `${baseUrl}/s/${store.slug}/products/${product.slug}`;
     const imageUrl = imageByProduct.get(product.id);
-    const availability = product.track_inventory && (product.inventory_quantity ?? 0) <= 0 ? "out_of_stock" : "in_stock";
+    const availability = product.track_inventory && product.inventory_quantity <= 0 && !product.allow_backorder
+      ? "out_of_stock"
+      : "in_stock";
+    const identifier = product.gtin ?? product.barcode ?? product.sku;
     const issues = [
       !product.description?.trim() && "missing description",
       !imageUrl && "missing product image",
-      !product.sku?.trim() && "missing SKU/unique identifier",
+      !identifier?.trim() && "missing GTIN, barcode or SKU",
       !(Number(product.price) > 0) && "invalid price",
       !product.name?.trim() && "missing title",
     ].filter(Boolean);
-    return { product, productUrl, imageUrl, availability, issues };
+    return { product, productUrl, imageUrl, availability, identifier, issues };
   });
 
-  const itemXml = feedItems.map(({ product, productUrl, imageUrl, availability, issues }) => {
-    const productPrice = `${Number(product.price).toFixed(2)} ${product.currency || "ZAR"}`;
+  const itemXml = feedItems.map(({ product, productUrl, imageUrl, availability, identifier, issues }) => {
+    const productPrice = `${Number(product.price).toFixed(2)} ${store.currency || "ZAR"}`;
     const issueNote = issues.length ? `<!-- Feed readiness: ${escapeXml(issues.join(", "))} -->` : "";
     return `<item>
       <g:id>${escapeXml(product.id)}</g:id>
@@ -61,12 +87,12 @@ export async function getMerchantGoogleFeed(storeId: string) {
       <g:price>${escapeXml(productPrice)}</g:price>
       <g:condition>new</g:condition>
       <g:brand>${escapeXml(store.name)}</g:brand>
-      ${product.sku ? `<g:mpn>${escapeXml(product.sku)}</g:mpn>` : ""}
-      <g:identifier_exists>${product.sku ? "yes" : "no"}</g:identifier_exists>
+      ${identifier ? `<g:gtin>${escapeXml(identifier)}</g:gtin>` : ""}
+      <g:identifier_exists>${identifier ? "yes" : "no"}</g:identifier_exists>
       <g:product_type>${escapeXml(product.product_type || "Products")}</g:product_type>
       ${issueNote}
     </item>`;
-  }).join("\n");
+  }).join("\\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
@@ -77,5 +103,11 @@ export async function getMerchantGoogleFeed(storeId: string) {
     ${itemXml}
   </channel>
 </rss>`;
-  return { xml, error: null, productCount: feedItems.length, readyCount: feedItems.filter((item) => item.issues.length === 0).length, issueCount: feedItems.filter((item) => item.issues.length > 0).length };
+  return {
+    xml,
+    error: null,
+    productCount: feedItems.length,
+    readyCount: feedItems.filter((item) => item.issues.length === 0).length,
+    issueCount: feedItems.filter((item) => item.issues.length > 0).length,
+  };
 }
