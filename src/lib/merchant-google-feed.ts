@@ -95,8 +95,7 @@ export async function getMerchantGoogleFeed(storeId: string) {
       <g:product_type>${escapeXml(product.product_type || "Products")}</g:product_type>
       ${issueNote}
     </item>`;
-  }).join("
-");
+  }).join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
