@@ -64,7 +64,8 @@ begin
   v_line_total:=round(v_product.price*v_quantity,2);
   insert into public.order_items(order_id,product_id,product_name,sku,quantity,unit_price,line_total,product_snapshot)
   values(v_order_id,v_product.id,v_product.name,v_product.sku,v_quantity,v_product.price,v_line_total,jsonb_build_object('slug',v_product.slug,'product_type',v_product.product_type,'metadata',v_product.metadata));
-  if v_product.track_inventory and not v_product.allow_backorder then update public.products set inventory_quantity=inventory_quantity-v_quantity where id=v_product.id; end if;
+  -- Do not decrement stock on unpaid order creation. Re-check and decrement atomically when payment is confirmed.
+  -- This prevents failed/cancelled guest checkout orders from consuming inventory permanently.
  end loop;
  return query select v_order_id,v_order_number,v_grand_total,v_shipping;
 end $$;
