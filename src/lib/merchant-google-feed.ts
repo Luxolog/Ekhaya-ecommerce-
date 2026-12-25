@@ -78,7 +78,6 @@ export async function getMerchantGoogleFeed(storeId: string) {
 
   const itemXml = feedItems.map(({ product, productUrl, imageUrl, availability, gtin, mpn, identifier, issues }) => {
     const productPrice = `${Number(product.price).toFixed(2)} ${store.currency || "ZAR"}`;
-    const issueNote = ""; // Feed diagnostics are exposed as headers, not invalid HTML comments inside RSS item XML.
     return `<item>
       <g:id>${escapeXml(product.id)}</g:id>
       <g:title>${escapeXml(product.name)}</g:title>
