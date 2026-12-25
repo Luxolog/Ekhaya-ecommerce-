@@ -5,9 +5,11 @@ import type { PublicImage, PublicProduct } from "@/lib/storefront";
 
 export default async function CollectionPage({params}:{params:Promise<{slug:string;collectionSlug:string}>}) {
  const {slug,collectionSlug}=await params; const supabase=await createClient();
- const {data:store}=await supabase.from("storefront_stores").select("*").eq("slug",slug).maybeSingle();
+ const {data:publication}=await supabase.from("stores").select("id,status").eq("slug",slug).maybeSingle();
+ if(!publication || publication.status !== "published") notFound();
+ const {data:store}=await supabase.from("storefront_stores").select("*").eq("id",publication.id).maybeSingle();
  if(!store) notFound();
- const {data:collection}=await supabase.from("storefront_collections").select("*").eq("store_id",store.id ?? "").eq("slug",collectionSlug).maybeSingle();
+ const {data:collection}=await supabase.from("storefront_collections").select("*").eq("store_id",store.id ?? "").eq("slug",collectionSlug).eq("is_published",true).maybeSingle();
  if(!collection) notFound();
  const {data:links}=await supabase.from("storefront_collection_products").select("product_id,position").eq("collection_id",collection.id ?? "").order("position");
  const ids=(links??[]).map((item)=>item.product_id).filter((id): id is string => Boolean(id));
