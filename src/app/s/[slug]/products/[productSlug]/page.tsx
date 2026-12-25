@@ -4,6 +4,25 @@ import { StorefrontShell } from "@/components/storefront";
 import { formatStorePrice } from "@/lib/storefront";
 import AddToCartButton from "./add-to-cart-button";
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; productSlug: string }> }) {
+  const { slug, productSlug } = await params;
+  const supabase = await createClient();
+  const { data: store } = await supabase.from("stores").select("id,name,slug,status").eq("slug", slug).maybeSingle();
+  if (!store || store.status !== "published") return { title: "Store not found", robots: { index: false, follow: false } };
+  const { data: product } = await supabase.from("products").select("name,slug,description,status").eq("store_id", store.id).eq("slug", productSlug).eq("status", "published").maybeSingle();
+  if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+  const canonical = siteUrl ? `${siteUrl}/s/${store.slug}/products/${product.slug}` : undefined;
+  const description = (product.description?.trim() || `${product.name} from ${store.name} on Ekhaya Digital.`).slice(0, 160);
+  return {
+    title: product.name,
+    description,
+    alternates: canonical ? { canonical } : undefined,
+    robots: { index: Boolean(canonical), follow: Boolean(canonical) },
+    openGraph: { type: "website", title: product.name, description, url: canonical, siteName: store.name },
+  };
+}
+
 export default async function PublicProductPage({ params }: { params: Promise<{ slug: string; productSlug: string }> }) {
   const { slug, productSlug } = await params;
   const supabase = await createClient();
