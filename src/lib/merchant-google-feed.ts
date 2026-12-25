@@ -38,7 +38,7 @@ export async function getMerchantGoogleFeed(storeId: string) {
     .from("products")
     .select("id,name,slug,description,price,sku,barcode,inventory_quantity,track_inventory,allow_backorder,product_type,status")
     .eq("store_id", store.id)
-    .eq("status", "active")
+    .eq("status", "published")
     .order("name");
   if (error) return { error: "Product feed data could not be loaded.", xml: null };
 
@@ -63,7 +63,7 @@ export async function getMerchantGoogleFeed(storeId: string) {
     const availability = product.track_inventory && product.inventory_quantity <= 0 && !product.allow_backorder
       ? "out_of_stock"
       : "in_stock";
-    const identifier = product.barcode ?? product.sku;
+    const gtin = product.barcode;\n    const mpn = product.sku;\n    const identifier = gtin ?? mpn;
     const issues = [
       !product.description?.trim() && "missing description",
       !imageUrl && "missing product image",
@@ -71,10 +71,10 @@ export async function getMerchantGoogleFeed(storeId: string) {
       !(Number(product.price) > 0) && "invalid price",
       !product.name?.trim() && "missing title",
     ].filter(Boolean);
-    return { product, productUrl, imageUrl, availability, identifier, issues };
+    return { product, productUrl, imageUrl, availability, gtin, mpn, identifier, issues };
   });
 
-  const itemXml = feedItems.map(({ product, productUrl, imageUrl, availability, identifier, issues }) => {
+  const itemXml = feedItems.map(({ product, productUrl, imageUrl, availability, gtin, mpn, identifier, issues }) => {
     const productPrice = `${Number(product.price).toFixed(2)} ${store.currency || "ZAR"}`;
     const issueNote = issues.length ? `<!-- Feed readiness: ${escapeXml(issues.join(", "))} -->` : "";
     return `<item>
@@ -87,7 +87,7 @@ export async function getMerchantGoogleFeed(storeId: string) {
       <g:price>${escapeXml(productPrice)}</g:price>
       <g:condition>new</g:condition>
       <g:brand>${escapeXml(store.name)}</g:brand>
-      ${identifier ? `<g:gtin>${escapeXml(identifier)}</g:gtin>` : ""}
+      ${gtin ? `<g:gtin>${escapeXml(gtin)}</g:gtin>` : ""}\n      ${mpn ? `<g:mpn>${escapeXml(mpn)}</g:mpn>` : ""}
       <g:identifier_exists>${identifier ? "yes" : "no"}</g:identifier_exists>
       <g:product_type>${escapeXml(product.product_type || "Products")}</g:product_type>
       ${issueNote}
