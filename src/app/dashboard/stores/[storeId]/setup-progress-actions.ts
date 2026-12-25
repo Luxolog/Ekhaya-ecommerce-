@@ -13,17 +13,15 @@ export async function saveStoreSetupStep(storeId: string, step: SetupStep, compl
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, message: "Please sign in again to save your progress." };
 
-  const [{ data: owned }, { data: membership }] = await Promise.all([
-    supabase.from("stores").select("id").eq("id", storeId).eq("owner_user_id", user.id).maybeSingle(),
-    supabase.from("store_members").select("store_id").eq("store_id", storeId).eq("user_id", user.id).maybeSingle(),
-  ]);
-  if (!owned && !membership) return { ok: false, message: "You do not have access to this store." };
+  const { data: owned } = await supabase.from("stores").select("id").eq("id", storeId).eq("owner_user_id", user.id).maybeSingle();
+  if (!owned) return { ok: false, message: "Only the store owner can update the setup checklist." };
 
-  // New migration table; regenerate Supabase Database types after applying migration.
+  // Service role is not used: ownership was verified above and RLS is the final guard.
   const db = supabase as any;
   const { data: existing, error: readError } = await db.from("store_setup_progress")
-    .select("steps").eq("store_id", storeId).maybeSingle();
+    .select("steps,user_id").eq("store_id", storeId).maybeSingle();
   if (readError) return { ok: false, message: "Progress table is not ready. Apply the pending database migration first." };
+  if (existing?.user_id && existing.user_id !== user.id) return { ok: false, message: "This checklist belongs to another account." };
 
   const steps = { ...(existing?.steps ?? {}), [step]: complete };
   const { error } = await db.from("store_setup_progress").upsert({
