@@ -128,7 +128,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
       return;
     }
     if (!isEditing && isAtProductLimit) {
-      setError(`Your plan allows ${maxProducts} products in this store. Upgrade to add more.`);
+      setError(`Your plan allows ${maxProducts} products across your account. Upgrade to add more.`);
       return;
     }
     if (productType === "digital" && !initialProduct?.digital_asset_path && !digitalFile) {
