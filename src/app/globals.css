@@ -285,6 +285,11 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .public-store-hero-art>i{width:130px;height:190px;border:1px solid currentColor;border-radius:30px 30px 22px 22px;position:relative;z-index:1;background:linear-gradient(140deg,color-mix(in srgb,var(--sf-accent) 18%,var(--sf-surface)),var(--sf-surface));box-shadow:20px 22px 40px #00000012}
 .public-store-hero-art>i:before{content:"";position:absolute;top:-24px;left:45px;width:38px;height:25px;background:var(--sf-accent);border-radius:5px 5px 0 0}
 .public-store-hero-art>b{position:absolute;right:20px;bottom:20px;font:26px/.95 'Playfair Display',serif;text-align:right}
+.public-store-hero-art .public-store-hero-product-image{position:relative;z-index:1;width:min(62%,360px);height:min(78%,300px);object-fit:contain;mix-blend-mode:multiply}
+.public-store-hero-art .public-store-hero-logo{position:relative;z-index:1;width:min(55%,260px);height:min(55%,260px);object-fit:contain}
+.public-store-hero-art .public-store-hero-initial{position:relative;z-index:1;display:grid;place-items:center;width:150px;height:150px;border-radius:50%;background:var(--sf-accent);color:var(--sf-surface);font:80px 'Playfair Display',serif}
+.public-store-hero-art .public-store-hero-name{z-index:2;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.public-store-hero-art:has(.public-store-hero-product-image):before,.public-store-hero-art:has(.public-store-hero-product-image):after,.public-store-hero-art:has(.public-store-hero-product-image)>i{display:none}
 .public-store-section{max-width:1160px;margin:0 auto;padding:15px 24px 70px}
 .public-store-section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}
 .public-store-section-heading h2{font:34px 'Playfair Display',serif;margin:8px 0 0}
