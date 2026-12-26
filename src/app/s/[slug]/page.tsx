@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const supabase = await createClient();
   const { data: store } = await supabase.from("stores").select("name,slug,description,logo_url,status,storefront_theme_id,settings").eq("slug", slug).maybeSingle();
   if (!store) return { title: "Store not found", robots: { index: false, follow: false } };
-  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const settings = storeConfig?.settings && typeof storeConfig.settings === "object" && !Array.isArray(storeConfig.settings) ? storeConfig.settings as Record<string, unknown> : {};
   const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
   const design = storefront.appearance && typeof storefront.appearance === "object" && !Array.isArray(storefront.appearance) ? storefront.appearance as Record<string, unknown> : {};
   const title = typeof design.browserTitle === "string" && design.browserTitle.trim() ? design.browserTitle.trim() : store.name ?? store.slug ?? "Store";
@@ -26,7 +26,10 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   const supabase = await createClient();
   const { data: publication } = await supabase.from("stores").select("id,status").eq("slug", slug).maybeSingle();
   if (!publication || publication.status !== "published") notFound();
-  const { data: store } = await supabase.from("storefront_stores").select("*,settings").eq("id", publication.id).maybeSingle();
+  const [{ data: store }, { data: storeConfig }] = await Promise.all([
+    supabase.from("storefront_stores").select("*").eq("id", publication.id).maybeSingle(),
+    supabase.from("stores").select("settings").eq("id", publication.id).maybeSingle(),
+  ]);
   if (!store) notFound();
 
   const theme = getStoreTheme(store.storefront_theme_id);
