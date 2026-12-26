@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
+import { IMPLEMENTED_THEME_IDS } from "@/lib/implemented-storefront-themes";
 
 type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroImageUrl?: string; logoUrl?: string; faviconUrl?: string; browserTitle?: string };
 type Props = {
@@ -21,7 +22,8 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState(false);
-  const selectedTheme = useMemo(() => STORE_THEMES.find((theme) => theme.id === selected) ?? STORE_THEMES[0], [selected]);
+  const availableThemes = useMemo(() => STORE_THEMES.filter((theme) => IMPLEMENTED_THEME_IDS.has(theme.id)), []);
+  const selectedTheme = useMemo(() => availableThemes.find((theme) => theme.id === selected) ?? availableThemes[0] ?? STORE_THEMES[0], [selected, availableThemes]);
   const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedTheme.preview.accent;
   const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedTheme.preview.background;
   const text = appearance.text && validHex(appearance.text) ? appearance.text : selectedTheme.preview.ink;
@@ -67,7 +69,7 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
         <Link className="button button-outline" href={`/dashboard/stores/${storeId}`}>Back to store</Link>
       </div>
       <div className="theme-grid">
-        {STORE_THEMES.map((theme) => {
+        {availableThemes.map((theme) => {
           const unlocked = allowedThemes.includes(theme.id);
           const active = selected === theme.id;
           return (
