@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/storefront";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
-import { getStoreTheme } from "@/lib/store-themes";
 import InganathiExactHomepage from "@/components/inganathi-exact-homepage";
 import { getStoreSeoMetadata, storeOrganizationJsonLd } from "@/lib/store-seo";
 import { getStoreTheme } from "@/lib/store-themes";
@@ -32,7 +31,6 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   const theme = getStoreTheme(store.storefront_theme_id);
   const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
   const design = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
-  const heroImageUrl = typeof design.heroImageUrl === "string" ? design.heroImageUrl : (images ?? []).find((image) => image.storage_path)?.storage_path ? supabase.storage.from("store-assets").getPublicUrl((images ?? []).find((image) => image.storage_path)!.storage_path!).data.publicUrl : undefined;
   if (theme.id === "driving") return <InganathiExactHomepage store={store} />;
 
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
@@ -40,6 +38,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
     supabase.from("storefront_collections").select("*").eq("store_id", store.id ?? "").order("position"),
     supabase.from("storefront_product_images").select("*").eq("store_id", store.id ?? "").order("position"),
   ]);
+  const heroImageUrl = typeof design.heroImageUrl === "string" ? design.heroImageUrl : (images ?? []).find((image) => image.storage_path)?.storage_path ? supabase.storage.from("store-assets").getPublicUrl((images ?? []).find((image) => image.storage_path)!.storage_path!).data.publicUrl : undefined;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   const canonicalUrl = siteUrl ? `${siteUrl}/s/${store.slug}` : "";
