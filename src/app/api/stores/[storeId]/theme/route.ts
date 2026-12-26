@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
 import type { Json } from "@/types/database";
+import { isIndustryThemeId } from "@/lib/industry-theme-registry";
 
 const isHex = (value: unknown): value is string => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
 
@@ -12,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   if (!user) return NextResponse.json({ error: "Please sign in to change your store design." }, { status: 401 });
 
   const body = await request.json().catch(() => null) as { themeId?: string; appearance?: Record<string, unknown> } | null;
-  if (!body || typeof body.themeId !== "string" || !STORE_THEMES.some((theme) => theme.id === body.themeId)) {
+  if (!body || typeof body.themeId !== "string" || !STORE_THEMES.some((theme) => theme.id === body.themeId) && !isIndustryThemeId(body.themeId)) {
     return NextResponse.json({ error: "Choose a valid storefront theme." }, { status: 400 });
   }
 
@@ -23,7 +24,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   if (!subscription) return NextResponse.json({ error: "An active subscription is required to save a storefront theme." }, { status: 403 });
   const { data: plan } = await supabase.from("plans").select("theme_access,advanced_theme_customization").eq("code", subscription.plan_code).maybeSingle();
   const allowed = (plan?.theme_access ?? ["minimal", "retail"]) as string[];
-  if (!allowed.includes(body.themeId)) return NextResponse.json({ error: "This theme is not included in your current plan." }, { status: 403 });
+  const industryTheme = isIndustryThemeId(body.themeId);
+  if (industryTheme && !["business", "growth", "scale"].includes(subscription.plan_code)) return NextResponse.json({ error: "Industry design themes require a Business, Growth or Scale plan." }, { status: 403 });
+  if (!industryTheme && !allowed.includes(body.themeId)) return NextResponse.json({ error: "This theme is not included in your current plan." }, { status: 403 });
 
   const incoming = body.appearance ?? {};
   const appearance: Record<string, string> = {};
@@ -39,5 +42,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const nextSettings: Json = { ...current, storefront: { themeId: body.themeId, appearance } };
   const { error } = await supabase.from("stores").update({ settings: nextSettings, storefront_theme_id: body.themeId, storefront_appearance: appearance as Exclude<Json, null> }).eq("id", storeId);
   if (error) return NextResponse.json({ error: "We could not save the design. Please try again." }, { status: 400 });
-  return NextResponse.json({ success: true, themeId: body.themeId as ThemeId });
+  return NextResponse.json({ success: true, themeId: body.themeId });
 }
