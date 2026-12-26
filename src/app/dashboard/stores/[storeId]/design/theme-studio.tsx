@@ -56,14 +56,14 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
           const active = selected === theme.id;
           return (
             <button type="button" key={theme.id} className={`theme-choice ${active ? "theme-choice-active" : ""} ${!unlocked ? "theme-choice-locked" : ""}`} onClick={() => { if (unlocked) { setSelected(theme.id); setMessage(""); } }} aria-pressed={active} disabled={!unlocked}>
-              <div className="theme-preview" data-theme={theme.id} style={{ background: theme.preview.background, color: theme.preview.ink }}>
-                <div className="theme-preview-nav"><span>YOUR BRAND</span><span>SHOP　 ABOUT　 BAG</span></div>
-                <div className="theme-preview-hero" style={{ background: theme.preview.hero }}>
+              <div className="theme-preview" data-layout={theme.layout ?? theme.id} data-theme={theme.id} style={{ background: theme.preview.background, color: theme.preview.ink }}>
+                <div className={`theme-preview-nav theme-preview-nav-${theme.layout ?? "classic"}`}><span>YOUR BRAND</span><span>SHOP　 ABOUT　 BAG</span></div>
+                <div className={`theme-preview-hero theme-preview-hero-${theme.layout ?? "classic"}`} style={{ background: theme.preview.hero }}>
                   <small>{theme.category.toUpperCase()}</small>
                   <strong>{theme.id === "luxury" ? "The art of living well." : theme.id === "boutique" ? "Made to be noticed." : theme.id === "beauty" ? "A little more you." : theme.id === "retail" ? "Find your everyday favourites." : theme.id === "driving" ? "Your journey starts here." : theme.id === "insurance" ? "Protection for what matters." : theme.id === "household" ? "Make everyday living easier." : "Good things, thoughtfully chosen."}</strong>
                   <i style={{ background: theme.preview.accent }}>EXPLORE</i>
                 </div>
-                <div className="theme-preview-products"><span/><span/><span/></div>
+                <div className={`theme-preview-products theme-preview-products-${theme.layout ?? "classic"}`}><span/><span/><span/></div>
               </div>
               <div className="theme-choice-info"><div><strong>{theme.name}</strong><small>{theme.description}</small></div><span className={active ? "theme-selected-mark" : "theme-radio"}>{active ? "✓" : ""}</span></div>
               {!unlocked && <span className="theme-lock-label">Available on Business and Growth</span>}
