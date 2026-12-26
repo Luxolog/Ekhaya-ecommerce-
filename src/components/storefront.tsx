@@ -23,8 +23,6 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
   const appearance = storefront.appearance && typeof storefront.appearance === "object" && !Array.isArray(storefront.appearance) ? storefront.appearance as Record<string, unknown> : {};
   const logoUrl = typeof appearance.logoUrl === "string" ? appearance.logoUrl : store.logo_url;
-  const customHero = typeof appearance.heroImageUrl === "string" ? appearance.heroImageUrl : undefined;
-  const customLogo = typeof appearance.logoUrl === "string" ? appearance.logoUrl : store.logo_url;
   const hidePlatformBranding = Number(plan?.monthly_price_zar ?? 0) > 0 && settings.hide_ekhaya_branding === true;
   return (
     <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} style={getStorefrontStyle(store)}>
@@ -52,7 +50,7 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   );
 }
 
-export function StorefrontHero({ store, heroImageUrl }: { store: PublicStore; heroImageUrl?: string }) {
+export function StorefrontHero({ store, heroImageUrl, customHero, customLogo }: { store: PublicStore; heroImageUrl?: string; customHero?: string; customLogo?: string }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
     <section className="public-store-hero">
