@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import ThemeStudio from "./theme-studio";
 import { createClient } from "@/lib/supabase/server";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
+import { isIndustryThemeId } from "@/lib/industry-theme-registry";
 
 type Settings = { storefront?: { themeId?: string; appearance?: { accent?: string; background?: string; text?: string; headline?: string } } };
 
@@ -23,7 +24,8 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
   const settings = (store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings : {}) as Settings;
   const storefront = settings.storefront ?? {};
   const allowedThemes = (plan?.theme_access ?? ["minimal", "retail"]) as ThemeId[];
-  const selectedTheme = allowedThemes.includes(storefront.themeId as ThemeId) ? storefront.themeId as ThemeId : allowedThemes[0] ?? "minimal";
+  const selectedTheme = isIndustryThemeId(storefront.themeId ?? "") ? storefront.themeId! : allowedThemes.includes(storefront.themeId as ThemeId) ? storefront.themeId as ThemeId : allowedThemes[0] ?? "minimal";
+  const industryThemesAvailable = ["business", "growth", "scale"].includes(subscription?.plan_code ?? "");
 
   return (
     <main className="dashboard-shell">
@@ -36,7 +38,7 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
         <h1>Store design</h1>
         <p className="dashboard-lead">Choose and customise the storefront for {store.name}.</p>
         <div className="theme-plan-note"><strong>{(plan as { name?: string } | null)?.name?.toUpperCase() ?? subscription?.plan_code?.toUpperCase() ?? "FREE"} PLAN</strong><span>{STORE_THEMES.filter((theme) => allowedThemes.includes(theme.id)).length} themes available on your plan</span></div>
-        <ThemeStudio storeId={storeId} initialTheme={selectedTheme} initialAppearance={storefront.appearance ?? {}} allowedThemes={allowedThemes} advancedCustomization={plan?.advanced_theme_customization ?? false} />
+        <ThemeStudio storeId={storeId} initialTheme={selectedTheme} initialAppearance={storefront.appearance ?? {}} allowedThemes={allowedThemes} advancedCustomization={plan?.advanced_theme_customization ?? false} industryThemesAvailable={industryThemesAvailable} />
       </section>
     </main>
   );
