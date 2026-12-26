@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
 
-type Appearance = { accent?: string; background?: string; text?: string; headline?: string };
+type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroImageUrl?: string; logoUrl?: string; faviconUrl?: string; browserTitle?: string };
 type Props = {
   storeId: string;
   initialTheme: ThemeId;
@@ -20,10 +20,26 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
   const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [uploading, setUploading] = useState(false);
   const selectedTheme = useMemo(() => STORE_THEMES.find((theme) => theme.id === selected) ?? STORE_THEMES[0], [selected]);
   const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedTheme.preview.accent;
   const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedTheme.preview.background;
   const text = appearance.text && validHex(appearance.text) ? appearance.text : selectedTheme.preview.ink;
+
+  async function uploadBrandAsset(kind: "hero" | "logo" | "favicon", file?: File) {
+    if (!file) return;
+    const allowed = kind === "favicon" ? ["image/png", "image/x-icon", "image/vnd.microsoft.icon", "image/svg+xml"] : ["image/png", "image/jpeg", "image/webp"];
+    if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024) { setMessage("Unsupported image type or file exceeds 5 MB."); return; }
+    setUploading(true); setMessage("");
+    try {
+      const data = new FormData(); data.append("file", file); data.append("kind", kind);
+      const response = await fetch(`/api/stores/${storeId}/brand-assets`, { method: "POST", body: data });
+      const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "Upload failed.");
+      const key = kind === "hero" ? "heroImageUrl" : kind === "logo" ? "logoUrl" : "faviconUrl";
+      setAppearance((current) => ({ ...current, [key]: result.url })); setMessage(`${kind} uploaded. Save storefront design to apply it.`);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Upload failed."); }
+    finally { setUploading(false); }
+  }
 
   async function saveTheme() {
     setSaving(true);
@@ -77,6 +93,10 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
         <h2>Make it yours</h2>
         <p>Match your storefront to your existing brand identity. Your selected industry layout and store functionality will remain unchanged.</p>
         <div className="theme-customizer-grid">
+          <label>Browser tab store name<input value={appearance.browserTitle ?? ""} maxLength={70} placeholder="Your shop name" onChange={(event) => setAppearance((current) => ({ ...current, browserTitle: event.target.value }))} /></label>
+          <label>Hero / banner image<input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={(event) => uploadBrandAsset("hero", event.target.files?.[0])} />{appearance.heroImageUrl && <img src={appearance.heroImageUrl} alt="Hero preview" style={{maxWidth:"140px",maxHeight:"70px"}}/>}</label>
+          <label>Store logo<input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={(event) => uploadBrandAsset("logo", event.target.files?.[0])} />{appearance.logoUrl && <img src={appearance.logoUrl} alt="Logo preview" style={{maxWidth:"140px",maxHeight:"70px"}}/>}</label>
+          <label>Favicon<input type="file" accept="image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml" disabled={uploading} onChange={(event) => uploadBrandAsset("favicon", event.target.files?.[0])} />{appearance.faviconUrl && <img src={appearance.faviconUrl} alt="Favicon preview" style={{width:"32px",height:"32px"}}/>}</label>
           <label>Homepage headline<input value={appearance.headline ?? ""} maxLength={90} placeholder="A great headline for your store" onChange={(event) => setAppearance((current) => ({ ...current, headline: event.target.value }))} /></label>
           <label>Primary brand colour<input type="color" value={accent} onChange={(event) => setAppearance((current) => ({ ...current, accent: event.target.value }))} /></label>
           <label>Page background<input type="color" value={background} disabled={!advancedCustomization} onChange={(event) => setAppearance((current) => ({ ...current, background: event.target.value }))} /></label>
