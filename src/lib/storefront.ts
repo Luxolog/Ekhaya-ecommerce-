@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Json, Tables } from "@/types/database";
 import { getStoreTheme, type ThemeId } from "@/lib/store-themes";
+import { getRenderableIndustryTheme } from "@/lib/industry-theme-registry";
 
 export type PublicStore = Tables<"storefront_stores">;
 export type PublicProduct = Tables<"storefront_products">;
@@ -18,16 +19,17 @@ const isHex = (value: unknown): value is string =>
   typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
 
 export function getStorefrontStyle(store: PublicStore): CSSProperties {
+  const industryTheme = getRenderableIndustryTheme(store.storefront_theme_id ?? "");
   const theme = getStoreTheme(store.storefront_theme_id);
   const raw = store.storefront_appearance as StorefrontAppearance | Json;
   const appearance = raw && typeof raw === "object" && !Array.isArray(raw)
     ? raw as StorefrontAppearance
     : {};
   return {
-    "--sf-bg": isHex(appearance.background) ? appearance.background : theme.preview.background,
-    "--sf-surface": theme.preview.surface,
-    "--sf-ink": isHex(appearance.text) ? appearance.text : theme.preview.ink,
-    "--sf-accent": isHex(appearance.accent) ? appearance.accent : theme.preview.accent,
+    "--sf-bg": isHex(appearance.background) ? appearance.background : industryTheme?.background ?? theme.preview.background,
+    "--sf-surface": industryTheme?.surface ?? theme.preview.surface,
+    "--sf-ink": isHex(appearance.text) ? appearance.text : industryTheme?.ink ?? theme.preview.ink,
+    "--sf-accent": isHex(appearance.accent) ? appearance.accent : industryTheme?.accent ?? theme.preview.accent,
   } as CSSProperties;
 }
 
