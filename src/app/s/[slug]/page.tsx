@@ -6,6 +6,7 @@ import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import InganathiExactHomepage from "@/components/inganathi-exact-homepage";
 import { getStoreSeoMetadata, storeOrganizationJsonLd } from "@/lib/store-seo";
 import { getStoreTheme } from "@/lib/store-themes";
+import { getStoreTheme } from "@/lib/store-themes";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
