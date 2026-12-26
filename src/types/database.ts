@@ -3198,7 +3198,7 @@ export type Database = {
         }[]
       }
       confirm_store_eft_payment: {
-        Args: { p_order_id: string; p_store_id: string }
+        Args: { p_order_id: string; p_payment_reference: string; p_note?: string | null }
         Returns: boolean
       }
       confirm_store_offline_order_payment: {
