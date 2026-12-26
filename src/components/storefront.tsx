@@ -20,12 +20,15 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
     ? await sb.from("plans").select("monthly_price_zar").eq("code", subscription.plan_code).maybeSingle()
     : { data: null };
   const settings = merchant?.settings && typeof merchant.settings === "object" && !Array.isArray(merchant.settings) ? merchant.settings as Record<string, unknown> : {};
+  const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
+  const appearance = storefront.appearance && typeof storefront.appearance === "object" && !Array.isArray(storefront.appearance) ? storefront.appearance as Record<string, unknown> : {};
+  const logoUrl = typeof appearance.logoUrl === "string" ? appearance.logoUrl : store.logo_url;
   const hidePlatformBranding = Number(plan?.monthly_price_zar ?? 0) > 0 && settings.hide_ekhaya_branding === true;
   return (
     <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} style={getStorefrontStyle(store)}>
       <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
         <Link href={`/s/${store.slug}`} className="public-store-brand">
-          {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{(store.name ?? 'Store').slice(0,1).toUpperCase()}</span>}
+          {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : logoUrl ? <img src={logoUrl} alt={`${store.name ?? "Store"} logo`} /> : <span className="public-store-mark">{(store.name ?? 'Store').slice(0,1).toUpperCase()}</span>}
           {driving ? <span className="driving-brand-tagline">LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</span> : <strong>{store.name ?? 'Store'}</strong>}
         </Link>
         <nav aria-label="Store navigation">
@@ -47,7 +50,7 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   );
 }
 
-export function StorefrontHero({ store, heroImageUrl }: { store: PublicStore; heroImageUrl?: string }) {
+export function StorefrontHero({ store, heroImageUrl, customHero, customLogo }: { store: PublicStore; heroImageUrl?: string; customHero?: string; customLogo?: string }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
     <section className="public-store-hero">
@@ -57,7 +60,7 @@ export function StorefrontHero({ store, heroImageUrl }: { store: PublicStore; he
         <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
         <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
       </div>
-      <div className={`public-store-hero-art public-store-hero-art-${theme.id}`} aria-label={`${store.name} storefront feature`}>{heroImageUrl ? <img className="public-store-hero-product-image" src={heroImageUrl} alt={`${store.name} featured product`} /> : store.logo_url ? <img className="public-store-hero-logo" src={store.logo_url} alt={`${store.name} logo`} /> : <span className="public-store-hero-initial">{(store.name ?? "Store").slice(0, 1).toUpperCase()}</span>}<span className="public-store-hero-name">{store.name ?? "Store"}</span><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : theme.id === "beauty" ? <>CARE<br/>FOR YOU</> : theme.id === "boutique" ? <>YOUR<br/>OWN STYLE</> : theme.id === "luxury" ? <>THE<br/>SIGNATURE EDIT</> : <>SHOP<br/>THE EDIT</>}</b></div>
+      <div className={`public-store-hero-art public-store-hero-art-${theme.id}`} aria-label={`${store.name} storefront feature`}>{customHero || heroImageUrl ? <img className="public-store-hero-product-image" src={customHero ?? heroImageUrl!} alt={`${store.name} featured image`} /> : customLogo ? <img className="public-store-hero-logo" src={customLogo} alt={`${store.name} logo`} /> : <span className="public-store-hero-initial">{(store.name ?? "Store").slice(0, 1).toUpperCase()}</span>}<span className="public-store-hero-name">{store.name ?? "Store"}</span><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : theme.id === "beauty" ? <>CARE<br/>FOR YOU</> : theme.id === "boutique" ? <>YOUR<br/>OWN STYLE</> : theme.id === "luxury" ? <>THE<br/>SIGNATURE EDIT</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
   );
 }
