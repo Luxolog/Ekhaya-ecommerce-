@@ -5,14 +5,20 @@ import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/store
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
 import InganathiExactHomepage from "@/components/inganathi-exact-homepage";
-import { getStoreSeoMetadata, storeOrganizationJsonLd } from "@/lib/store-seo";\nimport { getStoreTheme } from "@/lib/store-themes";
+import { getStoreSeoMetadata, storeOrganizationJsonLd } from "@/lib/store-seo";
+import { getStoreTheme } from "@/lib/store-themes";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
   const { data: store } = await supabase.from("stores").select("name,slug,description,logo_url,status,storefront_theme_id,settings").eq("slug", slug).maybeSingle();
   if (!store) return { title: "Store not found", robots: { index: false, follow: false } };
-  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};\n  const design = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};\n  const title = typeof design.browserTitle === "string" && design.browserTitle.trim() ? design.browserTitle.trim() : store.name ?? store.slug ?? "Store";\n  const faviconUrl = typeof design.faviconUrl === "string" ? design.faviconUrl : undefined;\n  const metadata = getStoreSeoMetadata({ ...store, name: title });\n  return { ...metadata, title, icons: faviconUrl ? { icon: faviconUrl, shortcut: faviconUrl, apple: faviconUrl } : undefined };
+  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const design = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
+  const title = typeof design.browserTitle === "string" && design.browserTitle.trim() ? design.browserTitle.trim() : store.name ?? store.slug ?? "Store";
+  const faviconUrl = typeof design.faviconUrl === "string" ? design.faviconUrl : undefined;
+  const metadata = getStoreSeoMetadata({ ...store, name: title });
+  return { ...metadata, title, icons: faviconUrl ? { icon: faviconUrl, shortcut: faviconUrl, apple: faviconUrl } : undefined };
 }
 
 export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -23,7 +29,10 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   const { data: store } = await supabase.from("storefront_stores").select("*,settings").eq("id", publication.id).maybeSingle();
   if (!store) notFound();
 
-  const theme = getStoreTheme(store.storefront_theme_id);\n  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};\n  const design = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};\n  const heroImageUrl = typeof design.heroImageUrl === "string" ? design.heroImageUrl : (images ?? []).find((image) => image.storage_path)?.storage_path ? supabase.storage.from("store-assets").getPublicUrl((images ?? []).find((image) => image.storage_path)!.storage_path!).data.publicUrl : undefined;
+  const theme = getStoreTheme(store.storefront_theme_id);
+  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const design = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
+  const heroImageUrl = typeof design.heroImageUrl === "string" ? design.heroImageUrl : (images ?? []).find((image) => image.storage_path)?.storage_path ? supabase.storage.from("store-assets").getPublicUrl((images ?? []).find((image) => image.storage_path)!.storage_path!).data.publicUrl : undefined;
   if (theme.id === "driving") return <InganathiExactHomepage store={store} />;
 
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
