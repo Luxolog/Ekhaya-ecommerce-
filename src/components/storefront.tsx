@@ -3,14 +3,24 @@ import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
 import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
+import { createClient } from "@/lib/supabase/server";
 
 type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
 
-export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
+export async function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
-  // Inganathi's merchant slug is the canonical brand identity too; don't depend on a possibly stale theme setting.
   const driving = theme.id === "driving" || store.slug === "inganathi-driving-academy";
   const whatsapp = "https://wa.me/27713264047?text=Hi%20Inganathi%20Driving%20Academy%2C%20I%20would%20like%20to%20enquire%20about%20your%20services.";
+  const sb = await createClient();
+  const { data: merchant } = await sb.from("stores").select("owner_user_id,settings").eq("id", store.id ?? "").maybeSingle();
+  const { data: subscription } = merchant?.owner_user_id
+    ? await sb.from("store_subscriptions").select("plan_code,status").eq("user_id", merchant.owner_user_id).in("status", ["active","trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle()
+    : { data: null };
+  const { data: plan } = subscription?.plan_code
+    ? await sb.from("plans").select("monthly_price_zar").eq("code", subscription.plan_code).maybeSingle()
+    : { data: null };
+  const settings = merchant?.settings && typeof merchant.settings === "object" && !Array.isArray(merchant.settings) ? merchant.settings as Record<string, unknown> : {};
+  const hidePlatformBranding = Number(plan?.monthly_price_zar ?? 0) > 0 && settings.hide_ekhaya_branding === true;
   return (
     <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} style={getStorefrontStyle(store)}>
       <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
@@ -29,7 +39,8 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
       </header>
       {children}
       <footer className={`public-store-footer ${driving ? "driving-store-footer" : ""}`}>
-        <strong>{store.name ?? 'Store'}</strong><span>{driving ? "Learner’s Licence & Driving Lessons Support · Road Safety Protects Lives" : "Powered by Ekhaya Ecommerce"}</span>
+        <strong>{store.name ?? 'Store'}</strong>
+        {!hidePlatformBranding ? <span>Powered by Ekhaya Digital</span> : null}
         {driving ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a> : null}
       </footer>
     </main>
