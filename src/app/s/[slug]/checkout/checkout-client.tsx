@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem={productId:string;name:string;price:number;quantity:number};
-type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};
+type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};\ntype EftDetails={order_number:number;grand_total:number;currency:string;customer_email:string;bank_name:string;account_name:string;account_number:string;branch_code:string;account_type:string;payment_reference:string;instructions:string};
 export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:string;currency:string;shipping:ShippingSettings}){
  const [items,setItems]=useState<CartItem[]>([]);
  const [ready,setReady]=useState(false);
@@ -24,7 +24,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
- const [retryOrderId,setRetryOrderId]=useState("");
+ const [retryOrderId,setRetryOrderId]=useState("");\n const [paymentMethod,setPaymentMethod]=useState<"payfast"|"eft">("payfast");\n const [eftDetails,setEftDetails]=useState<EftDetails|null>(null);
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
@@ -57,7 +57,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
  const shippingFee=shipping.enabled&&shipping.method==="flat_rate"&&!(shipping.free_threshold!==null&&subtotal>=shipping.free_threshold)?Number(shipping.fee||0):0;
  const estimatedTotal=subtotal+shippingFee;
- async function retryPayFast(orderId:string,customerEmail:string){
+ async function loadEftDetails(orderId:string,customerEmail:string){setBusy(true);setError("");try{const response=await fetch("/api/payments/eft/instructions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId,storeSlug,customerEmail})});const result=await response.json();if(!response.ok||!result.eft)throw new Error(result.error||"EFT instructions unavailable.");setEftDetails(result.eft as EftDetails);setPaymentNotice("EFT order saved. Please make payment using the details below; the merchant must verify receipt.");}catch(err){setError(err instanceof Error?err.message:"Unable to load EFT details.");}finally{setBusy(false);}}\n async function retryPayFast(orderId:string,customerEmail:string){
   setBusy(true);setError("");
   try{
    const response=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId,customerEmail})});
@@ -96,7 +96,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
   finally{setBusy(false);}
  }
  if(!ready)return <div className="public-store-empty">Loading checkout…</div>;
- if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been saved and sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentNotice || paymentStartMessage || "Payment is pending. Complete payment before the store fulfils your order."}</p>{retryOrderId&&<button className="public-store-button" disabled={busy} onClick={()=>retryPayFast(retryOrderId,email)}>{busy?"Opening PayFast…":"Retry secure payment"}</button>}<button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
+ if(complete)return <div className="checkout-success"><span className="public-store-eyebrow">ORDER RECEIVED</span><h2>Thank you for your order.</h2><p>Your order <strong>#{complete.number}</strong> has been saved and sent to the store.</p><div className="checkout-success-total">Order total <strong>{formatStorePrice(complete.total,currency)}</strong></div><p className="public-cart-note">Delivery: {formatStorePrice(complete.shipping,currency)}. {paymentNotice || paymentStartMessage || "Payment is pending. Complete payment before the store fulfils your order."}</p>{retryOrderId&&paymentNotice.includes("cancelled")&&<button className="public-store-button" disabled={busy} onClick={()=>retryPayFast(retryOrderId,email)}>{busy?"Opening PayFast…":"Retry secure payment"}</button>}{eftDetails&&<section className="product-form-section"><h2>Pay by EFT</h2><p>Order #{eftDetails.order_number} · {formatStorePrice(Number(eftDetails.grand_total),eftDetails.currency)}</p><p><strong>Bank:</strong> {eftDetails.bank_name}<br/><strong>Account holder:</strong> {eftDetails.account_name}<br/><strong>Account number:</strong> {eftDetails.account_number}<br/><strong>Branch code:</strong> {eftDetails.branch_code}<br/><strong>Account type:</strong> {eftDetails.account_type}<br/><strong>Payment reference:</strong> {eftDetails.payment_reference} {eftDetails.order_number}</p>{eftDetails.instructions&&<p>{eftDetails.instructions}</p>}<p>After payment, send proof of payment to the merchant using their stated contact details. Your order remains unpaid until the merchant verifies the funds.</p></section>}<button className="public-store-button" onClick={()=>router.push(`/s/${storeSlug}`)}>Continue shopping →</button></div>;
  if(!items.length)return <div className="public-store-empty">{paymentNotice?<><span className="public-store-eyebrow">PAYMENT UPDATE</span><h2>{paymentNotice.startsWith("Payment confirmed")?"Payment confirmed":"Payment status"}</h2><p>{paymentNotice}</p></>:<>Your shopping bag is empty.</>}<p><a href={`/s/${storeSlug}`}>Continue shopping →</a></p></div>;
  return <div className="checkout-layout"><form className="checkout-form" onSubmit={submit}>
   <section className="product-form-section"><h2>Contact details</h2><div className="product-form-grid">
@@ -114,8 +114,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    <label>Postal code<input required maxLength={16} autoComplete="postal-code" value={postalCode} onChange={e=>setPostalCode(e.target.value)}/></label>
    <label>Country<input required maxLength={80} autoComplete="country-name" value={country} onChange={e=>setCountry(e.target.value)}/></label>
   </div></section>
-  <div className="checkout-payment-note"><strong>Secure payment with PayFast.</strong><p>You will be redirected to PayFast to complete your payment. {shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store's current delivery settings.":"The store has not enabled delivery charges; confirm fulfilment arrangements with the merchant."} PayFast will confirm your payment securely before the order is marked as paid.</p></div>
+  <div className="checkout-payment-note"><strong>Choose payment method</strong><label><input type="radio" name="payment-method" checked={paymentMethod==="payfast"} onChange={()=>setPaymentMethod("payfast")}/> Pay online with PayFast</label><label><input type="radio" name="payment-method" checked={paymentMethod==="eft"} onChange={()=>setPaymentMethod("eft")}/> EFT / bank transfer</label><p>{shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store delivery settings.":"Confirm fulfilment arrangements with the merchant."} EFT orders remain unpaid until the merchant confirms receipt.</p></div>
   {error&&<div className="form-error" role="alert">{error}</div>}
-  <button className="public-store-button" disabled={busy}>{busy?"Placing order…": "Continue to PayFast · "+formatStorePrice(estimatedTotal,currency)}</button>
+  <button className="public-store-button" disabled={busy}>{busy?"Placing order…": "Place order · "+formatStorePrice(estimatedTotal,currency)}</button>
  </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}<div className="checkout-summary-item"><span>{shipping.delivery_name||"Delivery"}{shipping.enabled&&shipping.method==="quote"?" · fee to be confirmed":shipping.enabled&&shipping.method==="flat_rate"&&shipping.free_threshold!==null&&subtotal>=shipping.free_threshold?" · free":""}</span><strong>{shipping.enabled&&shipping.method==="quote"?"To be confirmed":formatStorePrice(shippingFee,currency)}</strong></div>{shipping.enabled&&shipping.notes&&<p className="public-cart-note">{shipping.notes}</p>}<div className="checkout-summary-total"><span>Estimated total</span><strong>{formatStorePrice(estimatedTotal,currency)}</strong></div></aside></div>;
 }
