@@ -29,7 +29,7 @@ export default async function CollectionsPage({ params, searchParams }: PageProp
   if (slug === "inganathi-driving-academy") redirect(`/s/${slug}`);
 
   const [{ data: collections }, { data: products }, { data: images }] = await Promise.all([
-    supabase.from("storefront_collections").select("*").eq("store_id", store.id ?? "").order("position"),
+    supabase.from("storefront_collections").select("*").eq("store_id", store.id ?? "").eq("is_published", true).order("position"),
     supabase.from("products").select("*").eq("store_id", store.id ?? "").eq("status", "published").order("name"),
     supabase.from("storefront_product_images").select("*").eq("store_id", store.id ?? "").order("position"),
   ]);
@@ -64,7 +64,7 @@ export default async function CollectionsPage({ params, searchParams }: PageProp
         <div className="public-collection-grid">
           <Link className={`public-collection-card ${!activeCategory ? "active" : ""}`} href={`/s/${slug}/collections`}><h3>All listings</h3><p>Browse every published product and listing.</p></Link>
           {categoryNames.map((category) => <Link className="public-collection-card" href={`/s/${slug}/collections?category=${encodeURIComponent(categorySlug(category))}`} key={category}>
-            <h3>{category}</h3><p>Browse ${publishedProducts.filter((product) => product.category?.trim() === category).length} published listing(s).</p><span className="driving-card-link">VIEW CATEGORY ↗</span>
+            <h3>{category}</h3><p>Browse {publishedProducts.filter((product) => product.category?.trim() === category).length} published listing(s).</p><span className="driving-card-link">VIEW CATEGORY ↗</span>
           </Link>)}
         </div>
       </section> : <div className="public-store-empty"><strong>Categories will appear here as the merchant adds products.</strong><p>Published products with a category are automatically grouped for customers to browse.</p></div>}
