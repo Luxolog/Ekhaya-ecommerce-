@@ -8,10 +8,11 @@ import { INDUSTRY_THEME_CONCEPTS, getRenderableIndustryTheme } from "@/lib/indus
 type Appearance = { accent?: string; background?: string; text?: string; headline?: string };
 type Props = {
   storeId: string;
-  initialTheme: ThemeId;
+  initialTheme: string;
   initialAppearance: Appearance;
   allowedThemes: ThemeId[];
-  advancedCustomization: boolean;\n  industryThemesAvailable: boolean;
+  advancedCustomization: boolean;
+  industryThemesAvailable: boolean;
 };
 
 const validHex = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
