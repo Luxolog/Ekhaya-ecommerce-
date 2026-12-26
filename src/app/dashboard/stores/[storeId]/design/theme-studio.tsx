@@ -75,9 +75,9 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
               <div className="theme-preview" data-layout={theme.layout ?? theme.id} data-theme={theme.id} style={{ background: theme.preview.background, color: theme.preview.ink }}>
                 <div className={`theme-preview-nav theme-preview-nav-${theme.layout ?? "classic"}`}><span>YOUR BRAND</span><span>SHOP　 ABOUT　 BAG</span></div>
                 <div className={`theme-preview-hero theme-preview-hero-${theme.layout ?? "classic"}`} style={{ background: theme.preview.hero }}>
-                  <small>{theme.category.toUpperCase()}</small>
-                  <strong>{theme.id === "luxury" ? "The art of living well." : theme.id === "boutique" ? "Made to be noticed." : theme.id === "beauty" ? "A little more you." : theme.id === "retail" ? "Find your everyday favourites." : theme.id === "driving" ? "Your journey starts here." : theme.id === "insurance" ? "Protection for what matters." : theme.id === "household" ? "Make everyday living easier." : "Good things, thoughtfully chosen."}</strong>
-                  <i style={{ background: theme.preview.accent }}>EXPLORE</i>
+                  <small>{theme.heroEyebrow ?? theme.category.toUpperCase()}</small>
+                  <strong>{theme.heroHeadline ?? theme.name}</strong><p>{theme.heroDescription ?? theme.description}</p>
+                  <i style={{ background: theme.preview.accent }}>{theme.heroCta ?? "Explore"}</i>
                 </div>
                 <div className={`theme-preview-products theme-preview-products-${theme.layout ?? "classic"}`}><span/><span/><span/></div>
               </div>
