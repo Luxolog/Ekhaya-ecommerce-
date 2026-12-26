@@ -19,7 +19,7 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   const { data: plan } = subscription?.plan_code
     ? await sb.from("plans").select("monthly_price_zar").eq("code", subscription.plan_code).maybeSingle()
     : { data: null };
-  const settings = merchant?.settings && typeof merchant.settings === "object" && !Array.isArray(merchant.settings) ? merchant.settings as Record<string, unknown> : {};
+  const settings = merchant?.settings && typeof merchant.settings === "object" && !Array.isArray(merchant.settings) ? merchant.settings as Record<string, unknown> : {};\n  const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};\n  const appearance = storefront.appearance && typeof storefront.appearance === "object" && !Array.isArray(storefront.appearance) ? storefront.appearance as Record<string, unknown> : {};\n  const logoUrl = typeof appearance.logoUrl === "string" ? appearance.logoUrl : store.logo_url;\n  const customHero = typeof appearance.heroImageUrl === "string" ? appearance.heroImageUrl : undefined;\n  const customLogo = typeof appearance.logoUrl === "string" ? appearance.logoUrl : store.logo_url;
   const hidePlatformBranding = Number(plan?.monthly_price_zar ?? 0) > 0 && settings.hide_ekhaya_branding === true;
   return (
     <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} style={getStorefrontStyle(store)}>
