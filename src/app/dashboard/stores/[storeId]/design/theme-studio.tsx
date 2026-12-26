@@ -65,12 +65,23 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
           </select>
         </label>
         <div className="industry-concept-grid">
-          {industryConcepts.map((concept) => <article className="industry-concept-card" key={concept.id}>
-            <span className="industry-concept-id">{concept.id}</span>
-            <strong>{concept.name}</strong>
-            <p>{concept.designDirection}</p>
-            <button type="button" className={`industry-concept-apply ${selected === concept.id ? "industry-concept-apply-active" : ""}`} onClick={() => { setSelected(concept.id); setMessage(""); }} disabled={!industryThemesAvailable}>{selected === concept.id ? "Selected design" : "Use this design"}</button>
-          </article>)}
+          {industryConcepts.map((concept) => {
+            const preview = getRenderableIndustryTheme(concept.id);
+            return <article className="industry-concept-card" key={concept.id}>
+              <div className="industry-concept-preview" style={{ background: preview?.background ?? "#f4f6f8", color: preview?.ink ?? "#182433", borderColor: preview?.accent ?? "#245b9a" }}>
+                <div className="industry-concept-preview-nav"><b>{concept.name.toUpperCase()}</b><span>MENU　 SHOP</span></div>
+                <div className="industry-concept-preview-hero" style={{ background: preview?.hero ?? "#e3edf7" }}>
+                  <small>{concept.industry}</small><strong>{concept.name}</strong><span>{concept.designDirection}</span>
+                  <i style={{ background: preview?.accent ?? "#245b9a" }}>EXPLORE</i>
+                </div>
+                <div className="industry-concept-preview-products"><span style={{ background: preview?.hero ?? "#e3edf7" }}/><span style={{ background: preview?.accent ?? "#245b9a" }}/><span style={{ background: preview?.surface ?? "#fff" }}/></div>
+              </div>
+              <span className="industry-concept-id">{concept.id}</span>
+              <strong>{concept.name}</strong>
+              <p>{concept.designDirection}</p>
+              <button type="button" className={`industry-concept-apply ${selected === concept.id ? "industry-concept-apply-active" : ""}`} onClick={() => { setSelected(concept.id); setMessage(""); }} disabled={!industryThemesAvailable}>{selected === concept.id ? "Selected — customise below" : "Preview & customise"}</button>
+            </article>;
+          })}
         </div>
       </section>
       <div className="theme-grid">
