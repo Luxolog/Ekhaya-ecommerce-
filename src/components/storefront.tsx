@@ -25,7 +25,7 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   const logoUrl = typeof appearance.logoUrl === "string" ? appearance.logoUrl : store.logo_url;
   const hidePlatformBranding = Number(plan?.monthly_price_zar ?? 0) > 0 && settings.hide_ekhaya_branding === true;
   return (
-    <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} style={getStorefrontStyle(store)}>
+    <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} data-layout={theme.layout ?? "classic"} style={getStorefrontStyle(store)}>
       <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
         <Link href={`/s/${store.slug}`} className="public-store-brand">
           {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : logoUrl ? <img src={logoUrl} alt={`${store.name ?? "Store"} logo`} /> : <span className="public-store-mark">{(store.name ?? 'Store').slice(0,1).toUpperCase()}</span>}
