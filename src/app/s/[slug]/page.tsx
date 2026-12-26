@@ -20,7 +20,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   const supabase = await createClient();
   const { data: publication } = await supabase.from("stores").select("id,status").eq("slug", slug).maybeSingle();
   if (!publication || publication.status !== "published") notFound();
-  const { data: store } = await supabase.from("storefront_stores").select("*").eq("id", publication.id).maybeSingle();
+  const { data: store } = await supabase.from("storefront_stores").select("*,settings").eq("id", publication.id).maybeSingle();
   if (!store) notFound();
 
   const theme = getStoreTheme(store.storefront_theme_id);\n  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};\n  const design = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};\n  const heroImageUrl = typeof design.heroImageUrl === "string" ? design.heroImageUrl : (images ?? []).find((image) => image.storage_path)?.storage_path ? supabase.storage.from("store-assets").getPublicUrl((images ?? []).find((image) => image.storage_path)!.storage_path!).data.publicUrl : undefined;
