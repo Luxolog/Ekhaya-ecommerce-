@@ -36,7 +36,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   if (!store) notFound();
 
   const theme = getStoreTheme(store.storefront_theme_id);
-  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const settings = storeConfig?.settings && typeof storeConfig.settings === "object" && !Array.isArray(storeConfig.settings) ? storeConfig.settings as Record<string, unknown> : {};
   const design = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
   if (theme.id === "driving") return <InganathiExactHomepage store={store} />;
 
