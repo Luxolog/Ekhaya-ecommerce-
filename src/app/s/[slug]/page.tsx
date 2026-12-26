@@ -10,7 +10,10 @@ import { getStoreTheme } from "@/lib/store-themes";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = await createClient();
-  const { data: store } = await supabase.from("stores").select("name,slug,description,logo_url,status,storefront_theme_id,settings").eq("slug", slug).maybeSingle();
+  const [{ data: store }, { data: storeConfig }] = await Promise.all([
+    supabase.from("stores").select("name,slug,description,logo_url,status,storefront_theme_id").eq("slug", slug).maybeSingle(),
+    supabase.from("stores").select("settings").eq("slug", slug).maybeSingle(),
+  ]);
   if (!store) return { title: "Store not found", robots: { index: false, follow: false } };
   const settings = storeConfig?.settings && typeof storeConfig.settings === "object" && !Array.isArray(storeConfig.settings) ? storeConfig.settings as Record<string, unknown> : {};
   const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
