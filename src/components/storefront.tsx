@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
 import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
+import { getRenderableIndustryTheme } from "@/lib/industry-theme-registry";
 import { createClient } from "@/lib/supabase/server";
 
 type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
@@ -22,7 +23,7 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   const settings = merchant?.settings && typeof merchant.settings === "object" && !Array.isArray(merchant.settings) ? merchant.settings as Record<string, unknown> : {};
   const hidePlatformBranding = Number(plan?.monthly_price_zar ?? 0) > 0 && settings.hide_ekhaya_branding === true;
   return (
-    <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} style={getStorefrontStyle(store)}>
+    <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : industryTheme ? industryTheme.id.toLowerCase() : theme.id} style={getStorefrontStyle(store)}>
       <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
         <Link href={`/s/${store.slug}`} className="public-store-brand">
           {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{(store.name ?? 'Store').slice(0,1).toUpperCase()}</span>}
