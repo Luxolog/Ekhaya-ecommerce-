@@ -1,5 +1,5 @@
 // Generated from Luxolo's approved 200-theme catalogue. Registry entries are concepts, not claims of completed storefront implementation.
-export type IndustryThemeConcept = { id: string; name: string; industry: string; designDirection: string; status: "registered" | "implemented"; };
+export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
   {
     "id": "BEAUTY-01",
