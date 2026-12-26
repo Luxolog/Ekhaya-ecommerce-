@@ -5,7 +5,7 @@ export const revalidate = 300;
 
 type Plan = { code:string; name:string; monthly_price_zar:number|string; max_stores:number; max_products:number; custom_domain:boolean; advanced_analytics:boolean; professional_email:boolean };
 const fallback:Plan[]=[
- {code:"starter",name:"Starter",monthly_price_zar:0,max_stores:1,max_products:5,custom_domain:false,advanced_analytics:false,professional_email:false},
+ {code:"free",name:"Starter",monthly_price_zar:0,max_stores:1,max_products:5,custom_domain:false,advanced_analytics:false,professional_email:false},
  {code:"growth",name:"Growth",monthly_price_zar:89,max_stores:1,max_products:30,custom_domain:true,advanced_analytics:false,professional_email:false},
  {code:"business",name:"Business",monthly_price_zar:149,max_stores:1,max_products:70,custom_domain:true,advanced_analytics:true,professional_email:false},
  {code:"scale",name:"Scale",monthly_price_zar:199,max_stores:3,max_products:150,custom_domain:true,advanced_analytics:true,professional_email:true}
