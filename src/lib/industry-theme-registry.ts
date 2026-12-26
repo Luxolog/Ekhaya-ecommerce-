@@ -1,0 +1,1626 @@
+// Generated from Luxolo's approved 200-theme catalogue. Registry entries are concepts, not claims of completed storefront implementation.
+export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
+export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
+  {
+    "id": "BEAUTY-01",
+    "name": "Blush Luxury",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "Beige, blush and gold premium salon",
+    "designDirection": "Beige, blush and gold premium salon",
+    "status": "registered"
+  },
+  {
+    "id": "BEAUTY-02",
+    "name": "Beauty Noir",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "Black, gold and dramatic cosmetics",
+    "designDirection": "Black, gold and dramatic cosmetics",
+    "status": "registered"
+  },
+  {
+    "id": "BEAUTY-03",
+    "name": "Pure Botanics",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "Natural skincare, sage and ivory",
+    "designDirection": "Natural skincare, sage and ivory",
+    "status": "registered"
+  },
+  {
+    "id": "BEAUTY-04",
+    "name": "Pink Elegance",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "Feminine pink and white boutique",
+    "designDirection": "Feminine pink and white boutique",
+    "status": "registered"
+  },
+  {
+    "id": "BEAUTY-05",
+    "name": "Crown Prestige",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "Luxury hair salon and extensions",
+    "designDirection": "Luxury hair salon and extensions",
+    "status": "registered"
+  },
+  {
+    "id": "BEAUTY-06",
+    "name": "Gloss Studio",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "Nail salon, vibrant polish colours",
+    "designDirection": "Nail salon, vibrant polish colours",
+    "status": "registered"
+  },
+  {
+    "id": "BEAUTY-07",
+    "name": "Afro Chic Beauty",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "African-inspired beauty and earthy tones",
+    "designDirection": "African-inspired beauty and earthy tones",
+    "status": "registered"
+  },
+  {
+    "id": "BEAUTY-08",
+    "name": "Violet Muse",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "Lavender and modern beauty",
+    "designDirection": "Lavender and modern beauty",
+    "status": "registered"
+  },
+  {
+    "id": "BEAUTY-09",
+    "name": "Ocean Serenity",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "Spa, wellness and calming blue",
+    "designDirection": "Spa, wellness and calming blue",
+    "status": "registered"
+  },
+  {
+    "id": "BEAUTY-10",
+    "name": "Beauty Pop",
+    "industry": "Beauty, Cosmetics & Personal Care",
+    "description": "Youthful, colourful cosmetics store",
+    "designDirection": "Youthful, colourful cosmetics store",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-01",
+    "name": "Luxe Avenue",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "High-end designer fashion",
+    "designDirection": "High-end designer fashion",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-02",
+    "name": "Urban Edge",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "Streetwear and urban culture",
+    "designDirection": "Streetwear and urban culture",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-03",
+    "name": "African Heritage",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "Contemporary African fashion",
+    "designDirection": "Contemporary African fashion",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-04",
+    "name": "Soft Femme",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "Feminine boutique fashion",
+    "designDirection": "Feminine boutique fashion",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-05",
+    "name": "Gentleman",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "Premium men's clothing",
+    "designDirection": "Premium men's clothing",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-06",
+    "name": "Denim District",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "Denim and casual fashion",
+    "designDirection": "Denim and casual fashion",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-07",
+    "name": "Sport Motion",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "Sportswear and active lifestyle",
+    "designDirection": "Sportswear and active lifestyle",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-08",
+    "name": "Kids Couture",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "Children's clothing",
+    "designDirection": "Children's clothing",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-09",
+    "name": "Bridal Elegance",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "Wedding gowns and bridal wear",
+    "designDirection": "Wedding gowns and bridal wear",
+    "status": "registered"
+  },
+  {
+    "id": "FASHION-10",
+    "name": "Trend Studio",
+    "industry": "Fashion, Clothing & Accessories",
+    "description": "Youth fashion and trend-led ecommerce",
+    "designDirection": "Youth fashion and trend-led ecommerce",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-01",
+    "name": "Scent Noir",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "Black and gold perfume luxury",
+    "designDirection": "Black and gold perfume luxury",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-02",
+    "name": "Oud Royale",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "Dark wood, oriental fragrance",
+    "designDirection": "Dark wood, oriental fragrance",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-03",
+    "name": "Floral Essence",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "Rose, ivory and floral perfumes",
+    "designDirection": "Rose, ivory and floral perfumes",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-04",
+    "name": "Fresh Aura",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "Clean white and silver fragrance",
+    "designDirection": "Clean white and silver fragrance",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-05",
+    "name": "African Origins",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "African heritage perfume house",
+    "designDirection": "African heritage perfume house",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-06",
+    "name": "Golden Elixir",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "Champagne and gold luxury",
+    "designDirection": "Champagne and gold luxury",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-07",
+    "name": "Velvet Rose",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "Burgundy and romantic fragrance",
+    "designDirection": "Burgundy and romantic fragrance",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-08",
+    "name": "Botanical Mist",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "Natural fragrance and essential oils",
+    "designDirection": "Natural fragrance and essential oils",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-09",
+    "name": "Signature Collection",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "Premium signature scent branding",
+    "designDirection": "Premium signature scent branding",
+    "status": "registered"
+  },
+  {
+    "id": "SCENT-10",
+    "name": "Fragrance Marketplace",
+    "industry": "Perfume, Fragrance & Beauty Products",
+    "description": "Multi-category perfume ecommerce",
+    "designDirection": "Multi-category perfume ecommerce",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-01",
+    "name": "Urban Bistro",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "Modern restaurant",
+    "designDirection": "Modern restaurant",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-02",
+    "name": "Golden Grill",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "Premium steakhouse",
+    "designDirection": "Premium steakhouse",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-03",
+    "name": "Mama's Kitchen",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "Traditional home cooking",
+    "designDirection": "Traditional home cooking",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-04",
+    "name": "Street Bites",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "Fast food and takeaway",
+    "designDirection": "Fast food and takeaway",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-05",
+    "name": "Sweet Crumbs",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "Bakery and confectionery",
+    "designDirection": "Bakery and confectionery",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-06",
+    "name": "Café Society",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "Coffee shop and café",
+    "designDirection": "Coffee shop and café",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-07",
+    "name": "Fresh Harvest",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "Healthy and organic food",
+    "designDirection": "Healthy and organic food",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-08",
+    "name": "Royal Catering",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "Premium event catering",
+    "designDirection": "Premium event catering",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-09",
+    "name": "Pizza District",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "Pizza and Italian takeaway",
+    "designDirection": "Pizza and Italian takeaway",
+    "status": "registered"
+  },
+  {
+    "id": "FOOD-10",
+    "name": "Taste of Africa",
+    "industry": "Restaurants, Food & Hospitality",
+    "description": "African cuisine and restaurant",
+    "designDirection": "African cuisine and restaurant",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-01",
+    "name": "Auto Prestige",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Premium car dealership",
+    "designDirection": "Premium car dealership",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-02",
+    "name": "MotorWorks",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Automotive repairs and mechanics",
+    "designDirection": "Automotive repairs and mechanics",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-03",
+    "name": "Street Torque",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Performance and vehicle tuning",
+    "designDirection": "Performance and vehicle tuning",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-04",
+    "name": "Clean Drive",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Car wash and detailing",
+    "designDirection": "Car wash and detailing",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-05",
+    "name": "Wheel Masters",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Tyres, rims and wheel services",
+    "designDirection": "Tyres, rims and wheel services",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-06",
+    "name": "RoadTrip",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Vehicle rental",
+    "designDirection": "Vehicle rental",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-07",
+    "name": "Auto Parts Hub",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Automotive parts ecommerce",
+    "designDirection": "Automotive parts ecommerce",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-08",
+    "name": "Drive Academy",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Driving school and learner enrolment",
+    "designDirection": "Driving school and learner enrolment",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-09",
+    "name": "FleetPro",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Fleet, taxi and transport operations",
+    "designDirection": "Fleet, taxi and transport operations",
+    "status": "registered"
+  },
+  {
+    "id": "AUTO-10",
+    "name": "Classic Motors",
+    "industry": "Automotive, Driving Schools & Transport",
+    "description": "Vintage and collector vehicles",
+    "designDirection": "Vintage and collector vehicles",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-01",
+    "name": "Insurance Prestige",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "Premium insurance brokerage",
+    "designDirection": "Premium insurance brokerage",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-02",
+    "name": "SecureLife",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "Life insurance and family protection",
+    "designDirection": "Life insurance and family protection",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-03",
+    "name": "CoverDirect",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "Personal insurance quotation portal",
+    "designDirection": "Personal insurance quotation portal",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-04",
+    "name": "BusinessShield",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "SME and commercial insurance",
+    "designDirection": "SME and commercial insurance",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-05",
+    "name": "MotorCover",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "Vehicle insurance",
+    "designDirection": "Vehicle insurance",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-06",
+    "name": "HealthGuard",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "Medical and health insurance information",
+    "designDirection": "Medical and health insurance information",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-07",
+    "name": "WealthPath",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "Financial planning and wealth management",
+    "designDirection": "Financial planning and wealth management",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-08",
+    "name": "LedgerPro",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "Accounting and bookkeeping",
+    "designDirection": "Accounting and bookkeeping",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-09",
+    "name": "CapitalEdge",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "Business finance and investment services",
+    "designDirection": "Business finance and investment services",
+    "status": "registered"
+  },
+  {
+    "id": "FINANCE-10",
+    "name": "CreditConnect",
+    "industry": "Insurance, Finance & Financial Services",
+    "description": "Credit consulting and financial education",
+    "designDirection": "Credit consulting and financial education",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-01",
+    "name": "Estate Prestige",
+    "industry": "Real Estate & Property",
+    "description": "Luxury property listings",
+    "designDirection": "Luxury property listings",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-02",
+    "name": "Urban Living",
+    "industry": "Real Estate & Property",
+    "description": "Apartments and city living",
+    "designDirection": "Apartments and city living",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-03",
+    "name": "Home Haven",
+    "industry": "Real Estate & Property",
+    "description": "Residential sales and rentals",
+    "designDirection": "Residential sales and rentals",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-04",
+    "name": "Property Connect",
+    "industry": "Real Estate & Property",
+    "description": "General estate agency",
+    "designDirection": "General estate agency",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-05",
+    "name": "Commercial Estates",
+    "industry": "Real Estate & Property",
+    "description": "Offices, shops and commercial property",
+    "designDirection": "Offices, shops and commercial property",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-06",
+    "name": "Land & Legacy",
+    "industry": "Real Estate & Property",
+    "description": "Vacant land and development",
+    "designDirection": "Vacant land and development",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-07",
+    "name": "Student Living",
+    "industry": "Real Estate & Property",
+    "description": "Student accommodation",
+    "designDirection": "Student accommodation",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-08",
+    "name": "Holiday Homes",
+    "industry": "Real Estate & Property",
+    "description": "Holiday rentals",
+    "designDirection": "Holiday rentals",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-09",
+    "name": "EstateCare",
+    "industry": "Real Estate & Property",
+    "description": "Property management",
+    "designDirection": "Property management",
+    "status": "registered"
+  },
+  {
+    "id": "PROPERTY-10",
+    "name": "Affordable Housing",
+    "industry": "Real Estate & Property",
+    "description": "Affordable homes and housing enquiries",
+    "designDirection": "Affordable homes and housing enquiries",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-01",
+    "name": "BuildPro",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "Construction contractor",
+    "designDirection": "Construction contractor",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-02",
+    "name": "Trade Masters",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "General building and trades",
+    "designDirection": "General building and trades",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-03",
+    "name": "Flow & Fix",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "Plumbing",
+    "designDirection": "Plumbing",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-04",
+    "name": "VoltPro",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "Electrical contractors",
+    "designDirection": "Electrical contractors",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-05",
+    "name": "RoofGuard",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "Roofing services",
+    "designDirection": "Roofing services",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-06",
+    "name": "Fresh Coat",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "Painting and renovation",
+    "designDirection": "Painting and renovation",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-07",
+    "name": "Signature Interiors",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "Interior design",
+    "designDirection": "Interior design",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-08",
+    "name": "Green Spaces",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "Landscaping and gardening",
+    "designDirection": "Landscaping and gardening",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-09",
+    "name": "Living Spaces",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "Furniture and home decor",
+    "designDirection": "Furniture and home decor",
+    "status": "registered"
+  },
+  {
+    "id": "BUILD-10",
+    "name": "Hardware Hub",
+    "industry": "Construction, Home Improvement & Trades",
+    "description": "Hardware and building supplies",
+    "designDirection": "Hardware and building supplies",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-01",
+    "name": "HealthPoint",
+    "industry": "Health, Medical & Wellness",
+    "description": "Medical practice",
+    "designDirection": "Medical practice",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-02",
+    "name": "Smile Studio",
+    "industry": "Health, Medical & Wellness",
+    "description": "Dental practice",
+    "designDirection": "Dental practice",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-03",
+    "name": "Recovery Clinic",
+    "industry": "Health, Medical & Wellness",
+    "description": "Physiotherapy",
+    "designDirection": "Physiotherapy",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-04",
+    "name": "Vitality",
+    "industry": "Health, Medical & Wellness",
+    "description": "Wellness centre",
+    "designDirection": "Wellness centre",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-05",
+    "name": "Natural Balance",
+    "industry": "Health, Medical & Wellness",
+    "description": "Natural wellness products",
+    "designDirection": "Natural wellness products",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-06",
+    "name": "FitLife",
+    "industry": "Health, Medical & Wellness",
+    "description": "Fitness and personal training",
+    "designDirection": "Fitness and personal training",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-07",
+    "name": "Zen Wellness",
+    "industry": "Health, Medical & Wellness",
+    "description": "Yoga and meditation",
+    "designDirection": "Yoga and meditation",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-08",
+    "name": "Active Nutrition",
+    "industry": "Health, Medical & Wellness",
+    "description": "Nutrition and supplements",
+    "designDirection": "Nutrition and supplements",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-09",
+    "name": "WorkWell",
+    "industry": "Health, Medical & Wellness",
+    "description": "Occupational health services",
+    "designDirection": "Occupational health services",
+    "status": "registered"
+  },
+  {
+    "id": "HEALTH-10",
+    "name": "CareConnect",
+    "industry": "Health, Medical & Wellness",
+    "description": "Healthcare directory and enquiries",
+    "designDirection": "Healthcare directory and enquiries",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-01",
+    "name": "Bright Minds",
+    "industry": "Education, Training & Driving Academies",
+    "description": "Tutoring and academic support",
+    "designDirection": "Tutoring and academic support",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-02",
+    "name": "Future Leaders",
+    "industry": "Education, Training & Driving Academies",
+    "description": "Private school",
+    "designDirection": "Private school",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-03",
+    "name": "LearnHub",
+    "industry": "Education, Training & Driving Academies",
+    "description": "Online learning platform",
+    "designDirection": "Online learning platform",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-04",
+    "name": "SkillsPro",
+    "industry": "Education, Training & Driving Academies",
+    "description": "Vocational training",
+    "designDirection": "Vocational training",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-05",
+    "name": "Digital Academy",
+    "industry": "Education, Training & Driving Academies",
+    "description": "Computer and IT training",
+    "designDirection": "Computer and IT training",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-06",
+    "name": "Road Ready",
+    "industry": "Education, Training & Driving Academies",
+    "description": "K53 and driving theory academy",
+    "designDirection": "K53 and driving theory academy",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-07",
+    "name": "Drive Academy Plus",
+    "industry": "Education, Training & Driving Academies",
+    "description": "Driving school with learner registration",
+    "designDirection": "Driving school with learner registration",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-08",
+    "name": "Global Languages",
+    "industry": "Education, Training & Driving Academies",
+    "description": "Language learning",
+    "designDirection": "Language learning",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-09",
+    "name": "Little Learners",
+    "industry": "Education, Training & Driving Academies",
+    "description": "Preschool and daycare",
+    "designDirection": "Preschool and daycare",
+    "status": "registered"
+  },
+  {
+    "id": "EDU-10",
+    "name": "Career Path",
+    "industry": "Education, Training & Driving Academies",
+    "description": "Professional development and career training",
+    "designDirection": "Professional development and career training",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-01",
+    "name": "Legal Prestige",
+    "industry": "Professional & Corporate Services",
+    "description": "Law firm",
+    "designDirection": "Law firm",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-02",
+    "name": "Strategic Edge",
+    "industry": "Professional & Corporate Services",
+    "description": "Business consulting",
+    "designDirection": "Business consulting",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-03",
+    "name": "Talent Connect",
+    "industry": "Professional & Corporate Services",
+    "description": "Recruitment agency",
+    "designDirection": "Recruitment agency",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-04",
+    "name": "Shield Security",
+    "industry": "Professional & Corporate Services",
+    "description": "Security company",
+    "designDirection": "Security company",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-05",
+    "name": "Premium Touch",
+    "industry": "Professional & Corporate Services",
+    "description": "Cleaning services",
+    "designDirection": "Cleaning services",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-06",
+    "name": "Elevate Creative",
+    "industry": "Professional & Corporate Services",
+    "description": "Marketing agency",
+    "designDirection": "Marketing agency",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-07",
+    "name": "Pixel Studio",
+    "industry": "Professional & Corporate Services",
+    "description": "Graphic design",
+    "designDirection": "Graphic design",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-08",
+    "name": "PrintWorks",
+    "industry": "Professional & Corporate Services",
+    "description": "Printing and branding",
+    "designDirection": "Printing and branding",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-09",
+    "name": "Executive Office",
+    "industry": "Professional & Corporate Services",
+    "description": "Corporate services",
+    "designDirection": "Corporate services",
+    "status": "registered"
+  },
+  {
+    "id": "PRO-10",
+    "name": "Eternal Grace",
+    "industry": "Professional & Corporate Services",
+    "description": "Funeral services",
+    "designDirection": "Funeral services",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-01",
+    "name": "TechZone",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Electronics ecommerce",
+    "designDirection": "Electronics ecommerce",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-02",
+    "name": "Mobile Hub",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Smartphones and accessories",
+    "designDirection": "Smartphones and accessories",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-03",
+    "name": "Digital World",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Computers and IT equipment",
+    "designDirection": "Computers and IT equipment",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-04",
+    "name": "Gadget Galaxy",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Consumer gadgets",
+    "designDirection": "Consumer gadgets",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-05",
+    "name": "Smart Living",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Smart home technology",
+    "designDirection": "Smart home technology",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-06",
+    "name": "GameVault",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Gaming and accessories",
+    "designDirection": "Gaming and accessories",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-07",
+    "name": "CloudWorks",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Software and digital services",
+    "designDirection": "Software and digital services",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-08",
+    "name": "CodeCraft",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Web development and technology agency",
+    "designDirection": "Web development and technology agency",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-09",
+    "name": "OfficeTech",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Business office technology",
+    "designDirection": "Business office technology",
+    "status": "registered"
+  },
+  {
+    "id": "TECH-10",
+    "name": "FutureTech",
+    "industry": "Technology, Electronics & Digital Products",
+    "description": "Innovative technology brand",
+    "designDirection": "Innovative technology brand",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-01",
+    "name": "Farm Essentials",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Agricultural supplies",
+    "designDirection": "Agricultural supplies",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-02",
+    "name": "Harvest Fresh",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Farm produce",
+    "designDirection": "Farm produce",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-03",
+    "name": "Green Acres",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Commercial farming",
+    "designDirection": "Commercial farming",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-04",
+    "name": "AgroConnect",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Agricultural services",
+    "designDirection": "Agricultural services",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-05",
+    "name": "Livestock Legacy",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Livestock farming",
+    "designDirection": "Livestock farming",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-06",
+    "name": "PoultryPro",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Poultry farming",
+    "designDirection": "Poultry farming",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-07",
+    "name": "Farm Machinery Hub",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Agricultural machinery",
+    "designDirection": "Agricultural machinery",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-08",
+    "name": "Seed & Soil",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Seeds, fertilisers and gardening",
+    "designDirection": "Seeds, fertilisers and gardening",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-09",
+    "name": "Rural Market",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Rural goods and general supplies",
+    "designDirection": "Rural goods and general supplies",
+    "status": "registered"
+  },
+  {
+    "id": "FARM-10",
+    "name": "FreshFields",
+    "industry": "Agriculture, Farming & Rural Businesses",
+    "description": "Farm-to-consumer marketplace",
+    "designDirection": "Farm-to-consumer marketplace",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-01",
+    "name": "Explore Africa",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "African tourism",
+    "designDirection": "African tourism",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-02",
+    "name": "Rest Haven",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "Guesthouse and B&B",
+    "designDirection": "Guesthouse and B&B",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-03",
+    "name": "Coastal Escape",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "Beach accommodation",
+    "designDirection": "Beach accommodation",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-04",
+    "name": "Safari Prestige",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "Safari and lodge",
+    "designDirection": "Safari and lodge",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-05",
+    "name": "CityStay",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "Urban accommodation",
+    "designDirection": "Urban accommodation",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-06",
+    "name": "RoadTrip Travel",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "Travel agency",
+    "designDirection": "Travel agency",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-07",
+    "name": "Adventure Africa",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "Adventure and outdoor tours",
+    "designDirection": "Adventure and outdoor tours",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-08",
+    "name": "Holiday Homes",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "Holiday accommodation",
+    "designDirection": "Holiday accommodation",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-09",
+    "name": "Corporate Travel",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "Business travel services",
+    "designDirection": "Business travel services",
+    "status": "registered"
+  },
+  {
+    "id": "TRAVEL-10",
+    "name": "Global Journey",
+    "industry": "Travel, Tourism & Accommodation",
+    "description": "International travel",
+    "designDirection": "International travel",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-01",
+    "name": "Perfect Moments",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "Event planning",
+    "designDirection": "Event planning",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-02",
+    "name": "Forever Events",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "Weddings",
+    "designDirection": "Weddings",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-03",
+    "name": "Celebration House",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "Party decor and hire",
+    "designDirection": "Party decor and hire",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-04",
+    "name": "Sound Masters",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "DJ and entertainment",
+    "designDirection": "DJ and entertainment",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-05",
+    "name": "Frame Studio",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "Photography",
+    "designDirection": "Photography",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-06",
+    "name": "Motion Pictures",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "Videography",
+    "designDirection": "Videography",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-07",
+    "name": "Creative Soul",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "Artists and musicians",
+    "designDirection": "Artists and musicians",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-08",
+    "name": "Media Lounge",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "Podcast and media production",
+    "designDirection": "Podcast and media production",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-09",
+    "name": "Creator Studio",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "Personal brand and creator portfolio",
+    "designDirection": "Personal brand and creator portfolio",
+    "status": "registered"
+  },
+  {
+    "id": "EVENTS-10",
+    "name": "Stage & Spotlight",
+    "industry": "Events, Entertainment & Creative Businesses",
+    "description": "Live events and entertainment",
+    "designDirection": "Live events and entertainment",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-01",
+    "name": "Swift Logistics",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "Courier and delivery",
+    "designDirection": "Courier and delivery",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-02",
+    "name": "FleetPro Logistics",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "Fleet management",
+    "designDirection": "Fleet management",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-03",
+    "name": "TradePro",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "Wholesale trading",
+    "designDirection": "Wholesale trading",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-04",
+    "name": "CargoConnect",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "Freight and cargo",
+    "designDirection": "Freight and cargo",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-05",
+    "name": "ExpressRoute",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "Local delivery services",
+    "designDirection": "Local delivery services",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-06",
+    "name": "SupplyChain Hub",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "Business supply chain",
+    "designDirection": "Business supply chain",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-07",
+    "name": "Warehouse Direct",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "Warehouse and distribution",
+    "designDirection": "Warehouse and distribution",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-08",
+    "name": "Moving Masters",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "Moving and relocation",
+    "designDirection": "Moving and relocation",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-09",
+    "name": "Import & Export",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "International trade",
+    "designDirection": "International trade",
+    "status": "registered"
+  },
+  {
+    "id": "LOG-10",
+    "name": "BulkBuy",
+    "industry": "Logistics, Delivery & Wholesale",
+    "description": "Bulk ordering and wholesale ecommerce",
+    "designDirection": "Bulk ordering and wholesale ecommerce",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-01",
+    "name": "Baby Haven",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Baby products",
+    "designDirection": "Baby products",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-02",
+    "name": "Little Stars",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Children's clothing",
+    "designDirection": "Children's clothing",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-03",
+    "name": "Tiny Steps",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Baby and toddler essentials",
+    "designDirection": "Baby and toddler essentials",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-04",
+    "name": "Kids Kingdom",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Toys and games",
+    "designDirection": "Toys and games",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-05",
+    "name": "Family First",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Family services",
+    "designDirection": "Family services",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-06",
+    "name": "Play & Learn",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Educational toys",
+    "designDirection": "Educational toys",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-07",
+    "name": "Mom & Me",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Mother and baby products",
+    "designDirection": "Mother and baby products",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-08",
+    "name": "Kids Couture",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Premium children's fashion",
+    "designDirection": "Premium children's fashion",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-09",
+    "name": "Little Explorers",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Outdoor kids products",
+    "designDirection": "Outdoor kids products",
+    "status": "registered"
+  },
+  {
+    "id": "FAMILY-10",
+    "name": "Happy Nest",
+    "industry": "Children, Baby & Family Businesses",
+    "description": "Children's furniture and nursery",
+    "designDirection": "Children's furniture and nursery",
+    "status": "registered"
+  },
+  {
+    "id": "PET-01",
+    "name": "Paws & Claws",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "Pet shop",
+    "designDirection": "Pet shop",
+    "status": "registered"
+  },
+  {
+    "id": "PET-02",
+    "name": "Pet Paradise",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "Premium pet products",
+    "designDirection": "Premium pet products",
+    "status": "registered"
+  },
+  {
+    "id": "PET-03",
+    "name": "VetCare",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "Veterinary practice",
+    "designDirection": "Veterinary practice",
+    "status": "registered"
+  },
+  {
+    "id": "PET-04",
+    "name": "Groom & Glow",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "Pet grooming",
+    "designDirection": "Pet grooming",
+    "status": "registered"
+  },
+  {
+    "id": "PET-05",
+    "name": "Happy Tails",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "Pet care and sitting",
+    "designDirection": "Pet care and sitting",
+    "status": "registered"
+  },
+  {
+    "id": "PET-06",
+    "name": "Animal Kingdom",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "General animal services",
+    "designDirection": "General animal services",
+    "status": "registered"
+  },
+  {
+    "id": "PET-07",
+    "name": "Pawfect Training",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "Dog training",
+    "designDirection": "Dog training",
+    "status": "registered"
+  },
+  {
+    "id": "PET-08",
+    "name": "Farm Animal Health",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "Livestock animal care",
+    "designDirection": "Livestock animal care",
+    "status": "registered"
+  },
+  {
+    "id": "PET-09",
+    "name": "Pet Nutrition Hub",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "Pet food and nutrition",
+    "designDirection": "Pet food and nutrition",
+    "status": "registered"
+  },
+  {
+    "id": "PET-10",
+    "name": "Rescue & Home",
+    "industry": "Pets, Animals & Veterinary Businesses",
+    "description": "Animal rescue and adoption",
+    "designDirection": "Animal rescue and adoption",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-01",
+    "name": "Sport Motion",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Sports equipment",
+    "designDirection": "Sports equipment",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-02",
+    "name": "PowerHouse",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Gym and fitness",
+    "designDirection": "Gym and fitness",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-03",
+    "name": "Football Factory",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Football merchandise",
+    "designDirection": "Football merchandise",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-04",
+    "name": "Court Kings",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Basketball and court sports",
+    "designDirection": "Basketball and court sports",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-05",
+    "name": "Outdoor Adventure",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Camping and outdoor gear",
+    "designDirection": "Camping and outdoor gear",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-06",
+    "name": "CyclePro",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Cycling equipment",
+    "designDirection": "Cycling equipment",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-07",
+    "name": "Swim & Splash",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Swimming and aquatic products",
+    "designDirection": "Swimming and aquatic products",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-08",
+    "name": "Golf Prestige",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Golf equipment and club",
+    "designDirection": "Golf equipment and club",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-09",
+    "name": "Active Kids",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Children's sports",
+    "designDirection": "Children's sports",
+    "status": "registered"
+  },
+  {
+    "id": "SPORT-10",
+    "name": "GameDay",
+    "industry": "Sports, Recreation & Outdoor Activities",
+    "description": "Sports clubs and team merchandise",
+    "designDirection": "Sports clubs and team merchandise",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-01",
+    "name": "Ekhaya Marketplace",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "General ecommerce",
+    "designDirection": "General ecommerce",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-02",
+    "name": "Living Spaces",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "Home furnishings",
+    "designDirection": "Home furnishings",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-03",
+    "name": "Golden Hour",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "Jewellery and watches",
+    "designDirection": "Jewellery and watches",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-04",
+    "name": "Gift Boutique",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "Gifts and personalised products",
+    "designDirection": "Gifts and personalised products",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-05",
+    "name": "Natural Living",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "Eco-friendly products",
+    "designDirection": "Eco-friendly products",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-06",
+    "name": "Office Essentials",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "Office supplies",
+    "designDirection": "Office supplies",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-07",
+    "name": "Book Haven",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "Books and stationery",
+    "designDirection": "Books and stationery",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-08",
+    "name": "Home & Decor",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "Home decor",
+    "designDirection": "Home decor",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-09",
+    "name": "Everyday Essentials",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "General merchandise",
+    "designDirection": "General merchandise",
+    "status": "registered"
+  },
+  {
+    "id": "RETAIL-10",
+    "name": "Luxury Lifestyle",
+    "industry": "General Retail, Home & Lifestyle",
+    "description": "Premium multi-category retail",
+    "designDirection": "Premium multi-category retail",
+    "status": "registered"
+  }
+];
+export const INDUSTRY_THEME_COUNT = INDUSTRY_THEME_CONCEPTS.length;
+export const INDUSTRY_THEME_IDS = new Set(INDUSTRY_THEME_CONCEPTS.map((theme) => theme.id));
+export function getIndustryThemeConcepts(industry: string) { return INDUSTRY_THEME_CONCEPTS.filter((theme) => theme.industry === industry); }
+export function getIndustryThemeConcept(id: string) { return INDUSTRY_THEME_CONCEPTS.find((theme) => theme.id === id) ?? null; }
+
+export type RenderableIndustryTheme = IndustryThemeConcept & { background: string; surface: string; ink: string; accent: string; hero: string };
+const INDUSTRY_PALETTES: Record<string, { background: string; surface: string; ink: string; accent: string; hero: string }> = {
+  "Beauty, Cosmetics & Personal Care": { background:"#fbf4f6",surface:"#fff",ink:"#382832",accent:"#ad718b",hero:"#f0dfe6" },
+  "Fashion, Clothing & Accessories": { background:"#f8f3ef",surface:"#fff",ink:"#29221f",accent:"#a85d50",hero:"#ead8d0" },
+  "Perfume, Fragrance & Beauty Products": { background:"#171714",surface:"#24231f",ink:"#f4efe4",accent:"#c8a96b",hero:"#39352b" },
+  "Restaurants, Food & Hospitality": { background:"#fff8ef",surface:"#fff",ink:"#35251b",accent:"#b64a28",hero:"#f4e2d0" },
+  "General Retail, Home & Lifestyle": { background:"#faf7f1",surface:"#fff",ink:"#302a22",accent:"#a96f42",hero:"#eee3d5" },
+  "Driving Schools & Education": { background:"#f5f7f9",surface:"#fff",ink:"#172433",accent:"#e5b92e",hero:"#e8edf2" },
+  "Insurance, Finance & Professional Services": { background:"#f3f6fa",surface:"#fff",ink:"#142b46",accent:"#2f8c83",hero:"#e2edf0" }
+};
+export function getRenderableIndustryTheme(id: string): RenderableIndustryTheme | null {
+  const concept = getIndustryThemeConcept(id);
+  if (!concept) return null;
+  const palette = INDUSTRY_PALETTES[concept.industry] ?? { background:"#f4f6f8",surface:"#fff",ink:"#182433",accent:"#245b9a",hero:"#e3edf7" };
+  return { ...concept, ...palette };
+}
+export function isIndustryThemeId(id: string): boolean { return getIndustryThemeConcept(id) !== null; }
