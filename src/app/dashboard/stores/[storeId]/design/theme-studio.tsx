@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
-import { INDUSTRY_THEME_CONCEPTS } from "@/lib/industry-theme-registry";
+import { INDUSTRY_THEME_CONCEPTS, getRenderableIndustryTheme } from "@/lib/industry-theme-registry";
 
 type Appearance = { accent?: string; background?: string; text?: string; headline?: string };
 type Props = {
@@ -11,22 +11,23 @@ type Props = {
   initialTheme: ThemeId;
   initialAppearance: Appearance;
   allowedThemes: ThemeId[];
-  advancedCustomization: boolean;
+  advancedCustomization: boolean;\n  industryThemesAvailable: boolean;
 };
 
 const validHex = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
 
-export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization }: Props) {
-  const [selected, setSelected] = useState<ThemeId>(initialTheme);
+export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization, industryThemesAvailable }: Props) {
+  const [selected, setSelected] = useState<string>(initialTheme);
   const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [industry, setIndustry] = useState(INDUSTRY_THEME_CONCEPTS[0]?.industry ?? "");
   const industryConcepts = useMemo(() => INDUSTRY_THEME_CONCEPTS.filter((concept) => concept.industry === industry), [industry]);
   const selectedTheme = useMemo(() => STORE_THEMES.find((theme) => theme.id === selected) ?? STORE_THEMES[0], [selected]);
-  const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedTheme.preview.accent;
-  const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedTheme.preview.background;
-  const text = appearance.text && validHex(appearance.text) ? appearance.text : selectedTheme.preview.ink;
+  const selectedIndustryTheme = getRenderableIndustryTheme(selected);
+  const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedIndustryTheme?.accent ?? selectedTheme.preview.accent;
+  const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedIndustryTheme?.background ?? selectedTheme.preview.background;
+  const text = appearance.text && validHex(appearance.text) ? appearance.text : selectedIndustryTheme?.ink ?? selectedTheme.preview.ink;
 
   async function saveTheme() {
     setSaving(true);
@@ -56,7 +57,7 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
       <section className="industry-concept-library" aria-labelledby="industry-concept-title">
         <div className="eyebrow">INDUSTRY DESIGN CATALOGUE</div>
         <h2 id="industry-concept-title">Explore concepts for your industry</h2>
-        <p>Browse the 200 design concepts in the catalogue. These are registered creative directions—not live storefront themes yet. Only the theme cards below are currently selectable and rendered by your store.</p>
+        <p>Browse the 200 design concepts in the catalogue. These 200 industry presets are selectable on Business, Growth and Scale plans. They use the existing responsive storefront structure with industry-specific palette, brand styling and theme identity; specialized page layouts are being expanded separately.</p>
         <label className="industry-concept-filter">Industry
           <select value={industry} onChange={(event) => setIndustry(event.target.value)}>
             {Array.from(new Set(INDUSTRY_THEME_CONCEPTS.map((concept) => concept.industry))).map((name) => <option key={name} value={name}>{name}</option>)}
@@ -67,7 +68,7 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
             <span className="industry-concept-id">{concept.id}</span>
             <strong>{concept.name}</strong>
             <p>{concept.designDirection}</p>
-            <span className="industry-concept-status">Catalogue concept · not yet implemented</span>
+            <button type="button" className={`industry-concept-apply ${selected === concept.id ? "industry-concept-apply-active" : ""}`} onClick={() => { setSelected(concept.id); setMessage(""); }} disabled={!industryThemesAvailable}>{selected === concept.id ? "Selected design" : "Use this design"}</button>
           </article>)}
         </div>
       </section>
