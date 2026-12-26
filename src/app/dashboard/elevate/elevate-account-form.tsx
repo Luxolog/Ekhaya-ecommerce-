@@ -18,7 +18,7 @@ export default function ElevateAccountForm({ initialName, initialUrl, initialPla
     if (url) { try { const parsed = new URL(url); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("invalid"); } catch { setError("Enter a valid website address starting with https:// or http://."); return; } }
     setSaving(true);
     try {
-      const supabase = createClient(); const elevateDb = supabase as any;
+      const supabase = createClient(); const elevateDb = supabase;
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) throw new Error("Please sign in again to save your Elevate profile.");
       const { error: saveError } = await elevateDb.from("elevate_accounts").upsert({ user_id: user.id, business_name: name, website_url: url || null, website_platform: url ? platform : "not_connected", onboarding_status: url ? "connection_pending" : "ready" }, { onConflict: "user_id" });

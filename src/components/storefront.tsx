@@ -3,20 +3,30 @@ import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
 import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
+import { createClient } from "@/lib/supabase/server";
 
 type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
 
-export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
+export async function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
-  // Inganathi's merchant slug is the canonical brand identity too; don't depend on a possibly stale theme setting.
   const driving = theme.id === "driving" || store.slug === "inganathi-driving-academy";
   const whatsapp = "https://wa.me/27713264047?text=Hi%20Inganathi%20Driving%20Academy%2C%20I%20would%20like%20to%20enquire%20about%20your%20services.";
+  const sb = await createClient();
+  const { data: merchant } = await sb.from("stores").select("owner_user_id,settings").eq("id", store.id ?? "").maybeSingle();
+  const { data: subscription } = merchant?.owner_user_id
+    ? await sb.from("store_subscriptions").select("plan_code,status").eq("user_id", merchant.owner_user_id).in("status", ["active","trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle()
+    : { data: null };
+  const { data: plan } = subscription?.plan_code
+    ? await sb.from("plans").select("monthly_price_zar").eq("code", subscription.plan_code).maybeSingle()
+    : { data: null };
+  const settings = merchant?.settings && typeof merchant.settings === "object" && !Array.isArray(merchant.settings) ? merchant.settings as Record<string, unknown> : {};
+  const hidePlatformBranding = Number(plan?.monthly_price_zar ?? 0) > 0 && settings.hide_ekhaya_branding === true;
   return (
     <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} style={getStorefrontStyle(store)}>
       <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
         <Link href={`/s/${store.slug}`} className="public-store-brand">
-          {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
-          {driving ? <span className="driving-brand-tagline">LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</span> : <strong>{store.name}</strong>}
+          {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{(store.name ?? 'Store').slice(0,1).toUpperCase()}</span>}
+          {driving ? <span className="driving-brand-tagline">LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</span> : <strong>{store.name ?? 'Store'}</strong>}
         </Link>
         <nav aria-label="Store navigation">
           <Link href={`/s/${store.slug}`}>Home</Link>
@@ -29,14 +39,15 @@ export function StorefrontShell({ store, children }: { store: PublicStore; child
       </header>
       {children}
       <footer className={`public-store-footer ${driving ? "driving-store-footer" : ""}`}>
-        <strong>{store.name}</strong><span>{driving ? "Learner’s Licence & Driving Lessons Support · Road Safety Protects Lives" : "Powered by Ekhaya Ecommerce"}</span>
+        <strong>{store.name ?? 'Store'}</strong>
+        {!hidePlatformBranding ? <span>Powered by Ekhaya Digital</span> : null}
         {driving ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a> : null}
       </footer>
     </main>
   );
 }
 
-export function StorefrontHero({ store }: { store: PublicStore }) {
+export function StorefrontHero({ store, heroImageUrl }: { store: PublicStore; heroImageUrl?: string }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
     <section className="public-store-hero">
@@ -46,7 +57,7 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
         <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
         <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
       </div>
-      <div className="public-store-hero-art"><span>{store.name}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
+      <div className={`public-store-hero-art public-store-hero-art-${theme.id}`} aria-label={`${store.name} storefront feature`}>{heroImageUrl ? <img className="public-store-hero-product-image" src={heroImageUrl} alt={`${store.name} featured product`} /> : store.logo_url ? <img className="public-store-hero-logo" src={store.logo_url} alt={`${store.name} logo`} /> : <span className="public-store-hero-initial">{(store.name ?? "Store").slice(0, 1).toUpperCase()}</span>}<span className="public-store-hero-name">{store.name ?? "Store"}</span><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : theme.id === "beauty" ? <>CARE<br/>FOR YOU</> : theme.id === "boutique" ? <>YOUR<br/>OWN STYLE</> : theme.id === "luxury" ? <>THE<br/>SIGNATURE EDIT</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
   );
 }
@@ -55,15 +66,15 @@ export function ProductCard({ store, product, imageUrl }: ProductCardProps) {
   return (
     <article className="public-product-card">
       <Link href={`/s/${store.slug}/products/${product.slug}`} className="public-product-image">
-        {imageUrl ? <img src={imageUrl} alt={product.name} loading="lazy" /> : <span className="public-product-placeholder">◇</span>}
-        {product.compare_at_price && product.compare_at_price > product.price ? <span className="public-sale-tag">SALE</span> : null}
+        {imageUrl ? <img src={imageUrl} alt={product.name ?? 'Product'} loading="lazy" /> : <span className="public-product-placeholder">◇</span>}
+        {product.compare_at_price && product.compare_at_price > (product.price ?? 0) ? <span className="public-sale-tag">SALE</span> : null}
       </Link>
       <div className="public-product-info">
         {product.category ? <span className="public-product-category">{product.category}</span> : null}
-        <Link href={`/s/${store.slug}/products/${product.slug}`}><h3>{product.name}</h3></Link>
+        <Link href={`/s/${store.slug}/products/${product.slug}`}><h3>{product.name ?? 'Product'}</h3></Link>
         <div className="public-product-price">
-          <strong>{formatStorePrice(Number(product.price), store.currency)}</strong>
-          {product.compare_at_price && product.compare_at_price > product.price ? <del>{formatStorePrice(Number(product.compare_at_price), store.currency)}</del> : null}
+          <strong>{formatStorePrice(Number(product.price ?? 0), store.currency ?? 'ZAR')}</strong>
+          {product.compare_at_price && product.compare_at_price > (product.price ?? 0) ? <del>{formatStorePrice(Number(product.compare_at_price), store.currency ?? 'ZAR')}</del> : null}
         </div>
       </div>
     </article>
