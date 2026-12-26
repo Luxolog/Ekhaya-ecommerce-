@@ -27,7 +27,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const incoming = body.appearance ?? {};
   const appearance: Record<string, string> = {};
-  if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);\n  if (typeof incoming.heroDescription === "string") appearance.heroDescription = incoming.heroDescription.trim().slice(0, 240);\n  if (typeof incoming.heroEyebrow === "string") appearance.heroEyebrow = incoming.heroEyebrow.trim().slice(0, 60);\n  if (typeof incoming.heroCta === "string") appearance.heroCta = incoming.heroCta.trim().slice(0, 40);\n  if (typeof incoming.heroArtLabel === "string") appearance.heroArtLabel = incoming.heroArtLabel.trim().slice(0, 50);
+  if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
+  if (typeof incoming.heroDescription === "string") appearance.heroDescription = incoming.heroDescription.trim().slice(0, 240);
+  if (typeof incoming.heroEyebrow === "string") appearance.heroEyebrow = incoming.heroEyebrow.trim().slice(0, 60);
+  if (typeof incoming.heroCta === "string") appearance.heroCta = incoming.heroCta.trim().slice(0, 40);
+  if (typeof incoming.heroArtLabel === "string") appearance.heroArtLabel = incoming.heroArtLabel.trim().slice(0, 50);
   for (const key of ["heroImageUrl", "logoUrl", "faviconUrl"] as const) if (typeof incoming[key] === "string" && incoming[key].startsWith("https://") && incoming[key].length < 2048) appearance[key] = incoming[key];
   if (typeof incoming.browserTitle === "string") appearance.browserTitle = incoming.browserTitle.trim().slice(0, 70);
   // Every plan can apply its primary brand colour. Advanced controls remain plan-gated.
