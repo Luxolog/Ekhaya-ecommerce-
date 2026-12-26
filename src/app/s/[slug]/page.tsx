@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ProductCard, StorefrontHero, StorefrontShell } from "@/components/storefront";
+import { StorefrontShell } from "@/components/storefront";
+import ThemeHomepageRenderer from "@/components/theme-homepage-renderer";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import InganathiExactHomepage from "@/components/inganathi-exact-homepage";
 import { getStoreSeoMetadata, storeOrganizationJsonLd } from "@/lib/store-seo";
@@ -65,11 +66,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   return (
     <StorefrontShell store={store}>
       {organizationJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }} />}
-      <StorefrontHero store={store} heroImageUrl={heroImageUrl} customHero={typeof design.heroImageUrl === "string" ? design.heroImageUrl : undefined} customLogo={typeof design.logoUrl === "string" ? design.logoUrl : store.logo_url ?? undefined} customEyebrow={typeof design.heroEyebrow === "string" ? design.heroEyebrow : undefined} customDescription={typeof design.heroDescription === "string" ? design.heroDescription : undefined} customCta={typeof design.heroCta === "string" ? design.heroCta : undefined} customArtLabel={typeof design.heroArtLabel === "string" ? design.heroArtLabel : undefined}/>
-      {collections?.length ? <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.browse}</span><h2>{sectionLabels.collections}</h2></div><Link href={`/s/${slug}/collections`}>View all →</Link></div><div className="public-collection-grid">{collections.slice(0,3).map((collection)=><Link className="public-collection-card" href={`/s/${slug}/collections/${collection.slug ?? collection.id}`} key={collection.id}><h3>{collection.name ?? 'Collection'}</h3><p>{collection.description || "Explore this collection."}</p></Link>)}</div></section>:null}
-      <section className="public-store-section"><div className="public-store-section-heading"><div><span className="public-store-eyebrow">{sectionLabels.featured}</span><h2>{sectionLabels.products}</h2></div></div>
-        {products?.length ? <div className="public-product-grid">{(products as unknown as PublicProduct[]).map((product)=><ProductCard key={product.id} store={store} product={product} imageUrl={imageByProduct.get(product.id ?? "")}/>)}</div>:<div className="public-store-empty">This store is getting its products ready. Please check back soon.</div>}
-      </section>
+      <ThemeHomepageRenderer store={store} products={(products ?? []) as unknown as PublicProduct[]} collections={(collections ?? []) as any[]} imageByProduct={imageByProduct} heroImageUrl={heroImageUrl} design={design as Record<string,unknown>} />
     </StorefrontShell>
   );
 }
