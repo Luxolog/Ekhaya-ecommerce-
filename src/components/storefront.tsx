@@ -47,7 +47,7 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   );
 }
 
-export function StorefrontHero({ store }: { store: PublicStore }) {
+export function StorefrontHero({ store, heroImageUrl }: { store: PublicStore; heroImageUrl?: string }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
     <section className="public-store-hero">
@@ -57,7 +57,7 @@ export function StorefrontHero({ store }: { store: PublicStore }) {
         <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
         <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
       </div>
-      <div className="public-store-hero-art"><span>{store.name ?? 'Store'}</span><i/><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : <>SHOP<br/>THE EDIT</>}</b></div>
+      <div className={`public-store-hero-art public-store-hero-art-${theme.id}`} aria-label={`${store.name} storefront feature`}>{heroImageUrl ? <img className="public-store-hero-product-image" src={heroImageUrl} alt={`${store.name} featured product`} /> : store.logo_url ? <img className="public-store-hero-logo" src={store.logo_url} alt={`${store.name} logo`} /> : <span className="public-store-hero-initial">{(store.name ?? "Store").slice(0, 1).toUpperCase()}</span>}<span className="public-store-hero-name">{store.name ?? "Store"}</span><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : theme.id === "beauty" ? <>CARE<br/>FOR YOU</> : theme.id === "boutique" ? <>YOUR<br/>OWN STYLE</> : theme.id === "luxury" ? <>THE<br/>SIGNATURE EDIT</> : <>SHOP<br/>THE EDIT</>}</b></div>
     </section>
   );
 }
