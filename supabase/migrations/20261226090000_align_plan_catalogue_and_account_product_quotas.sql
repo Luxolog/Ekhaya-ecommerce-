@@ -1,5 +1,6 @@
 -- Canonical Ekhaya Digital plan limits and prices.
--- Starter is the Free plan (R0); paid plans expand capacity only after subscription activation.
+-- Keep both legacy plan codes because subscriptions reference plan_code by FK.
+-- Free is the canonical no-subscription fallback; Starter remains a legacy alias at R0/5.
 update public.plans set name='Starter', monthly_price_zar=0, max_stores=1, max_products=5,
   custom_domain=false, professional_email=false, advanced_analytics=false, advanced_marketing=false
 where code in ('starter','free');
@@ -39,13 +40,17 @@ begin
   from public.stores s where s.id = new.store_id;
   if owner_id is null then raise exception 'Store not found'; end if;
 
-  select p.* into plan_row
-  from public.store_subscriptions ss
-  join public.plans p on p.code = ss.plan_code
-  where ss.user_id = owner_id and ss.status in ('active','trialing') and p.is_active
-  order by ss.created_at desc limit 1;
+  -- Serialize product additions for this merchant so simultaneous requests cannot
+  -- both pass the count check and exceed the account-wide allowance.
+  perform pg_advisory_xact_lock(hashtextextended(owner_id::text, 74192026));
 
-  if not found then raise exception 'An active subscription is required to add or change products'; end if;
+  -- Use the shared plan resolver: active/trialing subscriptions grant paid limits;
+  -- merchants without a subscription safely fall back to the Free plan.
+  select p.* into plan_row
+  from public.plans p
+  where p.code = private.account_plan_code(owner_id) and p.is_active;
+
+  if not found then raise exception 'Your Ekhaya Digital plan could not be verified'; end if;
 
   select count(*) into product_count from public.products p
   join public.stores s on s.id = p.store_id
