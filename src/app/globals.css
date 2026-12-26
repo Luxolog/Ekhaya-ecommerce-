@@ -501,3 +501,58 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .setup-step-badge{align-self:flex-start;padding:5px 8px;border-radius:5px;font-size:9px;font-weight:700;white-space:nowrap}
 .setup-step-badge.is-ready{background:#e4f5ed;color:#13794d}
 .setup-step-badge.is-pending{background:#fff4df;color:#946313}
+
+
+/* Installed 25-theme shared commerce renderer: distinct layout families, theme palette and responsive composition. */
+.public-storefront[data-layout="editorial"] .public-store-hero{min-height:560px;grid-template-columns:1.1fr .9fr;padding:clamp(36px,7vw,100px);gap:7vw}
+.public-storefront[data-layout="editorial"] .public-store-hero-copy h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(44px,6.5vw,88px);font-weight:400;letter-spacing:-2px}
+.public-storefront[data-layout="editorial"] .public-store-hero-art{min-height:440px;border-radius:2px}
+.public-storefront[data-layout="story"] .public-store-hero{grid-template-columns:.8fr 1.2fr;min-height:520px}
+.public-storefront[data-layout="story"] .public-store-hero-copy{max-width:460px}
+.public-storefront[data-layout="story"] .public-store-hero-art{min-height:500px;border-radius:18px 90px 18px 18px}
+.public-storefront[data-layout="campaign"] .public-store-hero{display:flex;flex-direction:column-reverse;gap:0;padding:0;min-height:0}
+.public-storefront[data-layout="campaign"] .public-store-hero-art{width:100%;min-height:clamp(300px,48vw,620px);border-radius:0}
+.public-storefront[data-layout="campaign"] .public-store-hero-copy{width:100%;padding:clamp(28px,5vw,72px);text-align:center;max-width:none}
+.public-storefront[data-layout="campaign"] .public-store-hero-copy h1{font-size:clamp(38px,6vw,76px);letter-spacing:-2px}
+.public-storefront[data-layout="discovery"] .public-store-hero{grid-template-columns:1fr;min-height:0;padding:clamp(30px,5vw,70px);text-align:center}
+.public-storefront[data-layout="discovery"] .public-store-hero-copy{max-width:760px;margin:auto}
+.public-storefront[data-layout="discovery"] .public-store-hero-art{display:none}
+.public-storefront[data-layout="discovery"] .public-collection-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.public-storefront[data-layout="curated"] .public-store-hero{grid-template-columns:1fr;min-height:0;padding:70px 24px;text-align:center}
+.public-storefront[data-layout="curated"] .public-store-hero-art{display:none}
+.public-storefront[data-layout="curated"] .public-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1080px;margin:auto}
+.public-storefront[data-layout="catalog"] .public-store-hero{min-height:300px;grid-template-columns:1fr .6fr;padding:36px}
+.public-storefront[data-layout="catalog"] .public-store-hero-copy h1{font-size:clamp(32px,4vw,54px)}
+.public-storefront[data-layout="catalog"] .public-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.public-storefront[data-layout="feature"] .public-store-hero{min-height:480px;grid-template-columns:1fr 1fr}
+.public-storefront[data-layout="feature"] .public-collection-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.public-storefront[data-layout="feature"] .public-collection-card{min-height:210px;padding:32px}
+.public-storefront[data-layout="menu"] .public-store-hero{grid-template-columns:1fr .7fr;min-height:380px}
+.public-storefront[data-layout="menu"] .public-store-section-heading h2{font-size:clamp(28px,4vw,48px)}
+.public-storefront[data-layout="menu"] .public-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1000px}
+.public-storefront[data-layout="menu"] .public-product-card{display:grid;grid-template-columns:150px 1fr;align-items:center}
+.public-storefront[data-layout="quick"] .public-store-hero{min-height:300px;grid-template-columns:1fr .6fr;padding:30px}
+.public-storefront[data-layout="quick"] .public-product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.public-storefront[data-layout="quick"] .public-product-info{padding:12px}
+.public-storefront[data-layout="courses"] .public-store-hero{min-height:420px;grid-template-columns:1fr .8fr}
+.public-storefront[data-layout="courses"] .public-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.public-storefront[data-layout="courses"] .public-collection-card{min-height:190px;padding:28px;border-radius:12px}
+.public-storefront[data-layout="courses"] .public-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.public-storefront[data-layout="editorial"] .public-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.public-storefront[data-layout="story"] .public-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.public-storefront[data-layout="story"] .public-collection-card{min-height:180px;padding:26px}
+.public-storefront[data-layout="campaign"] .public-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.public-storefront[data-layout="campaign"] .public-product-image{aspect-ratio:3/4}
+.public-storefront[data-layout="curated"] .public-product-image{aspect-ratio:4/5}
+.public-storefront[data-layout="discovery"] .public-collection-card{min-height:130px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+@media(max-width:700px){
+.public-storefront[data-layout] .public-store-hero{display:flex;flex-direction:column;min-height:0;padding:24px;gap:24px}
+.public-storefront[data-layout="campaign"] .public-store-hero{padding:0}
+.public-storefront[data-layout="campaign"] .public-store-hero-copy{padding:28px 20px}
+.public-storefront[data-layout] .public-store-hero-art{width:100%;min-height:260px;max-height:360px}
+.public-storefront[data-layout="discovery"] .public-store-hero-art,.public-storefront[data-layout="curated"] .public-store-hero-art{display:none}
+.public-storefront[data-layout] .public-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.public-storefront[data-layout="menu"] .public-product-grid{grid-template-columns:1fr}
+.public-storefront[data-layout="menu"] .public-product-card{grid-template-columns:110px 1fr}
+.public-storefront[data-layout] .public-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
