@@ -1,4 +1,4 @@
-export type ThemeId = "minimal" | "luxury" | "boutique" | "retail" | "beauty" | "driving" | "insurance" | "household";
+export type ThemeId = string;
 
 export type StoreTheme = {
   id: ThemeId;
@@ -6,6 +6,7 @@ export type StoreTheme = {
   category: string;
   description: string;
   access: "starter" | "business";
+  layout?: "editorial" | "split-hero" | "catalog-first" | "campaign" | "feature-grid";
   preview: {
     background: string;
     surface: string;
@@ -19,7 +20,7 @@ export type StoreTheme = {
   heroEyebrow?: string;
 };
 
-export const STORE_THEMES: StoreTheme[] = [
+const BASE_THEMES: StoreTheme[] = [
   {
     id: "minimal",
     name: "Minimal",
@@ -98,6 +99,18 @@ export const STORE_THEMES: StoreTheme[] = [
   },
 ];
 
+import { INDUSTRY_THEME_CONCEPTS, getRenderableIndustryTheme } from "@/lib/industry-theme-registry";
+const INDUSTRY_THEMES: StoreTheme[] = INDUSTRY_THEME_CONCEPTS.map((concept, index) => {
+  const style = getRenderableIndustryTheme(concept.id)!;
+  const layouts = ["editorial", "split-hero", "catalog-first", "campaign", "feature-grid"] as const;
+  return { id: concept.id, name: concept.name, category: concept.industry, description: concept.designDirection,
+    access: "business", layout: layouts[index % layouts.length],
+    preview: { background: style.background, surface: style.surface, ink: style.ink, accent: style.accent, hero: style.hero },
+    heroHeadline: concept.name, heroDescription: concept.description ?? concept.designDirection,
+    heroCta: concept.industry.toLowerCase().includes("driving") ? "Explore lessons" : concept.industry.toLowerCase().includes("insurance") ? "Request a quote" : "Explore the collection",
+    heroEyebrow: concept.industry.toUpperCase() } as StoreTheme;
+});
+export const STORE_THEMES: StoreTheme[] = [...BASE_THEMES, ...INDUSTRY_THEMES];
 export function getStoreTheme(id: string | undefined | null) {
   return STORE_THEMES.find((theme) => theme.id === id) ?? STORE_THEMES[0];
 }
