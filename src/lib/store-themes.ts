@@ -6,7 +6,7 @@ export type StoreTheme = {
   category: string;
   description: string;
   access: "starter" | "business";
-  layout?: "editorial" | "split-hero" | "catalog-first" | "campaign" | "feature-grid";
+  layout?: string;
   preview: {
     background: string;
     surface: string;
@@ -100,6 +100,7 @@ const BASE_THEMES: StoreTheme[] = [
 ];
 
 import { INDUSTRY_THEME_CONCEPTS, getRenderableIndustryTheme } from "@/lib/industry-theme-registry";
+import { IMPLEMENTED_STOREFRONT_THEMES } from "@/lib/implemented-storefront-themes";
 const INDUSTRY_THEMES: StoreTheme[] = INDUSTRY_THEME_CONCEPTS.map((concept, index) => {
   const style = getRenderableIndustryTheme(concept.id)!;
   const layouts = ["editorial", "split-hero", "catalog-first", "campaign", "feature-grid"] as const;
@@ -110,7 +111,8 @@ const INDUSTRY_THEMES: StoreTheme[] = INDUSTRY_THEME_CONCEPTS.map((concept, inde
     heroCta: concept.industry.toLowerCase().includes("driving") ? "Explore lessons" : concept.industry.toLowerCase().includes("insurance") ? "Request a quote" : "Explore the collection",
     heroEyebrow: concept.industry.toUpperCase() } as StoreTheme;
 });
-export const STORE_THEMES: StoreTheme[] = [...BASE_THEMES, ...INDUSTRY_THEMES];
+const IMPLEMENTED_THEMES: StoreTheme[] = IMPLEMENTED_STOREFRONT_THEMES.map(theme => ({ id: theme.id, name: theme.name, category: theme.industry, description: theme.description, access: "business", layout: theme.layout, preview: theme.palette, heroHeadline: theme.name, heroDescription: theme.description, heroCta: theme.industry === "Education & Training" ? "Explore programmes" : theme.industry === "Food & Beverage" ? "Browse menu" : "Explore collection", heroEyebrow: theme.industry.toUpperCase() }));
+export const STORE_THEMES: StoreTheme[] = [...BASE_THEMES, ...INDUSTRY_THEMES, ...IMPLEMENTED_THEMES];
 export function getStoreTheme(id: string | undefined | null) {
   return STORE_THEMES.find((theme) => theme.id === id) ?? STORE_THEMES[0];
 }
