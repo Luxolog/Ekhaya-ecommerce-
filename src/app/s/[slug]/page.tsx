@@ -13,7 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { data: store } = await supabase.from("stores").select("name,slug,description,logo_url,status,storefront_theme_id,settings").eq("slug", slug).maybeSingle();
   if (!store) return { title: "Store not found", robots: { index: false, follow: false } };
   const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
-  const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};\n  const design = storefront.appearance && typeof storefront.appearance === "object" && !Array.isArray(storefront.appearance) ? storefront.appearance as Record<string, unknown> : {};
+  const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
+  const design = storefront.appearance && typeof storefront.appearance === "object" && !Array.isArray(storefront.appearance) ? storefront.appearance as Record<string, unknown> : {};
   const title = typeof design.browserTitle === "string" && design.browserTitle.trim() ? design.browserTitle.trim() : store.name ?? store.slug ?? "Store";
   const faviconUrl = typeof design.faviconUrl === "string" ? design.faviconUrl : undefined;
   const metadata = getStoreSeoMetadata({ ...store, name: title });
