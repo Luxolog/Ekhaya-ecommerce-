@@ -1606,3 +1606,21 @@ export const INDUSTRY_THEME_COUNT = INDUSTRY_THEME_CONCEPTS.length;
 export const INDUSTRY_THEME_IDS = new Set(INDUSTRY_THEME_CONCEPTS.map((theme) => theme.id));
 export function getIndustryThemeConcepts(industry: string) { return INDUSTRY_THEME_CONCEPTS.filter((theme) => theme.industry === industry); }
 export function getIndustryThemeConcept(id: string) { return INDUSTRY_THEME_CONCEPTS.find((theme) => theme.id === id) ?? null; }
+
+export type RenderableIndustryTheme = IndustryThemeConcept & { background: string; surface: string; ink: string; accent: string; hero: string };
+const INDUSTRY_PALETTES: Record<string, { background: string; surface: string; ink: string; accent: string; hero: string }> = {
+  "Beauty, Cosmetics & Personal Care": { background:"#fbf4f6",surface:"#fff",ink:"#382832",accent:"#ad718b",hero:"#f0dfe6" },
+  "Fashion, Clothing & Accessories": { background:"#f8f3ef",surface:"#fff",ink:"#29221f",accent:"#a85d50",hero:"#ead8d0" },
+  "Perfume, Fragrance & Beauty Products": { background:"#171714",surface:"#24231f",ink:"#f4efe4",accent:"#c8a96b",hero:"#39352b" },
+  "Restaurants, Food & Hospitality": { background:"#fff8ef",surface:"#fff",ink:"#35251b",accent:"#b64a28",hero:"#f4e2d0" },
+  "General Retail, Home & Lifestyle": { background:"#faf7f1",surface:"#fff",ink:"#302a22",accent:"#a96f42",hero:"#eee3d5" },
+  "Driving Schools & Education": { background:"#f5f7f9",surface:"#fff",ink:"#172433",accent:"#e5b92e",hero:"#e8edf2" },
+  "Insurance, Finance & Professional Services": { background:"#f3f6fa",surface:"#fff",ink:"#142b46",accent:"#2f8c83",hero:"#e2edf0" }
+};
+export function getRenderableIndustryTheme(id: string): RenderableIndustryTheme | null {
+  const concept = getIndustryThemeConcept(id);
+  if (!concept) return null;
+  const palette = INDUSTRY_PALETTES[concept.industry] ?? { background:"#f4f6f8",surface:"#fff",ink:"#182433",accent:"#245b9a",hero:"#e3edf7" };
+  return { ...concept, ...palette };
+}
+export function isIndustryThemeId(id: string): boolean { return getIndustryThemeConcept(id) !== null; }
