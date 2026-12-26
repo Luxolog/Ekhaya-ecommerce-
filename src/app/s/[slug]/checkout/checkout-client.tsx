@@ -6,7 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { formatStorePrice } from "@/lib/storefront";
 
 type CartItem={productId:string;name:string;price:number;quantity:number};
-type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};\ntype EftDetails={order_number:number;grand_total:number;currency:string;customer_email:string;bank_name:string;account_name:string;account_number:string;branch_code:string;account_type:string;payment_reference:string;instructions:string};
+type ShippingSettings={enabled:boolean;method:string;fee:number;free_threshold:number|null;delivery_name:string;notes:string};
+type EftDetails={order_number:number;grand_total:number;currency:string;customer_email:string;bank_name:string;account_name:string;account_number:string;branch_code:string;account_type:string;payment_reference:string;instructions:string};
 export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:string;currency:string;shipping:ShippingSettings}){
  const [items,setItems]=useState<CartItem[]>([]);
  const [ready,setReady]=useState(false);
@@ -24,7 +25,9 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
- const [retryOrderId,setRetryOrderId]=useState("");\n const [paymentMethod,setPaymentMethod]=useState<"payfast"|"eft">("payfast");\n const [eftDetails,setEftDetails]=useState<EftDetails|null>(null);
+ const [retryOrderId,setRetryOrderId]=useState("");
+ const [paymentMethod,setPaymentMethod]=useState<"payfast"|"eft">("payfast");
+ const [eftDetails,setEftDetails]=useState<EftDetails|null>(null);
  const [busy,setBusy]=useState(false);
  const [complete,setComplete]=useState<{number:number;total:number;shipping:number}|null>(null);
  const router=useRouter();
@@ -57,7 +60,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
  const shippingFee=shipping.enabled&&shipping.method==="flat_rate"&&!(shipping.free_threshold!==null&&subtotal>=shipping.free_threshold)?Number(shipping.fee||0):0;
  const estimatedTotal=subtotal+shippingFee;
- async function loadEftDetails(orderId:string,customerEmail:string){setBusy(true);setError("");try{const response=await fetch("/api/payments/eft/instructions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId,storeSlug,customerEmail})});const result=await response.json();if(!response.ok||!result.eft)throw new Error(result.error||"EFT instructions unavailable.");setEftDetails(result.eft as EftDetails);setPaymentNotice("EFT order saved. Please make payment using the details below; the merchant must verify receipt.");}catch(err){setError(err instanceof Error?err.message:"Unable to load EFT details.");}finally{setBusy(false);}}\n async function retryPayFast(orderId:string,customerEmail:string){
+ async function loadEftDetails(orderId:string,customerEmail:string){setBusy(true);setError("");try{const response=await fetch("/api/payments/eft/instructions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId,storeSlug,customerEmail})});const result=await response.json();if(!response.ok||!result.eft)throw new Error(result.error||"EFT instructions unavailable.");setEftDetails(result.eft as EftDetails);setPaymentNotice("EFT order saved. Please make payment using the details below; the merchant must verify receipt.");}catch(err){setError(err instanceof Error?err.message:"Unable to load EFT details.");}finally{setBusy(false);}}
+ async function retryPayFast(orderId:string,customerEmail:string){
   setBusy(true);setError("");
   try{
    const response=await fetch("/api/payments/payfast/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId,customerEmail})});
