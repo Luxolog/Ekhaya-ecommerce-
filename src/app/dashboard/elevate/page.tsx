@@ -20,7 +20,7 @@ export default async function ElevateWorkspacePage() {
 
   // Account profile is scoped to the authenticated Digital identity; never trust a
   // user_id supplied by the browser to select another merchant's Elevate record.
-  const elevateDb = supabase as any;
+  const elevateDb = supabase;
   const { data: account, error } = await elevateDb.from("elevate_accounts")
     .select("business_name,website_url,website_platform,onboarding_status")
     .eq("user_id", user.id).maybeSingle();

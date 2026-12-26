@@ -3,27 +3,32 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
+import { INDUSTRY_THEME_CONCEPTS, getRenderableIndustryTheme } from "@/lib/industry-theme-registry";
 
 type Appearance = { accent?: string; background?: string; text?: string; headline?: string };
 type Props = {
   storeId: string;
-  initialTheme: ThemeId;
+  initialTheme: string;
   initialAppearance: Appearance;
   allowedThemes: ThemeId[];
   advancedCustomization: boolean;
+  industryThemesAvailable: boolean;
 };
 
 const validHex = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
 
-export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization }: Props) {
-  const [selected, setSelected] = useState<ThemeId>(initialTheme);
+export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization, industryThemesAvailable }: Props) {
+  const [selected, setSelected] = useState<string>(initialTheme);
   const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [industry, setIndustry] = useState(INDUSTRY_THEME_CONCEPTS[0]?.industry ?? "");
+  const industryConcepts = useMemo(() => INDUSTRY_THEME_CONCEPTS.filter((concept) => concept.industry === industry), [industry]);
   const selectedTheme = useMemo(() => STORE_THEMES.find((theme) => theme.id === selected) ?? STORE_THEMES[0], [selected]);
-  const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedTheme.preview.accent;
-  const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedTheme.preview.background;
-  const text = appearance.text && validHex(appearance.text) ? appearance.text : selectedTheme.preview.ink;
+  const selectedIndustryTheme = getRenderableIndustryTheme(selected);
+  const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedIndustryTheme?.accent ?? selectedTheme.preview.accent;
+  const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedIndustryTheme?.background ?? selectedTheme.preview.background;
+  const text = appearance.text && validHex(appearance.text) ? appearance.text : selectedIndustryTheme?.ink ?? selectedTheme.preview.ink;
 
   async function saveTheme() {
     setSaving(true);
@@ -50,6 +55,35 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
         <div><div className="eyebrow">THEME LIBRARY</div><h2>Choose your storefront look</h2><p>Switch designs whenever you like. Your products, orders and store details stay unchanged.</p></div>
         <Link className="button button-outline" href={`/dashboard/stores/${storeId}`}>Back to store</Link>
       </div>
+      <section className="industry-concept-library" aria-labelledby="industry-concept-title">
+        <div className="eyebrow">INDUSTRY DESIGN CATALOGUE</div>
+        <h2 id="industry-concept-title">Explore concepts for your industry</h2>
+        <p>Browse the 200 design concepts in the catalogue. These 200 industry presets are selectable on Business, Growth and Scale plans. They use the existing responsive storefront structure with industry-specific palette, brand styling and theme identity; specialized page layouts are being expanded separately.</p>
+        <label className="industry-concept-filter">Industry
+          <select value={industry} onChange={(event) => setIndustry(event.target.value)}>
+            {Array.from(new Set(INDUSTRY_THEME_CONCEPTS.map((concept) => concept.industry))).map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </label>
+        <div className="industry-concept-grid">
+          {industryConcepts.map((concept) => {
+            const preview = getRenderableIndustryTheme(concept.id);
+            return <article className="industry-concept-card" key={concept.id}>
+              <div className="industry-concept-preview" style={{ background: preview?.background ?? "#f4f6f8", color: preview?.ink ?? "#182433", borderColor: preview?.accent ?? "#245b9a" }}>
+                <div className="industry-concept-preview-nav"><b>{concept.name.toUpperCase()}</b><span>MENU　 SHOP</span></div>
+                <div className="industry-concept-preview-hero" style={{ background: preview?.hero ?? "#e3edf7" }}>
+                  <small>{concept.industry}</small><strong>{concept.name}</strong><span>{concept.designDirection}</span>
+                  <i style={{ background: preview?.accent ?? "#245b9a" }}>EXPLORE</i>
+                </div>
+                <div className="industry-concept-preview-products"><span style={{ background: preview?.hero ?? "#e3edf7" }}/><span style={{ background: preview?.accent ?? "#245b9a" }}/><span style={{ background: preview?.surface ?? "#fff" }}/></div>
+              </div>
+              <span className="industry-concept-id">{concept.id}</span>
+              <strong>{concept.name}</strong>
+              <p>{concept.designDirection}</p>
+              <button type="button" className={`industry-concept-apply ${selected === concept.id ? "industry-concept-apply-active" : ""}`} onClick={() => { setSelected(concept.id); setMessage(""); }} disabled={!industryThemesAvailable}>{selected === concept.id ? "Selected — customise below" : "Preview & customise"}</button>
+            </article>;
+          })}
+        </div>
+      </section>
       <div className="theme-grid">
         {STORE_THEMES.map((theme) => {
           const unlocked = allowedThemes.includes(theme.id);
