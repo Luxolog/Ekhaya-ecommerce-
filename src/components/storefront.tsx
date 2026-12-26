@@ -50,17 +50,17 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   );
 }
 
-export function StorefrontHero({ store, heroImageUrl, customHero, customLogo }: { store: PublicStore; heroImageUrl?: string; customHero?: string; customLogo?: string }) {
+export function StorefrontHero({ store, heroImageUrl, customHero, customLogo, customEyebrow, customDescription, customCta, customArtLabel }: { store: PublicStore; heroImageUrl?: string; customHero?: string; customLogo?: string; customEyebrow?: string; customDescription?: string; customCta?: string; customArtLabel?: string }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   return (
     <section className="public-store-hero">
       <div className="public-store-hero-copy">
-        <span className="public-store-eyebrow">{theme.heroEyebrow ?? "THE OFFICIAL ONLINE STORE"}</span>
+        <span className="public-store-eyebrow">{customEyebrow?.trim() || theme.heroEyebrow || "THE OFFICIAL ONLINE STORE"}</span>
         <h1>{getStorefrontHeadline(store)}</h1>
-        <p>{store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
-        <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{theme.heroCta ?? "Explore the collection"} <span>→</span></Link>
+        <p>{customDescription?.trim() || store.description || theme.heroDescription || "Discover the latest products from our store."}</p>
+        <Link className="public-store-button" href={`/s/${store.slug}/collections`}>{customCta?.trim() || theme.heroCta || "Explore the collection"} <span>→</span></Link>
       </div>
-      <div className={`public-store-hero-art public-store-hero-art-${theme.id}`} aria-label={`${store.name} storefront feature`}>{customHero || heroImageUrl ? <img className="public-store-hero-product-image" src={customHero ?? heroImageUrl!} alt={`${store.name} featured image`} /> : customLogo ? <img className="public-store-hero-logo" src={customLogo} alt={`${store.name} logo`} /> : <span className="public-store-hero-initial">{(store.name ?? "Store").slice(0, 1).toUpperCase()}</span>}<span className="public-store-hero-name">{store.name ?? "Store"}</span><b>{theme.id === "driving" ? <>LEARN<br/>TO DRIVE</> : theme.id === "insurance" ? <>COVER<br/>WITH CONFIDENCE</> : theme.id === "household" ? <>EVERYDAY<br/>ESSENTIALS</> : theme.id === "beauty" ? <>CARE<br/>FOR YOU</> : theme.id === "boutique" ? <>YOUR<br/>OWN STYLE</> : theme.id === "luxury" ? <>THE<br/>SIGNATURE EDIT</> : <>SHOP<br/>THE EDIT</>}</b></div>
+      <div className={`public-store-hero-art public-store-hero-art-${theme.id}`} aria-label={`${store.name} storefront feature`}>{customHero || heroImageUrl ? <img className="public-store-hero-product-image" src={customHero ?? heroImageUrl!} alt={`${store.name} featured image`} /> : customLogo ? <img className="public-store-hero-logo" src={customLogo} alt={`${store.name} logo`} /> : <span className="public-store-hero-initial">{(store.name ?? "Store").slice(0, 1).toUpperCase()}</span>}<span className="public-store-hero-name">{store.name ?? "Store"}</span><b>{customArtLabel?.trim() || (theme.id === "driving" ? "LEARN TO DRIVE" : theme.id === "insurance" ? "COVER WITH CONFIDENCE" : theme.id === "household" ? "EVERYDAY ESSENTIALS" : theme.id === "beauty" ? "CARE FOR YOU" : theme.id === "boutique" ? "YOUR OWN STYLE" : theme.id === "luxury" ? "THE SIGNATURE EDIT" : "SHOP THE EDIT")}</b></div>
     </section>
   );
 }
