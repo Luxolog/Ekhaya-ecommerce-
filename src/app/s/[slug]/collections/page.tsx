@@ -11,7 +11,7 @@ type PageProps = {
 };
 
 function categorySlug(value: string) {
-  return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 export default async function CollectionsPage({ params, searchParams }: PageProps) {
@@ -29,7 +29,7 @@ export default async function CollectionsPage({ params, searchParams }: PageProp
   if (slug === "inganathi-driving-academy") redirect(`/s/${slug}`);
 
   const [{ data: collections }, { data: products }, { data: images }] = await Promise.all([
-    supabase.from("storefront_collections").select("*").eq("store_id", store.id ?? "").eq("is_published", true).order("position"),
+    supabase.from("storefront_collections").select("*").eq("store_id", store.id ?? "").order("position"),
     supabase.from("products").select("*").eq("store_id", store.id ?? "").eq("status", "published").order("name"),
     supabase.from("storefront_product_images").select("*").eq("store_id", store.id ?? "").order("position"),
   ]);
