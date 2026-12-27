@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-50",
+  "name": "Beauty Boutique Modern",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Modern boutique beauty storefront with clean campaign hero, curated routines and premium contemporary care.",
+  "designDirection": "Modern boutique beauty storefront with clean campaign hero, curated routines and premium contemporary care.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-45",
+  "name": "Fashion Boutique Modern",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Modern boutique fashion storefront with curated designer edit, sleek lookbook and refined wardrobe categories.",
+  "designDirection": "Modern boutique fashion storefront with curated designer edit, sleek lookbook and refined wardrobe categories.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-48",
+  "name": "Fragrance Boutique Modern",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Modern boutique fragrance storefront with sleek scent discovery, signature perfume and curated gift collections.",
+  "designDirection": "Modern boutique fragrance storefront with sleek scent discovery, signature perfume and curated gift collections.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-54",
+  "name": "Home Boutique Modern",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Modern boutique home storefront with curated contemporary interiors, refined decor and room collections.",
+  "designDirection": "Modern boutique home storefront with curated contemporary interiors, refined decor and room collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-46",
+  "name": "Food Boutique Modern",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Modern boutique food storefront with curated gourmet, fresh ingredients and contemporary food collections.",
+  "designDirection": "Modern boutique food storefront with curated gourmet, fresh ingredients and contemporary food collections.",
+  "status": "registered"
+},
+{
+  "id": "TECH-28",
+  "name": "Tech Boutique Modern",
+  "industry": "Technology & Electronics",
+  "description": "Modern boutique tech storefront with curated devices, modern feature cards and sleek technology collections.",
+  "designDirection": "Modern boutique tech storefront with curated devices, modern feature cards and sleek technology collections.",
+  "status": "registered"
+},
+{
+  "id": "EDU-41",
+  "name": "Education Boutique Modern",
+  "industry": "Driving Schools & Education",
+  "description": "Modern boutique education storefront with curated courses, expert programmes and contemporary learner experience.",
+  "designDirection": "Modern boutique education storefront with curated courses, expert programmes and contemporary learner experience.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-50",
+  "name": "Driving Boutique Modern",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Modern boutique driving storefront with curated lessons, learner resources and contemporary road training.",
+  "designDirection": "Modern boutique driving storefront with curated lessons, learner resources and contemporary road training.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-45",
+  "name": "Property Boutique Modern",
+  "industry": "Real Estate & Property",
+  "description": "Modern boutique property storefront with curated listings, contemporary homes and refined location discovery.",
+  "designDirection": "Modern boutique property storefront with curated listings, contemporary homes and refined location discovery.",
+  "status": "registered"
+},
+{
+  "id": "PRO-30",
+  "name": "Services Boutique Modern",
+  "industry": "Professional & Business Services",
+  "description": "Modern boutique services storefront with curated expert categories, sleek consultation flow and contemporary design.",
+  "designDirection": "Modern boutique services storefront with curated expert categories, sleek consultation flow and contemporary design.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-49",
   "name": "Beauty Urban Luxe",
   "industry": "Beauty, Cosmetics & Personal Care",
