@@ -7,66 +7,47 @@ import { IMPLEMENTED_THEME_IDS } from "@/lib/implemented-storefront-themes";
 
 type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroDescription?: string; heroEyebrow?: string; heroCta?: string; heroArtLabel?: string; heroImageUrl?: string; logoUrl?: string; faviconUrl?: string; browserTitle?: string };
 type Props = { storeId: string; initialTheme: ThemeId; initialAppearance: Appearance; allowedThemes: ThemeId[]; advancedCustomization: boolean };
-type Section = "themes" | "brand" | "homepage" | "preview";
-const validHex = (value: string) => /^#[0-9a-fA-F]{6}$/.test(value);
+type Section = "design" | "brand" | "home";
+const validHex = (v: string) => /^#[0-9a-fA-F]{6}$/.test(v);
 
 export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization }: Props) {
-  const [selected, setSelected] = useState<ThemeId>(initialTheme);
-  const [appearance, setAppearance] = useState<Appearance>(initialAppearance);
-  const [section, setSection] = useState<Section>("themes");
-  const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [search, setSearch] = useState("");
-  const themes = useMemo(() => STORE_THEMES.filter(theme => IMPLEMENTED_THEME_IDS.has(theme.id)), []);
-  const filtered = themes.filter(theme => (theme.name + " " + theme.category + " " + theme.description).toLowerCase().includes(search.toLowerCase()));
-  const theme = themes.find(item => item.id === selected) ?? themes[0] ?? STORE_THEMES[0];
-  const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : theme.preview.accent;
-  const background = appearance.background && validHex(appearance.background) ? appearance.background : theme.preview.background;
-  const ink = appearance.text && validHex(appearance.text) ? appearance.text : theme.preview.ink;
-  const nav: { id: Section; title: string; sub: string }[] = [
-    { id: "themes", title: "Theme & Layout", sub: "Choose your store design" },
-    { id: "brand", title: "Branding", sub: "Logo and brand colours" },
-    { id: "homepage", title: "Homepage", sub: "Banner and welcome text" },
-    { id: "preview", title: "Store Preview", sub: "Review your changes" },
-  ];
+  const [selected,setSelected]=useState<ThemeId>(initialTheme);
+  const [appearance,setAppearance]=useState<Appearance>(initialAppearance);
+  const [section,setSection]=useState<Section>("design");
+  const [saving,setSaving]=useState(false);
+  const [uploading,setUploading]=useState(false);
+  const [message,setMessage]=useState("");
+  const [search,setSearch]=useState("");
+  const themes=useMemo(()=>STORE_THEMES.filter(t=>IMPLEMENTED_THEME_IDS.has(t.id)),[]);
+  const filtered=themes.filter(t=>(t.name+" "+t.category+" "+t.description).toLowerCase().includes(search.toLowerCase()));
+  const theme=themes.find(t=>t.id===selected)??themes[0]??STORE_THEMES[0];
+  const accent=appearance.accent&&validHex(appearance.accent)?appearance.accent:theme.preview.accent;
+  const background=appearance.background&&validHex(appearance.background)?appearance.background:theme.preview.background;
+  const ink=appearance.text&&validHex(appearance.text)?appearance.text:theme.preview.ink;
 
-  async function upload(kind: "hero" | "logo" | "favicon", file?: File) {
-    if (!file) return;
-    const types = kind === "favicon" ? ["image/png", "image/x-icon", "image/vnd.microsoft.icon", "image/svg+xml"] : ["image/png", "image/jpeg", "image/webp"];
-    if (!types.includes(file.type) || file.size > 5 * 1024 * 1024) { setMessage("Please use a supported image under 5 MB."); return; }
-    setUploading(true); setMessage("");
-    try {
-      const data = new FormData(); data.append("file", file); data.append("kind", kind);
-      const response = await fetch(`/api/stores/${storeId}/brand-assets`, { method: "POST", body: data });
-      const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "Upload failed.");
-      const key = kind === "hero" ? "heroImageUrl" : kind === "logo" ? "logoUrl" : "faviconUrl";
-      setAppearance(current => ({ ...current, [key]: result.url })); setMessage("Image uploaded. Save changes to apply it.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Image upload failed."); }
-    finally { setUploading(false); }
+  async function upload(kind:"hero"|"logo"|"favicon",file?:File){
+    if(!file)return;
+    const types=kind==="favicon"?["image/png","image/x-icon","image/vnd.microsoft.icon","image/svg+xml"]:["image/png","image/jpeg","image/webp"];
+    if(!types.includes(file.type)||file.size>5*1024*1024){setMessage("Choose a supported image smaller than 5 MB.");return;}
+    setUploading(true);setMessage("");
+    try{const data=new FormData();data.append("file",file);data.append("kind",kind);const res=await fetch(`/api/stores/${storeId}/brand-assets`,{method:"POST",body:data});const result=await res.json();if(!res.ok)throw new Error(result.error??"Upload failed.");const key=kind==="hero"?"heroImageUrl":kind==="logo"?"logoUrl":"faviconUrl";setAppearance(current=>({...current,[key]:result.url}));setMessage("Image uploaded. Remember to save your changes.");}
+    catch(e){setMessage(e instanceof Error?e.message:"Upload failed.");}finally{setUploading(false);}
   }
-
-  async function save() {
-    setSaving(true); setMessage("");
-    try {
-      const response = await fetch(`/api/stores/${storeId}/theme`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ themeId: selected, appearance }) });
-      const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "Could not save changes.");
-      setMessage("Saved successfully. Your storefront design is updated.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save changes."); }
-    finally { setSaving(false); }
+  async function save(){
+    setSaving(true);setMessage("");
+    try{const res=await fetch(`/api/stores/${storeId}/theme`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({themeId:selected,appearance})});const result=await res.json();if(!res.ok)throw new Error(result.error??"Couldn't save changes.");setMessage("Your changes are saved.");}
+    catch(e){setMessage(e instanceof Error?e.message:"Couldn't save changes.");}finally{setSaving(false);}
   }
-
-  return <div className="theme-studio theme-studio-simple">
-    <header className="theme-studio-heading"><div><div className="eyebrow">STORE EDITOR</div><h2>Make your store yours</h2><p>Choose a design, add your branding and edit your homepage. Your products and orders stay safe.</p></div><Link className="button button-outline" href={`/dashboard/stores/${storeId}`}>← Store dashboard</Link></header>
-    <div className="theme-editor-layout">
-      <nav className="theme-editor-nav" aria-label="Store editor sections">{nav.map(item => <button type="button" key={item.id} className={section === item.id ? "active" : ""} onClick={() => setSection(item.id)}><b>{item.title}</b><small>{item.sub}</small></button>)}</nav>
-      <main className="theme-editor-panel">
-        {section === "themes" && <section><div className="theme-editor-title"><div><h2>Choose a storefront design</h2><p>25 distinct themes. Pick one to see it in your preview.</p></div><span>{themes.length} designs</span></div><label className="theme-search"><span>⌕</span><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search designs…" aria-label="Search themes"/></label><div className="theme-grid">{filtered.map(item => {const locked = !allowedThemes.includes(item.id); const active = selected === item.id; return <button type="button" key={item.id} disabled={locked} onClick={() => { setSelected(item.id); setMessage(item.name + " selected. Save changes to apply."); }} className={"theme-choice " + (active ? "theme-choice-active" : "") + (locked ? " theme-choice-locked" : "")}><div className="theme-preview" style={{background:item.preview.background,color:item.preview.ink}}><div className="theme-preview-nav"><b>{item.name.toUpperCase()}</b><span>SHOP　 MENU</span></div><div className="theme-preview-hero"><div><small>{item.category}</small><strong>{item.heroHeadline ?? item.name}</strong><p>{item.description}</p><i>{item.heroCta ?? "Explore collection"} →</i></div><div className="theme-preview-art" style={{background:item.preview.hero}}><span>{item.category}</span></div></div><div className="theme-preview-products"><i/><i/><i/></div></div><div className="theme-choice-info"><span><strong>{item.name}</strong><small>{item.category} · {item.description}</small></span><b>{active ? "✓ Selected" : locked ? "🔒 Upgrade" : "Choose"}</b></div></button>;})}{!filtered.length && <p>No designs found. Try a different search.</p>}</div></section>}
-        {section === "brand" && <section><h2>Your brand</h2><p>Keep your store consistent with your business identity.</p><div className="theme-customizer-grid"><label>Store logo<input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={event => upload("logo",event.target.files?.[0])}/>{appearance.logoUrl && <img src={appearance.logoUrl} alt="Uploaded logo" style={{maxWidth:140,maxHeight:70}}/>}</label><label>Browser tab name<input value={appearance.browserTitle ?? ""} maxLength={70} placeholder="Your store name" onChange={event => setAppearance(current => ({...current,browserTitle:event.target.value}))}/></label><label>Favicon<input type="file" accept="image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml" disabled={uploading} onChange={event => upload("favicon",event.target.files?.[0])}/>{appearance.faviconUrl && <img src={appearance.faviconUrl} alt="Favicon" style={{width:32,height:32}}/>}</label><label>Brand colour<input type="color" value={accent} onChange={event => setAppearance(current => ({...current,accent:event.target.value}))}/></label><label>Page background<input type="color" value={background} disabled={!advancedCustomization} onChange={event => setAppearance(current => ({...current,background:event.target.value}))}/></label><label>Text colour<input type="color" value={ink} disabled={!advancedCustomization} onChange={event => setAppearance(current => ({...current,text:event.target.value}))}/></label></div>{!advancedCustomization && <p className="theme-upgrade-note">Advanced background and text colours require an eligible plan.</p>}</section>}
-        {section === "homepage" && <section><h2>Homepage content</h2><p>Set the welcome message customers see when they visit your store.</p><div className="theme-customizer-grid"><label>Main headline<input value={appearance.headline ?? ""} maxLength={90} placeholder={theme.heroHeadline ?? "Welcome to our store"} onChange={event => setAppearance(current => ({...current,headline:event.target.value}))}/></label><label>Small heading<input value={appearance.heroEyebrow ?? ""} maxLength={60} placeholder="A short label above the headline" onChange={event => setAppearance(current => ({...current,heroEyebrow:event.target.value}))}/></label><label>Short description<textarea value={appearance.heroDescription ?? ""} maxLength={240} rows={3} placeholder="Tell customers what makes your store special" onChange={event => setAppearance(current => ({...current,heroDescription:event.target.value}))}/></label><label>Button text<input value={appearance.heroCta ?? ""} maxLength={40} placeholder="Shop our collection" onChange={event => setAppearance(current => ({...current,heroCta:event.target.value}))}/></label><label>Banner image<input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={event => upload("hero",event.target.files?.[0])}/>{appearance.heroImageUrl && <img src={appearance.heroImageUrl} alt="Homepage banner" style={{maxWidth:180,maxHeight:90}}/>}</label><label>Image panel label<input value={appearance.heroArtLabel ?? ""} maxLength={50} placeholder="Optional image caption" onChange={event => setAppearance(current => ({...current,heroArtLabel:event.target.value}))}/></label></div></section>}
-        {section === "preview" && <section><h2>Storefront preview</h2><p>Review your selected design and content before saving.</p><div className="theme-live-preview" style={{background,color:ink,borderColor:accent}}><div className="eyebrow">{appearance.heroEyebrow || theme.category}</div><h3>{appearance.headline?.trim() || theme.heroHeadline || theme.name}</h3><p>{appearance.heroDescription?.trim() || theme.description}</p>{appearance.heroImageUrl && <img src={appearance.heroImageUrl} alt="Store banner" style={{maxWidth:"100%",maxHeight:260,objectFit:"cover"}}/>}<span style={{background:accent,color:"#fff"}}>{appearance.heroCta || theme.heroCta || "Shop collection"}</span><small>Selected design: {theme.name}</small></div></section>}
-        <footer className="theme-editor-save"><span role="status">{message}</span><button className="button button-primary" type="button" onClick={save} disabled={saving || uploading}>{saving ? "Saving…" : "Save changes"}</button></footer>
-      </main>
-    </div>
+  const sections:[Section,string,string][]=[["design","1","Choose a design"],["brand","2","Add your branding"],["home","3","Edit your homepage"]];
+  return <div className="theme-studio merchant-editor">
+    <header className="merchant-editor-header"><div><span className="merchant-editor-kicker">YOUR ONLINE STORE</span><h1>Store design</h1><p>Three simple steps to make your shop look and feel like your brand.</p></div><Link href={`/dashboard/stores/${storeId}`} className="merchant-editor-back">← Back to dashboard</Link></header>
+    <div className="merchant-editor-steps">{sections.map(([id,num,label])=><button type="button" key={id} onClick={()=>setSection(id)} className={section===id?"current":""}><span>{num}</span>{label}</button>)}</div>
+    <main className="merchant-editor-card">
+      {section==="design"&&<section><div className="merchant-editor-sectionhead"><div><h2>Choose the look of your store</h2><p>Pick a style you like. You can change it any time.</p></div><span className="merchant-editor-count">{themes.length} designs</span></div><input className="merchant-editor-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by theme or business type…" aria-label="Search themes"/><div className="merchant-theme-grid">{filtered.map(t=>{const active=selected===t.id;const locked=!allowedThemes.includes(t.id);return <button type="button" key={t.id} disabled={locked} onClick={()=>{setSelected(t.id);setMessage(t.name+" selected. Save to apply.");}} className={"merchant-theme-card "+(active?"chosen ":"")+(locked?"locked":"")}><div className="merchant-theme-art" style={{background:t.preview.background,color:t.preview.ink}}><div className="merchant-theme-minihead"><b>{t.name.toUpperCase()}</b><span>SHOP　 MENU</span></div><div className="merchant-theme-hero"><div><small>{t.category}</small><strong>{t.heroHeadline??t.name}</strong><p>{t.description}</p><i>{t.heroCta??"Explore store"} →</i></div><div className="merchant-theme-image" style={{background:t.preview.hero}}/></div><div className="merchant-theme-products"><i/><i/><i/></div></div><div className="merchant-theme-meta"><span><b>{t.name}</b><small>{t.category}</small></span><span className="merchant-theme-choice">{active?"✓ Selected":locked?"Upgrade":"Select theme"}</span></div></button>;})}{!filtered.length&&<p>No themes found. Try another search.</p>}</div></section>}
+      {section==="brand"&&<section><h2>Make it your brand</h2><p>Add your logo and choose your main colour. We'll keep the design clean and consistent.</p><div className="merchant-editor-fields"><label>Store logo <small>PNG, JPG or WebP · max 5 MB</small><input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={e=>upload("logo",e.target.files?.[0])}/>{appearance.logoUrl&&<img src={appearance.logoUrl} alt="Your logo" className="merchant-upload-preview"/>}</label><label>Store name in browser tab<input value={appearance.browserTitle??""} maxLength={70} placeholder="Your business name" onChange={e=>setAppearance(a=>({...a,browserTitle:e.target.value}))}/></label><label className="merchant-color-field">Main brand colour <span><input type="color" value={accent} onChange={e=>setAppearance(a=>({...a,accent:e.target.value}))}/><code>{accent.toUpperCase()}</code></span></label>{advancedCustomization&&<><label className="merchant-color-field">Page background <span><input type="color" value={background} onChange={e=>setAppearance(a=>({...a,background:e.target.value}))}/><code>{background.toUpperCase()}</code></span></label><label className="merchant-color-field">Text colour <span><input type="color" value={ink} onChange={e=>setAppearance(a=>({...a,text:e.target.value}))}/><code>{ink.toUpperCase()}</code></span></label></>}</div></section>}
+      {section==="home"&&<section><h2>Welcome customers to your store</h2><p>Keep it short and friendly. You can preview your changes before saving.</p><div className="merchant-editor-fields"><label>Main headline<input value={appearance.headline??""} maxLength={90} placeholder={theme.heroHeadline??"Welcome to our store"} onChange={e=>setAppearance(a=>({...a,headline:e.target.value}))}/></label><label>Small heading<input value={appearance.heroEyebrow??""} maxLength={60} placeholder="A little introduction" onChange={e=>setAppearance(a=>({...a,heroEyebrow:e.target.value}))}/></label><label>Short description<textarea value={appearance.heroDescription??""} maxLength={240} rows={3} placeholder="Tell shoppers what you offer" onChange={e=>setAppearance(a=>({...a,heroDescription:e.target.value}))}/></label><label>Button label<input value={appearance.heroCta??""} maxLength={40} placeholder="Shop now" onChange={e=>setAppearance(a=>({...a,heroCta:e.target.value}))}/></label><label>Homepage banner <small>PNG, JPG or WebP · max 5 MB</small><input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={e=>upload("hero",e.target.files?.[0])}/>{appearance.heroImageUrl&&<img src={appearance.heroImageUrl} alt="Homepage banner" className="merchant-upload-preview"/>}</label></div></section>}
+      <footer className="merchant-editor-footer"><span role="status">{message}</span><button type="button" onClick={save} disabled={saving||uploading}>{saving?"Saving…":"Save changes"}</button></footer>
+    </main>
+    <aside className="merchant-editor-help">Your products, prices and orders are not changed when you edit your store design.</aside>
   </div>;
 }
