@@ -828,3 +828,45 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .theme-retail-essentials{--tpl-bg:#f5f5ef;--tpl-ink:#303a31;--tpl-accent:#6c846c;--tpl-surface:#e5e9df}.tpl-essentials-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw;padding:5vw}.tpl-essentials-hero img{max-height:400px}.tpl-essentials-filter{padding:14px 5vw;background:#e5e9df;font-size:12px}
 .theme-retail-classic-store{--tpl-bg:#f6f2eb;--tpl-ink:#3c3328;--tpl-accent:#a96f42;--tpl-surface:#e9dfd2}.tpl-classicstore-hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw;padding:5vw}.tpl-classicstore-hero img{max-height:430px}.tpl-department-grid>div{grid-template-columns:repeat(3,1fr)!important}
 @media(max-width:760px){.standalone-theme-template nav,.standalone-theme-template header{gap:12px;flex-wrap:wrap;padding:14px 5vw}.standalone-theme-template .theme-template-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tpl-luxury-split,.tpl-botanic-story,.tpl-boutique-feature,.tpl-trend-hero,.tpl-capsule-hero,.tpl-fresh-hero,.tpl-academy-hero,.tpl-driving-hero,.tpl-learning-hero,.tpl-campus-hero,.tpl-masterclass-hero,.tpl-tech-hero,.tpl-essentials-hero,.tpl-classicstore-hero{grid-template-columns:1fr}.tpl-room-categories>div,.tpl-drop-tiles>div,.tpl-performance-disciplines>div,.tpl-courses-paths>div,.tpl-bakery-special>div,.tpl-department-grid>div{grid-template-columns:1fr 1fr!important}.tpl-glamour-full,.tpl-drop-cover,.tpl-cafe-cover,.tpl-bakery-hero,.tpl-performance-hero,.tpl-prime-home{min-height:360px}}
+
+/* Simplified, guided Store Editor */
+.theme-studio-simple{max-width:1500px;margin:0 auto}
+.theme-editor-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start;margin-top:24px}
+.theme-editor-nav{position:sticky;top:18px;display:grid;gap:8px;background:#fff;border:1px solid #e2e7ef;border-radius:14px;padding:10px}
+.theme-editor-nav button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border:0;border-radius:10px;background:transparent;color:#26364a;cursor:pointer}
+.theme-editor-nav button.active{background:#fff4d1;color:#17253a;box-shadow:inset 3px 0 #edb92d}
+.theme-editor-nav button small{font-size:12px;color:#738197}
+.theme-editor-panel{min-width:0;background:#fff;border:1px solid #e2e7ef;border-radius:14px;padding:24px}
+.theme-editor-title{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.theme-editor-title>span{background:#f0f3f8;border-radius:20px;padding:7px 12px;font-size:12px}
+.theme-editor-panel h2{margin:0 0 8px;font-size:24px}
+.theme-editor-panel section>p{color:#6a778b;margin:0 0 22px}
+.theme-studio-simple .theme-search{display:flex;align-items:center;gap:10px;border:1px solid #dfe5ed;border-radius:10px;padding:0 12px;margin:20px 0}
+.theme-studio-simple .theme-search input{border:0;outline:0;min-width:0;width:100%;padding:12px;background:transparent}
+.theme-studio-simple .theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.theme-studio-simple .theme-choice{border:1px solid #e1e6ee;border-radius:12px;overflow:hidden;background:white;text-align:left;padding:0;cursor:pointer;color:inherit}
+.theme-studio-simple .theme-choice-active{border:2px solid #d9a91f;box-shadow:0 0 0 2px #fff4d0}
+.theme-studio-simple .theme-choice-locked{opacity:.55;cursor:not-allowed}
+.theme-studio-simple .theme-preview{padding:14px;min-height:190px;display:flex;flex-direction:column;gap:16px}
+.theme-studio-simple .theme-preview-nav{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.05em}
+.theme-studio-simple .theme-preview-hero{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;align-items:center}
+.theme-studio-simple .theme-preview-hero strong{display:block;font-family:Georgia,serif;font-size:22px;line-height:1.15;margin:8px 0}
+.theme-studio-simple .theme-preview-hero p{font-size:10px;line-height:1.4}
+.theme-studio-simple .theme-preview-hero i{font-size:10px;font-style:normal;background:var(--theme-accent,#222);color:white;padding:6px 8px;display:inline-block}
+.theme-studio-simple .theme-preview-art{min-height:95px;display:flex;align-items:center;justify-content:center;color:white;font-size:10px}
+.theme-studio-simple .theme-preview-products{display:flex;gap:8px}
+.theme-studio-simple .theme-preview-products i{height:26px;flex:1;background:var(--theme-accent,#aaa);opacity:.2}
+.theme-studio-simple .theme-choice-info{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px}
+.theme-studio-simple .theme-choice-info>span{display:grid;gap:5px}
+.theme-studio-simple .theme-choice-info small{font-size:11px;color:#6a778b}
+.theme-studio-simple .theme-choice-info>b{font-size:12px;color:#53657a;white-space:nowrap}
+.theme-editor-save{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #e5eaf1;margin-top:24px;padding-top:18px}
+.theme-editor-save [role=status]{font-size:13px;color:#4b647b}
+.theme-studio-simple .theme-customizer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.theme-studio-simple .theme-customizer-grid label{display:grid;gap:8px;font-size:13px;font-weight:600}
+.theme-studio-simple .theme-customizer-grid input:not([type=file]),.theme-studio-simple .theme-customizer-grid textarea{width:100%;border:1px solid #dfe5ed;border-radius:8px;padding:11px;font:inherit;font-weight:400}
+.theme-studio-simple .theme-customizer-grid input[type=file]{max-width:100%;font-size:12px}
+.theme-studio-simple .theme-live-preview{padding:32px;border:1px solid;border-radius:12px}
+.theme-studio-simple .theme-live-preview h3{font-size:clamp(25px,4vw,44px);font-family:Georgia,serif}
+.theme-studio-simple .theme-live-preview span{display:inline-block;padding:12px 18px;border-radius:6px;margin:14px 0}
+@media(max-width:800px){.theme-editor-layout{grid-template-columns:1fr}.theme-editor-nav{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.theme-studio-simple .theme-grid{grid-template-columns:1fr}.theme-studio-simple .theme-customizer-grid{grid-template-columns:1fr}.theme-editor-panel{padding:16px}}
