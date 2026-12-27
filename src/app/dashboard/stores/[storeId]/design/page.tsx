@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import ThemeStudio from "./theme-studio";
 import { createClient } from "@/lib/supabase/server";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
+import { IMPLEMENTED_THEME_IDS } from "@/lib/implemented-storefront-themes";
 
 type Settings = { storefront?: { themeId?: string; appearance?: { accent?: string; background?: string; text?: string; headline?: string } } };
 
@@ -22,7 +23,9 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
 
   const settings = (store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings : {}) as Settings;
   const storefront = settings.storefront ?? {};
-  const allowedThemes = (plan?.theme_access ?? ["minimal", "retail"]) as ThemeId[];
+  const planCode = subscription?.plan_code?.toLowerCase() ?? "";
+  // Scale merchants are entitled to the complete 25-theme library. Keep database entitlements for other plans.
+  const allowedThemes = (planCode === "scale" ? [...IMPLEMENTED_THEME_IDS] : (plan?.theme_access ?? ["minimal", "retail"])) as ThemeId[];
   const selectedTheme = allowedThemes.includes(storefront.themeId as ThemeId) ? storefront.themeId as ThemeId : allowedThemes[0] ?? "minimal";
 
   return (
