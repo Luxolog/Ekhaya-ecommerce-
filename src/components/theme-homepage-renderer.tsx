@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/storefront";
+import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
 import { AuraLuxeTemplate } from "@/components/storefront-templates/25-standalone-templates";
 import { BotanicTemplate } from "@/components/storefront-templates/25-standalone-templates";
@@ -59,7 +60,7 @@ const R:Record<string,Recipe>={
 };
 export const themeNavigation:Record<Recipe["journey"],string[]>={luxury:["Home","Fragrance","Collections","New In","Discovery","Bag"],botanical:["Rituals","Ingredients","Skin","Body","Wellness","Bag"],campaign:["Campaign","New Season","Women","Men","Editorial","Bag"],room:["Rooms","Living","Bedroom","Bath","Styling","Bag"],boutique:["The Edit","Designers","Collections","Journal","Our Story","Bag"],drop:["Drops","Shop","Streetwear","Lookbook","Community","Bag"],classic:["New Arrivals","Wardrobe","Collections","Journal","About","Bag"],trend:["Trending","Looks","New In","Saved Styles","Sale","Bag"],capsule:["Capsule","Essentials","Tops","Bottoms","Layers","Bag"],sport:["Training","Running","Outdoor","Gear","Performance","Bag"],menu:["Menu","Breakfast","Lunch","Dinner","Drinks","Order"],craft:["Our Craft","Coffee","Brewing","Subscriptions","Visit","Shop"],fresh:["Fresh Today","Fruit & Veg","Pantry","Meal Ideas","Offers","Basket"],bakery:["Today's Bakes","Bread","Cakes","Seasonal","Occasions","Order"],quick:["Quick Order","Popular","Combos","Deals","Reorder","Basket"],pathway:["Study Areas","Programmes","Qualifications","Career Paths","Admissions","Apply"],driving:["Learner Licence","Lessons","Packages","Instructors","School Info","Enquire"],elearn:["Learning Paths","Courses","Skills","Certificates","My Learning","Start"],campus:["Faculties","Campus Life","Admissions","Student Hub","Events","Explore"],masterclass:["Experts","Masterclasses","Executive","Outcomes","Insights","Apply"],tech:["Phones","Computing","Audio","Compare","Buying Guide","Deals"],interior:["Rooms","Furniture","Decor","Inspiration","Design Help","Shop"],deals:["Departments","Daily Deals","Bestsellers","Clearance","Rewards","Shop"],essential:["Household","Cleaning","Kitchen","Storage","Everyday","Shop"],departments:["Departments","New Arrivals","Best Sellers","Collections","Our Story","Shop"]};export function getThemeRecipe(themeId:string){return R[themeId]??null;}
 function Heading({label,title,href}:{label:string;title:string;href:string}){return <header className="theme-engine-heading"><span>{label}</span><h2>{title}</h2><Link href={href}>View all ↗</Link></header>}
-const TEMPLATE_BY_THEME:Record<string,(p:import("@/components/storefront-templates/25-standalone-templates").TemplateProps)=>JSX.Element>={"beauty-aura-luxe": AuraLuxeTemplate,
+const TEMPLATE_BY_THEME:Record<string,(p:import("@/components/storefront-templates/25-standalone-templates").TemplateProps)=>ReactNode>={"beauty-aura-luxe": AuraLuxeTemplate,
 "beauty-botanic": BotanicTemplate,
 "beauty-glamour": GlamourTemplate,
 "beauty-pure-living": PureLivingTemplate,
