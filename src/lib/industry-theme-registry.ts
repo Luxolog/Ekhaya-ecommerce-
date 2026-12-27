@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-52",
+  "name": "Beauty Boutique Color",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Colorful boutique beauty storefront with vibrant campaign, playful care routines and bright premium product tiles.",
+  "designDirection": "Colorful boutique beauty storefront with vibrant campaign, playful care routines and bright premium product tiles.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-47",
+  "name": "Fashion Boutique Color",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Colorful boutique fashion storefront with expressive designer edit, bold lookbook and playful premium style.",
+  "designDirection": "Colorful boutique fashion storefront with expressive designer edit, bold lookbook and playful premium style.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-50",
+  "name": "Fragrance Boutique Color",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Colorful boutique fragrance storefront with playful scent discovery, colorful perfume collections and gift edits.",
+  "designDirection": "Colorful boutique fragrance storefront with playful scent discovery, colorful perfume collections and gift edits.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-56",
+  "name": "Home Boutique Color",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Colorful boutique home storefront with vibrant room styling, creative decor and playful design collections.",
+  "designDirection": "Colorful boutique home storefront with vibrant room styling, creative decor and playful design collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-48",
+  "name": "Food Boutique Color",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Colorful boutique food storefront with bright gourmet categories, fresh ingredients and playful premium picks.",
+  "designDirection": "Colorful boutique food storefront with bright gourmet categories, fresh ingredients and playful premium picks.",
+  "status": "registered"
+},
+{
+  "id": "TECH-30",
+  "name": "Tech Boutique Color",
+  "industry": "Technology & Electronics",
+  "description": "Colorful boutique tech storefront with vibrant device cards, modern accessories and lively product discovery.",
+  "designDirection": "Colorful boutique tech storefront with vibrant device cards, modern accessories and lively product discovery.",
+  "status": "registered"
+},
+{
+  "id": "EDU-43",
+  "name": "Education Boutique Color",
+  "industry": "Driving Schools & Education",
+  "description": "Colorful boutique education storefront with bright expert courses, engaging programmes and vibrant learning paths.",
+  "designDirection": "Colorful boutique education storefront with bright expert courses, engaging programmes and vibrant learning paths.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-52",
+  "name": "Driving Boutique Color",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Colorful boutique driving storefront with learner journey cards, vibrant lesson packages and road safety learning.",
+  "designDirection": "Colorful boutique driving storefront with learner journey cards, vibrant lesson packages and road safety learning.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-47",
+  "name": "Property Boutique Color",
+  "industry": "Real Estate & Property",
+  "description": "Colorful boutique property storefront with vibrant home cards, location discovery and playful listing presentation.",
+  "designDirection": "Colorful boutique property storefront with vibrant home cards, location discovery and playful listing presentation.",
+  "status": "registered"
+},
+{
+  "id": "PRO-32",
+  "name": "Services Boutique Color",
+  "industry": "Professional & Business Services",
+  "description": "Colorful boutique services storefront with bright expert cards, friendly service categories and playful enquiry flow.",
+  "designDirection": "Colorful boutique services storefront with bright expert cards, friendly service categories and playful enquiry flow.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-51",
   "name": "Beauty Boutique Minimal",
   "industry": "Beauty, Cosmetics & Personal Care",
