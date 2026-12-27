@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-25",
+  "name": "Beauty Boutique",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Boutique beauty storefront with soft editorial imagery, curated beauty categories and refined product presentation.",
+  "designDirection": "Boutique beauty storefront with soft editorial imagery, curated beauty categories and refined product presentation.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-20",
+  "name": "Fashion Studio",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Fashion studio storefront with lookbook-led hero, designer collections and visual style discovery.",
+  "designDirection": "Fashion studio storefront with lookbook-led hero, designer collections and visual style discovery.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-23",
+  "name": "Fragrance Boutique",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Fragrance boutique storefront with scent families, gift edits and elegant signature perfume displays.",
+  "designDirection": "Fragrance boutique storefront with scent families, gift edits and elegant signature perfume displays.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-28",
+  "name": "Home Design Market",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home design marketplace storefront with room-led collections, inspiration panels and curated products.",
+  "designDirection": "Home design marketplace storefront with room-led collections, inspiration panels and curated products.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-21",
+  "name": "Foodie Corner",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Foodie storefront with recipe-inspired categories, featured treats and warm menu-style product cards.",
+  "designDirection": "Foodie storefront with recipe-inspired categories, featured treats and warm menu-style product cards.",
+  "status": "registered"
+},
+{
+  "id": "TECH-04",
+  "name": "Tech Essentials",
+  "industry": "Technology & Electronics",
+  "description": "Tech essentials storefront with clean product grid, accessories categories and specification-led layout.",
+  "designDirection": "Tech essentials storefront with clean product grid, accessories categories and specification-led layout.",
+  "status": "registered"
+},
+{
+  "id": "EDU-16",
+  "name": "Education Centre",
+  "industry": "Driving Schools & Education",
+  "description": "Education centre storefront with programme categories, course information and clear enquiry pathways.",
+  "designDirection": "Education centre storefront with programme categories, course information and clear enquiry pathways.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-24",
+  "name": "Auto Care Centre",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Auto care storefront with service categories, maintenance packages and vehicle care product selection.",
+  "designDirection": "Auto care storefront with service categories, maintenance packages and vehicle care product selection.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-20",
+  "name": "Property Finder",
+  "industry": "Real Estate & Property",
+  "description": "Property finder storefront with listing cards, location categories and search-led discovery.",
+  "designDirection": "Property finder storefront with listing cards, location categories and search-led discovery.",
+  "status": "registered"
+},
+{
+  "id": "PRO-06",
+  "name": "Local Services Pro",
+  "industry": "Professional & Business Services",
+  "description": "Local service storefront with service area categories, professional profile and quick enquiry journey.",
+  "designDirection": "Local service storefront with service area categories, professional profile and quick enquiry journey.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-23",
   "name": "African Beauty House",
   "industry": "Beauty, Cosmetics & Personal Care",
