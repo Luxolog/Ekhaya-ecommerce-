@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BUILD-11",
+  "name": "BuildPro",
+  "industry": "Construction, Home Improvement & Trades",
+  "description": "Construction contractor storefront with project portfolio, service lines, quote requests and bold project imagery.",
+  "designDirection": "Construction contractor storefront with project portfolio, service lines, quote requests and bold project imagery.",
+  "status": "registered"
+},
+{
+  "id": "BUILD-12",
+  "name": "Trade Masters",
+  "industry": "Construction, Home Improvement & Trades",
+  "description": "Trade services storefront with skilled professionals, service categories and practical enquiry calls to action.",
+  "designDirection": "Trade services storefront with skilled professionals, service categories and practical enquiry calls to action.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-15",
+  "name": "Interior Studio",
+  "industry": "Real Estate & Property",
+  "description": "Interior design storefront with project gallery, design process and curated home collections.",
+  "designDirection": "Interior design storefront with project gallery, design process and curated home collections.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-15",
+  "name": "Garden Living",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Garden and outdoor living storefront with seasonal category discovery and nature-led visuals.",
+  "designDirection": "Garden and outdoor living storefront with seasonal category discovery and nature-led visuals.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-16",
+  "name": "TechHub",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Technology storefront with product specs, comparison cues, category navigation and modern grid.",
+  "designDirection": "Technology storefront with product specs, comparison cues, category navigation and modern grid.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-17",
+  "name": "Book Haven",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Bookshop storefront with reading lists, genre collections, featured authors and clean editorial cards.",
+  "designDirection": "Bookshop storefront with reading lists, genre collections, featured authors and clean editorial cards.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-18",
+  "name": "Office Essentials",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Office supplies storefront with practical category filters, bundles and everyday essentials.",
+  "designDirection": "Office supplies storefront with practical category filters, bundles and everyday essentials.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-19",
+  "name": "Natural Living",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Natural and eco-friendly products storefront with earthy palette, ingredient stories and curated discovery.",
+  "designDirection": "Natural and eco-friendly products storefront with earthy palette, ingredient stories and curated discovery.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-13",
+  "name": "Kids Couture",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Children's clothing storefront with cheerful visuals, age-based categories and soft product cards.",
+  "designDirection": "Children's clothing storefront with cheerful visuals, age-based categories and soft product cards.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-14",
+  "name": "Bridal Elegance",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Bridal storefront with elegant editorial hero, appointment enquiries and refined gown collections.",
+  "designDirection": "Bridal storefront with elegant editorial hero, appointment enquiries and refined gown collections.",
+  "status": "registered"
+},
+{
   "id": "FOOD-11",
   "name": "Mama's Kitchen",
   "industry": "Restaurants, Food & Hospitality",
