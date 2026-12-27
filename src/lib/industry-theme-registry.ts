@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-51",
+  "name": "Beauty Boutique Minimal",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Minimal boutique beauty storefront with elegant whitespace, curated care rituals and simple premium product cards.",
+  "designDirection": "Minimal boutique beauty storefront with elegant whitespace, curated care rituals and simple premium product cards.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-46",
+  "name": "Fashion Boutique Minimal",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Minimal boutique fashion storefront with refined wardrobe edit, clean lookbook and understated product layout.",
+  "designDirection": "Minimal boutique fashion storefront with refined wardrobe edit, clean lookbook and understated product layout.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-49",
+  "name": "Fragrance Boutique Minimal",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Minimal boutique fragrance storefront with clean scent profiles, curated perfume and elegant whitespace.",
+  "designDirection": "Minimal boutique fragrance storefront with clean scent profiles, curated perfume and elegant whitespace.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-55",
+  "name": "Home Boutique Minimal",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Minimal boutique home storefront with clean room styling, curated decor and understated lifestyle collections.",
+  "designDirection": "Minimal boutique home storefront with clean room styling, curated decor and understated lifestyle collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-47",
+  "name": "Food Boutique Minimal",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Minimal boutique food storefront with clean gourmet categories, fresh ingredients and simple product discovery.",
+  "designDirection": "Minimal boutique food storefront with clean gourmet categories, fresh ingredients and simple product discovery.",
+  "status": "registered"
+},
+{
+  "id": "TECH-29",
+  "name": "Tech Boutique Minimal",
+  "industry": "Technology & Electronics",
+  "description": "Minimal boutique tech storefront with clean device presentation, concise features and curated tech categories.",
+  "designDirection": "Minimal boutique tech storefront with clean device presentation, concise features and curated tech categories.",
+  "status": "registered"
+},
+{
+  "id": "EDU-42",
+  "name": "Education Boutique Minimal",
+  "industry": "Driving Schools & Education",
+  "description": "Minimal boutique education storefront with clear courses, curated programmes and uncluttered learning journey.",
+  "designDirection": "Minimal boutique education storefront with clear courses, curated programmes and uncluttered learning journey.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-51",
+  "name": "Driving Boutique Minimal",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Minimal boutique driving storefront with clear lesson paths, learner resources and simple K53 study navigation.",
+  "designDirection": "Minimal boutique driving storefront with clear lesson paths, learner resources and simple K53 study navigation.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-46",
+  "name": "Property Boutique Minimal",
+  "industry": "Real Estate & Property",
+  "description": "Minimal boutique property storefront with clean listings, curated homes and clear location discovery.",
+  "designDirection": "Minimal boutique property storefront with clean listings, curated homes and clear location discovery.",
+  "status": "registered"
+},
+{
+  "id": "PRO-31",
+  "name": "Services Boutique Minimal",
+  "industry": "Professional & Business Services",
+  "description": "Minimal boutique services storefront with clean expertise cards, curated consultation and simple service navigation.",
+  "designDirection": "Minimal boutique services storefront with clean expertise cards, curated consultation and simple service navigation.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-50",
   "name": "Beauty Boutique Modern",
   "industry": "Beauty, Cosmetics & Personal Care",
