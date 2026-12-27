@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "SCENT-29",
+  "name": "Scent Heritage",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Heritage fragrance storefront with origin-led story, earthy palette and signature scent collections.",
+  "designDirection": "Heritage fragrance storefront with origin-led story, earthy palette and signature scent collections.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-31",
+  "name": "Beauty Botanical",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Botanical beauty storefront with natural ingredient story, gentle routines and sage-toned collections.",
+  "designDirection": "Botanical beauty storefront with natural ingredient story, gentle routines and sage-toned collections.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-26",
+  "name": "Fashion Heritage",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Heritage fashion storefront with textile story, modern African style and editorial collection cards.",
+  "designDirection": "Heritage fashion storefront with textile story, modern African style and editorial collection cards.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-35",
+  "name": "Home Natural",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Natural home storefront with organic materials, calm room collections and sustainable living inspiration.",
+  "designDirection": "Natural home storefront with organic materials, calm room collections and sustainable living inspiration.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-27",
+  "name": "Fresh Origins",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Farm-to-table food storefront with origin stories, seasonal produce and fresh pantry categories.",
+  "designDirection": "Farm-to-table food storefront with origin stories, seasonal produce and fresh pantry categories.",
+  "status": "registered"
+},
+{
+  "id": "TECH-09",
+  "name": "Tech Future",
+  "industry": "Technology & Electronics",
+  "description": "Future technology storefront with innovative devices, modern specs and futuristic product highlights.",
+  "designDirection": "Future technology storefront with innovative devices, modern specs and futuristic product highlights.",
+  "status": "registered"
+},
+{
+  "id": "EDU-22",
+  "name": "Learning Heritage",
+  "industry": "Driving Schools & Education",
+  "description": "Education storefront with cultural learning, qualifications and community-focused study paths.",
+  "designDirection": "Education storefront with cultural learning, qualifications and community-focused study paths.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-31",
+  "name": "Road Heritage",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving education storefront with learner pathways, road safety story and K53 resources.",
+  "designDirection": "Driving education storefront with learner pathways, road safety story and K53 resources.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-26",
+  "name": "Property Origins",
+  "industry": "Real Estate & Property",
+  "description": "Property storefront with local area stories, residential listings and neighbourhood discovery.",
+  "designDirection": "Property storefront with local area stories, residential listings and neighbourhood discovery.",
+  "status": "registered"
+},
+{
+  "id": "PRO-11",
+  "name": "Community Business",
+  "industry": "Professional & Business Services",
+  "description": "Community business storefront with local entrepreneurs, service categories and merchant profiles.",
+  "designDirection": "Community business storefront with local entrepreneurs, service categories and merchant profiles.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-30",
   "name": "Beauty Luxe Studio",
   "industry": "Beauty, Cosmetics & Personal Care",
