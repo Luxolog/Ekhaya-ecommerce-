@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-33",
+  "name": "Beauty Essentials Pro",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Professional beauty storefront with service bundles, expert care and clean product/service catalogue.",
+  "designDirection": "Professional beauty storefront with service bundles, expert care and clean product/service catalogue.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-28",
+  "name": "Fashion Everyday",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Everyday fashion storefront with easy wardrobe categories, approachable style and practical product grids.",
+  "designDirection": "Everyday fashion storefront with easy wardrobe categories, approachable style and practical product grids.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-31",
+  "name": "Scent Everyday",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Everyday fragrance storefront with accessible scent categories, popular picks and simple discovery.",
+  "designDirection": "Everyday fragrance storefront with accessible scent categories, popular picks and simple discovery.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-37",
+  "name": "Home Everyday",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Everyday home storefront with practical room categories, useful products and straightforward shopping.",
+  "designDirection": "Everyday home storefront with practical room categories, useful products and straightforward shopping.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-29",
+  "name": "Food Everyday",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Everyday food storefront with grocery essentials, popular meals and quick category browsing.",
+  "designDirection": "Everyday food storefront with grocery essentials, popular meals and quick category browsing.",
+  "status": "registered"
+},
+{
+  "id": "TECH-11",
+  "name": "Tech Everyday",
+  "industry": "Technology & Electronics",
+  "description": "Everyday technology storefront with accessories, useful devices and accessible product browsing.",
+  "designDirection": "Everyday technology storefront with accessories, useful devices and accessible product browsing.",
+  "status": "registered"
+},
+{
+  "id": "EDU-24",
+  "name": "Learning Everyday",
+  "industry": "Driving Schools & Education",
+  "description": "Everyday learning storefront with beginner courses, study resources and simple learning paths.",
+  "designDirection": "Everyday learning storefront with beginner courses, study resources and simple learning paths.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-33",
+  "name": "Driving Everyday",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Everyday driving school storefront with learner licence study, lesson categories and student support.",
+  "designDirection": "Everyday driving school storefront with learner licence study, lesson categories and student support.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-28",
+  "name": "Property Everyday",
+  "industry": "Real Estate & Property",
+  "description": "Everyday property storefront with residential listings, rental options and easy neighbourhood browsing.",
+  "designDirection": "Everyday property storefront with residential listings, rental options and easy neighbourhood browsing.",
+  "status": "registered"
+},
+{
+  "id": "PRO-13",
+  "name": "Services Everyday",
+  "industry": "Professional & Business Services",
+  "description": "Everyday local services storefront with clear service categories, provider profiles and quick contact.",
+  "designDirection": "Everyday local services storefront with clear service categories, provider profiles and quick contact.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-32",
   "name": "Beauty Prestige",
   "industry": "Beauty, Cosmetics & Personal Care",
