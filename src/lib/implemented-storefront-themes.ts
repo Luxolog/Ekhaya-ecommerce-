@@ -2,6 +2,156 @@ export type ImplementedThemeLayout = "editorial"|"story"|"campaign"|"discovery"|
 export type ImplementedTheme = { id:string; name:string; industry:string; description:string; layout:ImplementedThemeLayout; palette:{background:string;surface:string;ink:string;accent:string;hero:string}; status:"implemented"; };
 export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
   {
+    "id": "fragrance-marketplace",
+    "name": "Fragrance Marketplace",
+    "industry": "Perfume & Fragrance",
+    "description": "Multi-category scent marketplace with discovery filters, category cards and accessible catalog browsing.",
+    "layout": "catalog",
+    "palette": {
+      "background": "#f5f6f8",
+      "surface": "#ffffff",
+      "ink": "#222b36",
+      "accent": "#496c9a",
+      "hero": "#e4eaf2"
+    },
+    "status": "implemented"
+  },
+  {
+    "id": "signature-collection",
+    "name": "Signature Collection",
+    "industry": "Perfume & Fragrance",
+    "description": "Premium signature perfume house layout featuring hero collection and editorial product grid.",
+    "layout": "curated",
+    "palette": {
+      "background": "#171512",
+      "surface": "#25221e",
+      "ink": "#f6f0e5",
+      "accent": "#c5a46a",
+      "hero": "#39332a"
+    },
+    "status": "implemented"
+  },
+  {
+    "id": "botanical-mist",
+    "name": "Botanical Mist",
+    "industry": "Perfume & Fragrance",
+    "description": "Natural fragrance and essential oil storefront with sage palette and ingredient storytelling.",
+    "layout": "story",
+    "palette": {
+      "background": "#eef3e9",
+      "surface": "#ffffff",
+      "ink": "#293b2c",
+      "accent": "#71936c",
+      "hero": "#d7e4d1"
+    },
+    "status": "implemented"
+  },
+  {
+    "id": "velvet-rose",
+    "name": "Velvet Rose",
+    "industry": "Perfume & Fragrance",
+    "description": "Romantic burgundy and rose fragrance campaign with soft editorial typography.",
+    "layout": "campaign",
+    "palette": {
+      "background": "#2c1821",
+      "surface": "#3b2630",
+      "ink": "#fff0f3",
+      "accent": "#bd6c86",
+      "hero": "#623348"
+    },
+    "status": "implemented"
+  },
+  {
+    "id": "golden-elixir",
+    "name": "Golden Elixir",
+    "industry": "Perfume & Fragrance",
+    "description": "Champagne and gold premium scent presentation with luminous hero and refined signature range.",
+    "layout": "editorial",
+    "palette": {
+      "background": "#191611",
+      "surface": "#28231b",
+      "ink": "#f9f0df",
+      "accent": "#d0ad63",
+      "hero": "#51432a"
+    },
+    "status": "implemented"
+  },
+  {
+    "id": "african-origins",
+    "name": "African Origins",
+    "industry": "Perfume & Fragrance",
+    "description": "Contemporary African-inspired fragrance storytelling with earthy tones and heritage-led collections.",
+    "layout": "story",
+    "palette": {
+      "background": "#f4eee3",
+      "surface": "#fffaf2",
+      "ink": "#32291e",
+      "accent": "#9b6b3d",
+      "hero": "#e0c9a7"
+    },
+    "status": "implemented"
+  },
+  {
+    "id": "fresh-aura",
+    "name": "Fresh Aura",
+    "industry": "Perfume & Fragrance",
+    "description": "Clean fresh scent discovery in crisp white, silver-blue accents and minimal product cards.",
+    "layout": "discovery",
+    "palette": {
+      "background": "#f7fafb",
+      "surface": "#ffffff",
+      "ink": "#26343a",
+      "accent": "#6b9ba8",
+      "hero": "#e3eff2"
+    },
+    "status": "implemented"
+  },
+  {
+    "id": "floral-essence",
+    "name": "Floral Essence",
+    "industry": "Perfume & Fragrance",
+    "description": "Soft floral fragrance campaign with rose tones, botanical imagery and airy collection tiles.",
+    "layout": "campaign",
+    "palette": {
+      "background": "#fbf3f5",
+      "surface": "#ffffff",
+      "ink": "#3e2933",
+      "accent": "#b96888",
+      "hero": "#f0d9e4"
+    },
+    "status": "implemented"
+  },
+  {
+    "id": "oud-royale",
+    "name": "Oud Royale",
+    "industry": "Perfume & Fragrance",
+    "description": "Warm oriental fragrance storefront with deep woods, amber notes and rich editorial panels.",
+    "layout": "story",
+    "palette": {
+      "background": "#211710",
+      "surface": "#30251d",
+      "ink": "#f4e8d7",
+      "accent": "#b9844e",
+      "hero": "#5a3b28"
+    },
+    "status": "implemented"
+  },
+  {
+    "id": "scent-noir",
+    "name": "Scent Noir",
+    "industry": "Perfume & Fragrance",
+    "description": "Dark luxury perfume editorial with black, gold and curated signature scent cards.",
+    "layout": "editorial",
+    "palette": {
+      "background": "#11100f",
+      "surface": "#211e19",
+      "ink": "#f6efe3",
+      "accent": "#c6a45f",
+      "hero": "#453927"
+    },
+    "status": "implemented"
+  },
+  {
     "id": "beauty-aura-luxe",
     "name": "Aura Luxe",
     "industry": "Beauty & Fragrance",
