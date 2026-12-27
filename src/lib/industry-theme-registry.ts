@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-29",
+  "name": "Beauty Signature",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Signature beauty storefront with premium routine panels, featured products and elegant boutique layout.",
+  "designDirection": "Signature beauty storefront with premium routine panels, featured products and elegant boutique layout.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-24",
+  "name": "Fashion Noir",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Dark luxury fashion storefront with dramatic editorial hero, premium collections and bold product grids.",
+  "designDirection": "Dark luxury fashion storefront with dramatic editorial hero, premium collections and bold product grids.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-27",
+  "name": "Scent Gallery",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Fragrance gallery storefront with scent collection showcases, note-led discovery and editorial presentation.",
+  "designDirection": "Fragrance gallery storefront with scent collection showcases, note-led discovery and editorial presentation.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-33",
+  "name": "Home Living Luxe",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Luxury home living storefront with refined interiors, room collections and high-end decor presentation.",
+  "designDirection": "Luxury home living storefront with refined interiors, room collections and high-end decor presentation.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-25",
+  "name": "Organic Pantry",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Organic pantry storefront with natural food categories, ingredient stories and sustainable shopping cues.",
+  "designDirection": "Organic pantry storefront with natural food categories, ingredient stories and sustainable shopping cues.",
+  "status": "registered"
+},
+{
+  "id": "TECH-07",
+  "name": "Tech Innovation",
+  "industry": "Technology & Electronics",
+  "description": "Innovative tech storefront with modern product features, device categories and bold digital layout.",
+  "designDirection": "Innovative tech storefront with modern product features, device categories and bold digital layout.",
+  "status": "registered"
+},
+{
+  "id": "EDU-20",
+  "name": "Learning Pro",
+  "industry": "Driving Schools & Education",
+  "description": "Professional learning storefront with certification programmes, expert resources and career outcomes.",
+  "designDirection": "Professional learning storefront with certification programmes, expert resources and career outcomes.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-29",
+  "name": "Driving Pro",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Professional driving education storefront with course pathways, lesson packages and learner support.",
+  "designDirection": "Professional driving education storefront with course pathways, lesson packages and learner support.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-24",
+  "name": "Property Elite",
+  "industry": "Real Estate & Property",
+  "description": "Premium real estate storefront with elite listings, property story and high-end buyer enquiries.",
+  "designDirection": "Premium real estate storefront with elite listings, property story and high-end buyer enquiries.",
+  "status": "registered"
+},
+{
+  "id": "PRO-09",
+  "name": "Business Elite",
+  "industry": "Professional & Business Services",
+  "description": "Premium business services storefront with executive expertise, solution categories and consultation calls.",
+  "designDirection": "Premium business services storefront with executive expertise, solution categories and consultation calls.",
+  "status": "registered"
+},
+{
   "id": "SCENT-26",
   "name": "Scent House",
   "industry": "Perfume, Fragrance & Beauty Products",
