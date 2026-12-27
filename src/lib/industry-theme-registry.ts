@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-41",
+  "name": "Beauty Boutique Luxe",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Luxury boutique beauty storefront with elegant campaign hero, refined routine cards and signature product collections.",
+  "designDirection": "Luxury boutique beauty storefront with elegant campaign hero, refined routine cards and signature product collections.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-36",
+  "name": "Fashion Boutique Luxe",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Luxury boutique fashion storefront with editorial lookbook, exclusive wardrobe and elegant product presentation.",
+  "designDirection": "Luxury boutique fashion storefront with editorial lookbook, exclusive wardrobe and elegant product presentation.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-39",
+  "name": "Fragrance Boutique Luxe",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Luxury fragrance boutique storefront with house story, signature scent notes and refined perfume collections.",
+  "designDirection": "Luxury fragrance boutique storefront with house story, signature scent notes and refined perfume collections.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-45",
+  "name": "Home Boutique Luxe",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Luxury home boutique storefront with curated room design, elegant decor and refined interior collections.",
+  "designDirection": "Luxury home boutique storefront with curated room design, elegant decor and refined interior collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-37",
+  "name": "Food Boutique Luxe",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Luxury food boutique storefront with gourmet gifts, premium pantry and curated delicacy collections.",
+  "designDirection": "Luxury food boutique storefront with gourmet gifts, premium pantry and curated delicacy collections.",
+  "status": "registered"
+},
+{
+  "id": "TECH-19",
+  "name": "Tech Boutique Luxe",
+  "industry": "Technology & Electronics",
+  "description": "Luxury technology boutique storefront with curated premium devices, accessories and refined product cards.",
+  "designDirection": "Luxury technology boutique storefront with curated premium devices, accessories and refined product cards.",
+  "status": "registered"
+},
+{
+  "id": "EDU-32",
+  "name": "Education Boutique Luxe",
+  "industry": "Driving Schools & Education",
+  "description": "Luxury education boutique storefront with curated expert courses, premium programmes and learner support.",
+  "designDirection": "Luxury education boutique storefront with curated expert courses, premium programmes and learner support.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-41",
+  "name": "Driving Boutique Luxe",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Luxury driving academy boutique with personalized lesson packages, instructor expertise and learner resources.",
+  "designDirection": "Luxury driving academy boutique with personalized lesson packages, instructor expertise and learner resources.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-36",
+  "name": "Property Boutique Luxe",
+  "industry": "Real Estate & Property",
+  "description": "Luxury property boutique storefront with curated premium homes, bespoke viewing and refined listings.",
+  "designDirection": "Luxury property boutique storefront with curated premium homes, bespoke viewing and refined listings.",
+  "status": "registered"
+},
+{
+  "id": "PRO-21",
+  "name": "Services Boutique Luxe",
+  "industry": "Professional & Business Services",
+  "description": "Luxury professional services boutique with curated expertise, bespoke advisory and elegant service presentation.",
+  "designDirection": "Luxury professional services boutique with curated expertise, bespoke advisory and elegant service presentation.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-40",
   "name": "Beauty Premium",
   "industry": "Beauty, Cosmetics & Personal Care",
