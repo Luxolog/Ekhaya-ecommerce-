@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ScentNoirTemplate, OudRoyaleTemplate, FloralEssenceTemplate, FreshAuraTemplate, AfricanOriginsTemplate, GoldenElixirTemplate, VelvetRoseTemplate, BotanicalMistTemplate, SignatureCollectionTemplate, FragranceMarketplaceTemplate } from "@/components/storefront-templates/25-standalone-templates";
+
 import { ProductCard } from "@/components/storefront";
 import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
@@ -84,7 +86,7 @@ const TEMPLATE_BY_THEME:Record<string,(p:import("@/components/storefront-templat
 "retail-primestore": PrimeStoreTemplate,
 "retail-megamart": MegaMartTemplate,
 "retail-essentials": EssentialsTemplate,
-"retail-classic-store": ClassicStoreTemplate};
+"retail-classic-store": ClassicStoreTemplate,"scent-noir":ScentNoirTemplate,"oud-royale":OudRoyaleTemplate,"floral-essence":FloralEssenceTemplate,"fresh-aura":FreshAuraTemplate,"african-origins":AfricanOriginsTemplate,"golden-elixir":GoldenElixirTemplate,"velvet-rose":VelvetRoseTemplate,"botanical-mist":BotanicalMistTemplate,"signature-collection":SignatureCollectionTemplate,"fragrance-marketplace":FragranceMarketplaceTemplate,};
 export default function ThemeHomepageRenderer({store,products,collections,imageByProduct,heroImageUrl,design}:Props){
  const id=store.storefront_theme_id??""; const recipe=R[id]; if(!recipe)return <main className="public-store-empty">This storefront theme is not available.</main>;
  const slug=store.slug??""; const headline=typeof design.headline==="string"&&design.headline.trim()?design.headline:recipe.headline; const intro=typeof design.heroDescription==="string"&&design.heroDescription.trim()?design.heroDescription:recipe.intro;
