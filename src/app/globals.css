@@ -870,3 +870,40 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .theme-studio-simple .theme-live-preview h3{font-size:clamp(25px,4vw,44px);font-family:Georgia,serif}
 .theme-studio-simple .theme-live-preview span{display:inline-block;padding:12px 18px;border-radius:6px;margin:14px 0}
 @media(max-width:800px){.theme-editor-layout{grid-template-columns:1fr}.theme-editor-nav{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.theme-studio-simple .theme-grid{grid-template-columns:1fr}.theme-studio-simple .theme-customizer-grid{grid-template-columns:1fr}.theme-editor-panel{padding:16px}}
+
+/* Store Editor polish pass: enforce component layout against global button styles */
+.theme-studio-simple{padding:24px 28px 40px;background:#f5f7fb;color:#17263b}
+.theme-studio-simple .theme-studio-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:26px 30px;background:linear-gradient(115deg,#101c32,#233b5a);color:#fff;border-radius:18px;margin-bottom:22px}
+.theme-studio-simple .theme-studio-heading h2{font-family:inherit;font-size:clamp(26px,3vw,36px);font-weight:750;letter-spacing:-.035em;margin:8px 0}
+.theme-studio-simple .theme-studio-heading p{color:#d2dced;max-width:650px;margin:0}
+.theme-studio-simple .theme-studio-heading .eyebrow{color:#f3c84b;font-weight:700;letter-spacing:.12em}
+.theme-studio-simple .theme-editor-layout{grid-template-columns:220px minmax(0,1fr);gap:20px}
+.theme-studio-simple .theme-editor-nav{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e3e9f1;border-radius:16px;padding:10px;box-shadow:0 4px 18px #14243a08}
+.theme-studio-simple .theme-editor-nav button{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:5px!important;width:100%!important;min-height:68px!important;text-align:left!important;padding:13px 15px!important;border:1px solid transparent!important;border-radius:11px!important;background:#fff!important;color:#1d2d43!important;white-space:normal!important;box-shadow:none!important;font-size:14px!important;line-height:1.25!important}
+.theme-studio-simple .theme-editor-nav button.active{background:#fff6d9!important;border-color:#f0d477!important;box-shadow:inset 4px 0 #e5b629!important}
+.theme-studio-simple .theme-editor-nav button b{font-weight:750}
+.theme-studio-simple .theme-editor-nav button small{display:block!important;font-size:12px!important;color:#738198!important;font-weight:400!important}
+.theme-studio-simple .theme-editor-panel{padding:28px;border:1px solid #e3e9f1;border-radius:16px;box-shadow:0 4px 18px #14243a08}
+.theme-studio-simple .theme-editor-panel h2{font-family:inherit;font-weight:750;letter-spacing:-.025em;color:#1b2b42}
+.theme-studio-simple .theme-editor-title>span{color:#40536c;background:#edf2f8}
+.theme-studio-simple .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.theme-studio-simple .theme-choice{display:block!important;width:100%!important;min-width:0!important;border:1px solid #e0e7f0!important;border-radius:14px!important;overflow:hidden!important;background:#fff!important;text-align:left!important;padding:0!important;cursor:pointer!important;color:inherit!important;box-shadow:0 3px 12px #182b4408!important;transition:transform .15s ease,box-shadow .15s ease!important}
+.theme-studio-simple .theme-choice:hover{transform:translateY(-2px)!important;box-shadow:0 10px 25px #182b4414!important}
+.theme-studio-simple .theme-choice-active{border:2px solid #e0b42c!important;box-shadow:0 0 0 3px #fff2c5!important}
+.theme-studio-simple .theme-preview{min-height:205px!important;padding:18px!important;gap:18px!important;overflow:hidden!important}
+.theme-studio-simple .theme-preview-nav{display:flex!important;justify-content:space-between!important;align-items:center!important;font-size:9px!important;gap:8px!important;opacity:.75}
+.theme-studio-simple .theme-preview-hero{display:grid!important;grid-template-columns:1.1fr .9fr!important;gap:12px!important;align-items:center!important}
+.theme-studio-simple .theme-preview-hero strong{font-size:clamp(17px,1.7vw,26px)!important;line-height:1.08!important;letter-spacing:-.03em!important}
+.theme-studio-simple .theme-preview-hero p{font-size:10px!important;max-width:190px!important;opacity:.75!important}
+.theme-studio-simple .theme-preview-art{min-height:100px!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px #ffffff30!important}
+.theme-studio-simple .theme-preview-products{display:flex!important;gap:8px!important}
+.theme-studio-simple .theme-preview-products i{height:22px!important;border-radius:3px!important}
+.theme-studio-simple .theme-choice-info{display:flex!important;justify-content:space-between!important;align-items:center!important;padding:16px!important;gap:12px!important}
+.theme-studio-simple .theme-choice-info>span{display:grid!important;gap:6px!important;min-width:0!important}
+.theme-studio-simple .theme-choice-info strong{font-size:14px!important;font-weight:750!important}
+.theme-studio-simple .theme-choice-info small{font-size:11px!important;line-height:1.4!important;color:#738198!important}
+.theme-studio-simple .theme-choice-info>b{font-size:11px!important;white-space:nowrap!important;color:#526780!important;background:#eef3f8!important;padding:6px 9px!important;border-radius:20px!important}
+.theme-studio-simple .theme-editor-save{position:sticky;bottom:0;background:#fff;padding:18px 0 0;border-top:1px solid #e6ebf2}
+.theme-studio-simple .theme-editor-save .button-primary{background:#172b45!important;color:#fff!important;border-radius:9px!important;padding:13px 22px!important;font-weight:700!important}
+@media(max-width:900px){.theme-studio-simple{padding:16px}.theme-studio-simple .theme-editor-layout{grid-template-columns:1fr}.theme-studio-simple .theme-editor-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:static}.theme-studio-simple .theme-studio-heading{padding:22px;align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.theme-studio-simple .theme-grid{grid-template-columns:1fr}.theme-studio-simple .theme-editor-nav{grid-template-columns:1fr 1fr}.theme-studio-simple .theme-editor-panel{padding:16px}.theme-studio-simple .theme-editor-save{flex-direction:column;align-items:stretch}}
