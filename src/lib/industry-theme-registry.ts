@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-11",
+  "name": "Beauty Noir",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Dark luxury cosmetics storefront with bold black and gold product features.",
+  "designDirection": "Dark luxury cosmetics storefront with bold black and gold product features.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-12",
+  "name": "Pink Elegance",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Feminine beauty boutique with soft pink, ivory and editorial product cards.",
+  "designDirection": "Feminine beauty boutique with soft pink, ivory and editorial product cards.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-13",
+  "name": "Crown Prestige",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Premium hair and extensions storefront with rich black, champagne and elegant collection blocks.",
+  "designDirection": "Premium hair and extensions storefront with rich black, champagne and elegant collection blocks.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-14",
+  "name": "Gloss Studio",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Bright nail and polish storefront with playful color chips and trend-led browsing.",
+  "designDirection": "Bright nail and polish storefront with playful color chips and trend-led browsing.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-15",
+  "name": "Afro Chic Beauty",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Contemporary African beauty storefront using terracotta, earth tones and heritage storytelling.",
+  "designDirection": "Contemporary African beauty storefront using terracotta, earth tones and heritage storytelling.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-16",
+  "name": "Violet Muse",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Modern lavender beauty storefront with soft gradients and editorial product presentation.",
+  "designDirection": "Modern lavender beauty storefront with soft gradients and editorial product presentation.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-17",
+  "name": "Ocean Serenity",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Calm spa and wellness storefront with ocean blues, open spacing and ritual discovery.",
+  "designDirection": "Calm spa and wellness storefront with ocean blues, open spacing and ritual discovery.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-18",
+  "name": "Beauty Pop",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Colorful youthful cosmetics shop with punchy campaigns and playful product tiles.",
+  "designDirection": "Colorful youthful cosmetics shop with punchy campaigns and playful product tiles.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-11",
+  "name": "Luxe Avenue",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Designer fashion storefront with runway editorial and refined luxury merchandising.",
+  "designDirection": "Designer fashion storefront with runway editorial and refined luxury merchandising.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-12",
+  "name": "African Heritage",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Contemporary African fashion storefront with textile-inspired earthy design and collection storytelling.",
+  "designDirection": "Contemporary African fashion storefront with textile-inspired earthy design and collection storytelling.",
+  "status": "registered"
+},
+{
   "id": "SCENT-11",
   "name": "Scent Noir",
   "industry": "Perfume, Fragrance & Beauty Products",
