@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-26",
+  "name": "Beauty Rituals",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Beauty rituals storefront with routine-led discovery, ingredient notes and calm care collections.",
+  "designDirection": "Beauty rituals storefront with routine-led discovery, ingredient notes and calm care collections.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-21",
+  "name": "Fashion Collective",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Fashion collective storefront with designer stories, curated drops and collaborative style collections.",
+  "designDirection": "Fashion collective storefront with designer stories, curated drops and collaborative style collections.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-24",
+  "name": "Scent & Story",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Fragrance storytelling storefront with scent notes, collection narratives and editorial perfume cards.",
+  "designDirection": "Fragrance storytelling storefront with scent notes, collection narratives and editorial perfume cards.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-29",
+  "name": "African Home",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "African-inspired home and decor storefront with natural textures, heritage story and room-led collections.",
+  "designDirection": "African-inspired home and decor storefront with natural textures, heritage story and room-led collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-22",
+  "name": "Fresh Kitchen",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Fresh kitchen storefront with produce, meal essentials and recipe-led category discovery.",
+  "designDirection": "Fresh kitchen storefront with produce, meal essentials and recipe-led category discovery.",
+  "status": "registered"
+},
+{
+  "id": "TECH-05",
+  "name": "Device District",
+  "industry": "Technology & Electronics",
+  "description": "Device marketplace storefront with phone and computing categories, specs and popular tech picks.",
+  "designDirection": "Device marketplace storefront with phone and computing categories, specs and popular tech picks.",
+  "status": "registered"
+},
+{
+  "id": "EDU-17",
+  "name": "Career Academy",
+  "industry": "Driving Schools & Education",
+  "description": "Career academy storefront with qualifications, training programmes and career pathway sections.",
+  "designDirection": "Career academy storefront with qualifications, training programmes and career pathway sections.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-25",
+  "name": "Road Skills",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving skills storefront with K53 study, road training packages and learner progression journey.",
+  "designDirection": "Driving skills storefront with K53 study, road training packages and learner progression journey.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-21",
+  "name": "Property Living",
+  "industry": "Real Estate & Property",
+  "description": "Property living storefront with home types, neighbourhood discovery and lifestyle property cards.",
+  "designDirection": "Property living storefront with home types, neighbourhood discovery and lifestyle property cards.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-30",
+  "name": "Community Store",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Community store storefront with local merchant stories, community categories and curated products.",
+  "designDirection": "Community store storefront with local merchant stories, community categories and curated products.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-25",
   "name": "Beauty Boutique",
   "industry": "Beauty, Cosmetics & Personal Care",
