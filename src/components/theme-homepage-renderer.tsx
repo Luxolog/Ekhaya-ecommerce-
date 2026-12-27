@@ -111,7 +111,7 @@ import type { PublicProduct, PublicStore } from "@/lib/storefront";
 
 type Collection={id:string;slug?:string|null;name?:string|null;description?:string|null};
 type Props={store:PublicStore;products:PublicProduct[];collections:Collection[];imageByProduct:Map<string,string>;heroImageUrl?:string;design:Record<string,unknown>};
-export type Recipe={mode:string;eyebrow:string;headline:string;intro:string;collections:string;products:string;journey:"luxury"|"botanical"|"campaign"|"room"|"boutique"|"drop"|"classic"|"trend"|"capsule"|"sport"|"menu"|"craft"|"fresh"|"bakery"|"quick"|"pathway"|"driving"|"elearn"|"campus"|"masterclass"|"tech"|"interior"|"deals"|"essential"|"departments"|"catalog"|"beauty";};
+export type Recipe={mode:string;eyebrow:string;headline:string;intro:string;collections:string;products:string;journey:"luxury"|"botanical"|"campaign"|"room"|"boutique"|"drop"|"classic"|"trend"|"capsule"|"sport"|"menu"|"craft"|"fresh"|"bakery"|"quick"|"pathway"|"driving"|"elearn"|"campus"|"masterclass"|"tech"|"interior"|"deals"|"essential"|"departments"|"catalog"|"beauty"|"discovery"|"curated";};
 const R:Record<string,Recipe>={
 "beauty-aura-luxe":{mode:"luxury-editorial",eyebrow:"THE SIGNATURE SCENT EDIT",headline:"A ritual, refined.",intro:"Discover signature fragrances and considered essentials.",collections:"The fragrance wardrobe",products:"Signature creations",journey:"luxury"},
 "beauty-botanic":{mode:"botanical-story",eyebrow:"ROOTED IN NATURE",headline:"Care, grown beautifully.",intro:"Explore ingredient-led favourites, gentle rituals and botanical collections.",collections:"Explore by ritual",products:"Naturally considered",journey:"botanical"},
