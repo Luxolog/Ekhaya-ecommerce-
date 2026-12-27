@@ -65,6 +65,8 @@ export default async function PublicStorePage({ params, searchParams }: { params
     if (image.product_id && image.storage_path && !imageByProduct.has(image.product_id)) imageByProduct.set(image.product_id, supabase.storage.from("store-assets").getPublicUrl(image.storage_path).data.publicUrl);
   }
 
+  if (previewMode) return <StorefrontShell store={store}><RebuiltThemePreview store={store} products={(products ?? []) as unknown as PublicProduct[]} collections={(collections ?? []) as any[]} imageByProduct={imageByProduct} heroImageUrl={heroImageUrl} design={design as Record<string, unknown>} /></StorefrontShell>;
+
   return (
     <StorefrontShell store={store}>
       {organizationJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }} />}
