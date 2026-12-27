@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { StorefrontShell } from "@/components/storefront";
-import ThemeHomepageRenderer from "@/components/theme-homepage-renderer";
+import ThemeHomepageRenderer from "@/components/theme-homepage-renderer";\nimport RebuiltThemePreview from "@/components/storefront-theme-engine-preview";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import InganathiExactHomepage from "@/components/inganathi-exact-homepage";
 import { getStoreSeoMetadata, storeOrganizationJsonLd } from "@/lib/store-seo";
@@ -39,7 +39,7 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
   const theme = getStoreTheme(store.storefront_theme_id);
   const settings = storeConfig?.settings && typeof storeConfig.settings === "object" && !Array.isArray(storeConfig.settings) ? storeConfig.settings as Record<string, unknown> : {};
   const design = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
-  if (theme.id === "driving") return <InganathiExactHomepage store={store} />;
+  if (theme.id === "driving" && !previewMode) return <InganathiExactHomepage store={store} />;
 
   const [{ data: products }, { data: collections }, { data: images }] = await Promise.all([
     supabase.from("products").select("*").eq("store_id", store.id ?? "").eq("status", "published").order("name").limit(12),
