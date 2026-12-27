@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";\nimport { getThemeRecipe, 
 type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
 
 export async function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
-  const theme = getStoreTheme(store.storefront_theme_id);\n  const recipe = getThemeRecipe(store.storefront_theme_id ?? "");\n  const themed = Boolean(store.storefront_theme_id && recipe);\n  const journeyNav = themeNavigation[recipe.journey];
+  const theme = getStoreTheme(store.storefront_theme_id);\n  const recipe = getThemeRecipe(store.storefront_theme_id ?? "");\n  const themed = Boolean(store.storefront_theme_id && recipe);\n  const journeyNav = recipe ? themeNavigation[recipe.journey] : [];
   const driving = theme.id === "driving" || store.slug === "inganathi-driving-academy";
   const whatsapp = "https://wa.me/27713264047?text=Hi%20Inganathi%20Driving%20Academy%2C%20I%20would%20like%20to%20enquire%20about%20your%20services.";
   const sb = await createClient();
