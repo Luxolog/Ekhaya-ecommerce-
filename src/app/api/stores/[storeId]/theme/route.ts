@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
+import { IMPLEMENTED_THEME_IDS } from "@/lib/implemented-storefront-themes";
 import type { Json } from "@/types/database";
 
 const isHex = (value: unknown): value is string => typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
@@ -22,7 +23,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code,status").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (!subscription) return NextResponse.json({ error: "An active subscription is required to save a storefront theme." }, { status: 403 });
   const { data: plan } = await supabase.from("plans").select("theme_access,advanced_theme_customization").eq("code", subscription.plan_code).maybeSingle();
-  const allowed = (plan?.theme_access ?? ["minimal", "retail"]) as string[];
+  const planCode = subscription.plan_code.toLowerCase();
+  // Keep the save endpoint consistent with Theme Studio: Scale includes all 25 registered themes.
+  const allowed = planCode === "scale" ? [...IMPLEMENTED_THEME_IDS] : (plan?.theme_access ?? ["minimal", "retail"]) as string[];
   if (!allowed.includes(body.themeId)) return NextResponse.json({ error: "This theme is not included in your current plan." }, { status: 403 });
 
   const incoming = body.appearance ?? {};
