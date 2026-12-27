@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-23",
+  "name": "African Beauty House",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "African-inspired beauty storefront with rich heritage, natural care and warm story-led collections.",
+  "designDirection": "African-inspired beauty storefront with rich heritage, natural care and warm story-led collections.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-24",
+  "name": "Modern Cosmetics",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Contemporary cosmetics storefront with modern campaign blocks, beauty categories and clean product cards.",
+  "designDirection": "Contemporary cosmetics storefront with modern campaign blocks, beauty categories and clean product cards.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-18",
+  "name": "Designer Wardrobe",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Designer wardrobe storefront with refined collections, editorial imagery and premium fashion discovery.",
+  "designDirection": "Designer wardrobe storefront with refined collections, editorial imagery and premium fashion discovery.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-19",
+  "name": "Active Street",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Active street fashion storefront with athletic streetwear, dynamic campaign and drop collections.",
+  "designDirection": "Active street fashion storefront with athletic streetwear, dynamic campaign and drop collections.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-25",
+  "name": "Home Essentials Plus",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home essentials storefront with clear household categories, useful product tiles and everyday value.",
+  "designDirection": "Home essentials storefront with clear household categories, useful product tiles and everyday value.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-26",
+  "name": "Garden & Outdoor",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Outdoor living storefront with garden categories, seasonal imagery and nature-led collections.",
+  "designDirection": "Outdoor living storefront with garden categories, seasonal imagery and nature-led collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-20",
+  "name": "Food & Pantry",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Food and pantry storefront with grocery categories, recipes, fresh picks and pantry staples.",
+  "designDirection": "Food and pantry storefront with grocery categories, recipes, fresh picks and pantry staples.",
+  "status": "registered"
+},
+{
+  "id": "EDU-15",
+  "name": "Premium Learning",
+  "industry": "Driving Schools & Education",
+  "description": "Premium learning storefront with expert programmes, career pathways and course discovery.",
+  "designDirection": "Premium learning storefront with expert programmes, career pathways and course discovery.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-23",
+  "name": "Driving School Plus",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving school storefront with course options, learner study resources and lesson package sections.",
+  "designDirection": "Driving school storefront with course options, learner study resources and lesson package sections.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-27",
+  "name": "Merchant Hub Market",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Multi-merchant marketplace storefront with seller collections, curated finds and shopping departments.",
+  "designDirection": "Multi-merchant marketplace storefront with seller collections, curated finds and shopping departments.",
+  "status": "registered"
+},
+{
   "id": "SCENT-21",
   "name": "Perfume Atelier",
   "industry": "Perfume, Fragrance & Beauty Products",
