@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "SCENT-25",
+  "name": "Scent Signature",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Signature scent storefront with house notes, premium perfume presentation and a private collection feel.",
+  "designDirection": "Signature scent storefront with house notes, premium perfume presentation and a private collection feel.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-27",
+  "name": "Beauty Glow",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Beauty glow storefront with bright campaign imagery, skincare and makeup discovery and polished product cards.",
+  "designDirection": "Beauty glow storefront with bright campaign imagery, skincare and makeup discovery and polished product cards.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-22",
+  "name": "Urban Fashion",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Urban fashion storefront with bold typographic hero, city style categories and new drop merchandising.",
+  "designDirection": "Urban fashion storefront with bold typographic hero, city style categories and new drop merchandising.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-31",
+  "name": "Home Sanctuary",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home sanctuary storefront with calming room-led collections, warm neutrals and considered lifestyle products.",
+  "designDirection": "Home sanctuary storefront with calming room-led collections, warm neutrals and considered lifestyle products.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-23",
+  "name": "Fresh Market Plus",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Fresh market storefront with produce, pantry and grocery categories plus value-led shopping.",
+  "designDirection": "Fresh market storefront with produce, pantry and grocery categories plus value-led shopping.",
+  "status": "registered"
+},
+{
+  "id": "EDU-18",
+  "name": "Digital Campus",
+  "industry": "Driving Schools & Education",
+  "description": "Digital campus storefront with course catalogue, student resources and modern programme discovery.",
+  "designDirection": "Digital campus storefront with course catalogue, student resources and modern programme discovery.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-26",
+  "name": "Driving Academy Pro",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving academy storefront with lesson packages, learner preparation and professional instructor highlights.",
+  "designDirection": "Driving academy storefront with lesson packages, learner preparation and professional instructor highlights.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-27",
+  "name": "Auto Parts Pro",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Automotive parts storefront with vehicle categories, fitment guides and practical product catalogue.",
+  "designDirection": "Automotive parts storefront with vehicle categories, fitment guides and practical product catalogue.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-22",
+  "name": "Property Connect",
+  "industry": "Real Estate & Property",
+  "description": "Property agency storefront with location discovery, listings, agent cards and direct enquiries.",
+  "designDirection": "Property agency storefront with location discovery, listings, agent cards and direct enquiries.",
+  "status": "registered"
+},
+{
+  "id": "PRO-07",
+  "name": "Business Services Hub",
+  "industry": "Professional & Business Services",
+  "description": "Business service storefront with expertise areas, solutions catalogue and consultation-first journey.",
+  "designDirection": "Business service storefront with expertise areas, solutions catalogue and consultation-first journey.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-26",
   "name": "Beauty Rituals",
   "industry": "Beauty, Cosmetics & Personal Care",
