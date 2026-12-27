@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-48",
+  "name": "Beauty Heritage Luxe",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Luxury heritage beauty storefront with African-inspired brand story, premium natural care and elegant collections.",
+  "designDirection": "Luxury heritage beauty storefront with African-inspired brand story, premium natural care and elegant collections.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-43",
+  "name": "Fashion Heritage Luxe",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Luxury heritage fashion storefront with contemporary African design, premium textiles and refined editorial collections.",
+  "designDirection": "Luxury heritage fashion storefront with contemporary African design, premium textiles and refined editorial collections.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-46",
+  "name": "Fragrance Heritage Luxe",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Luxury heritage fragrance storefront with origin story, rich notes and premium signature perfume collection.",
+  "designDirection": "Luxury heritage fragrance storefront with origin story, rich notes and premium signature perfume collection.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-52",
+  "name": "Home Heritage Luxe",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Luxury heritage home storefront with African-inspired interiors, natural textures and premium decor collections.",
+  "designDirection": "Luxury heritage home storefront with African-inspired interiors, natural textures and premium decor collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-44",
+  "name": "Food Heritage Luxe",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Luxury heritage food storefront with African gourmet ingredients, premium traditional gifts and refined collections.",
+  "designDirection": "Luxury heritage food storefront with African gourmet ingredients, premium traditional gifts and refined collections.",
+  "status": "registered"
+},
+{
+  "id": "TECH-26",
+  "name": "Tech Heritage Luxe",
+  "industry": "Technology & Electronics",
+  "description": "Technology storefront with heritage-inspired design, premium device categories and refined modern product presentation.",
+  "designDirection": "Technology storefront with heritage-inspired design, premium device categories and refined modern product presentation.",
+  "status": "registered"
+},
+{
+  "id": "EDU-39",
+  "name": "Education Heritage Luxe",
+  "industry": "Driving Schools & Education",
+  "description": "Luxury education storefront with heritage learning story, expert programmes and premium study pathways.",
+  "designDirection": "Luxury education storefront with heritage learning story, expert programmes and premium study pathways.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-48",
+  "name": "Driving Heritage Luxe",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Luxury driving education storefront with local road story, professional instruction and K53 learner resources.",
+  "designDirection": "Luxury driving education storefront with local road story, professional instruction and K53 learner resources.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-43",
+  "name": "Property Heritage Luxe",
+  "industry": "Real Estate & Property",
+  "description": "Luxury property storefront with heritage homes, local architecture stories and premium residential listings.",
+  "designDirection": "Luxury property storefront with heritage homes, local architecture stories and premium residential listings.",
+  "status": "registered"
+},
+{
+  "id": "PRO-28",
+  "name": "Services Heritage Luxe",
+  "industry": "Professional & Business Services",
+  "description": "Luxury professional services storefront with local heritage story, premium expertise and bespoke advisory.",
+  "designDirection": "Luxury professional services storefront with local heritage story, premium expertise and bespoke advisory.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-47",
   "name": "Beauty Boutique Editorial",
   "industry": "Beauty, Cosmetics & Personal Care",
