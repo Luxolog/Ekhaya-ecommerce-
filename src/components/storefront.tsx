@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
 import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
-import { createClient } from "@/lib/supabase/server";\nimport { getThemeRecipe, themeNavigation } from "@/components/theme-homepage-renderer";
+import { createClient } from "@/lib/supabase/server";
+import { getThemeRecipe, themeNavigation } from "@/components/theme-homepage-renderer";
 
 type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
 
