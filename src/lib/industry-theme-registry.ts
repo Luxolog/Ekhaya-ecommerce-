@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "FOOD-11",
+  "name": "Mama's Kitchen",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Homestyle food storefront with warm family story, meal categories and generous menu cards.",
+  "designDirection": "Homestyle food storefront with warm family story, meal categories and generous menu cards.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-12",
+  "name": "Golden Grill",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Premium grill restaurant layout with dark charcoal, flame accents and signature menu highlights.",
+  "designDirection": "Premium grill restaurant layout with dark charcoal, flame accents and signature menu highlights.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-13",
+  "name": "Street Bites",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Fast casual takeaway storefront with bold menu tiles, combo highlights and quick order CTA.",
+  "designDirection": "Fast casual takeaway storefront with bold menu tiles, combo highlights and quick order CTA.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-14",
+  "name": "Royal Catering",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Premium catering storefront with event packages, elegant imagery and enquiry-led service sections.",
+  "designDirection": "Premium catering storefront with event packages, elegant imagery and enquiry-led service sections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-15",
+  "name": "Pizza District",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Pizza and Italian takeaway layout with menu-first ordering, popular combos and fresh campaign blocks.",
+  "designDirection": "Pizza and Italian takeaway layout with menu-first ordering, popular combos and fresh campaign blocks.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-16",
+  "name": "Taste of Africa",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "African cuisine storefront with heritage storytelling, warm colors and traditional menu sections.",
+  "designDirection": "African cuisine storefront with heritage storytelling, warm colors and traditional menu sections.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-11",
+  "name": "Urban Living",
+  "industry": "Real Estate & Property",
+  "description": "City apartment and urban living storefront with property cards, lifestyle imagery and search discovery.",
+  "designDirection": "City apartment and urban living storefront with property cards, lifestyle imagery and search discovery.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-12",
+  "name": "Home Haven",
+  "industry": "Real Estate & Property",
+  "description": "Residential homes and rental storefront with welcoming imagery, listing cards and enquiry journeys.",
+  "designDirection": "Residential homes and rental storefront with welcoming imagery, listing cards and enquiry journeys.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-13",
+  "name": "Commercial Estates",
+  "industry": "Real Estate & Property",
+  "description": "Commercial property storefront with professional listings, office categories and investment enquiries.",
+  "designDirection": "Commercial property storefront with professional listings, office categories and investment enquiries.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-14",
+  "name": "Holiday Homes",
+  "industry": "Real Estate & Property",
+  "description": "Holiday rental storefront with destination-led imagery, stay collections and booking enquiry prompts.",
+  "designDirection": "Holiday rental storefront with destination-led imagery, stay collections and booking enquiry prompts.",
+  "status": "registered"
+},
+{
   "id": "AUTO-11",
   "name": "Street Torque",
   "industry": "Automotive, Driving Schools & Transport",
