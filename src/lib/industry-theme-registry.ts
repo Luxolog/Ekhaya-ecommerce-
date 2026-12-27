@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "FINANCE-13",
+  "name": "Finance Ledger",
+  "industry": "Insurance, Finance & Financial Services",
+  "description": "Accounting and bookkeeping storefront with service pathways, business tools and professional trust panels.",
+  "designDirection": "Accounting and bookkeeping storefront with service pathways, business tools and professional trust panels.",
+  "status": "registered"
+},
+{
+  "id": "FINANCE-14",
+  "name": "Capital Edge",
+  "industry": "Insurance, Finance & Financial Services",
+  "description": "Business finance storefront with funding pathways, clear information panels and consultation enquiries.",
+  "designDirection": "Business finance storefront with funding pathways, clear information panels and consultation enquiries.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-16",
+  "name": "Property Prestige",
+  "industry": "Real Estate & Property",
+  "description": "Luxury property storefront with premium listing cards, large editorial imagery and private enquiry flow.",
+  "designDirection": "Luxury property storefront with premium listing cards, large editorial imagery and private enquiry flow.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-17",
+  "name": "Student Living",
+  "industry": "Real Estate & Property",
+  "description": "Student accommodation storefront with residence types, campus proximity and application information.",
+  "designDirection": "Student accommodation storefront with residence types, campus proximity and application information.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-18",
+  "name": "Land & Legacy",
+  "industry": "Real Estate & Property",
+  "description": "Land and development storefront with plot categories, investment information and enquiry-led listings.",
+  "designDirection": "Land and development storefront with plot categories, investment information and enquiry-led listings.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-19",
+  "name": "Auto Prestige",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Premium car dealership storefront with vehicle feature hero, inventory cards and finance enquiry.",
+  "designDirection": "Premium car dealership storefront with vehicle feature hero, inventory cards and finance enquiry.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-20",
+  "name": "MotorWorks",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Automotive repair storefront with service menu, workshop trust panels and booking enquiries.",
+  "designDirection": "Automotive repair storefront with service menu, workshop trust panels and booking enquiries.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-21",
+  "name": "Road Ready",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Learner and driving support storefront with K53 resources, lessons and confident learning pathways.",
+  "designDirection": "Learner and driving support storefront with K53 resources, lessons and confident learning pathways.",
+  "status": "registered"
+},
+{
+  "id": "FINANCE-15",
+  "name": "Cover Direct",
+  "industry": "Insurance, Finance & Financial Services",
+  "description": "Insurance quote storefront with simple cover selection, comparison cards and enquiry-first design.",
+  "designDirection": "Insurance quote storefront with simple cover selection, comparison cards and enquiry-first design.",
+  "status": "registered"
+},
+{
+  "id": "FINANCE-16",
+  "name": "Business Shield",
+  "industry": "Insurance, Finance & Financial Services",
+  "description": "SME insurance storefront with business cover categories, risk guidance and consultation pathways.",
+  "designDirection": "SME insurance storefront with business cover categories, risk guidance and consultation pathways.",
+  "status": "registered"
+},
+{
   "id": "EVENT-02",
   "name": "Wedding Moments",
   "industry": "Events & Services",
