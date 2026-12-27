@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-40",
+  "name": "Beauty Premium",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Premium beauty storefront with elevated care collections, luxury brand story and sophisticated product grid.",
+  "designDirection": "Premium beauty storefront with elevated care collections, luxury brand story and sophisticated product grid.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-35",
+  "name": "Fashion Premium",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Premium fashion storefront with refined seasonal campaign, designer collections and elevated wardrobe layout.",
+  "designDirection": "Premium fashion storefront with refined seasonal campaign, designer collections and elevated wardrobe layout.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-38",
+  "name": "Scent Premium",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Premium fragrance storefront with signature perfume story, refined scent profiles and high-end collection display.",
+  "designDirection": "Premium fragrance storefront with signature perfume story, refined scent profiles and high-end collection display.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-44",
+  "name": "Home Premium",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Premium home storefront with elevated interior imagery, sophisticated room collections and luxury decor.",
+  "designDirection": "Premium home storefront with elevated interior imagery, sophisticated room collections and luxury decor.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-36",
+  "name": "Food Premium",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Premium food storefront with curated fine ingredients, gourmet collection and elevated pantry categories.",
+  "designDirection": "Premium food storefront with curated fine ingredients, gourmet collection and elevated pantry categories.",
+  "status": "registered"
+},
+{
+  "id": "TECH-18",
+  "name": "Tech Premium",
+  "industry": "Technology & Electronics",
+  "description": "Premium technology storefront with flagship devices, detailed features and sophisticated product grid.",
+  "designDirection": "Premium technology storefront with flagship devices, detailed features and sophisticated product grid.",
+  "status": "registered"
+},
+{
+  "id": "EDU-31",
+  "name": "Education Premium",
+  "industry": "Driving Schools & Education",
+  "description": "Premium education storefront with expert programmes, advanced courses and refined learning pathway design.",
+  "designDirection": "Premium education storefront with expert programmes, advanced courses and refined learning pathway design.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-40",
+  "name": "Driving Premium",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Premium driving school storefront with professional instructors, learner resources and premium lesson packages.",
+  "designDirection": "Premium driving school storefront with professional instructors, learner resources and premium lesson packages.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-35",
+  "name": "Property Premium",
+  "industry": "Real Estate & Property",
+  "description": "Premium property storefront with exclusive home listings, lifestyle imagery and high-end enquiry path.",
+  "designDirection": "Premium property storefront with exclusive home listings, lifestyle imagery and high-end enquiry path.",
+  "status": "registered"
+},
+{
+  "id": "PRO-20",
+  "name": "Services Premium",
+  "industry": "Professional & Business Services",
+  "description": "Premium services storefront with expert profiles, refined service categories and consultation-led presentation.",
+  "designDirection": "Premium services storefront with expert profiles, refined service categories and consultation-led presentation.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-39",
   "name": "Beauty Color Pop",
   "industry": "Beauty, Cosmetics & Personal Care",
