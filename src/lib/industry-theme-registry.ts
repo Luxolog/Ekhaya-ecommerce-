@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "PROPERTY-19",
+  "name": "Luxury Interiors",
+  "industry": "Real Estate & Property",
+  "description": "Luxury interior storefront with refined room imagery, premium decor collections and elegant editorial shopping.",
+  "designDirection": "Luxury interior storefront with refined room imagery, premium decor collections and elegant editorial shopping.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-15",
+  "name": "Streetwear Culture",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Streetwear storefront with bold campaign headline, drop categories and expressive product grids.",
+  "designDirection": "Streetwear storefront with bold campaign headline, drop categories and expressive product grids.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-21",
+  "name": "Minimal Beauty",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Minimal skincare storefront with clean white space, simple routines and understated product discovery.",
+  "designDirection": "Minimal skincare storefront with clean white space, simple routines and understated product discovery.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-18",
+  "name": "Food Market",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Food market storefront with category-first grocery browsing, seasonal picks and practical offers.",
+  "designDirection": "Food market storefront with category-first grocery browsing, seasonal picks and practical offers.",
+  "status": "registered"
+},
+{
+  "id": "TECH-02",
+  "name": "Premium Electronics",
+  "industry": "Technology & Electronics",
+  "description": "Premium electronics storefront with clean device gallery, spec cards and comparison-led layout.",
+  "designDirection": "Premium electronics storefront with clean device gallery, spec cards and comparison-led layout.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-16",
+  "name": "Luxury Fashion",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Luxury fashion storefront with refined typography, full-width editorial imagery and premium collections.",
+  "designDirection": "Luxury fashion storefront with refined typography, full-width editorial imagery and premium collections.",
+  "status": "registered"
+},
+{
+  "id": "WELLNESS-02",
+  "name": "Wellness Retreat",
+  "industry": "Health, Wellness & Lifestyle",
+  "description": "Wellness retreat storefront with calm imagery, treatment packages and restorative journey sections.",
+  "designDirection": "Wellness retreat storefront with calm imagery, treatment packages and restorative journey sections.",
+  "status": "registered"
+},
+{
+  "id": "HEALTH-02",
+  "name": "Modern Pharmacy",
+  "industry": "Health, Wellness & Lifestyle",
+  "description": "Modern pharmacy storefront with clear health categories, everyday essentials and accessible product grid.",
+  "designDirection": "Modern pharmacy storefront with clear health categories, everyday essentials and accessible product grid.",
+  "status": "registered"
+},
+{
+  "id": "TECH-03",
+  "name": "Smart Home",
+  "industry": "Technology & Electronics",
+  "description": "Smart home storefront with room-based technology categories, feature cards and practical product discovery.",
+  "designDirection": "Smart home storefront with room-based technology categories, feature cards and practical product discovery.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-22",
+  "name": "Everyday Market",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Everyday marketplace storefront with department tiles, value deals and easy product browsing.",
+  "designDirection": "Everyday marketplace storefront with department tiles, value deals and easy product browsing.",
+  "status": "registered"
+},
+{
   "id": "PRO-02",
   "name": "Venture Launch",
   "industry": "Professional & Business Services",
