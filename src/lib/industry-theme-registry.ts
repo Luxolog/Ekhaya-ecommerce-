@@ -1,6 +1,86 @@
 // Generated from Luxolo's approved 200-theme catalogue. Registry entries are concepts, not claims of completed storefront implementation.
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
+{
+  "id": "SCENT-11",
+  "name": "Scent Noir",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Dark luxury perfume editorial with black, gold and curated signature scent cards.",
+  "designDirection": "Dark luxury perfume editorial with black, gold and curated signature scent cards.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-12",
+  "name": "Oud Royale",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Warm oriental fragrance storefront with deep woods, amber notes and rich editorial panels.",
+  "designDirection": "Warm oriental fragrance storefront with deep woods, amber notes and rich editorial panels.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-13",
+  "name": "Floral Essence",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Soft floral fragrance campaign with rose tones, botanical imagery and airy collection tiles.",
+  "designDirection": "Soft floral fragrance campaign with rose tones, botanical imagery and airy collection tiles.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-14",
+  "name": "Fresh Aura",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Clean fresh scent discovery in crisp white, silver-blue accents and minimal product cards.",
+  "designDirection": "Clean fresh scent discovery in crisp white, silver-blue accents and minimal product cards.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-15",
+  "name": "African Origins",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Contemporary African-inspired fragrance storytelling with earthy tones and heritage-led collections.",
+  "designDirection": "Contemporary African-inspired fragrance storytelling with earthy tones and heritage-led collections.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-16",
+  "name": "Golden Elixir",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Champagne and gold premium scent presentation with luminous hero and refined signature range.",
+  "designDirection": "Champagne and gold premium scent presentation with luminous hero and refined signature range.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-17",
+  "name": "Velvet Rose",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Romantic burgundy and rose fragrance campaign with soft editorial typography.",
+  "designDirection": "Romantic burgundy and rose fragrance campaign with soft editorial typography.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-18",
+  "name": "Botanical Mist",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Natural fragrance and essential oil storefront with sage palette and ingredient storytelling.",
+  "designDirection": "Natural fragrance and essential oil storefront with sage palette and ingredient storytelling.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-19",
+  "name": "Signature Collection",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Premium signature perfume house layout featuring hero collection and editorial product grid.",
+  "designDirection": "Premium signature perfume house layout featuring hero collection and editorial product grid.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-20",
+  "name": "Fragrance Marketplace",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Multi-category scent marketplace with discovery filters, category cards and accessible catalog browsing.",
+  "designDirection": "Multi-category scent marketplace with discovery filters, category cards and accessible catalog browsing.",
+  "status": "registered"
+},
   {
     "id": "BEAUTY-01",
     "name": "Blush Luxury",
