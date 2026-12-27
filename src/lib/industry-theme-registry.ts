@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-42",
+  "name": "Beauty Signature Luxe",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Signature luxury beauty storefront with premium routine storytelling, elegant collection panels and refined product grid.",
+  "designDirection": "Signature luxury beauty storefront with premium routine storytelling, elegant collection panels and refined product grid.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-37",
+  "name": "Fashion Signature Luxe",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Signature luxury fashion storefront with refined editorial campaign, exclusive collections and premium style.",
+  "designDirection": "Signature luxury fashion storefront with refined editorial campaign, exclusive collections and premium style.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-40",
+  "name": "Fragrance Signature Luxe",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Signature luxury fragrance storefront with refined scent story, house notes and premium perfume collection.",
+  "designDirection": "Signature luxury fragrance storefront with refined scent story, house notes and premium perfume collection.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-46",
+  "name": "Home Signature Luxe",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Signature luxury home storefront with refined room design, premium decor and curated interior story.",
+  "designDirection": "Signature luxury home storefront with refined room design, premium decor and curated interior story.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-38",
+  "name": "Food Signature Luxe",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Signature gourmet storefront with premium ingredients, curated gifts and elegant food collections.",
+  "designDirection": "Signature gourmet storefront with premium ingredients, curated gifts and elegant food collections.",
+  "status": "registered"
+},
+{
+  "id": "TECH-20",
+  "name": "Tech Signature Luxe",
+  "industry": "Technology & Electronics",
+  "description": "Signature premium technology storefront with curated devices, sophisticated feature cards and clean design.",
+  "designDirection": "Signature premium technology storefront with curated devices, sophisticated feature cards and clean design.",
+  "status": "registered"
+},
+{
+  "id": "EDU-33",
+  "name": "Education Signature Luxe",
+  "industry": "Driving Schools & Education",
+  "description": "Signature premium education storefront with expert courses, learning outcomes and refined programme pathways.",
+  "designDirection": "Signature premium education storefront with expert courses, learning outcomes and refined programme pathways.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-42",
+  "name": "Driving Signature Luxe",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Signature premium driving storefront with expert instruction, tailored packages and learner success journey.",
+  "designDirection": "Signature premium driving storefront with expert instruction, tailored packages and learner success journey.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-37",
+  "name": "Property Signature Luxe",
+  "industry": "Real Estate & Property",
+  "description": "Signature luxury property storefront with premium homes, exclusive listings and bespoke buyer experience.",
+  "designDirection": "Signature luxury property storefront with premium homes, exclusive listings and bespoke buyer experience.",
+  "status": "registered"
+},
+{
+  "id": "PRO-22",
+  "name": "Services Signature Luxe",
+  "industry": "Professional & Business Services",
+  "description": "Signature premium services storefront with expert-led solutions, curated advisory and bespoke professional care.",
+  "designDirection": "Signature premium services storefront with expert-led solutions, curated advisory and bespoke professional care.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-41",
   "name": "Beauty Boutique Luxe",
   "industry": "Beauty, Cosmetics & Personal Care",
