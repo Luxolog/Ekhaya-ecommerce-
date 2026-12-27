@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-32",
+  "name": "Beauty Prestige",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Prestige beauty storefront with elegant brand masthead, premium care collections and refined product storytelling.",
+  "designDirection": "Prestige beauty storefront with elegant brand masthead, premium care collections and refined product storytelling.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-27",
+  "name": "Fashion Prestige",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Prestige fashion storefront with luxury editorial hero, exclusive collections and premium wardrobe cards.",
+  "designDirection": "Prestige fashion storefront with luxury editorial hero, exclusive collections and premium wardrobe cards.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-30",
+  "name": "Fragrance Prestige",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Prestige fragrance storefront with dark editorial layout, signature notes and luxury perfume collection.",
+  "designDirection": "Prestige fragrance storefront with dark editorial layout, signature notes and luxury perfume collection.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-36",
+  "name": "Interior Prestige",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Prestige interior storefront with architectural imagery, refined furniture collections and elegant styling.",
+  "designDirection": "Prestige interior storefront with architectural imagery, refined furniture collections and elegant styling.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-28",
+  "name": "Gourmet Prestige",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Prestige gourmet storefront with premium food, curated delicacies and elevated gifting collections.",
+  "designDirection": "Prestige gourmet storefront with premium food, curated delicacies and elevated gifting collections.",
+  "status": "registered"
+},
+{
+  "id": "TECH-10",
+  "name": "Technology Prestige",
+  "industry": "Technology & Electronics",
+  "description": "Prestige technology storefront with premium devices, feature-led hero and polished comparison grid.",
+  "designDirection": "Prestige technology storefront with premium devices, feature-led hero and polished comparison grid.",
+  "status": "registered"
+},
+{
+  "id": "EDU-23",
+  "name": "Academy Prestige",
+  "industry": "Driving Schools & Education",
+  "description": "Prestige academy storefront with professional programmes, executive learning and premium course discovery.",
+  "designDirection": "Prestige academy storefront with professional programmes, executive learning and premium course discovery.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-32",
+  "name": "Driving Prestige",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Prestige driving school storefront with instructor expertise, tailored lesson packages and learner preparation.",
+  "designDirection": "Prestige driving school storefront with instructor expertise, tailored lesson packages and learner preparation.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-27",
+  "name": "Property Prestige Plus",
+  "industry": "Real Estate & Property",
+  "description": "Prestige property storefront with premium listings, property stories and bespoke buyer enquiry.",
+  "designDirection": "Prestige property storefront with premium listings, property stories and bespoke buyer enquiry.",
+  "status": "registered"
+},
+{
+  "id": "PRO-12",
+  "name": "Business Prestige",
+  "industry": "Professional & Business Services",
+  "description": "Prestige business services storefront with executive solutions, tailored advisory and premium professional presentation.",
+  "designDirection": "Prestige business services storefront with executive solutions, tailored advisory and premium professional presentation.",
+  "status": "registered"
+},
+{
   "id": "SCENT-29",
   "name": "Scent Heritage",
   "industry": "Perfume, Fragrance & Beauty Products",
