@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "SCENT-21",
+  "name": "Perfume Atelier",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Artisan fragrance storefront with perfumer story, scent families and refined editorial composition.",
+  "designDirection": "Artisan fragrance storefront with perfumer story, scent families and refined editorial composition.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-22",
+  "name": "Scent Discovery",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Scent finder storefront with fragrance profiles, discovery cards and approachable category browsing.",
+  "designDirection": "Scent finder storefront with fragrance profiles, discovery cards and approachable category browsing.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-22",
+  "name": "Beauty Essentials",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Beauty essentials storefront with daily routines, clean category cards and accessible shopping.",
+  "designDirection": "Beauty essentials storefront with daily routines, clean category cards and accessible shopping.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-17",
+  "name": "Fashion Edit",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Fashion edit storefront with trend-led campaign, editorial collections and contemporary shopping grid.",
+  "designDirection": "Fashion edit storefront with trend-led campaign, editorial collections and contemporary shopping grid.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-23",
+  "name": "Home & Living",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home and living storefront with room inspiration, practical collections and warm visual layout.",
+  "designDirection": "Home and living storefront with room inspiration, practical collections and warm visual layout.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-19",
+  "name": "Grocery Express",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Grocery express storefront with quick category access, daily deals and easy reorder-style product grid.",
+  "designDirection": "Grocery express storefront with quick category access, daily deals and easy reorder-style product grid.",
+  "status": "registered"
+},
+{
+  "id": "EDU-14",
+  "name": "Learning Path",
+  "industry": "Driving Schools & Education",
+  "description": "Learning platform storefront with clear learning pathways, courses and learner-first presentation.",
+  "designDirection": "Learning platform storefront with clear learning pathways, courses and learner-first presentation.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-22",
+  "name": "Driving Success",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving school storefront with learner resources, lesson packages and student success stories.",
+  "designDirection": "Driving school storefront with learner resources, lesson packages and student success stories.",
+  "status": "registered"
+},
+{
+  "id": "PRO-05",
+  "name": "Business Growth",
+  "industry": "Professional & Business Services",
+  "description": "Business growth services storefront with growth paths, consulting offers and outcomes-led stories.",
+  "designDirection": "Business growth services storefront with growth paths, consulting offers and outcomes-led stories.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-24",
+  "name": "Local Marketplace",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Local marketplace storefront with merchant categories, community picks and convenient shopping discovery.",
+  "designDirection": "Local marketplace storefront with merchant categories, community picks and convenient shopping discovery.",
+  "status": "registered"
+},
+{
   "id": "PROPERTY-19",
   "name": "Luxury Interiors",
   "industry": "Real Estate & Property",
