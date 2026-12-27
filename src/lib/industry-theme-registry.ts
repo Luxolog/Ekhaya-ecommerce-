@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-43",
+  "name": "Beauty Nature",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Nature-inspired beauty storefront with botanical visuals, ingredient stories and gentle care collections.",
+  "designDirection": "Nature-inspired beauty storefront with botanical visuals, ingredient stories and gentle care collections.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-38",
+  "name": "Fashion Nature",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Nature-inspired fashion storefront with earthy palette, sustainable wardrobe categories and calm editorial design.",
+  "designDirection": "Nature-inspired fashion storefront with earthy palette, sustainable wardrobe categories and calm editorial design.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-41",
+  "name": "Scent Nature",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Nature-inspired fragrance storefront with botanical notes, natural scent profiles and earthy collection design.",
+  "designDirection": "Nature-inspired fragrance storefront with botanical notes, natural scent profiles and earthy collection design.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-47",
+  "name": "Home Nature",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Nature-inspired home storefront with organic materials, natural room styling and calm living collections.",
+  "designDirection": "Nature-inspired home storefront with organic materials, natural room styling and calm living collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-39",
+  "name": "Food Nature",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Nature-inspired food storefront with organic produce, farm stories and natural pantry categories.",
+  "designDirection": "Nature-inspired food storefront with organic produce, farm stories and natural pantry categories.",
+  "status": "registered"
+},
+{
+  "id": "TECH-21",
+  "name": "Tech Nature",
+  "industry": "Technology & Electronics",
+  "description": "Technology storefront with clean eco-inspired design, energy-conscious product categories and modern device cards.",
+  "designDirection": "Technology storefront with clean eco-inspired design, energy-conscious product categories and modern device cards.",
+  "status": "registered"
+},
+{
+  "id": "EDU-34",
+  "name": "Education Nature",
+  "industry": "Driving Schools & Education",
+  "description": "Education storefront with natural calm design, learning pathways and student resource categories.",
+  "designDirection": "Education storefront with natural calm design, learning pathways and student resource categories.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-43",
+  "name": "Driving Nature",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving school storefront with calm learner pathway, road safety study and lesson packages.",
+  "designDirection": "Driving school storefront with calm learner pathway, road safety study and lesson packages.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-38",
+  "name": "Property Nature",
+  "industry": "Real Estate & Property",
+  "description": "Property storefront with natural living homes, green neighbourhoods and sustainable property categories.",
+  "designDirection": "Property storefront with natural living homes, green neighbourhoods and sustainable property categories.",
+  "status": "registered"
+},
+{
+  "id": "PRO-23",
+  "name": "Services Nature",
+  "industry": "Professional & Business Services",
+  "description": "Professional services storefront with calm natural palette, expert categories and approachable consultation.",
+  "designDirection": "Professional services storefront with calm natural palette, expert categories and approachable consultation.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-42",
   "name": "Beauty Signature Luxe",
   "industry": "Beauty, Cosmetics & Personal Care",
