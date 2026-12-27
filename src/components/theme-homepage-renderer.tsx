@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ProductCard, StorefrontHero } from "@/components/storefront";
+import { ProductCard } from "@/components/storefront";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
 type Collection={id:string;slug?:string|null;name?:string|null;description?:string|null};
 type Props={store:PublicStore;products:PublicProduct[];collections:Collection[];imageByProduct:Map<string,string>;heroImageUrl?:string;design:Record<string,unknown>};
