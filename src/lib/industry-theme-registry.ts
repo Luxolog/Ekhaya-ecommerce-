@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-30",
+  "name": "Beauty Luxe Studio",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Luxury beauty storefront with premium skincare, editorial brand story and refined product showcases.",
+  "designDirection": "Luxury beauty storefront with premium skincare, editorial brand story and refined product showcases.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-25",
+  "name": "Fashion Luxe Studio",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Luxury fashion studio storefront with premium campaign imagery, designer collections and refined style navigation.",
+  "designDirection": "Luxury fashion studio storefront with premium campaign imagery, designer collections and refined style navigation.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-28",
+  "name": "Fragrance Luxe Studio",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Luxury fragrance storefront with black and gold styling, signature perfume stories and premium scent collections.",
+  "designDirection": "Luxury fragrance storefront with black and gold styling, signature perfume stories and premium scent collections.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-34",
+  "name": "Home Luxe Studio",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Luxury home storefront with refined room scenes, high-end decor and elegant editorial layout.",
+  "designDirection": "Luxury home storefront with refined room scenes, high-end decor and elegant editorial layout.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-26",
+  "name": "Gourmet Luxe",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Premium gourmet food storefront with delicacies, curated hampers and elegant food storytelling.",
+  "designDirection": "Premium gourmet food storefront with delicacies, curated hampers and elegant food storytelling.",
+  "status": "registered"
+},
+{
+  "id": "TECH-08",
+  "name": "Tech Luxe",
+  "industry": "Technology & Electronics",
+  "description": "Premium technology storefront with refined product presentation, high-end devices and clean comparison cards.",
+  "designDirection": "Premium technology storefront with refined product presentation, high-end devices and clean comparison cards.",
+  "status": "registered"
+},
+{
+  "id": "EDU-21",
+  "name": "Academy Luxe",
+  "industry": "Driving Schools & Education",
+  "description": "Premium academy storefront with executive programmes, professional training and polished course pages.",
+  "designDirection": "Premium academy storefront with executive programmes, professional training and polished course pages.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-30",
+  "name": "Driving Luxe",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Premium driving academy storefront with tailored lesson packages, learner study and professional instruction.",
+  "designDirection": "Premium driving academy storefront with tailored lesson packages, learner study and professional instruction.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-25",
+  "name": "Property Luxe",
+  "industry": "Real Estate & Property",
+  "description": "Luxury property storefront with private listings, editorial property features and bespoke enquiries.",
+  "designDirection": "Luxury property storefront with private listings, editorial property features and bespoke enquiries.",
+  "status": "registered"
+},
+{
+  "id": "PRO-10",
+  "name": "Business Luxe",
+  "industry": "Professional & Business Services",
+  "description": "Premium business services storefront with executive advisory, bespoke solutions and refined trust-led design.",
+  "designDirection": "Premium business services storefront with executive advisory, bespoke solutions and refined trust-led design.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-29",
   "name": "Beauty Signature",
   "industry": "Beauty, Cosmetics & Personal Care",
