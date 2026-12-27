@@ -25,9 +25,9 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
   const [category, setCategory] = useState("All Themes");
   const [search, setSearch] = useState("");
   const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null);
+  const availableThemes = useMemo(() => STORE_THEMES.filter((theme) => IMPLEMENTED_THEME_IDS.has(theme.id)), []);
   const filteredThemes = useMemo(() => availableThemes.filter((theme) => (category === "All Themes" || theme.category.toLowerCase().includes(category.toLowerCase()) || theme.name.toLowerCase().includes(category.toLowerCase())) && (theme.name + " " + theme.category + " " + theme.description).toLowerCase().includes(search.toLowerCase())), [availableThemes, category, search]);
   const previewTarget = availableThemes.find((theme) => theme.id === previewTheme);
-  const availableThemes = useMemo(() => STORE_THEMES.filter((theme) => IMPLEMENTED_THEME_IDS.has(theme.id)), []);
   const selectedTheme = useMemo(() => availableThemes.find((theme) => theme.id === selected) ?? availableThemes[0] ?? STORE_THEMES[0], [selected, availableThemes]);
   const accent = appearance.accent && validHex(appearance.accent) ? appearance.accent : selectedTheme.preview.accent;
   const background = appearance.background && validHex(appearance.background) ? appearance.background : selectedTheme.preview.background;
