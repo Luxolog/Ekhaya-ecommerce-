@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
 import { formatStorePrice, getStorefrontHeadline, getStorefrontStyle } from "@/lib/storefront";
 import { getStoreTheme } from "@/lib/store-themes";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";\nimport { getThemeRecipe, themeNavigation } from "@/components/theme-homepage-renderer";
 
 type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
 
 export async function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
-  const theme = getStoreTheme(store.storefront_theme_id);
+  const theme = getStoreTheme(store.storefront_theme_id);\n  const recipe = getThemeRecipe(store.storefront_theme_id ?? "");\n  const themed = Boolean(store.storefront_theme_id && recipe);\n  const journeyNav = themeNavigation[recipe.journey];
   const driving = theme.id === "driving" || store.slug === "inganathi-driving-academy";
   const whatsapp = "https://wa.me/27713264047?text=Hi%20Inganathi%20Driving%20Academy%2C%20I%20would%20like%20to%20enquire%20about%20your%20services.";
   const sb = await createClient();
@@ -25,7 +25,7 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   const logoUrl = typeof appearance.logoUrl === "string" ? appearance.logoUrl : store.logo_url;
   const hidePlatformBranding = Number(plan?.monthly_price_zar ?? 0) > 0 && settings.hide_ekhaya_branding === true;
   return (
-    <main className={`public-storefront ${driving ? "driving-storefront" : ""}`} data-theme={driving ? "driving" : theme.id} data-layout={theme.layout ?? "classic"} style={getStorefrontStyle(store)}>
+    <main className={`public-storefront ${driving ? "driving-storefront" : ""} ${themed ? `theme-storefront theme-storefront-${recipe.journey}` : ""}`} data-theme={driving ? "driving" : theme.id} data-layout={theme.layout ?? "classic"} style={getStorefrontStyle(store)}>
       <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
         <Link href={`/s/${store.slug}`} className="public-store-brand">
           {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : logoUrl ? <img src={logoUrl} alt={`${store.name ?? "Store"} logo`} /> : <span className="public-store-mark">{(store.name ?? 'Store').slice(0,1).toUpperCase()}</span>}
