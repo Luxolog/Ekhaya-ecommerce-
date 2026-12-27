@@ -11,6 +11,7 @@ export default function MerchantWorkspaceNav() {
   const base = `/dashboard/stores/${storeId}`;
   const items = [
     ["Overview", base],
+    ["Store setup", `${base}/setup`],
     ["Products", `${base}/products`],
     ["Orders", `${base}/orders`],
     ["Store design", `${base}/design`],
