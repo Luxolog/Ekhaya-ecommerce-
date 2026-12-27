@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-36",
+  "name": "Beauty Marketplace",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Beauty marketplace storefront with multi-brand categories, trend tiles and approachable product discovery.",
+  "designDirection": "Beauty marketplace storefront with multi-brand categories, trend tiles and approachable product discovery.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-31",
+  "name": "Fashion Marketplace",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Fashion marketplace storefront with multiple style collections, category hubs and campaign-led product grid.",
+  "designDirection": "Fashion marketplace storefront with multiple style collections, category hubs and campaign-led product grid.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-34",
+  "name": "Fragrance Marketplace Plus",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Expanded fragrance marketplace with scent families, brand discovery, gift categories and popular perfume grid.",
+  "designDirection": "Expanded fragrance marketplace with scent families, brand discovery, gift categories and popular perfume grid.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-40",
+  "name": "Home Marketplace",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home marketplace storefront with department navigation, room inspiration and wide household assortment.",
+  "designDirection": "Home marketplace storefront with department navigation, room inspiration and wide household assortment.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-32",
+  "name": "Food Marketplace",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Food marketplace storefront with pantry departments, fresh categories, popular groceries and offers.",
+  "designDirection": "Food marketplace storefront with pantry departments, fresh categories, popular groceries and offers.",
+  "status": "registered"
+},
+{
+  "id": "TECH-14",
+  "name": "Tech Marketplace",
+  "industry": "Technology & Electronics",
+  "description": "Tech marketplace storefront with brand categories, device departments, product comparison and deals.",
+  "designDirection": "Tech marketplace storefront with brand categories, device departments, product comparison and deals.",
+  "status": "registered"
+},
+{
+  "id": "EDU-27",
+  "name": "Education Marketplace",
+  "industry": "Driving Schools & Education",
+  "description": "Education marketplace storefront with school categories, courses, learner resources and programme discovery.",
+  "designDirection": "Education marketplace storefront with school categories, courses, learner resources and programme discovery.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-36",
+  "name": "Driving Marketplace",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving marketplace storefront with schools, lesson options, K53 study materials and learner support.",
+  "designDirection": "Driving marketplace storefront with schools, lesson options, K53 study materials and learner support.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-31",
+  "name": "Property Marketplace",
+  "industry": "Real Estate & Property",
+  "description": "Property marketplace storefront with agency listings, location filters, home types and enquiry paths.",
+  "designDirection": "Property marketplace storefront with agency listings, location filters, home types and enquiry paths.",
+  "status": "registered"
+},
+{
+  "id": "PRO-16",
+  "name": "Services Marketplace",
+  "industry": "Professional & Business Services",
+  "description": "Services marketplace storefront with provider categories, business listings and consultation enquiries.",
+  "designDirection": "Services marketplace storefront with provider categories, business listings and consultation enquiries.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-35",
   "name": "Beauty Discovery",
   "industry": "Beauty, Cosmetics & Personal Care",
