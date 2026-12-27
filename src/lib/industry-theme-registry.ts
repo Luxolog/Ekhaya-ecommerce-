@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-37",
+  "name": "Beauty Editorial",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Editorial beauty storefront with magazine-style feature story, curated routines and premium product highlights.",
+  "designDirection": "Editorial beauty storefront with magazine-style feature story, curated routines and premium product highlights.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-32",
+  "name": "Fashion Editorial",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Editorial fashion storefront with lookbook story, oversized typography and curated seasonal collections.",
+  "designDirection": "Editorial fashion storefront with lookbook story, oversized typography and curated seasonal collections.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-35",
+  "name": "Fragrance Editorial",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Fragrance editorial storefront with perfume house story, note-led collection features and premium imagery.",
+  "designDirection": "Fragrance editorial storefront with perfume house story, note-led collection features and premium imagery.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-41",
+  "name": "Home Editorial",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home editorial storefront with design stories, room inspiration and curated lifestyle products.",
+  "designDirection": "Home editorial storefront with design stories, room inspiration and curated lifestyle products.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-33",
+  "name": "Food Editorial",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Food editorial storefront with ingredient stories, seasonal recipes and curated market collections.",
+  "designDirection": "Food editorial storefront with ingredient stories, seasonal recipes and curated market collections.",
+  "status": "registered"
+},
+{
+  "id": "TECH-15",
+  "name": "Tech Editorial",
+  "industry": "Technology & Electronics",
+  "description": "Technology editorial storefront with featured innovations, product stories and curated device categories.",
+  "designDirection": "Technology editorial storefront with featured innovations, product stories and curated device categories.",
+  "status": "registered"
+},
+{
+  "id": "EDU-28",
+  "name": "Education Editorial",
+  "industry": "Driving Schools & Education",
+  "description": "Education editorial storefront with programme stories, learning outcomes and featured course collections.",
+  "designDirection": "Education editorial storefront with programme stories, learning outcomes and featured course collections.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-37",
+  "name": "Driving Editorial",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving education editorial storefront with learner story, road readiness guide and course packages.",
+  "designDirection": "Driving education editorial storefront with learner story, road readiness guide and course packages.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-32",
+  "name": "Property Editorial",
+  "industry": "Real Estate & Property",
+  "description": "Property editorial storefront with lifestyle property stories, featured listings and location highlights.",
+  "designDirection": "Property editorial storefront with lifestyle property stories, featured listings and location highlights.",
+  "status": "registered"
+},
+{
+  "id": "PRO-17",
+  "name": "Services Editorial",
+  "industry": "Professional & Business Services",
+  "description": "Professional services editorial storefront with expertise stories, team profiles and solution categories.",
+  "designDirection": "Professional services editorial storefront with expertise stories, team profiles and solution categories.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-36",
   "name": "Beauty Marketplace",
   "industry": "Beauty, Cosmetics & Personal Care",
