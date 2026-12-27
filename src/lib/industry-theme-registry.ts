@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-49",
+  "name": "Beauty Urban Luxe",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Urban luxury beauty storefront with contemporary campaign, premium care routines and city-inspired product collections.",
+  "designDirection": "Urban luxury beauty storefront with contemporary campaign, premium care routines and city-inspired product collections.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-44",
+  "name": "Fashion Urban Luxe",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Urban luxury fashion storefront with city editorial hero, designer street style and premium collections.",
+  "designDirection": "Urban luxury fashion storefront with city editorial hero, designer street style and premium collections.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-47",
+  "name": "Fragrance Urban Luxe",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Urban luxury fragrance storefront with modern scent story, city-inspired perfume and premium fragrance cards.",
+  "designDirection": "Urban luxury fragrance storefront with modern scent story, city-inspired perfume and premium fragrance cards.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-53",
+  "name": "Home Urban Luxe",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Urban luxury home storefront with city apartment styling, modern interiors and premium decor collections.",
+  "designDirection": "Urban luxury home storefront with city apartment styling, modern interiors and premium decor collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-45",
+  "name": "Food Urban Luxe",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Urban luxury food storefront with modern gourmet, city dining story and premium food collections.",
+  "designDirection": "Urban luxury food storefront with modern gourmet, city dining story and premium food collections.",
+  "status": "registered"
+},
+{
+  "id": "TECH-27",
+  "name": "Tech Urban Luxe",
+  "industry": "Technology & Electronics",
+  "description": "Urban luxury technology storefront with city-inspired device categories, premium gadgets and refined digital design.",
+  "designDirection": "Urban luxury technology storefront with city-inspired device categories, premium gadgets and refined digital design.",
+  "status": "registered"
+},
+{
+  "id": "EDU-40",
+  "name": "Education Urban Luxe",
+  "industry": "Driving Schools & Education",
+  "description": "Urban luxury education storefront with city career programmes, premium learning paths and expert courses.",
+  "designDirection": "Urban luxury education storefront with city career programmes, premium learning paths and expert courses.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-49",
+  "name": "Driving Urban Luxe",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Urban luxury driving school storefront with city-road training, premium lesson packages and learner resources.",
+  "designDirection": "Urban luxury driving school storefront with city-road training, premium lesson packages and learner resources.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-44",
+  "name": "Property Urban Luxe",
+  "industry": "Real Estate & Property",
+  "description": "Urban luxury property storefront with city penthouses, premium apartments and modern property listings.",
+  "designDirection": "Urban luxury property storefront with city penthouses, premium apartments and modern property listings.",
+  "status": "registered"
+},
+{
+  "id": "PRO-29",
+  "name": "Services Urban Luxe",
+  "industry": "Professional & Business Services",
+  "description": "Urban luxury professional services storefront with city expertise, premium service categories and executive consultation.",
+  "designDirection": "Urban luxury professional services storefront with city expertise, premium service categories and executive consultation.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-48",
   "name": "Beauty Heritage Luxe",
   "industry": "Beauty, Cosmetics & Personal Care",
