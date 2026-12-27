@@ -103,9 +103,9 @@ import { INDUSTRY_THEME_CONCEPTS, getRenderableIndustryTheme } from "@/lib/indus
 import { IMPLEMENTED_STOREFRONT_THEMES } from "@/lib/implemented-storefront-themes";
 const INDUSTRY_THEMES: StoreTheme[] = INDUSTRY_THEME_CONCEPTS.map((concept, index) => {
   const style = getRenderableIndustryTheme(concept.id)!;
-  const layouts = ["editorial", "split-hero", "catalog-first", "campaign", "feature-grid"] as const;
+  const layoutByTheme: Record<string,string> = { "beauty-aura-luxe":"luxury-editorial", "beauty-botanic":"botanical-story", "beauty-glamour":"campaign-masthead", "beauty-pure-living":"room-discovery", "beauty-modern-boutique":"curated-boutique", "fashion-urban-street":"streetwear-drop", "fashion-classic":"classic-editorial", "fashion-stylehub":"trend-discovery", "fashion-minimal-wardrobe":"minimal-capsule", "fashion-sport-active":"performance-feature", "food-bistro":"restaurant-menu", "food-cafe-craft":"artisan-story", "food-fresh-bites":"fresh-category", "food-bakery-delight":"bakery-campaign", "food-express":"quick-order", "education-academy-pro":"qualification-pathways", "education-drive-school":"driving-enrolment", "education-elearn":"digital-learning", "education-campus-edge":"campus-discovery", "education-masterclass":"premium-expertise", "retail-marketpro":"tech-spec-discovery", "retail-primestore":"interior-story", "retail-megamart":"deal-led-retail", "retail-essentials":"practical-catalogue", "retail-classic-store":"balanced-departments" };
   return { id: concept.id, name: concept.name, category: concept.industry, description: concept.designDirection,
-    access: "business", layout: layouts[index % layouts.length],
+    access: "business", layout: layoutByTheme[concept.id] ?? "classic-editorial",
     preview: { background: style.background, surface: style.surface, ink: style.ink, accent: style.accent, hero: style.hero },
     heroHeadline: concept.name, heroDescription: concept.description ?? concept.designDirection,
     heroCta: concept.industry.toLowerCase().includes("driving") ? "Explore lessons" : concept.industry.toLowerCase().includes("insurance") ? "Request a quote" : "Explore the collection",
