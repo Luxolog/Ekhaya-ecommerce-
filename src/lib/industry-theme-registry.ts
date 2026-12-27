@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "EVENT-02",
+  "name": "Wedding Moments",
+  "industry": "Events & Services",
+  "description": "Wedding services storefront with elegant event story, package categories and enquiry-led planning.",
+  "designDirection": "Wedding services storefront with elegant event story, package categories and enquiry-led planning.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-19",
+  "name": "Beauty Salon Pro",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Salon storefront with service menu, stylist profiles, treatment categories and booking enquiries.",
+  "designDirection": "Salon storefront with service menu, stylist profiles, treatment categories and booking enquiries.",
+  "status": "registered"
+},
+{
+  "id": "HEALTH-01",
+  "name": "Health Pharmacy",
+  "industry": "Health, Wellness & Lifestyle",
+  "description": "Health and pharmacy essentials storefront with clear categories, product information and trust-first layout.",
+  "designDirection": "Health and pharmacy essentials storefront with clear categories, product information and trust-first layout.",
+  "status": "registered"
+},
+{
+  "id": "TECH-01",
+  "name": "Electro World",
+  "industry": "Technology & Electronics",
+  "description": "Electronics storefront with device categories, specification-led product cards and comparison-friendly layout.",
+  "designDirection": "Electronics storefront with device categories, specification-led product cards and comparison-friendly layout.",
+  "status": "registered"
+},
+{
+  "id": "GAMING-01",
+  "name": "Gaming Arena",
+  "industry": "Technology & Electronics",
+  "description": "Gaming storefront with dark immersive design, console categories, accessories and featured gear.",
+  "designDirection": "Gaming storefront with dark immersive design, console categories, accessories and featured gear.",
+  "status": "registered"
+},
+{
+  "id": "SPORT-01",
+  "name": "Sports Club",
+  "industry": "Sports & Fitness",
+  "description": "Sports equipment storefront with active campaign hero, discipline categories and performance products.",
+  "designDirection": "Sports equipment storefront with active campaign hero, discipline categories and performance products.",
+  "status": "registered"
+},
+{
+  "id": "LUXURY-01",
+  "name": "Luxury Watches",
+  "industry": "Luxury & Accessories",
+  "description": "Luxury watch storefront with refined editorial imagery, signature collections and premium product cards.",
+  "designDirection": "Luxury watch storefront with refined editorial imagery, signature collections and premium product cards.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-20",
+  "name": "Gifts & Personalised",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Gift storefront with occasion-led discovery, personalised product categories and celebratory campaign cards.",
+  "designDirection": "Gift storefront with occasion-led discovery, personalised product categories and celebratory campaign cards.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-21",
+  "name": "Home Decor",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home decor storefront with room inspiration, curated design collections and warm editorial layout.",
+  "designDirection": "Home decor storefront with room inspiration, curated design collections and warm editorial layout.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-20",
+  "name": "Beauty Hair Studio",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Haircare and styling storefront with treatment collections, product routines and expert-led story panels.",
+  "designDirection": "Haircare and styling storefront with treatment collections, product routines and expert-led story panels.",
+  "status": "registered"
+},
+{
   "id": "EDU-11",
   "name": "Campus Academy",
   "industry": "Driving Schools & Education",
