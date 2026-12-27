@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-35",
+  "name": "Beauty Discovery",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Beauty discovery storefront with visual routine finder, product collections and guided care choices.",
+  "designDirection": "Beauty discovery storefront with visual routine finder, product collections and guided care choices.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-30",
+  "name": "Fashion Discovery",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Fashion discovery storefront with style categories, lookbook cards and curated wardrobe paths.",
+  "designDirection": "Fashion discovery storefront with style categories, lookbook cards and curated wardrobe paths.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-33",
+  "name": "Scent Discovery Plus",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Advanced fragrance discovery storefront with note families, occasion categories and curated scent journeys.",
+  "designDirection": "Advanced fragrance discovery storefront with note families, occasion categories and curated scent journeys.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-39",
+  "name": "Home Discovery",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home discovery storefront with room-based collections, inspiration stories and guided product selection.",
+  "designDirection": "Home discovery storefront with room-based collections, inspiration stories and guided product selection.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-31",
+  "name": "Food Discovery",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Food discovery storefront with category paths, meal inspiration and curated grocery selection.",
+  "designDirection": "Food discovery storefront with category paths, meal inspiration and curated grocery selection.",
+  "status": "registered"
+},
+{
+  "id": "TECH-13",
+  "name": "Tech Discovery",
+  "industry": "Technology & Electronics",
+  "description": "Technology discovery storefront with use-case categories, product highlights and guided device selection.",
+  "designDirection": "Technology discovery storefront with use-case categories, product highlights and guided device selection.",
+  "status": "registered"
+},
+{
+  "id": "EDU-26",
+  "name": "Learning Discovery",
+  "industry": "Driving Schools & Education",
+  "description": "Learning discovery storefront with goal-based courses, learner pathways and programme recommendations.",
+  "designDirection": "Learning discovery storefront with goal-based courses, learner pathways and programme recommendations.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-35",
+  "name": "Driving Discovery",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving discovery storefront with learner goals, course pathways, K53 resources and lesson options.",
+  "designDirection": "Driving discovery storefront with learner goals, course pathways, K53 resources and lesson options.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-30",
+  "name": "Property Discovery",
+  "industry": "Real Estate & Property",
+  "description": "Property discovery storefront with home goals, location categories and guided listing exploration.",
+  "designDirection": "Property discovery storefront with home goals, location categories and guided listing exploration.",
+  "status": "registered"
+},
+{
+  "id": "PRO-15",
+  "name": "Service Discovery",
+  "industry": "Professional & Business Services",
+  "description": "Service discovery storefront with needs-based categories, provider profiles and guided enquiry.",
+  "designDirection": "Service discovery storefront with needs-based categories, provider profiles and guided enquiry.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-34",
   "name": "Beauty Express",
   "industry": "Beauty, Cosmetics & Personal Care",
