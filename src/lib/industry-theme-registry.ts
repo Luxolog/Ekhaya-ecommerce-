@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "AUTO-11",
+  "name": "Street Torque",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Performance automotive storefront with motorsport styling, spec cards and bold vehicle parts merchandising.",
+  "designDirection": "Performance automotive storefront with motorsport styling, spec cards and bold vehicle parts merchandising.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-12",
+  "name": "Clean Drive",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Clean modern detailing and car care storefront with crisp service and product categories.",
+  "designDirection": "Clean modern detailing and car care storefront with crisp service and product categories.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-13",
+  "name": "Wheel Masters",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Tyre and wheel specialist storefront with fitment categories, strong technical product cards and dark contrast.",
+  "designDirection": "Tyre and wheel specialist storefront with fitment categories, strong technical product cards and dark contrast.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-14",
+  "name": "RoadTrip",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Vehicle rental storefront with destination-led imagery, fleet cards and clear booking enquiry prompts.",
+  "designDirection": "Vehicle rental storefront with destination-led imagery, fleet cards and clear booking enquiry prompts.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-15",
+  "name": "Auto Parts Hub",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Parts marketplace layout with vehicle fitment, category filters and practical product grids.",
+  "designDirection": "Parts marketplace layout with vehicle fitment, category filters and practical product grids.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-16",
+  "name": "Drive Academy",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving school storefront with learner pathways, lesson packages and instructor enquiry flow.",
+  "designDirection": "Driving school storefront with learner pathways, lesson packages and instructor enquiry flow.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-17",
+  "name": "FleetPro",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Fleet and taxi services storefront with vehicle categories, service plans and business enquiry panels.",
+  "designDirection": "Fleet and taxi services storefront with vehicle categories, service plans and business enquiry panels.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-18",
+  "name": "Classic Motors",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Classic vehicle showroom with large editorial vehicle feature, heritage story and collector listings.",
+  "designDirection": "Classic vehicle showroom with large editorial vehicle feature, heritage story and collector listings.",
+  "status": "registered"
+},
+{
+  "id": "FINANCE-11",
+  "name": "Insurance Prestige",
+  "industry": "Insurance, Finance & Financial Services",
+  "description": "Premium insurance brokerage storefront with reassuring editorial layout, cover categories and quote enquiry.",
+  "designDirection": "Premium insurance brokerage storefront with reassuring editorial layout, cover categories and quote enquiry.",
+  "status": "registered"
+},
+{
+  "id": "FINANCE-12",
+  "name": "SecureLife",
+  "industry": "Insurance, Finance & Financial Services",
+  "description": "Life cover and family protection storefront with calm trust panels, clear cover options and guidance cards.",
+  "designDirection": "Life cover and family protection storefront with calm trust panels, clear cover options and guidance cards.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-11",
   "name": "Beauty Noir",
   "industry": "Beauty, Cosmetics & Personal Care",
