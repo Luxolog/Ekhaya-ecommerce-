@@ -1,0 +1,4 @@
+"use client";
+import type { ReactNode } from "react";
+export type TemplateProps={store:{name?:string|null};headline:string;intro:string;eyebrow:string;collectionUrl:string;heroImage:ReactNode;collections:ReactNode;products:ReactNode};
+export default function Template(p:TemplateProps){return <div className="tpl-driving"><header><b>DRIVE SCHOOL</b><nav>LEARNER LICENCE · LESSONS · PACKAGES · ENQUIRE</nav></header><section className="tpl-driving-hero">{p.heroImage}<div><em>YOUR NEXT MILE STARTS HERE</em><h1>{p.headline}</h1><p>{p.intro}</p><a href={p.collectionUrl}>View lesson packages</a><a href="#enquire">Enquire now</a></div></section><section className="tpl-driving-steps"><b>1. Prepare</b><b>2. Learn</b><b>3. Get road-ready</b></section>{p.collections}<h2>Training packages</h2>{p.products}</div>;}
