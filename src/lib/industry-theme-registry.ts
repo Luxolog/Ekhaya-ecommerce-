@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "PRO-02",
+  "name": "Venture Launch",
+  "industry": "Professional & Business Services",
+  "description": "Startup and business launch storefront with clear service steps, founder story and consultation CTA.",
+  "designDirection": "Startup and business launch storefront with clear service steps, founder story and consultation CTA.",
+  "status": "registered"
+},
+{
+  "id": "DIGITAL-01",
+  "name": "Digital Agency",
+  "industry": "Creative & Digital Services",
+  "description": "Digital agency storefront with service cards, portfolio stories and lead enquiry path.",
+  "designDirection": "Digital agency storefront with service cards, portfolio stories and lead enquiry path.",
+  "status": "registered"
+},
+{
+  "id": "FINANCE-17",
+  "name": "Accounting Pro",
+  "industry": "Insurance, Finance & Financial Services",
+  "description": "Accounting services storefront with professional service categories, trust panels and business enquiry.",
+  "designDirection": "Accounting services storefront with professional service categories, trust panels and business enquiry.",
+  "status": "registered"
+},
+{
+  "id": "PRO-03",
+  "name": "Legal Counsel",
+  "industry": "Professional & Business Services",
+  "description": "Legal practice storefront with practice areas, attorney profiles and consultation request.",
+  "designDirection": "Legal practice storefront with practice areas, attorney profiles and consultation request.",
+  "status": "registered"
+},
+{
+  "id": "PRO-04",
+  "name": "Consulting Edge",
+  "industry": "Professional & Business Services",
+  "description": "Consulting storefront with expertise areas, outcomes, case studies and enquiry-led engagement.",
+  "designDirection": "Consulting storefront with expertise areas, outcomes, case studies and enquiry-led engagement.",
+  "status": "registered"
+},
+{
+  "id": "LOGISTICS-01",
+  "name": "Logistics Hub",
+  "industry": "Transport & Logistics",
+  "description": "Logistics storefront with service routes, freight categories and business quote request.",
+  "designDirection": "Logistics storefront with service routes, freight categories and business quote request.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-17",
+  "name": "Farm Fresh",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Farm and fresh produce storefront with seasonal products, farm story and category discovery.",
+  "designDirection": "Farm and fresh produce storefront with seasonal products, farm story and category discovery.",
+  "status": "registered"
+},
+{
+  "id": "CRAFT-01",
+  "name": "Craft Market",
+  "industry": "Artisan & Handmade",
+  "description": "Handmade goods storefront with maker stories, craft collections and warm product presentation.",
+  "designDirection": "Handmade goods storefront with maker stories, craft collections and warm product presentation.",
+  "status": "registered"
+},
+{
+  "id": "CREATIVE-02",
+  "name": "Music Studio",
+  "industry": "Creative & Digital Services",
+  "description": "Music studio storefront with creative services, equipment and featured project collections.",
+  "designDirection": "Music studio storefront with creative services, equipment and featured project collections.",
+  "status": "registered"
+},
+{
+  "id": "CREATIVE-03",
+  "name": "Photography Studio",
+  "industry": "Creative & Digital Services",
+  "description": "Photography storefront with portfolio gallery, service packages and booking enquiries.",
+  "designDirection": "Photography storefront with portfolio gallery, service packages and booking enquiries.",
+  "status": "registered"
+},
+{
   "id": "FINANCE-13",
   "name": "Finance Ledger",
   "industry": "Insurance, Finance & Financial Services",
