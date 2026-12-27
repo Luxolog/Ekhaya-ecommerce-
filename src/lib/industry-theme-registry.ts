@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-45",
+  "name": "Beauty Classic",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Classic beauty storefront with timeless care routines, elegant serif story and refined product collections.",
+  "designDirection": "Classic beauty storefront with timeless care routines, elegant serif story and refined product collections.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-40",
+  "name": "Fashion Classic",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Classic fashion storefront with timeless editorial layout, wardrobe chapters and refined collection cards.",
+  "designDirection": "Classic fashion storefront with timeless editorial layout, wardrobe chapters and refined collection cards.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-43",
+  "name": "Scent Classic",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Classic fragrance storefront with timeless perfume story, scent families and elegant signature collection.",
+  "designDirection": "Classic fragrance storefront with timeless perfume story, scent families and elegant signature collection.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-49",
+  "name": "Home Classic",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Classic home storefront with timeless interior design, warm room categories and enduring decor collections.",
+  "designDirection": "Classic home storefront with timeless interior design, warm room categories and enduring decor collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-41",
+  "name": "Food Classic",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Classic food storefront with traditional pantry, family favourites and timeless grocery categories.",
+  "designDirection": "Classic food storefront with traditional pantry, family favourites and timeless grocery categories.",
+  "status": "registered"
+},
+{
+  "id": "TECH-23",
+  "name": "Tech Classic",
+  "industry": "Technology & Electronics",
+  "description": "Classic technology storefront with trusted devices, clean product details and timeless shopping layout.",
+  "designDirection": "Classic technology storefront with trusted devices, clean product details and timeless shopping layout.",
+  "status": "registered"
+},
+{
+  "id": "EDU-36",
+  "name": "Education Classic",
+  "industry": "Driving Schools & Education",
+  "description": "Classic education storefront with structured programme categories, clear course descriptions and trusted learning paths.",
+  "designDirection": "Classic education storefront with structured programme categories, clear course descriptions and trusted learning paths.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-45",
+  "name": "Driving Classic",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Classic driving school storefront with clear learner journey, K53 study, lesson packages and instructor information.",
+  "designDirection": "Classic driving school storefront with clear learner journey, K53 study, lesson packages and instructor information.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-40",
+  "name": "Property Classic",
+  "industry": "Real Estate & Property",
+  "description": "Classic property storefront with traditional listing layout, home categories and clear agency enquiry.",
+  "designDirection": "Classic property storefront with traditional listing layout, home categories and clear agency enquiry.",
+  "status": "registered"
+},
+{
+  "id": "PRO-25",
+  "name": "Services Classic",
+  "industry": "Professional & Business Services",
+  "description": "Classic professional services storefront with clear expertise areas, trusted service panels and consultation paths.",
+  "designDirection": "Classic professional services storefront with clear expertise areas, trusted service panels and consultation paths.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-44",
   "name": "Beauty Modern",
   "industry": "Beauty, Cosmetics & Personal Care",
