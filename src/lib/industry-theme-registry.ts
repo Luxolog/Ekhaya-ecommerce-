@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-47",
+  "name": "Beauty Boutique Editorial",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Boutique beauty editorial storefront with intimate brand story, curated care rituals and elegant product cards.",
+  "designDirection": "Boutique beauty editorial storefront with intimate brand story, curated care rituals and elegant product cards.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-42",
+  "name": "Fashion Boutique Editorial",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Boutique fashion editorial storefront with designer story, lookbook sections and curated premium wardrobe.",
+  "designDirection": "Boutique fashion editorial storefront with designer story, lookbook sections and curated premium wardrobe.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-45",
+  "name": "Fragrance Boutique Editorial",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Boutique fragrance editorial storefront with perfume story, scent discovery and elegant gift collections.",
+  "designDirection": "Boutique fragrance editorial storefront with perfume story, scent discovery and elegant gift collections.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-51",
+  "name": "Home Boutique Editorial",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Boutique home editorial storefront with design stories, curated decor and room inspiration.",
+  "designDirection": "Boutique home editorial storefront with design stories, curated decor and room inspiration.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-43",
+  "name": "Food Boutique Editorial",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Boutique food editorial storefront with gourmet stories, seasonal ingredients and curated premium food.",
+  "designDirection": "Boutique food editorial storefront with gourmet stories, seasonal ingredients and curated premium food.",
+  "status": "registered"
+},
+{
+  "id": "TECH-25",
+  "name": "Tech Boutique Editorial",
+  "industry": "Technology & Electronics",
+  "description": "Boutique tech editorial storefront with curated devices, product stories and premium category discovery.",
+  "designDirection": "Boutique tech editorial storefront with curated devices, product stories and premium category discovery.",
+  "status": "registered"
+},
+{
+  "id": "EDU-38",
+  "name": "Education Boutique Editorial",
+  "industry": "Driving Schools & Education",
+  "description": "Boutique education editorial storefront with expert programme stories, curated courses and learner outcomes.",
+  "designDirection": "Boutique education editorial storefront with expert programme stories, curated courses and learner outcomes.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-47",
+  "name": "Driving Boutique Editorial",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Boutique driving editorial storefront with instructor stories, learner guidance and premium lesson collections.",
+  "designDirection": "Boutique driving editorial storefront with instructor stories, learner guidance and premium lesson collections.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-42",
+  "name": "Property Boutique Editorial",
+  "industry": "Real Estate & Property",
+  "description": "Boutique property editorial storefront with curated listings, neighbourhood stories and bespoke enquiries.",
+  "designDirection": "Boutique property editorial storefront with curated listings, neighbourhood stories and bespoke enquiries.",
+  "status": "registered"
+},
+{
+  "id": "PRO-27",
+  "name": "Services Boutique Editorial",
+  "industry": "Professional & Business Services",
+  "description": "Boutique services editorial storefront with expert profiles, curated advisory and premium consultation stories.",
+  "designDirection": "Boutique services editorial storefront with expert profiles, curated advisory and premium consultation stories.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-46",
   "name": "Beauty Luxe Editorial",
   "industry": "Beauty, Cosmetics & Personal Care",
