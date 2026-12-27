@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "EDU-11",
+  "name": "Campus Academy",
+  "industry": "Driving Schools & Education",
+  "description": "Academic institution storefront with admissions pathway, faculties and campus life panels.",
+  "designDirection": "Academic institution storefront with admissions pathway, faculties and campus life panels.",
+  "status": "registered"
+},
+{
+  "id": "EDU-12",
+  "name": "Learn Online",
+  "industry": "Driving Schools & Education",
+  "description": "Digital learning storefront with course cards, learning paths and progress-focused calls to action.",
+  "designDirection": "Digital learning storefront with course cards, learning paths and progress-focused calls to action.",
+  "status": "registered"
+},
+{
+  "id": "EDU-13",
+  "name": "Skills Academy",
+  "industry": "Driving Schools & Education",
+  "description": "Professional skills and certification storefront with course pathways, outcomes and expert training.",
+  "designDirection": "Professional skills and certification storefront with course pathways, outcomes and expert training.",
+  "status": "registered"
+},
+{
+  "id": "WELLNESS-01",
+  "name": "Wellness Studio",
+  "industry": "Health, Wellness & Lifestyle",
+  "description": "Wellness service storefront with calm rituals, practitioner profiles and appointment enquiry sections.",
+  "designDirection": "Wellness service storefront with calm rituals, practitioner profiles and appointment enquiry sections.",
+  "status": "registered"
+},
+{
+  "id": "FITNESS-01",
+  "name": "Fitness Motion",
+  "industry": "Health, Wellness & Lifestyle",
+  "description": "Dynamic fitness storefront with training programmes, class categories and energetic campaign panels.",
+  "designDirection": "Dynamic fitness storefront with training programmes, class categories and energetic campaign panels.",
+  "status": "registered"
+},
+{
+  "id": "PETS-01",
+  "name": "Pet Pals",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Pet store storefront with friendly animal categories, care guides and product grids.",
+  "designDirection": "Pet store storefront with friendly animal categories, care guides and product grids.",
+  "status": "registered"
+},
+{
+  "id": "TRAVEL-01",
+  "name": "Travel Escape",
+  "industry": "Travel & Hospitality",
+  "description": "Travel storefront with destination imagery, curated getaway cards and enquiry-led journeys.",
+  "designDirection": "Travel storefront with destination imagery, curated getaway cards and enquiry-led journeys.",
+  "status": "registered"
+},
+{
+  "id": "EVENT-01",
+  "name": "Event Moments",
+  "industry": "Events & Services",
+  "description": "Event planning storefront with package collections, gallery story and enquiry flow.",
+  "designDirection": "Event planning storefront with package collections, gallery story and enquiry flow.",
+  "status": "registered"
+},
+{
+  "id": "CREATIVE-01",
+  "name": "Creative Portfolio",
+  "industry": "Creative & Digital Services",
+  "description": "Creative studio storefront with portfolio-led hero, project gallery and service enquiry.",
+  "designDirection": "Creative studio storefront with portfolio-led hero, project gallery and service enquiry.",
+  "status": "registered"
+},
+{
+  "id": "PRO-01",
+  "name": "Professional Services",
+  "industry": "Professional & Business Services",
+  "description": "Professional services storefront with clear service pathways, trust panels and consultation enquiries.",
+  "designDirection": "Professional services storefront with clear service pathways, trust panels and consultation enquiries.",
+  "status": "registered"
+},
+{
   "id": "BUILD-11",
   "name": "BuildPro",
   "industry": "Construction, Home Improvement & Trades",
