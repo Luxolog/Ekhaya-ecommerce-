@@ -39,7 +39,7 @@ export default async function StoreDesignPage({ params }: { params: Promise<{ st
     <section className="dashboard-content">
       <div className="eyebrow">{store.name.toUpperCase()} / STORE DESIGN</div>
       <h1>Design my store</h1>
-      <p className="dashboard-lead">Choose a storefront style, add your brand and customise your welcome message—all in one place.</p>
+      <p className="dashboard-lead">Choose a storefront style, add your brand and customise your welcome message—all in one place.</p>\n      <p><Link href={`/dashboard/stores/${storeId}/navigation`}>Edit storefront navigation menus →</Link></p>
       <div className="field-hint" style={{ margin: "14px 0 22px" }}>{planLabel} plan · {allowedThemes.length} designs available</div>
       <ThemeStudio storeId={storeId} initialTheme={selectedTheme} initialAppearance={storefront.appearance ?? {}} allowedThemes={allowedThemes} advancedCustomization={plan?.advanced_theme_customization ?? false} />
     </section>
