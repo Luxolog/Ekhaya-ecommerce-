@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { StorefrontShell } from "@/components/storefront";
-import ThemeHomepageRenderer from "@/components/theme-homepage-renderer";\nimport RebuiltThemePreview from "@/components/storefront-theme-engine-preview";
+import ThemeHomepageRenderer from "@/components/theme-homepage-renderer";
+import RebuiltThemePreview from "@/components/storefront-theme-engine-preview";
 import type { PublicImage, PublicProduct } from "@/lib/storefront";
 import InganathiExactHomepage from "@/components/inganathi-exact-homepage";
 import { getStoreSeoMetadata, storeOrganizationJsonLd } from "@/lib/store-seo";
@@ -25,8 +26,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { ...metadata, title, icons: faviconUrl ? { icon: faviconUrl, shortcut: faviconUrl, apple: faviconUrl } : undefined };
 }
 
-export default async function PublicStorePage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function PublicStorePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ themeEnginePreview?: string }> }) {
   const { slug } = await params;
+  const previewMode = (await searchParams).themeEnginePreview === "1";
   const supabase = await createClient();
   const { data: publication } = await supabase.from("stores").select("id,status").eq("slug", slug).maybeSingle();
   if (!publication || publication.status !== "published") notFound();
