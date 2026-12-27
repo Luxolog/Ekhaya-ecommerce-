@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-34",
+  "name": "Beauty Express",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Fast beauty storefront with popular care categories, quick picks and streamlined product browsing.",
+  "designDirection": "Fast beauty storefront with popular care categories, quick picks and streamlined product browsing.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-29",
+  "name": "Fashion Express",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Fashion express storefront with new arrivals, popular styles and quick category shopping.",
+  "designDirection": "Fashion express storefront with new arrivals, popular styles and quick category shopping.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-32",
+  "name": "Scent Express",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Fragrance express storefront with scent categories, bestsellers and simple perfume discovery.",
+  "designDirection": "Fragrance express storefront with scent categories, bestsellers and simple perfume discovery.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-38",
+  "name": "Home Express",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home express storefront with useful essentials, room categories and quick everyday browsing.",
+  "designDirection": "Home express storefront with useful essentials, room categories and quick everyday browsing.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-30",
+  "name": "Food Express Market",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Food express marketplace with quick groceries, popular pantry items and daily value categories.",
+  "designDirection": "Food express marketplace with quick groceries, popular pantry items and daily value categories.",
+  "status": "registered"
+},
+{
+  "id": "TECH-12",
+  "name": "Tech Express",
+  "industry": "Technology & Electronics",
+  "description": "Tech express storefront with popular devices, accessories and quick tech shopping.",
+  "designDirection": "Tech express storefront with popular devices, accessories and quick tech shopping.",
+  "status": "registered"
+},
+{
+  "id": "EDU-25",
+  "name": "Learning Express",
+  "industry": "Driving Schools & Education",
+  "description": "Learning express storefront with short courses, study categories and quick enrolment discovery.",
+  "designDirection": "Learning express storefront with short courses, study categories and quick enrolment discovery.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-34",
+  "name": "Driving Express",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving express storefront with lesson choices, learner licence support and clear enrolment options.",
+  "designDirection": "Driving express storefront with lesson choices, learner licence support and clear enrolment options.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-29",
+  "name": "Property Express",
+  "industry": "Real Estate & Property",
+  "description": "Property express storefront with available homes, rentals and quick listing discovery.",
+  "designDirection": "Property express storefront with available homes, rentals and quick listing discovery.",
+  "status": "registered"
+},
+{
+  "id": "PRO-14",
+  "name": "Services Express",
+  "industry": "Professional & Business Services",
+  "description": "Services express storefront with fast service categories, local provider cards and direct enquiry.",
+  "designDirection": "Services express storefront with fast service categories, local provider cards and direct enquiry.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-33",
   "name": "Beauty Essentials Pro",
   "industry": "Beauty, Cosmetics & Personal Care",
