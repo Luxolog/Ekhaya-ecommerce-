@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-39",
+  "name": "Beauty Color Pop",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Colorful beauty storefront with vibrant campaign blocks, playful beauty categories and bright product tiles.",
+  "designDirection": "Colorful beauty storefront with vibrant campaign blocks, playful beauty categories and bright product tiles.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-34",
+  "name": "Fashion Color Pop",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Colorful fashion storefront with bold trend cards, expressive collections and playful style discovery.",
+  "designDirection": "Colorful fashion storefront with bold trend cards, expressive collections and playful style discovery.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-37",
+  "name": "Scent Color Pop",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Fragrance storefront with colorful scent profile cards, gift categories and playful perfume discovery.",
+  "designDirection": "Fragrance storefront with colorful scent profile cards, gift categories and playful perfume discovery.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-43",
+  "name": "Home Color Pop",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home storefront with colorful room inspiration, decor collections and playful everyday living.",
+  "designDirection": "Home storefront with colorful room inspiration, decor collections and playful everyday living.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-35",
+  "name": "Food Color Pop",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Food storefront with bright category tiles, fresh picks and playful meal inspiration.",
+  "designDirection": "Food storefront with bright category tiles, fresh picks and playful meal inspiration.",
+  "status": "registered"
+},
+{
+  "id": "TECH-17",
+  "name": "Tech Color Pop",
+  "industry": "Technology & Electronics",
+  "description": "Technology storefront with colorful device cards, accessories and lively product discovery.",
+  "designDirection": "Technology storefront with colorful device cards, accessories and lively product discovery.",
+  "status": "registered"
+},
+{
+  "id": "EDU-30",
+  "name": "Education Color Pop",
+  "industry": "Driving Schools & Education",
+  "description": "Education storefront with bright programme tiles, course categories and engaging learning discovery.",
+  "designDirection": "Education storefront with bright programme tiles, course categories and engaging learning discovery.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-39",
+  "name": "Driving Color Pop",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Driving school storefront with bold learner journey tiles, lesson packages and colorful road safety learning.",
+  "designDirection": "Driving school storefront with bold learner journey tiles, lesson packages and colorful road safety learning.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-34",
+  "name": "Property Color Pop",
+  "industry": "Real Estate & Property",
+  "description": "Property storefront with colorful location tiles, featured listings and accessible home discovery.",
+  "designDirection": "Property storefront with colorful location tiles, featured listings and accessible home discovery.",
+  "status": "registered"
+},
+{
+  "id": "PRO-19",
+  "name": "Services Color Pop",
+  "industry": "Professional & Business Services",
+  "description": "Service storefront with vibrant service tiles, provider categories and friendly enquiry paths.",
+  "designDirection": "Service storefront with vibrant service tiles, provider categories and friendly enquiry paths.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-38",
   "name": "Beauty Minimal",
   "industry": "Beauty, Cosmetics & Personal Care",
