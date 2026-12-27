@@ -31,12 +31,9 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
           {driving ? <img className="driving-brand-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy" /> : logoUrl ? <img src={logoUrl} alt={`${store.name ?? "Store"} logo`} /> : <span className="public-store-mark">{(store.name ?? 'Store').slice(0,1).toUpperCase()}</span>}
           {driving ? <span className="driving-brand-tagline">LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</span> : <strong>{store.name ?? 'Store'}</strong>}
         </Link>
-        <nav aria-label="Store navigation">
-          <Link href={`/s/${store.slug}`}>Home</Link>
-          {driving ? <><Link href={`/s/${store.slug}#why-inganathi`}>Why Inganathi</Link><Link href={`/s/${store.slug}#our-services`}>Our Services</Link></> : null}
-          <Link href={`/s/${store.slug}/collections`}>{driving ? "Packages" : "Collections"}</Link>
-          {driving ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Contact</a> : null}
-          <Link href={`/s/${store.slug}/cart`}>Cart</Link>
+        <nav aria-label="Store navigation" className={themed ? `store-theme-nav store-theme-nav-${recipe.journey}` : ""}>
+          {themed ? journeyNav.map((label,index) => <Link key={label} href={index===0? `/s/${store.slug}` : label.toLowerCase()==="bag"||label.toLowerCase()==="basket"||label.toLowerCase()==="order"?`/s/${store.slug}/cart`:`/s/${store.slug}/collections`} aria-label={label}>{label}</Link>) : <><Link href={`/s/${store.slug}`}>Home</Link><Link href={`/s/${store.slug}/collections`}>{driving ? "Packages" : "Collections"}</Link><Link href={`/s/${store.slug}/cart`}>Cart</Link></>}
+          {driving ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Enquire</a> : null}
         </nav>
         {driving ? <><a className="driving-header-phone" href="tel:+27713264047">☎ <span>+27 71 326 4047</span></a><a className="driving-header-cta" href={whatsapp} target="_blank" rel="noopener noreferrer">Enquire Now ↗</a></> : null}
       </header>
