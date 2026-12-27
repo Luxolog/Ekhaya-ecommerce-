@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-38",
+  "name": "Beauty Minimal",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Minimal beauty storefront with quiet whitespace, clean routine categories and understated care product cards.",
+  "designDirection": "Minimal beauty storefront with quiet whitespace, clean routine categories and understated care product cards.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-33",
+  "name": "Fashion Minimal",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Minimal fashion storefront with calm editorial typography, clean wardrobe categories and timeless product grid.",
+  "designDirection": "Minimal fashion storefront with calm editorial typography, clean wardrobe categories and timeless product grid.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-36",
+  "name": "Fragrance Minimal",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Minimal fragrance storefront with scent-note discovery, clean product presentation and refined whitespace.",
+  "designDirection": "Minimal fragrance storefront with scent-note discovery, clean product presentation and refined whitespace.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-42",
+  "name": "Home Minimal",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Minimal home storefront with simple room categories, neutral palette and uncluttered product browsing.",
+  "designDirection": "Minimal home storefront with simple room categories, neutral palette and uncluttered product browsing.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-34",
+  "name": "Food Minimal",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Minimal grocery storefront with clear categories, fresh essentials and clean shopping layout.",
+  "designDirection": "Minimal grocery storefront with clear categories, fresh essentials and clean shopping layout.",
+  "status": "registered"
+},
+{
+  "id": "TECH-16",
+  "name": "Tech Minimal",
+  "industry": "Technology & Electronics",
+  "description": "Minimal technology storefront with crisp device cards, concise specs and clean category navigation.",
+  "designDirection": "Minimal technology storefront with crisp device cards, concise specs and clean category navigation.",
+  "status": "registered"
+},
+{
+  "id": "EDU-29",
+  "name": "Education Minimal",
+  "industry": "Driving Schools & Education",
+  "description": "Minimal education storefront with clear course categories, simple programme cards and learner-friendly layout.",
+  "designDirection": "Minimal education storefront with clear course categories, simple programme cards and learner-friendly layout.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-38",
+  "name": "Driving Minimal",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Minimal driving school storefront with straightforward learner paths, K53 resources and lesson choices.",
+  "designDirection": "Minimal driving school storefront with straightforward learner paths, K53 resources and lesson choices.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-33",
+  "name": "Property Minimal",
+  "industry": "Real Estate & Property",
+  "description": "Minimal property storefront with uncluttered listings, location cards and clear enquiry paths.",
+  "designDirection": "Minimal property storefront with uncluttered listings, location cards and clear enquiry paths.",
+  "status": "registered"
+},
+{
+  "id": "PRO-18",
+  "name": "Services Minimal",
+  "industry": "Professional & Business Services",
+  "description": "Minimal professional services storefront with clear service cards, simple expertise sections and direct contact.",
+  "designDirection": "Minimal professional services storefront with clear service cards, simple expertise sections and direct contact.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-37",
   "name": "Beauty Editorial",
   "industry": "Beauty, Cosmetics & Personal Care",
