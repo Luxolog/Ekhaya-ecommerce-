@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-44",
+  "name": "Beauty Modern",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Modern beauty storefront with contemporary campaign, sleek routines and clean beauty product discovery.",
+  "designDirection": "Modern beauty storefront with contemporary campaign, sleek routines and clean beauty product discovery.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-39",
+  "name": "Fashion Modern",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Modern fashion storefront with sharp typography, contemporary collections and sleek wardrobe grid.",
+  "designDirection": "Modern fashion storefront with sharp typography, contemporary collections and sleek wardrobe grid.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-42",
+  "name": "Scent Modern",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Modern fragrance storefront with sleek scent profiles, clean perfume presentation and contemporary collections.",
+  "designDirection": "Modern fragrance storefront with sleek scent profiles, clean perfume presentation and contemporary collections.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-48",
+  "name": "Home Modern",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Modern home storefront with contemporary room design, sleek decor categories and clean product presentation.",
+  "designDirection": "Modern home storefront with contemporary room design, sleek decor categories and clean product presentation.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-40",
+  "name": "Food Modern",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Modern food storefront with sleek grocery categories, fresh product cards and contemporary meal discovery.",
+  "designDirection": "Modern food storefront with sleek grocery categories, fresh product cards and contemporary meal discovery.",
+  "status": "registered"
+},
+{
+  "id": "TECH-22",
+  "name": "Tech Modern",
+  "industry": "Technology & Electronics",
+  "description": "Modern technology storefront with contemporary device layout, feature highlights and sleek product cards.",
+  "designDirection": "Modern technology storefront with contemporary device layout, feature highlights and sleek product cards.",
+  "status": "registered"
+},
+{
+  "id": "EDU-35",
+  "name": "Education Modern",
+  "industry": "Driving Schools & Education",
+  "description": "Modern education storefront with contemporary course cards, learner paths and clean programme discovery.",
+  "designDirection": "Modern education storefront with contemporary course cards, learner paths and clean programme discovery.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-44",
+  "name": "Driving Modern",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Modern driving school storefront with sleek course options, K53 resources and learner progress journey.",
+  "designDirection": "Modern driving school storefront with sleek course options, K53 resources and learner progress journey.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-39",
+  "name": "Property Modern",
+  "industry": "Real Estate & Property",
+  "description": "Modern property storefront with sleek listing cards, location filters and contemporary home discovery.",
+  "designDirection": "Modern property storefront with sleek listing cards, location filters and contemporary home discovery.",
+  "status": "registered"
+},
+{
+  "id": "PRO-24",
+  "name": "Services Modern",
+  "industry": "Professional & Business Services",
+  "description": "Modern professional services storefront with sleek expertise cards, clear services and consultation journey.",
+  "designDirection": "Modern professional services storefront with sleek expertise cards, clear services and consultation journey.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-43",
   "name": "Beauty Nature",
   "industry": "Beauty, Cosmetics & Personal Care",
