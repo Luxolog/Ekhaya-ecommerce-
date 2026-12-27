@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "BEAUTY-46",
+  "name": "Beauty Luxe Editorial",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Luxury beauty editorial storefront with dramatic campaign imagery, refined skincare story and premium product collections.",
+  "designDirection": "Luxury beauty editorial storefront with dramatic campaign imagery, refined skincare story and premium product collections.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-41",
+  "name": "Fashion Luxe Editorial",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Luxury fashion editorial storefront with runway imagery, elegant typography and exclusive designer collections.",
+  "designDirection": "Luxury fashion editorial storefront with runway imagery, elegant typography and exclusive designer collections.",
+  "status": "registered"
+},
+{
+  "id": "SCENT-44",
+  "name": "Fragrance Luxe Editorial",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Luxury fragrance editorial storefront with perfume house story, rich scent notes and dramatic product presentation.",
+  "designDirection": "Luxury fragrance editorial storefront with perfume house story, rich scent notes and dramatic product presentation.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-50",
+  "name": "Home Luxe Editorial",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Luxury home editorial storefront with architectural imagery, refined room stories and curated premium decor.",
+  "designDirection": "Luxury home editorial storefront with architectural imagery, refined room stories and curated premium decor.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-42",
+  "name": "Food Luxe Editorial",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Luxury food editorial storefront with fine ingredients, gourmet stories and premium collection features.",
+  "designDirection": "Luxury food editorial storefront with fine ingredients, gourmet stories and premium collection features.",
+  "status": "registered"
+},
+{
+  "id": "TECH-24",
+  "name": "Tech Luxe Editorial",
+  "industry": "Technology & Electronics",
+  "description": "Luxury technology editorial storefront with flagship features, premium devices and refined digital presentation.",
+  "designDirection": "Luxury technology editorial storefront with flagship features, premium devices and refined digital presentation.",
+  "status": "registered"
+},
+{
+  "id": "EDU-37",
+  "name": "Education Luxe Editorial",
+  "industry": "Driving Schools & Education",
+  "description": "Luxury education editorial storefront with expert stories, premium programmes and elevated course presentation.",
+  "designDirection": "Luxury education editorial storefront with expert stories, premium programmes and elevated course presentation.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-46",
+  "name": "Driving Luxe Editorial",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Luxury driving editorial storefront with instructor stories, learner journey and premium training packages.",
+  "designDirection": "Luxury driving editorial storefront with instructor stories, learner journey and premium training packages.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-41",
+  "name": "Property Luxe Editorial",
+  "industry": "Real Estate & Property",
+  "description": "Luxury property editorial storefront with exclusive homes, architectural stories and private listing features.",
+  "designDirection": "Luxury property editorial storefront with exclusive homes, architectural stories and private listing features.",
+  "status": "registered"
+},
+{
+  "id": "PRO-26",
+  "name": "Services Luxe Editorial",
+  "industry": "Professional & Business Services",
+  "description": "Luxury services editorial storefront with expert stories, premium advisory and refined professional profiles.",
+  "designDirection": "Luxury services editorial storefront with expert stories, premium advisory and refined professional profiles.",
+  "status": "registered"
+},
+{
   "id": "BEAUTY-45",
   "name": "Beauty Classic",
   "industry": "Beauty, Cosmetics & Personal Care",
