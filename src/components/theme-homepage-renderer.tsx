@@ -1,113 +1,114 @@
 import { BeautyEssentialsProTemplate, FashionEverydayTemplate, ScentEverydayTemplate, HomeEverydayTemplate, FoodEverydayTemplate, TechEverydayTemplate, LearningEverydayTemplate, DrivingEverydayTemplate, PropertyEverydayTemplate, ServicesEverydayTemplate, BeautyPrestigeTemplate, FashionPrestigeTemplate, FragrancePrestigeTemplate, InteriorPrestigeTemplate, GourmetPrestigeTemplate, TechnologyPrestigeTemplate, AcademyPrestigeTemplate } from "@/components/storefront-templates/50-layout-archetypes";
 import Link from "next/link";
-import { BeautyBoutiqueColorTemplate, FashionBoutiqueColorTemplate, FragranceBoutiqueColorTemplate, HomeBoutiqueColorTemplate, FoodBoutiqueColorTemplate, TechBoutiqueColorTemplate, EducationBoutiqueColorTemplate, DrivingBoutiqueColorTemplate, PropertyBoutiqueColorTemplate, ServicesBoutiqueColorTemplate } from "@/components/storefront-templates/25-standalone-templates";
+import { BeautyBoutiqueColorTemplate, FashionBoutiqueColorTemplate, FragranceBoutiqueColorTemplate, HomeBoutiqueColorTemplate, FoodBoutiqueColorTemplate, TechBoutiqueColorTemplate, EducationBoutiqueColorTemplate, DrivingBoutiqueColorTemplate, PropertyBoutiqueColorTemplate, ServicesBoutiqueColorTemplate, BeautyBoutiqueMinimalTemplate, FashionBoutiqueMinimalTemplate, FragranceBoutiqueMinimalTemplate, HomeBoutiqueMinimalTemplate, FoodBoutiqueMinimalTemplate, TechBoutiqueMinimalTemplate, EducationBoutiqueMinimalTemplate, DrivingBoutiqueMinimalTemplate, PropertyBoutiqueMinimalTemplate, ServicesBoutiqueMinimalTemplate, BeautyBoutiqueModernTemplate, FashionBoutiqueModernTemplate, FragranceBoutiqueModernTemplate, HomeBoutiqueModernTemplate, FoodBoutiqueModernTemplate, TechBoutiqueModernTemplate, EducationBoutiqueModernTemplate, DrivingBoutiqueModernTemplate, PropertyBoutiqueModernTemplate, ServicesBoutiqueModernTemplate, BeautyUrbanLuxeTemplate, FashionUrbanLuxeTemplate, FragranceUrbanLuxeTemplate, HomeUrbanLuxeTemplate, FoodUrbanLuxeTemplate, TechUrbanLuxeTemplate, EducationUrbanLuxeTemplate, DrivingUrbanLuxeTemplate, PropertyUrbanLuxeTemplate, ServicesUrbanLuxeTemplate, BeautyHeritageLuxeTemplate, FashionHeritageLuxeTemplate, FragranceHeritageLuxeTemplate, HomeHeritageLuxeTemplate, FoodHeritageLuxeTemplate, TechHeritageLuxeTemplate, EducationHeritageLuxeTemplate, DrivingHeritageLuxeTemplate, PropertyHeritageLuxeTemplate, ServicesHeritageLuxeTemplate, BeautyBoutiqueEditorialTemplate, FashionBoutiqueEditorialTemplate, FragranceBoutiqueEditorialTemplate, HomeBoutiqueEditorialTemplate, FoodBoutiqueEditorialTemplate, TechBoutiqueEditorialTemplate, EducationBoutiqueEditorialTemplate, DrivingBoutiqueEditorialTemplate, PropertyBoutiqueEditorialTemplate, ServicesBoutiqueEditorialTemplate, BeautyLuxeEditorialTemplate, FashionLuxeEditorialTemplate, FragranceLuxeEditorialTemplate, HomeLuxeEditorialTemplate, FoodLuxeEditorialTemplate, TechLuxeEditorialTemplate, EducationLuxeEditorialTemplate, DrivingLuxeEditorialTemplate, PropertyLuxeEditorialTemplate, ServicesLuxeEditorialTemplate, BeautyClassicTemplate, FashionClassicTemplate, ScentClassicTemplate, HomeClassicTemplate, FoodClassicTemplate, TechClassicTemplate, EducationClassicTemplate, DrivingClassicTemplate, PropertyClassicTemplate, ServicesClassicTemplate, BeautyModernTemplate, FashionModernTemplate, ScentModernTemplate, HomeModernTemplate, FoodModernTemplate, TechModernTemplate, EducationModernTemplate, DrivingModernTemplate, PropertyModernTemplate, ServicesModernTemplate, BeautyNatureTemplate, FashionNatureTemplate, ScentNatureTemplate, HomeNatureTemplate, FoodNatureTemplate, TechNatureTemplate, EducationNatureTemplate, DrivingNatureTemplate, PropertyNatureTemplate, ServicesNatureTemplate, BeautySignatureLuxeTemplate, FashionSignatureLuxeTemplate, FragranceSignatureLuxeTemplate, HomeSignatureLuxeTemplate, FoodSignatureLuxeTemplate, TechSignatureLuxeTemplate, EducationSignatureLuxeTemplate, DrivingSignatureLuxeTemplate, PropertySignatureLuxeTemplate, ServicesSignatureLuxeTemplate, BeautyBoutiqueLuxeTemplate, FashionBoutiqueLuxeTemplate, FragranceBoutiqueLuxeTemplate, HomeBoutiqueLuxeTemplate, FoodBoutiqueLuxeTemplate, TechBoutiqueLuxeTemplate, EducationBoutiqueLuxeTemplate, DrivingBoutiqueLuxeTemplate, PropertyBoutiqueLuxeTemplate, ServicesBoutiqueLuxeTemplate, BeautyPremiumTemplate, FashionPremiumTemplate, ScentPremiumTemplate, HomePremiumTemplate, FoodPremiumTemplate, TechPremiumTemplate, EducationPremiumTemplate, DrivingPremiumTemplate, PropertyPremiumTemplate, ServicesPremiumTemplate, BeautyColorPopTemplate, FashionColorPopTemplate, ScentColorPopTemplate, HomeColorPopTemplate, FoodColorPopTemplate, TechColorPopTemplate, EducationColorPopTemplate, DrivingColorPopTemplate, PropertyColorPopTemplate, ServicesColorPopTemplate, BeautyMinimalTemplate, FashionMinimalTemplate, FragranceMinimalTemplate, HomeMinimalTemplate, FoodMinimalTemplate, TechMinimalTemplate, EducationMinimalTemplate, DrivingMinimalTemplate, PropertyMinimalTemplate, ServicesMinimalTemplate, BeautyEditorialTemplate, FashionEditorialTemplate, FragranceEditorialTemplate, HomeEditorialTemplate, FoodEditorialTemplate, TechEditorialTemplate, EducationEditorialTemplate, DrivingEditorialTemplate, PropertyEditorialTemplate, ServicesEditorialTemplate, BeautyMarketplaceTemplate, FashionMarketplaceTemplate, FragranceMarketplacePlusTemplate, HomeMarketplaceTemplate, FoodMarketplaceTemplate, TechMarketplaceTemplate, EducationMarketplaceTemplate, DrivingMarketplaceTemplate, PropertyMarketplaceTemplate, ServicesMarketplaceTemplate, BeautyDiscoveryTemplate, FashionDiscoveryTemplate, ScentDiscoveryPlusTemplate, HomeDiscoveryTemplate, FoodDiscoveryTemplate, TechDiscoveryTemplate, LearningDiscoveryTemplate, DrivingDiscoveryTemplate, PropertyDiscoveryTemplate, ServiceDiscoveryTemplate, BeautyExpressTemplate, FashionExpressTemplate, ScentExpressTemplate, HomeExpressTemplate, FoodExpressMarketTemplate, TechExpressTemplate, LearningExpressTemplate, DrivingExpressTemplate, PropertyExpressTemplate, ServicesExpressTemplate, BeautyEssentialsProTemplate, FashionEverydayTemplate, ScentEverydayTemplate, HomeEverydayTemplate, FoodEverydayTemplate, TechEverydayTemplate, LearningEverydayTemplate, DrivingEverydayTemplate, PropertyEverydayTemplate, ServicesEverydayTemplate, BeautyPrestigeTemplate, FashionPrestigeTemplate, FragrancePrestigeTemplate, InteriorPrestigeTemplate, GourmetPrestigeTemplate, TechnologyPrestigeTemplate, AcademyPrestigeTemplate, DrivingPrestigeTemplate, PropertyPrestigePlusTemplate, BusinessPrestigeTemplate, ScentHeritageTemplate, BeautyBotanicalTemplate, FashionHeritageTemplate, HomeNaturalTemplate, FreshOriginsTemplate, TechFutureTemplate, LearningHeritageTemplate, RoadHeritageTemplate, PropertyOriginsTemplate, CommunityBusinessTemplate, BeautyLuxeStudioTemplate, FashionLuxeStudioTemplate, FragranceLuxeStudioTemplate, HomeLuxeStudioTemplate, GourmetLuxeTemplate, TechLuxeTemplate, AcademyLuxeTemplate, DrivingLuxeTemplate, PropertyLuxeTemplate, BusinessLuxeTemplate, BeautySignatureTemplate, FashionNoirTemplate, ScentGalleryTemplate, HomeLivingLuxeTemplate, OrganicPantryTemplate, TechInnovationTemplate, LearningProTemplate, DrivingProTemplate, PropertyEliteTemplate, BusinessEliteTemplate, ScentHouseTemplate, BeautyLabTemplate, FashionAvenueTemplate, HomeAtelierTemplate, GourmetMarketTemplate, TechCentralTemplate, StudyCentrePlusTemplate, RoadwiseAcademyTemplate, PropertyShowcaseTemplate, ServiceExpertsTemplate, ScentSignatureTemplate, BeautyGlowTemplate, UrbanFashionTemplate, HomeSanctuaryTemplate, FreshMarketPlusTemplate, DigitalCampusTemplate, DrivingAcademyProTemplate, AutoPartsProTemplate, PropertyConnectTemplate, BusinessServicesHubTemplate, BeautyRitualsTemplate, FashionCollectiveTemplate, ScentStoryTemplate, AfricanHomeTemplate, FreshKitchenTemplate, DeviceDistrictTemplate, CareerAcademyTemplate, RoadSkillsTemplate, PropertyLivingTemplate, CommunityStoreTemplate, BeautyBoutiqueTemplate, FashionStudioTemplate, FragranceBoutiqueTemplate, HomeDesignMarketTemplate, FoodieCornerTemplate, TechEssentialsTemplate, EducationCentreTemplate, AutoCareCentreTemplate, PropertyFinderTemplate, LocalServicesProTemplate, AfricanBeautyHouseTemplate, ModernCosmeticsTemplate, DesignerWardrobeTemplate, ActiveStreetTemplate, HomeEssentialsPlusTemplate, GardenOutdoorTemplate, FoodPantryTemplate, PremiumLearningTemplate, DrivingSchoolPlusTemplate, MerchantHubMarketTemplate, PerfumeAtelierTemplate, ScentDiscoveryTemplate, BeautyEssentialsTemplate, FashionEditTemplate, HomeLivingTemplate, GroceryExpressTemplate, LearningPathTemplate, DrivingSuccessTemplate, BusinessGrowthTemplate, LocalMarketplaceTemplate, LuxuryInteriorsTemplate, StreetwearCultureTemplate, MinimalBeautyTemplate, FoodMarketTemplate, PremiumElectronicsTemplate, LuxuryFashionTemplate, WellnessRetreatTemplate, ModernPharmacyTemplate, SmartHomeTemplate, EverydayMarketTemplate, VentureLaunchTemplate, DigitalAgencyTemplate, AccountingProTemplate, LegalCounselTemplate, ConsultingEdgeTemplate, LogisticsHubTemplate, FarmFreshTemplate, CraftMarketTemplate, MusicStudioTemplate, PhotographyStudioTemplate, FinanceLedgerTemplate, CapitalEdgeTemplate, PropertyPrestigeTemplate, StudentLivingTemplate, LandLegacyTemplate, AutoPrestigeTemplate, MotorWorksTemplate, RoadReadyTemplate, CoverDirectTemplate, BusinessShieldTemplate, WeddingMomentsTemplate, BeautySalonProTemplate, HealthPharmacyTemplate, ElectroWorldTemplate, GamingArenaTemplate, SportsClubTemplate, LuxuryWatchesTemplate, GiftsPersonalisedTemplate, HomeDecorTemplate, BeautyHairStudioTemplate, CampusAcademyTemplate, LearnOnlineTemplate, SkillsAcademyTemplate, WellnessStudioTemplate, FitnessMotionTemplate, PetPalsTemplate, TravelEscapeTemplate, EventMomentsTemplate, CreativePortfolioTemplate, ProfessionalServicesTemplate, BuildProTemplate, TradeMastersTemplate, InteriorStudioTemplate, GardenLivingTemplate, TechHubTemplate, BookHavenTemplate, OfficeEssentialsTemplate, NaturalLivingTemplate, KidsCoutureTemplate, BridalEleganceTemplate, MamasKitchenTemplate, GoldenGrillTemplate, StreetBitesTemplate, RoyalCateringTemplate, PizzaDistrictTemplate, TasteOfAfricaTemplate, UrbanLivingTemplate, HomeHavenTemplate, CommercialEstatesTemplate, HolidayHomesTemplate, StreetTorqueTemplate, CleanDriveTemplate, WheelMastersTemplate, RoadTripTemplate, AutoPartsHubTemplate, DriveAcademyTemplate, FleetProTemplate, ClassicMotorsTemplate, InsurancePrestigeTemplate, SecureLifeTemplate, BeautyNoirTemplate, PinkEleganceTemplate, CrownPrestigeTemplate, GlossStudioTemplate, AfroChicBeautyTemplate, VioletMuseTemplate, OceanSerenityTemplate, BeautyPopTemplate, LuxeAvenueTemplate, AfricanHeritageTemplate, ScentNoirTemplate, OudRoyaleTemplate, FloralEssenceTemplate, FreshAuraTemplate, AfricanOriginsTemplate, GoldenElixirTemplate, VelvetRoseTemplate, BotanicalMistTemplate, SignatureCollectionTemplate, FragranceMarketplaceTemplate, AuraLuxeTemplate, BotanicTemplate, GlamourTemplate, PureLivingTemplate, ModernBoutiqueTemplate, UrbanStreetTemplate, ClassicFashionTemplate, StyleHubTemplate, MinimalWardrobeTemplate, SportActiveTemplate, BistroTemplate, CafeCraftTemplate, FreshBitesTemplate, BakeryDelightTemplate, FoodExpressTemplate, AcademyProTemplate, DriveSchoolTemplate, ELearnTemplate, CampusEdgeTemplate, MasterclassTemplate, MarketProTemplate, PrimeStoreTemplate, MegaMartTemplate, EssentialsTemplate, ClassicStoreTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyBoutiqueMinimalTemplate, FashionBoutiqueMinimalTemplate, FragranceBoutiqueMinimalTemplate, HomeBoutiqueMinimalTemplate, FoodBoutiqueMinimalTemplate, TechBoutiqueMinimalTemplate, EducationBoutiqueMinimalTemplate, DrivingBoutiqueMinimalTemplate, PropertyBoutiqueMinimalTemplate, ServicesBoutiqueMinimalTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyBoutiqueModernTemplate, FashionBoutiqueModernTemplate, FragranceBoutiqueModernTemplate, HomeBoutiqueModernTemplate, FoodBoutiqueModernTemplate, TechBoutiqueModernTemplate, EducationBoutiqueModernTemplate, DrivingBoutiqueModernTemplate, PropertyBoutiqueModernTemplate, ServicesBoutiqueModernTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyUrbanLuxeTemplate, FashionUrbanLuxeTemplate, FragranceUrbanLuxeTemplate, HomeUrbanLuxeTemplate, FoodUrbanLuxeTemplate, TechUrbanLuxeTemplate, EducationUrbanLuxeTemplate, DrivingUrbanLuxeTemplate, PropertyUrbanLuxeTemplate, ServicesUrbanLuxeTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyHeritageLuxeTemplate, FashionHeritageLuxeTemplate, FragranceHeritageLuxeTemplate, HomeHeritageLuxeTemplate, FoodHeritageLuxeTemplate, TechHeritageLuxeTemplate, EducationHeritageLuxeTemplate, DrivingHeritageLuxeTemplate, PropertyHeritageLuxeTemplate, ServicesHeritageLuxeTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyBoutiqueEditorialTemplate, FashionBoutiqueEditorialTemplate, FragranceBoutiqueEditorialTemplate, HomeBoutiqueEditorialTemplate, FoodBoutiqueEditorialTemplate, TechBoutiqueEditorialTemplate, EducationBoutiqueEditorialTemplate, DrivingBoutiqueEditorialTemplate, PropertyBoutiqueEditorialTemplate, ServicesBoutiqueEditorialTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyLuxeEditorialTemplate, FashionLuxeEditorialTemplate, FragranceLuxeEditorialTemplate, HomeLuxeEditorialTemplate, FoodLuxeEditorialTemplate, TechLuxeEditorialTemplate, EducationLuxeEditorialTemplate, DrivingLuxeEditorialTemplate, PropertyLuxeEditorialTemplate, ServicesLuxeEditorialTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyClassicTemplate, FashionClassicTemplate, ScentClassicTemplate, HomeClassicTemplate, FoodClassicTemplate, TechClassicTemplate, EducationClassicTemplate, DrivingClassicTemplate, PropertyClassicTemplate, ServicesClassicTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyModernTemplate, FashionModernTemplate, ScentModernTemplate, HomeModernTemplate, FoodModernTemplate, TechModernTemplate, EducationModernTemplate, DrivingModernTemplate, PropertyModernTemplate, ServicesModernTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyNatureTemplate, FashionNatureTemplate, ScentNatureTemplate, HomeNatureTemplate, FoodNatureTemplate, TechNatureTemplate, EducationNatureTemplate, DrivingNatureTemplate, PropertyNatureTemplate, ServicesNatureTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautySignatureLuxeTemplate, FashionSignatureLuxeTemplate, FragranceSignatureLuxeTemplate, HomeSignatureLuxeTemplate, FoodSignatureLuxeTemplate, TechSignatureLuxeTemplate, EducationSignatureLuxeTemplate, DrivingSignatureLuxeTemplate, PropertySignatureLuxeTemplate, ServicesSignatureLuxeTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyBoutiqueLuxeTemplate, FashionBoutiqueLuxeTemplate, FragranceBoutiqueLuxeTemplate, HomeBoutiqueLuxeTemplate, FoodBoutiqueLuxeTemplate, TechBoutiqueLuxeTemplate, EducationBoutiqueLuxeTemplate, DrivingBoutiqueLuxeTemplate, PropertyBoutiqueLuxeTemplate, ServicesBoutiqueLuxeTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyPremiumTemplate, FashionPremiumTemplate, ScentPremiumTemplate, HomePremiumTemplate, FoodPremiumTemplate, TechPremiumTemplate, EducationPremiumTemplate, DrivingPremiumTemplate, PropertyPremiumTemplate, ServicesPremiumTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyColorPopTemplate, FashionColorPopTemplate, ScentColorPopTemplate, HomeColorPopTemplate, FoodColorPopTemplate, TechColorPopTemplate, EducationColorPopTemplate, DrivingColorPopTemplate, PropertyColorPopTemplate, ServicesColorPopTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyMinimalTemplate, FashionMinimalTemplate, FragranceMinimalTemplate, HomeMinimalTemplate, FoodMinimalTemplate, TechMinimalTemplate, EducationMinimalTemplate, DrivingMinimalTemplate, PropertyMinimalTemplate, ServicesMinimalTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyEditorialTemplate, FashionEditorialTemplate, FragranceEditorialTemplate, HomeEditorialTemplate, FoodEditorialTemplate, TechEditorialTemplate, EducationEditorialTemplate, DrivingEditorialTemplate, PropertyEditorialTemplate, ServicesEditorialTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyMarketplaceTemplate, FashionMarketplaceTemplate, FragranceMarketplacePlusTemplate, HomeMarketplaceTemplate, FoodMarketplaceTemplate, TechMarketplaceTemplate, EducationMarketplaceTemplate, DrivingMarketplaceTemplate, PropertyMarketplaceTemplate, ServicesMarketplaceTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyDiscoveryTemplate, FashionDiscoveryTemplate, ScentDiscoveryPlusTemplate, HomeDiscoveryTemplate, FoodDiscoveryTemplate, TechDiscoveryTemplate, LearningDiscoveryTemplate, DrivingDiscoveryTemplate, PropertyDiscoveryTemplate, ServiceDiscoveryTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyExpressTemplate, FashionExpressTemplate, ScentExpressTemplate, HomeExpressTemplate, FoodExpressMarketTemplate, TechExpressTemplate, LearningExpressTemplate, DrivingExpressTemplate, PropertyExpressTemplate, ServicesExpressTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyEssentialsProTemplate, FashionEverydayTemplate, ScentEverydayTemplate, HomeEverydayTemplate, FoodEverydayTemplate, TechEverydayTemplate, LearningEverydayTemplate, DrivingEverydayTemplate, PropertyEverydayTemplate, ServicesEverydayTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyPrestigeTemplate, FashionPrestigeTemplate, FragrancePrestigeTemplate, InteriorPrestigeTemplate, GourmetPrestigeTemplate, TechnologyPrestigeTemplate, AcademyPrestigeTemplate, DrivingPrestigeTemplate, PropertyPrestigePlusTemplate, BusinessPrestigeTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { ScentHeritageTemplate, BeautyBotanicalTemplate, FashionHeritageTemplate, HomeNaturalTemplate, FreshOriginsTemplate, TechFutureTemplate, LearningHeritageTemplate, RoadHeritageTemplate, PropertyOriginsTemplate, CommunityBusinessTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyLuxeStudioTemplate, FashionLuxeStudioTemplate, FragranceLuxeStudioTemplate, HomeLuxeStudioTemplate, GourmetLuxeTemplate, TechLuxeTemplate, AcademyLuxeTemplate, DrivingLuxeTemplate, PropertyLuxeTemplate, BusinessLuxeTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautySignatureTemplate, FashionNoirTemplate, ScentGalleryTemplate, HomeLivingLuxeTemplate, OrganicPantryTemplate, TechInnovationTemplate, LearningProTemplate, DrivingProTemplate, PropertyEliteTemplate, BusinessEliteTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { ScentHouseTemplate, BeautyLabTemplate, FashionAvenueTemplate, HomeAtelierTemplate, GourmetMarketTemplate, TechCentralTemplate, StudyCentrePlusTemplate, RoadwiseAcademyTemplate, PropertyShowcaseTemplate, ServiceExpertsTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { ScentSignatureTemplate, BeautyGlowTemplate, UrbanFashionTemplate, HomeSanctuaryTemplate, FreshMarketPlusTemplate, DigitalCampusTemplate, DrivingAcademyProTemplate, AutoPartsProTemplate, PropertyConnectTemplate, BusinessServicesHubTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyRitualsTemplate, FashionCollectiveTemplate, ScentStoryTemplate, AfricanHomeTemplate, FreshKitchenTemplate, DeviceDistrictTemplate, CareerAcademyTemplate, RoadSkillsTemplate, PropertyLivingTemplate, CommunityStoreTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyBoutiqueTemplate, FashionStudioTemplate, FragranceBoutiqueTemplate, HomeDesignMarketTemplate, FoodieCornerTemplate, TechEssentialsTemplate, EducationCentreTemplate, AutoCareCentreTemplate, PropertyFinderTemplate, LocalServicesProTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { AfricanBeautyHouseTemplate, ModernCosmeticsTemplate, DesignerWardrobeTemplate, ActiveStreetTemplate, HomeEssentialsPlusTemplate, GardenOutdoorTemplate, FoodPantryTemplate, PremiumLearningTemplate, DrivingSchoolPlusTemplate, MerchantHubMarketTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { PerfumeAtelierTemplate, ScentDiscoveryTemplate, BeautyEssentialsTemplate, FashionEditTemplate, HomeLivingTemplate, GroceryExpressTemplate, LearningPathTemplate, DrivingSuccessTemplate, BusinessGrowthTemplate, LocalMarketplaceTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { LuxuryInteriorsTemplate, StreetwearCultureTemplate, MinimalBeautyTemplate, FoodMarketTemplate, PremiumElectronicsTemplate, LuxuryFashionTemplate, WellnessRetreatTemplate, ModernPharmacyTemplate, SmartHomeTemplate, EverydayMarketTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { VentureLaunchTemplate, DigitalAgencyTemplate, AccountingProTemplate, LegalCounselTemplate, ConsultingEdgeTemplate, LogisticsHubTemplate, FarmFreshTemplate, CraftMarketTemplate, MusicStudioTemplate, PhotographyStudioTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { FinanceLedgerTemplate, CapitalEdgeTemplate, PropertyPrestigeTemplate, StudentLivingTemplate, LandLegacyTemplate, AutoPrestigeTemplate, MotorWorksTemplate, RoadReadyTemplate, CoverDirectTemplate, BusinessShieldTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { WeddingMomentsTemplate, BeautySalonProTemplate, HealthPharmacyTemplate, ElectroWorldTemplate, GamingArenaTemplate, SportsClubTemplate, LuxuryWatchesTemplate, GiftsPersonalisedTemplate, HomeDecorTemplate, BeautyHairStudioTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { CampusAcademyTemplate, LearnOnlineTemplate, SkillsAcademyTemplate, WellnessStudioTemplate, FitnessMotionTemplate, PetPalsTemplate, TravelEscapeTemplate, EventMomentsTemplate, CreativePortfolioTemplate, ProfessionalServicesTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BuildProTemplate, TradeMastersTemplate, InteriorStudioTemplate, GardenLivingTemplate, TechHubTemplate, BookHavenTemplate, OfficeEssentialsTemplate, NaturalLivingTemplate, KidsCoutureTemplate, BridalEleganceTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { MamasKitchenTemplate, GoldenGrillTemplate, StreetBitesTemplate, RoyalCateringTemplate, PizzaDistrictTemplate, TasteOfAfricaTemplate, UrbanLivingTemplate, HomeHavenTemplate, CommercialEstatesTemplate, HolidayHomesTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { StreetTorqueTemplate, CleanDriveTemplate, WheelMastersTemplate, RoadTripTemplate, AutoPartsHubTemplate, DriveAcademyTemplate, FleetProTemplate, ClassicMotorsTemplate, InsurancePrestigeTemplate, SecureLifeTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { BeautyNoirTemplate, PinkEleganceTemplate, CrownPrestigeTemplate, GlossStudioTemplate, AfroChicBeautyTemplate, VioletMuseTemplate, OceanSerenityTemplate, BeautyPopTemplate, LuxeAvenueTemplate, AfricanHeritageTemplate } from "@/components/storefront-templates/25-standalone-templates";
 
-import { ScentNoirTemplate, OudRoyaleTemplate, FloralEssenceTemplate, FreshAuraTemplate, AfricanOriginsTemplate, GoldenElixirTemplate, VelvetRoseTemplate, BotanicalMistTemplate, SignatureCollectionTemplate, FragranceMarketplaceTemplate } from "@/components/storefront-templates/25-standalone-templates";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 import { ProductCard } from "@/components/storefront";
 import type { ReactNode } from "react";
 import type { PublicProduct, PublicStore } from "@/lib/storefront";
-import { AuraLuxeTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { BotanicTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { GlamourTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { PureLivingTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { ModernBoutiqueTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { UrbanStreetTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { ClassicFashionTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { StyleHubTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { MinimalWardrobeTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { SportActiveTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { BistroTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { CafeCraftTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { FreshBitesTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { BakeryDelightTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { FoodExpressTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { AcademyProTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { DriveSchoolTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { ELearnTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { CampusEdgeTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { MasterclassTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { MarketProTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { PrimeStoreTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { MegaMartTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { EssentialsTemplate } from "@/components/storefront-templates/25-standalone-templates";
-import { ClassicStoreTemplate } from "@/components/storefront-templates/25-standalone-templates";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 type Collection={id:string;slug?:string|null;name?:string|null;description?:string|null};
 type Props={store:PublicStore;products:PublicProduct[];collections:Collection[];imageByProduct:Map<string,string>;heroImageUrl?:string;design:Record<string,unknown>};
