@@ -2,6 +2,86 @@
 export type IndustryThemeConcept = { id: string; name: string; industry: string; description?: string; designDirection: string; status: "registered" | "implemented"; };
 export const INDUSTRY_THEME_CONCEPTS: IndustryThemeConcept[] = [
 {
+  "id": "SCENT-26",
+  "name": "Scent House",
+  "industry": "Perfume, Fragrance & Beauty Products",
+  "description": "Fragrance house storefront with signature collections, house story and premium scent-led presentation.",
+  "designDirection": "Fragrance house storefront with signature collections, house story and premium scent-led presentation.",
+  "status": "registered"
+},
+{
+  "id": "BEAUTY-28",
+  "name": "Beauty Lab",
+  "industry": "Beauty, Cosmetics & Personal Care",
+  "description": "Beauty lab storefront with modern product discovery, routine guides and clean editorial product cards.",
+  "designDirection": "Beauty lab storefront with modern product discovery, routine guides and clean editorial product cards.",
+  "status": "registered"
+},
+{
+  "id": "FASHION-23",
+  "name": "Fashion Avenue",
+  "industry": "Fashion, Clothing & Accessories",
+  "description": "Fashion avenue storefront with new-season campaign, editorial hero and curated designer categories.",
+  "designDirection": "Fashion avenue storefront with new-season campaign, editorial hero and curated designer categories.",
+  "status": "registered"
+},
+{
+  "id": "RETAIL-32",
+  "name": "Home Atelier",
+  "industry": "General Retail, Home & Lifestyle",
+  "description": "Home atelier storefront with artisan decor, room styling and design-led collections.",
+  "designDirection": "Home atelier storefront with artisan decor, room styling and design-led collections.",
+  "status": "registered"
+},
+{
+  "id": "FOOD-24",
+  "name": "Gourmet Market",
+  "industry": "Restaurants, Food & Hospitality",
+  "description": "Gourmet food storefront with premium pantry, fresh ingredients and curated delicacy categories.",
+  "designDirection": "Gourmet food storefront with premium pantry, fresh ingredients and curated delicacy categories.",
+  "status": "registered"
+},
+{
+  "id": "TECH-06",
+  "name": "Tech Central",
+  "industry": "Technology & Electronics",
+  "description": "Tech central storefront with category hubs, featured devices and practical comparison cards.",
+  "designDirection": "Tech central storefront with category hubs, featured devices and practical comparison cards.",
+  "status": "registered"
+},
+{
+  "id": "EDU-19",
+  "name": "Study Centre Plus",
+  "industry": "Driving Schools & Education",
+  "description": "Study centre storefront with courses, tutoring, learner support and qualification pathways.",
+  "designDirection": "Study centre storefront with courses, tutoring, learner support and qualification pathways.",
+  "status": "registered"
+},
+{
+  "id": "AUTO-28",
+  "name": "Roadwise Academy",
+  "industry": "Automotive, Driving Schools & Transport",
+  "description": "Roadwise driving school storefront with K53 learning, lesson paths and student support panels.",
+  "designDirection": "Roadwise driving school storefront with K53 learning, lesson paths and student support panels.",
+  "status": "registered"
+},
+{
+  "id": "PROPERTY-23",
+  "name": "Property Showcase",
+  "industry": "Real Estate & Property",
+  "description": "Property showcase storefront with feature listings, neighbourhood guide and agency profile sections.",
+  "designDirection": "Property showcase storefront with feature listings, neighbourhood guide and agency profile sections.",
+  "status": "registered"
+},
+{
+  "id": "PRO-08",
+  "name": "Service Experts",
+  "industry": "Professional & Business Services",
+  "description": "Service experts storefront with specialist categories, profile cards and consultation enquiries.",
+  "designDirection": "Service experts storefront with specialist categories, profile cards and consultation enquiries.",
+  "status": "registered"
+},
+{
   "id": "SCENT-25",
   "name": "Scent Signature",
   "industry": "Perfume, Fragrance & Beauty Products",
