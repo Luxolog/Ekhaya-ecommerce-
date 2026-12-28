@@ -22,7 +22,7 @@ function getStoreMenuHref(slug: string, item: StoreMenuItem) {
     case "collections": return `/s/${slug}/collections`;
     case "category": return `/s/${slug}/collections?category=${encodeURIComponent(storefrontCategorySlug(value))}`;
     case "product": return `/s/${slug}/products/${encodeURIComponent(value)}`;
-    case "page": return value === "cart" ? `/s/${slug}/cart` : `/s/${slug}/${value.replace(/^\\//, "")}`;
+    case "page": return value === "cart" ? `/s/${slug}/cart` : `/s/${slug}/${value.startsWith("/") ? value.slice(1) : value}`;
     case "url": return value;
     default: return `/s/${slug}/collections`;
   }
