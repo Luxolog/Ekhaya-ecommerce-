@@ -15,7 +15,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ st
   const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
   const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
   const navigation = Array.isArray(storefront.navigation) ? storefront.navigation as Array<{label?:unknown;type?:unknown;value?:unknown}> : [];
-  const menuCategories = navigation.filter(item => typeof item.label === "string" && item.label.trim() && typeof item.value === "string" && item.value.trim() && (item.type === "category" || item.type === "collections")).map(item => ({label:item.label as string,value:item.value as string}));
+  const menuCategories = navigation.filter(item => typeof item.label === "string" && item.label.trim() && typeof item.value === "string" && item.value.trim() && (item.type === "category" || item.type === "collections")).map(item => ({label:item.label as string,value:item.label as string}));
 
   const [{ data: product }, { data: subscription }] = await Promise.all([
     supabase.from("products").select("*").eq("id", productId).eq("store_id", storeId).maybeSingle(),
