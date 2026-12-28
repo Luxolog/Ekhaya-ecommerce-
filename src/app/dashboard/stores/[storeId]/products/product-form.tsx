@@ -16,8 +16,10 @@ export type ExistingProductImage = {
   url: string;
 };
 
+type MenuCategory = { label: string; value: string };
 type Props = {
   storeId: string;
+  menuCategories: MenuCategory[];
   maxImages: number;
   productCount: number;
   maxProducts: number;
@@ -34,7 +36,7 @@ function makeSlug(value: string) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-export default function ProductForm({ storeId, maxImages, productCount, maxProducts, digitalCount, maxDigitalProducts, initialProduct = null, initialImages = [] }: Props) {
+export default function ProductForm({ storeId, maxImages, productCount, maxProducts, digitalCount, maxDigitalProducts, menuCategories, initialProduct = null, initialImages = [] }: Props) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [name, setName] = useState(initialProduct?.name ?? "");
@@ -256,7 +258,7 @@ export default function ProductForm({ storeId, maxImages, productCount, maxProdu
           <label className="field-wide">Product name<input required maxLength={140} value={name} onChange={(event) => { setName(event.target.value); if (!slugEdited) setSlug(makeSlug(event.target.value)); }} placeholder="e.g. Signature Linen Spray" /></label>
           <label className="field-wide">Product URL<div className="slug-input"><span>your-store/</span><input required value={finalSlug} onChange={(event) => { setSlugEdited(true); setSlug(makeSlug(event.target.value)); }} placeholder="product-name" /></div></label>
           <label>Product type<select value={productType} onChange={(event) => setProductType(event.target.value)}><option value="physical">Physical product</option><option value="digital">Digital product</option><option value="service">Service</option><option value="booking">Bookable service</option></select></label>
-          <label>Category<input maxLength={80} value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Home fragrance" /></label>
+          <label>Assign to storefront menu<select value={category} onChange={(event) => setCategory(event.target.value)}><option value="">No menu category</option>{menuCategories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}{category && !menuCategories.some((item) => item.value === category) ? <option value={category}>{category} (current category)</option> : null}</select><small className="field-hint">Manage menu names and category destinations under Store design → Navigation menus.</small></label>
           <label className="field-wide">Description<textarea rows={5} maxLength={5000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe the product, what makes it useful and what customers receive." /></label>
           <label>SKU<input maxLength={80} value={sku} onChange={(event) => setSku(event.target.value)} placeholder="Optional stock code" /></label>
           <label>Barcode<input maxLength={80} value={barcode} onChange={(event) => setBarcode(event.target.value)} placeholder="EAN / UPC / barcode" /></label>
