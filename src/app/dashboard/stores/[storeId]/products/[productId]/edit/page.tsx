@@ -9,8 +9,13 @@ export default async function EditProductPage({ params }: { params: Promise<{ st
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id").eq("id", storeId).maybeSingle();
+  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id,settings").eq("id", storeId).maybeSingle();
   if (!store) notFound();
+
+  const settings = store.settings && typeof store.settings === "object" && !Array.isArray(store.settings) ? store.settings as Record<string, unknown> : {};
+  const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
+  const navigation = Array.isArray(storefront.navigation) ? storefront.navigation as Array<{label?:unknown;type?:unknown;value?:unknown}> : [];
+  const menuCategories = navigation.filter(item => item.type === "category" && typeof item.label === "string" && typeof item.value === "string" && item.value.trim()).map(item => ({label:item.label as string,value:item.value as string}));
 
   const [{ data: product }, { data: subscription }] = await Promise.all([
     supabase.from("products").select("*").eq("id", productId).eq("store_id", storeId).maybeSingle(),
@@ -45,7 +50,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ st
         <h1>Edit product.</h1>
         <p className="dashboard-lead">Update the details, images, stock and visibility of this product.</p>
         {plan ? (
-          <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} initialProduct={product} initialImages={existingImages} />
+          <ProductForm storeId={storeId} maxImages={plan.max_product_images} productCount={productCount ?? 0} maxProducts={plan.max_products} digitalCount={digitalCount ?? 0} maxDigitalProducts={plan.max_digital_products} menuCategories={menuCategories} initialProduct={product} initialImages={existingImages} />
         ) : (
           <div className="empty-state"><h3>Subscription not found.</h3><p>Please review your active plan before editing products.</p></div>
         )}
