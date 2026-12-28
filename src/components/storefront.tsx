@@ -6,7 +6,27 @@ import { getStoreTheme } from "@/lib/store-themes";
 import { createClient } from "@/lib/supabase/server";
 import { getThemeRecipe, themeNavigation } from "@/components/theme-homepage-renderer";
 
-type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
+type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };\n\ntype StoreMenuItem = { label?: unknown; type?: unknown; value?: unknown };
+
+function storefrontCategorySlug(value: string) {
+  return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function getStoreMenuHref(slug: string, item: StoreMenuItem) {
+  const label = typeof item.label === "string" ? item.label.trim() : "Menu";
+  const value = typeof item.value === "string" ? item.value.trim() : "/";
+  switch (item.type) {
+    case "home": return `/s/${slug}`;
+    case "collections": return `/s/${slug}/collections`;
+    case "category": return `/s/${slug}/collections?category=${encodeURIComponent(storefrontCategorySlug(value))}`;
+    case "product": return `/s/${slug}/products/${encodeURIComponent(value)}`;
+    case "page": return value === "cart" ? `/s/${slug}/cart` : `/s/${slug}/${value.replace(/^\\//, "")}`;
+    case "url": return value;
+    default: return `/s/${slug}/collections`;
+  }
+}
+
+
 
 export async function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
@@ -36,19 +56,14 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
           {driving ? <span className="driving-brand-tagline">LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</span> : <strong>{store.name ?? 'Store'}</strong>}
         </Link>
         <nav aria-label="Store navigation" className={themed ? `store-theme-nav store-theme-nav-${recipe.journey}` : ""}>
-          {Array.isArray(storefront.navigation) && storefront.navigation.length ? storefront.navigation.map((item: {label?: string; type?: string; value?: string}, index: number) => {
-            const label = item.label || "Menu";
-            const value = item.value || "/";
-            let href = `/s/${store.slug}/collections`;
-            if (item.type === "home") href = `/s/${store.slug}`;
-            else if (item.type === "collections") href = `/s/${store.slug}/collections`;
-            else if (item.type === "page" && value === "cart") href = `/s/${store.slug}/cart`;
-            else if (item.type === "page") href = `/s/${store.slug}/${value.replace(/^\\//, "")}`;
-            else if (item.type === "category") href = `/s/${store.slug}/collections?category=${encodeURIComponent(value.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}`;
-            else if (item.type === "product") href = `/s/${store.slug}/products/${value}`;
-            else if (item.type === "url") href = value;
-            return <Link key={index} href={href} aria-label={label}>{label}</Link>;
-          }) : themed ? journeyNav.map((label,index) => <Link key={label} href={index===0? `/s/${store.slug}` : label.toLowerCase()==="bag"||label.toLowerCase()==="basket"||label.toLowerCase()==="order"?`/s/${store.slug}/cart`:`/s/${store.slug}/collections`} aria-label={label}>{label}</Link>) : <><Link href={`/s/${store.slug}`}>Home</Link><Link href={`/s/${store.slug}/collections`}>{driving ? "Packages" : "Collections"}</Link><Link href={`/s/${store.slug}/cart`}>Cart</Link></>}
+          {Array.isArray(storefront.navigation) && storefront.navigation.length > 0
+            ? (storefront.navigation as StoreMenuItem[]).map((item, index) => {
+                const label = typeof item.label === "string" && item.label.trim() ? item.label.trim() : "Menu";
+                return <Link key={index} href={getStoreMenuHref(store.slug ?? "", item)} aria-label={label}>{label}</Link>;
+              })
+            : themed
+              ? journeyNav.map((label, index) => <Link key={label} href={index === 0 ? `/s/${store.slug}` : label.toLowerCase() === "bag" || label.toLowerCase() === "basket" || label.toLowerCase() === "order" ? `/s/${store.slug}/cart` : `/s/${store.slug}/collections`} aria-label={label}>{label}</Link>)
+              : <><Link href={`/s/${store.slug}`}>Home</Link><Link href={`/s/${store.slug}/collections`}>{driving ? "Packages" : "Collections"}</Link><Link href={`/s/${store.slug}/cart`}>Cart</Link></>}
           {driving ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Enquire</a> : null}
         </nav>
         {driving ? <><a className="driving-header-phone" href="tel:+27713264047">☎ <span>+27 71 326 4047</span></a><a className="driving-header-cta" href={whatsapp} target="_blank" rel="noopener noreferrer">Enquire Now ↗</a></> : null}
