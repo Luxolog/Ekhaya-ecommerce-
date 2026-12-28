@@ -6,10 +6,12 @@ import { getStoreTheme } from "@/lib/store-themes";
 import { createClient } from "@/lib/supabase/server";
 import { getThemeRecipe, themeNavigation } from "@/components/theme-homepage-renderer";
 
-type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };\n\ntype StoreMenuItem = { label?: unknown; type?: unknown; value?: unknown };
+type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?: string };
+
+type StoreMenuItem = { label?: unknown; type?: unknown; value?: unknown };
 
 function storefrontCategorySlug(value: string) {
-  return value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 function getStoreMenuHref(slug: string, item: StoreMenuItem) {
