@@ -16,7 +16,7 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
   const settings = storeSettingsRow?.settings && typeof storeSettingsRow.settings === "object" && !Array.isArray(storeSettingsRow.settings) ? storeSettingsRow.settings as Record<string, unknown> : {};
   const storefront = settings.storefront && typeof settings.storefront === "object" && !Array.isArray(settings.storefront) ? settings.storefront as Record<string, unknown> : {};
   const navigation = Array.isArray(storefront.navigation) ? storefront.navigation as Array<{label?:unknown;type?:unknown;value?:unknown}> : [];
-  const menuCategories = navigation.filter(item => typeof item.label === "string" && item.label.trim() && typeof item.value === "string" && item.value.trim() && (item.type === "category" || item.type === "collections")).map(item => ({label:item.label as string,value:item.value as string}));
+  const menuCategories = navigation.filter(item => typeof item.label === "string" && item.label.trim() && typeof item.value === "string" && item.value.trim() && (item.type === "category" || item.type === "collections")).map(item => ({label:item.label as string,value:item.label as string}));
 
   const { data: subscription } = await supabase.from("store_subscriptions").select("plan_code").eq("user_id", store.owner_user_id).in("status", ["active", "trialing"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
   const { data: plan } = await supabase.from("plans")
