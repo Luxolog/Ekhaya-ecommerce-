@@ -2,10 +2,9 @@ import Link from "next/link";
 import "./technologies-home.css";
 
 const products = [
-  { number: "01", name: "Ekhaya Digital", label: "WEBSITES & ONLINE STORES", description: "Launch a professional website or online store. Manage products, orders and your brand from one place.", href: "https://ekhayatech.co.za" },
-  { number: "02", name: "Ekhaya POS", label: "POINT OF SALE & BUSINESS", description: "Keep sales, stock and day-to-day business activity organised with a practical point-of-sale system.", href: "https://ekhayatech.co.za" },
-  { number: "03", name: "Ekhaya Elevate", label: "MARKETING & GROWTH", description: "Plan campaigns, strengthen your brand and bring your marketing work into one clear workspace.", href: "https://ekhayatech.co.za" },
-  { number: "04", name: "Ekhaya K53", label: "DRIVING SCHOOL PLATFORM", description: "Manage learners, prepare assessments and organise driving-school operations.", href: "https://ekhayatech.co.za" },
+  { number: "01", name: "Ekhaya Digital", label: "WEBSITE, E-COMMERCE & GROWTH", description: "Build your online presence, run your store and use integrated marketing and growth tools from one connected platform.", href: "https://digital.ekhayatech.co.za/", action: "Explore Ekhaya Digital", status: "LIVE PLATFORM" },
+  { number: "02", name: "Ekhaya POS", label: "POINT OF SALE & STOCK", description: "A point-of-sale and business operations system is in development. We are preparing it before opening it to customers.", href: "mailto:hello@ekhayatech.co.za?subject=Ekhaya%20POS%20updates", action: "Coming soon", status: "IN DEVELOPMENT" },
+  { number: "03", name: "Ekhaya Price Checker", label: "MARKETPLACE PRICE INTELLIGENCE", description: "Help sellers compare marketplace prices, estimate selling fees and make more informed pricing decisions.", href: "mailto:hello@ekhayatech.co.za?subject=Ekhaya%20Price%20Checker", action: "Learn about Price Checker", status: "PRODUCT" },
 ];
 
 export default function EkhayaTechnologiesCorporateHome() {
@@ -46,10 +45,10 @@ export default function EkhayaTechnologiesCorporateHome() {
       <div className="et-benefits"><div><span>01</span><p><b>Easy to get started</b><small>Clear tools. Practical setup.</small></p></div><div><span>02</span><p><b>One connected ecosystem</b><small>Solutions that work together.</small></p></div><div><span>03</span><p><b>Local perspective</b><small>Made with South African businesses in mind.</small></p></div></div>
 
       <section className="et-section" id="platforms">
-        <div className="et-section-head"><div><div className="et-kicker">THE EKHAYA ECOSYSTEM</div><h2>Everything you need.<br/><em>Nothing you don't.</em></h2></div><p>Four focused platforms. Each built to solve a real business need, with a simple experience at the centre.</p></div>
+        <div className="et-section-head"><div><div className="et-kicker">THE EKHAYA ECOSYSTEM</div><h2>Everything you need.<br/><em>Nothing you don't.</em></h2></div><p>One connected growth platform, plus focused business tools at different stages of development.</p></div>
         <div className="et-product-grid">{products.map((product, index)=><article className={`et-product et-product-${index+1}`} key={product.number}>
-          <div className="et-product-head"><span>{product.number} / PLATFORM</span><span>{product.label}</span></div>
-          <div className="et-product-icon">{["D","P","E","K"][index]}</div><h3>{product.name}</h3><p>{product.description}</p><a href={product.href}>Discover {product.name} <span>↗</span></a>
+          <div className="et-product-head"><span>{product.number} / {product.status}</span><span>{product.label}</span></div>
+          <div className="et-product-icon">{["D","P","$"][index]}</div><h3>{product.name}</h3><p>{product.description}</p><a href={product.href}>{product.action} <span>↗</span></a>
         </article>)}</div>
       </section>
 
