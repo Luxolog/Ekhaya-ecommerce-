@@ -11,7 +11,8 @@ export default async function CheckoutPage({params}:{params:Promise<{slug:string
  const {data:shipping}=await supabase.from("storefront_shipping_settings").select("*").eq("store_id",store.id ?? "").maybeSingle();
  const {data:gateways}=await supabase.from("payment_provider_connections").select("provider,status").eq("store_id",store.id ?? "");
  const delivery=shipping??{enabled:false,method:"quote",fee:0,free_threshold:null,delivery_name:"Delivery",notes:""};
- const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,unknown>:{};
+ const {data:storeSettings}=await supabase.from("stores").select("settings").eq("id",store.id ?? "").maybeSingle();
+ const settings=storeSettings?.settings&&typeof storeSettings.settings==="object"&&!Array.isArray(storeSettings.settings)?storeSettings.settings as Record<string,unknown>:{};
  const methods=settings.payment_methods&&typeof settings.payment_methods==="object"?settings.payment_methods as Record<string,unknown>:{};
  const eft=methods.eft&&typeof methods.eft==="object"?methods.eft as Record<string,unknown>:{};
  const paymentMethods={payfast:(gateways??[]).some(g=>g.provider==="payfast"&&["connected","pending"].includes(g.status)),eft:eft.enabled===true};
