@@ -30,12 +30,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
 
   const incoming = body.appearance ?? {};
   const appearance: Record<string, unknown> = {};
-  const sectionIds = ["hero", "collections", "products"];
+  const sectionIds = ["hero", "collections", "products", "promo", "testimonials"];
   if (Array.isArray(incoming.sections)) {
     const sections = incoming.sections.filter((item): item is { id: string; visible: boolean } => !!item && typeof item === "object" && sectionIds.includes((item as { id?: unknown }).id as string) && typeof (item as { visible?: unknown }).visible === "boolean").slice(0, 3);
     if (sections.length === 3 && new Set(sections.map((section) => section.id)).size === 3) appearance.sections = sections;
   }
-  if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
+  for (const key of ["promoTitle", "promoText", "promoButton", "promoUrl", "testimonialsTitle", "testimonialsText"] as const) if (typeof incoming[key] === "string") appearance[key] = incoming[key].trim().slice(0, key.endsWith("Url") ? 300 : 180);\n  if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
   if (typeof incoming.heroDescription === "string") appearance.heroDescription = incoming.heroDescription.trim().slice(0, 240);
   if (typeof incoming.heroEyebrow === "string") appearance.heroEyebrow = incoming.heroEyebrow.trim().slice(0, 60);
   if (typeof incoming.heroCta === "string") appearance.heroCta = incoming.heroCta.trim().slice(0, 40);
