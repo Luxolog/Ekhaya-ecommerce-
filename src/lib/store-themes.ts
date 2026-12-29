@@ -1,6 +1,7 @@
 export type ThemeId = string;
 
-export type StoreTheme = {\n  menu?: { label:string; type:"home"|"collections"|"category"|"page"|"url"; value:string }[];
+export type StoreTheme = {
+  menu?: { label:string; type:"home"|"collections"|"category"|"page"|"url"; value:string }[];
   id: ThemeId;
   name: string;
   category: string;
