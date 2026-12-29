@@ -5,14 +5,14 @@ import Link from "next/link";
 import { STORE_THEMES, type ThemeId } from "@/lib/store-themes";
 import { IMPLEMENTED_THEME_IDS } from "@/lib/implemented-storefront-themes";
 
-type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroDescription?: string; heroEyebrow?: string; heroCta?: string; heroArtLabel?: string; heroImageUrl?: string; logoUrl?: string; faviconUrl?: string; browserTitle?: string; sections?: { id: string; visible: boolean }[]; promoTitle?: string; promoText?: string; promoButton?: string; promoUrl?: string; testimonialsTitle?: string; testimonialsText?: string };
+type Appearance = { accent?: string; background?: string; text?: string; headline?: string; heroDescription?: string; heroEyebrow?: string; heroCta?: string; heroArtLabel?: string; heroImageUrl?: string; logoUrl?: string; faviconUrl?: string; browserTitle?: string; sections?: StudioSection[]; promoTitle?: string; promoText?: string; promoButton?: string; promoUrl?: string; testimonialsTitle?: string; testimonialsText?: string };
 type Props = { storeId: string; initialTheme: ThemeId; initialAppearance: Appearance; allowedThemes: ThemeId[]; advancedCustomization: boolean };
 const validHex = (v: string) => /^#[0-9a-fA-F]{6}$/.test(v);
 
 export default function ThemeStudio({ storeId, initialTheme, initialAppearance, allowedThemes, advancedCustomization }: Props) {
   const [selected,setSelected]=useState<ThemeId>(initialTheme);
-  const defaultSections=[{id:"hero",visible:true},{id:"collections",visible:true},{id:"products",visible:true},{id:"promo",visible:false},{id:"testimonials",visible:false}];
-  const [appearance,setAppearance]=useState<Appearance>({...initialAppearance,sections:initialAppearance.sections?.length?initialAppearance.sections:defaultSections});
+  type StudioSection={id:"hero"|"collections"|"products"|"promo"|"testimonials";visible:boolean};\n  const defaultSections:StudioSection[]=[{id:"hero",visible:true},{id:"collections",visible:true},{id:"products",visible:true},{id:"promo",visible:false},{id:"testimonials",visible:false}];
+  const [appearance,setAppearance]=useState<Appearance>({...initialAppearance,sections:initialAppearance.sections?.length?initialAppearance.sections as StudioSection[]:defaultSections});
   const [saving,setSaving]=useState(false);
   const [uploading,setUploading]=useState(false);
   const [message,setMessage]=useState("");
