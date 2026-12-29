@@ -51,6 +51,12 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   const appearance = storefront.appearance && typeof storefront.appearance === "object" && !Array.isArray(storefront.appearance) ? storefront.appearance as Record<string, unknown> : {};
   const logoUrl = typeof appearance.logoUrl === "string" ? appearance.logoUrl : store.logo_url;
   const hidePlatformBranding = Number(plan?.monthly_price_zar ?? 0) > 0 && settings.hide_ekhaya_branding === true;
+  const businessProfile = settings.business_profile && typeof settings.business_profile === "object" && !Array.isArray(settings.business_profile) ? settings.business_profile as Record<string, unknown> : {};
+  const businessEmail = typeof businessProfile.contact_email === "string" ? businessProfile.contact_email.trim() : "";
+  const businessPhone = typeof businessProfile.phone === "string" ? businessProfile.phone.trim() : "";
+  const businessWebsite = typeof businessProfile.website === "string" ? businessProfile.website.trim() : "";
+  const businessAddress = typeof businessProfile.address === "string" ? businessProfile.address.trim() : "";
+  const businessDescription = typeof businessProfile.description === "string" ? businessProfile.description.trim() : "";
   return (
     <main className={`public-storefront ${driving ? "driving-storefront" : ""} ${themed ? `theme-storefront theme-storefront-${recipe.journey}` : ""}`} data-theme={driving ? "driving" : theme.id} data-layout={theme.layout ?? "classic"} style={getStorefrontStyle(store)}>
       <header className={`public-store-header ${driving ? "driving-store-header" : ""}`}>
@@ -74,6 +80,18 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
         {driving ? <><a className="driving-header-phone" href="tel:+27713264047">☎ <span>+27 71 326 4047</span></a><a className="driving-header-cta" href={whatsapp} target="_blank" rel="noopener noreferrer">Enquire Now ↗</a></> : null}
       </header>
       {children}
+      {(businessDescription || businessEmail || businessPhone || businessWebsite || businessAddress) ? <section className="public-business-profile" aria-label="Business information">
+        <div className="public-business-profile-inner">
+          <h2>About {store.name ?? "this business"}</h2>
+          {businessDescription ? <p>{businessDescription}</p> : null}
+          <div className="public-business-contact">
+            {businessEmail ? <a href={`mailto:${businessEmail}`}>{businessEmail}</a> : null}
+            {businessPhone ? <a href={`tel:${businessPhone.replace(/[^+0-9]/g, "")}`}>{businessPhone}</a> : null}
+            {businessWebsite ? <a href={businessWebsite} target="_blank" rel="noopener noreferrer">{businessWebsite.replace(/^https?:\/\//i, "").replace(/\/$/, "")}</a> : null}
+            {businessAddress ? <address>{businessAddress}</address> : null}
+          </div>
+        </div>
+      </section> : null}
       <footer className={`public-store-footer ${driving ? "driving-store-footer" : ""}`}>
         <strong>{store.name ?? 'Store'}</strong>
         {!hidePlatformBranding ? <span>Powered by Ekhaya Digital</span> : null}
