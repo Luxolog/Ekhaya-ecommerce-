@@ -29,7 +29,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ sto
   if (!allowed.includes(body.themeId)) return NextResponse.json({ error: "This theme is not included in your current plan." }, { status: 403 });
 
   const incoming = body.appearance ?? {};
-  const appearance: Record<string, string> = {};
+  const appearance: Record<string, unknown> = {};
+  const sectionIds = ["hero", "collections", "products"];
+  if (Array.isArray(incoming.sections)) {
+    const sections = incoming.sections.filter((item): item is { id: string; visible: boolean } => !!item && typeof item === "object" && sectionIds.includes((item as { id?: unknown }).id as string) && typeof (item as { visible?: unknown }).visible === "boolean").slice(0, 3);
+    if (sections.length === 3 && new Set(sections.map((section) => section.id)).size === 3) appearance.sections = sections;
+  }
   if (typeof incoming.headline === "string") appearance.headline = incoming.headline.trim().slice(0, 90);
   if (typeof incoming.heroDescription === "string") appearance.heroDescription = incoming.heroDescription.trim().slice(0, 240);
   if (typeof incoming.heroEyebrow === "string") appearance.heroEyebrow = incoming.heroEyebrow.trim().slice(0, 60);
