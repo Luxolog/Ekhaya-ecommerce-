@@ -27,13 +27,14 @@ export default function LoginPage() {
         if (!response.ok) throw new Error("Invalid username or password.");
         // Demo merchants enter their scoped store workspace while evaluation is active.
         // Ownership claim is a separate decision and must not block product testing.
-        router.push("/dashboard");
+        router.push("/account");
         router.refresh();
         return;
       }
       const { error: authError } = await supabase.auth.signInWithPassword({ email: username.trim().toLowerCase(), password });
       if (authError) throw authError;
-      router.push("/dashboard");
+      const requested = new URLSearchParams(window.location.search).get("next");
+      router.push(requested === "/account" ? "/account" : "/dashboard");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in. Please try again.");
@@ -49,14 +50,14 @@ export default function LoginPage() {
         <div className="auth-content">
           <div className="eyebrow">WELCOME BACK</div>
           <h1>Good to see<br /><em>you again.</em></h1>
-          <p>Sign in to manage your store and keep your business moving.</p>
+          <p>Sign in to manage your store or view your customer orders.</p>
           <form onSubmit={handleSubmit} className="auth-form">
             <label>Email address or username<input type="text" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="Your email or store username" /></label>
             <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" /></label>
             {error && <div className="form-error" role="alert">{error}</div>}
             <button className="button button-primary auth-submit" disabled={loading}>{loading ? "Signing in…" : "Sign in"} <span>→</span></button>
           </form>
-          <div className="auth-switch">New to Ekhaya? <Link href="/signup">Create your account</Link></div>
+          <div className="auth-switch"><Link href="/account">Customer account / order history</Link></div><div className="auth-switch">New to Ekhaya? <Link href="/signup">Create your account</Link></div>
         </div>
         <div className="auth-foot">© {new Date().getFullYear()} Ekhaya Digital</div>
       </section>
