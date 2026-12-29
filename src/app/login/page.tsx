@@ -27,7 +27,7 @@ export default function LoginPage() {
         if (!response.ok) throw new Error("Invalid username or password.");
         // Demo merchants enter their scoped store workspace while evaluation is active.
         // Ownership claim is a separate decision and must not block product testing.
-        router.push("/account");
+        router.push("/dashboard");
         router.refresh();
         return;
       }
