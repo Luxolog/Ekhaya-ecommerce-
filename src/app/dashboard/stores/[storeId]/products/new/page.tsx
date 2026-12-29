@@ -9,8 +9,11 @@ export default async function NewProductPage({ params }: { params: Promise<{ sto
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: store } = await supabase.from("stores").select("id,name,owner_user_id").eq("id", storeId).maybeSingle();
-  if (!store) notFound();
+  const [{ data: store }, { data: member }] = await Promise.all([
+    supabase.from("stores").select("id,name,owner_user_id").eq("id", storeId).maybeSingle(),
+    supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle(),
+  ]);
+  if (!store || (store.owner_user_id !== user.id && !["owner", "admin", "manager"].includes(member?.role ?? ""))) notFound();
 
   const { data: storeSettingsRow } = await supabase.from("stores").select("settings").eq("id", storeId).maybeSingle();
   const settings = storeSettingsRow?.settings && typeof storeSettingsRow.settings === "object" && !Array.isArray(storeSettingsRow.settings) ? storeSettingsRow.settings as Record<string, unknown> : {};
