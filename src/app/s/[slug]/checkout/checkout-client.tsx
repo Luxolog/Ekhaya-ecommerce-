@@ -21,7 +21,10 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [province,setProvince]=useState("");
  const [postalCode,setPostalCode]=useState("");
  const [country,setCountry]=useState("South Africa");
- const [note,setNote]=useState("");\n const [coupon,setCoupon]=useState("");\n const [couponMessage,setCouponMessage]=useState("");\n const [couponDiscount,setCouponDiscount]=useState(0);
+ const [note,setNote]=useState("");
+ const [coupon,setCoupon]=useState("");
+ const [couponMessage,setCouponMessage]=useState("");
+ const [couponDiscount,setCouponDiscount]=useState(0);
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
