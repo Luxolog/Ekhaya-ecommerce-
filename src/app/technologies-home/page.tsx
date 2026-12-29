@@ -2,10 +2,10 @@ import Link from "next/link";
 import "./technologies-home.css";
 
 const products = [
-  { number: "01", name: "Ekhaya Digital", label: "WEBSITE, E-COMMERCE & GROWTH", description: "Build your online presence, run your store and use Ekhaya Elevate marketing, content and business-growth features already integrated into the Digital platform.", href: "https://digital.ekhayatech.co.za/", action: "Explore Ekhaya Digital", status: "LIVE PLATFORM" },
-  { number: "02", name: "Ekhaya Elevate", label: "MARKETING & BUSINESS GROWTH", description: "A distinct marketing and growth solution with campaign planning, content support, business insights and practical growth guidance. Its features are also available inside Ekhaya Digital.", href: "/elevate", action: "Explore Ekhaya Elevate", status: "PRODUCT" },
-  { number: "03", name: "Ekhaya POS", label: "POINT OF SALE & STOCK", description: "A point-of-sale and business operations system is in development. We are preparing it before opening it to customers.", href: "mailto:hello@ekhayatech.co.za?subject=Ekhaya%20POS%20updates", action: "Coming soon", status: "IN DEVELOPMENT" },
-  { number: "04", name: "Ekhaya Price Checker", label: "MARKETPLACE PRICE INTELLIGENCE", description: "Help sellers compare marketplace prices, estimate selling fees and make more informed pricing decisions.", href: "mailto:hello@ekhayatech.co.za?subject=Ekhaya%20Price%20Checker", action: "Learn about Price Checker", status: "PRODUCT" },
+  { number: "01", icon: "D", name: "Ekhaya Digital", label: "WEBSITE, E-COMMERCE & GROWTH", description: "Build your online presence, run your store and use Ekhaya Elevate marketing, content and business-growth features already integrated into the Digital platform.", href: "https://digital.ekhayatech.co.za/", action: "Explore Ekhaya Digital", status: "LIVE PLATFORM" },
+  { number: "02", icon: "E", name: "Ekhaya Elevate", label: "MARKETING & BUSINESS GROWTH", description: "A distinct marketing and growth solution with campaign planning, content support, business insights and practical growth guidance. Its features are also available inside Ekhaya Digital.", href: "/elevate", action: "Explore Ekhaya Elevate", status: "PRODUCT" },
+  { number: "03", icon: "P", name: "Ekhaya POS", label: "POINT OF SALE & STOCK", description: "A point-of-sale and business operations system is in development. We are preparing it before opening it to customers.", href: "mailto:hello@ekhayatech.co.za?subject=Ekhaya%20POS%20updates", action: "Coming soon", status: "IN DEVELOPMENT" },
+  { number: "04", icon: "₱", name: "Ekhaya Price Checker", label: "MARKETPLACE PRICE INTELLIGENCE", description: "Help sellers compare marketplace prices, estimate selling fees and make more informed pricing decisions.", href: "mailto:hello@ekhayatech.co.za?subject=Ekhaya%20Price%20Checker", action: "Learn about Price Checker", status: "PRODUCT" },
 ];
 
 export default function EkhayaTechnologiesCorporateHome() {
@@ -49,7 +49,7 @@ export default function EkhayaTechnologiesCorporateHome() {
         <div className="et-section-head"><div><div className="et-kicker">THE EKHAYA ECOSYSTEM</div><h2>Everything you need.<br/><em>Nothing you don't.</em></h2></div><p>Distinct digital products under one technology brand. Ekhaya Digital already includes Ekhaya Elevate growth features, while Elevate also has its own product identity.</p></div>
         <div className="et-product-grid">{products.map((product, index)=><article className={`et-product et-product-${index+1}`} key={product.number}>
           <div className="et-product-head"><span>{product.number} / {product.status}</span><span>{product.label}</span></div>
-          <div className="et-product-icon">{["D","P","$"][index]}</div><h3>{product.name}</h3><p>{product.description}</p><a href={product.href}>{product.action} <span>↗</span></a>
+          <div className="et-product-icon">{product.icon}</div><h3>{product.name}</h3><p>{product.description}</p><a href={product.href}>{product.action} <span>↗</span></a>
         </article>)}</div>
       </section>
 
