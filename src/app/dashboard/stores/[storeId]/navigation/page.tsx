@@ -27,7 +27,7 @@ export default async function NavigationPage({params}:{params:Promise<{storeId:s
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect("/login");
   const [{data:store},{data:member}]=await Promise.all([
-    supabase.from("stores").select("id,name,owner_user_id,settings").eq("id",storeId).maybeSingle(),
+    supabase.from("stores").select("id,name,slug,owner_user_id,settings").eq("id",storeId).maybeSingle(),
     supabase.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
   ]);
   if(!store||(store.owner_user_id!==user.id&&![ "owner","admin","manager"].includes(member?.role??"")))notFound();
@@ -52,7 +52,7 @@ export default async function NavigationPage({params}:{params:Promise<{storeId:s
           <strong style={{marginRight:24}}>{store.name}</strong>
           {templateMenu.map((item,i)=>{const label=getMenuLabel(item);return label?<span key={label} style={{padding:"8px 14px",borderRight:i===templateMenu.length-1?"none":"1px solid #cbd5df",fontWeight:500}}>{label}</span>:null;})}
         </div>
-        <div style={{display:"flex",gap:8,marginTop:12}}><Link href={`/s/${typeof settings.slug==="string"?settings.slug:storeId}`} target="_blank" className="signout-button">Preview storefront ↗</Link><Link href={`/dashboard/stores/${storeId}/design`} className="signout-button">Change theme</Link></div>
+        <div style={{display:"flex",gap:8,marginTop:12}}><Link href={`/s/${store.slug}`} target="_blank" className="signout-button">Preview storefront ↗</Link><Link href={`/dashboard/stores/${storeId}/design`} className="signout-button">Change theme</Link></div>
       </section>
       <h2>Customise your menu</h2>
       <p>Use the controls below to edit the navigation that appears on your storefront.</p>
