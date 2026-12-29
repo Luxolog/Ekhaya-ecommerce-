@@ -15,6 +15,12 @@ function getTemplateMenu(theme: (typeof STORE_THEMES)[number] | undefined) {
   return ["Home", "Shop", "Categories", "About Us", "Contact"];
 }
 
+function getMenuLabel(item: unknown): string {
+  if (typeof item === "string") return item;
+  if (item && typeof item === "object" && "label" in item && typeof item.label === "string") return item.label;
+  return "";
+}
+
 export default async function NavigationPage({params}:{params:Promise<{storeId:string}>}) {
   const {storeId}=await params;
   const supabase=await createClient();
@@ -24,7 +30,7 @@ export default async function NavigationPage({params}:{params:Promise<{storeId:s
     supabase.from("stores").select("id,name,owner_user_id,settings").eq("id",storeId).maybeSingle(),
     supabase.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
   ]);
-  if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))notFound();
+  if(!store||(store.owner_user_id!==user.id&&![ "owner","admin","manager"].includes(member?.role??"")))notFound();
   const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,any>:{};
   const storefront=settings.storefront&&typeof settings.storefront==="object"?settings.storefront as Record<string,any>:{};
   const menu=Array.isArray(storefront.navigation)?storefront.navigation:[];
@@ -44,7 +50,7 @@ export default async function NavigationPage({params}:{params:Promise<{storeId:s
         <p style={{margin:"8px 0 16px"}}>This is the menu concept shown by your selected template, before merchant customisation.</p>
         <div style={{display:"flex",gap:0,alignItems:"center",flexWrap:"wrap",padding:"12px 18px",border:"1px solid #d7dce4",borderRadius:12,background:selectedTheme?.preview.background??"#f7f6f1",color:selectedTheme?.preview.ink??"#1d2923"}}>
           <strong style={{marginRight:24}}>{store.name}</strong>
-          {templateMenu.map((label,i)=><span key={typeof label === "string" ? label : label.label} style={{padding:"8px 14px",borderRight:i===templateMenu.length-1?"none":"1px solid #cbd5df",fontWeight:500}}>{label}</span>)}
+          {templateMenu.map((item,i)=>{const label=getMenuLabel(item);return label?<span key={label} style={{padding:"8px 14px",borderRight:i===templateMenu.length-1?"none":"1px solid #cbd5df",fontWeight:500}}>{label}</span>:null;})}
         </div>
         <div style={{display:"flex",gap:8,marginTop:12}}><Link href={`/s/${typeof settings.slug==="string"?settings.slug:storeId}`} target="_blank" className="signout-button">Preview storefront ↗</Link><Link href={`/dashboard/stores/${storeId}/design`} className="signout-button">Change theme</Link></div>
       </section>
