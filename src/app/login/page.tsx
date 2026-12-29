@@ -57,7 +57,7 @@ export default function LoginPage() {
             {error && <div className="form-error" role="alert">{error}</div>}
             <button className="button button-primary auth-submit" disabled={loading}>{loading ? "Signing in…" : "Sign in"} <span>→</span></button>
           </form>
-          <div className="auth-switch"><Link href="/account">Customer account / order history</Link></div><div className="auth-switch">New to Ekhaya? <Link href="/signup">Create your account</Link></div>
+          <div className="auth-switch"><Link href="/account">Customer account / order history</Link></div><div className="auth-switch">New shopper? <Link href="/account/register">Register a customer account</Link></div><div className="auth-switch">Starting a store? <Link href="/signup">Create your merchant account</Link></div>
         </div>
         <div className="auth-foot">© {new Date().getFullYear()} Ekhaya Digital</div>
       </section>
