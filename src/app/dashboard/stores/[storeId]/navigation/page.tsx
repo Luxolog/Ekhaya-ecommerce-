@@ -3,4 +3,54 @@ import { redirect, notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import NavigationEditor from "./navigation-editor";
 import { STORE_THEMES } from "@/lib/store-themes";
-export default async function NavigationPage({params}:{params:Promise<{storeId:string}>}){const {storeId}=await params;const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");const [{data:store},{data:member}]=await Promise.all([supabase.from("stores").select("id,name,owner_user_id,settings").eq("id",storeId).maybeSingle(),supabase.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()]);if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))notFound();const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,any>:{};const storefront=settings.storefront&&typeof settings.storefront==="object"?settings.storefront as Record<string,any>:{};const menu=Array.isArray(storefront.navigation)?storefront.navigation:[];const themeId=typeof storefront.themeId==="string"?storefront.themeId:"minimal";const selectedTheme=STORE_THEMES.find(t=>t.id===themeId);const templateMenus=menu;const {data:products}=await supabase.from("products").select("id,name,category,slug,status").eq("store_id",storeId).order("name");const categories=Array.from(new Set((products??[]).map(p=>p.category?.trim()).filter((x):x is string=>Boolean(x)))).sort((a,b)=>a.localeCompare(b));return <main className="dashboard-shell"><header className="dashboard-header"><Link className="brand" href="/">ekhaya<span className="brand-light"> digital</span></Link><Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store overview</Link></header><section className="dashboard-content"><div className="eyebrow">{store.name.toUpperCase()} / NAVIGATION</div><h1>Store navigation</h1><p className="dashboard-lead">Rename menu labels, add links, set destinations and arrange your storefront menu.</p><section style={{display:"grid",gridTemplateColumns:"minmax(220px,1fr) 2fr",gap:18,padding:20,border:"1px solid #d7dce4",borderRadius:16,margin:"22px 0",background:"#fff"}}><div><div className="eyebrow">CURRENT THEME / TEMPLATE</div><h2 style={{margin:"8px 0"}}>{selectedTheme?.name??themeId}</h2><p>{selectedTheme?.description??"Your selected storefront template."}</p><div style={{display:"flex",gap:8,marginTop:12}}><Link href={`/s/${typeof settings.slug==="string"?settings.slug:storeId}`} target="_blank" className="signout-button">Preview theme ↗</Link><Link href={`/dashboard/stores/${storeId}/design`} className="signout-button">Change theme</Link></div></div><div><b>Template menu preview</b><p style={{margin:"8px 0 14px"}}>Edit your real saved storefront menu items here. If this is a new store, first choose a theme and save its initial menu setup; then add or rename items here.</p><div style={{display:"flex",gap:20,alignItems:"center",flexWrap:"wrap",padding:16,border:"1px solid #d7dce4",borderRadius:12}}><strong>{store.name}</strong>{templateMenus.map((item:any,i)=><span key={i}>{item.label}</span>)}</div></div></section><NavigationEditor storeId={storeId} initialItems={templateMenus} categories={categories}/></section></main>}
+
+function getTemplateMenu(theme: (typeof STORE_THEMES)[number] | undefined) {
+  if (!theme) return ["Home", "Shop", "Collections", "About", "Contact"];
+  const industry = theme.category.toLowerCase();
+  if (industry.includes("perfume") || industry.includes("fragrance") || industry.includes("scent")) return ["Home", "Fragrances", "Collections", "Our Story", "Contact"];
+  if (industry.includes("fashion")) return ["Home", "New Arrivals", "Shop", "Collections", "About"];
+  if (industry.includes("food") || industry.includes("beverage")) return ["Home", "Menu", "Order", "About Us", "Contact"];
+  if (industry.includes("driving") || industry.includes("education")) return ["Home", "Courses", "Lessons", "About Us", "Contact"];
+  if (industry.includes("beauty")) return ["Home", "Shop", "Collections", "Beauty Advice", "Contact"];
+  return ["Home", "Shop", "Categories", "About Us", "Contact"];
+}
+
+export default async function NavigationPage({params}:{params:Promise<{storeId:string}>}) {
+  const {storeId}=await params;
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user) redirect("/login");
+  const [{data:store},{data:member}]=await Promise.all([
+    supabase.from("stores").select("id,name,owner_user_id,settings").eq("id",storeId).maybeSingle(),
+    supabase.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()
+  ]);
+  if(!store||(store.owner_user_id!==user.id&&!["owner","admin","manager"].includes(member?.role??"")))notFound();
+  const settings=store.settings&&typeof store.settings==="object"&&!Array.isArray(store.settings)?store.settings as Record<string,any>:{};
+  const storefront=settings.storefront&&typeof settings.storefront==="object"?settings.storefront as Record<string,any>:{};
+  const menu=Array.isArray(storefront.navigation)?storefront.navigation:[];
+  const themeId=typeof storefront.themeId==="string"?storefront.themeId:"minimal";
+  const selectedTheme=STORE_THEMES.find(t=>t.id===themeId);
+  const templateMenu=getTemplateMenu(selectedTheme);
+  const {data:products}=await supabase.from("products").select("id,name,category,slug,status").eq("store_id",storeId).order("name");
+  const categories=Array.from(new Set((products??[]).map(p=>p.category?.trim()).filter((x):x is string=>Boolean(x)))).sort((a,b)=>a.localeCompare(b));
+  return <main className="dashboard-shell">
+    <header className="dashboard-header"><Link className="brand" href="/">ekhaya<span className="brand-light"> digital</span></Link><Link className="signout-button" href={`/dashboard/stores/${storeId}`}>← Store overview</Link></header>
+    <section className="dashboard-content">
+      <div className="eyebrow">{store.name.toUpperCase()} / NAVIGATION</div><h1>Store navigation</h1>
+      <p className="dashboard-lead">Rename menu labels, add links, set destinations and arrange your storefront menu.</p>
+      <section style={{padding:20,border:"1px solid #d7dce4",borderRadius:16,margin:"22px 0",background:"#fff"}}>
+        <div className="eyebrow">SELECTED TEMPLATE MENU</div>
+        <h2 style={{margin:"8px 0"}}>{selectedTheme?.name??themeId}</h2>
+        <p style={{margin:"8px 0 16px"}}>This is the menu concept shown by your selected template, before merchant customisation.</p>
+        <div style={{display:"flex",gap:0,alignItems:"center",flexWrap:"wrap",padding:"12px 18px",border:"1px solid #d7dce4",borderRadius:12,background:selectedTheme?.preview.background??"#f7f6f1",color:selectedTheme?.preview.ink??"#1d2923"}}>
+          <strong style={{marginRight:24}}>{store.name}</strong>
+          {templateMenu.map((label,i)=><span key={label} style={{padding:"8px 14px",borderRight:i===templateMenu.length-1?"none":"1px solid #cbd5df",fontWeight:500}}>{label}</span>)}
+        </div>
+        <div style={{display:"flex",gap:8,marginTop:12}}><Link href={`/s/${typeof settings.slug==="string"?settings.slug:storeId}`} target="_blank" className="signout-button">Preview storefront ↗</Link><Link href={`/dashboard/stores/${storeId}/design`} className="signout-button">Change theme</Link></div>
+      </section>
+      <h2>Customise your menu</h2>
+      <p>Use the controls below to edit the navigation that appears on your storefront.</p>
+      <NavigationEditor storeId={storeId} initialItems={menu} categories={categories}/>
+    </section>
+  </main>;
+}
