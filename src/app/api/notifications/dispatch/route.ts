@@ -29,6 +29,18 @@ function messageFor(row: any) {
     text: `Thank you for shopping with ${store}. We received order #${order}. Order total: ${total}. Payment status: ${p.payment_status ?? "unpaid"}. The store will contact you with the next steps.`,
     html: `<p>Thank you for shopping with <strong>${escapeHtml(store)}</strong>.</p><p>We received order <strong>#${escapeHtml(order)}</strong>.</p><p>Order total: <strong>${escapeHtml(total)}</strong></p><p>Payment status: ${escapeHtml(p.payment_status ?? "unpaid")}</p><p>The store will contact you with the next steps.</p>`,
   };
+  if (row.template_key === "order_status_customer") {
+    const status = String(p.status ?? "updated").replaceAll("_", " ");
+    const tracking = p.tracking_url ? ` Tracking link: ${p.tracking_url}` : "";
+    const reference = p.tracking_number ? ` Tracking reference: ${p.tracking_number}.` : "";
+    const courier = p.courier_name ? ` Delivery provider: ${p.courier_name}.` : "";
+    const when = p.status === "dispatched" ? "Your order has been dispatched." : p.status === "delivered" ? "Your order has been marked delivered." : `Your order status is now ${status}.`;
+    return {
+      subject: `Order #${order} update — ${store}`,
+      text: `Hello, ${when}${courier}${reference}${tracking} Check the order status at ${p.tracking_page ?? "/order-tracking"}.`,
+      html: `<p>Hello,</p><p>${escapeHtml(when)}</p><p>${escapeHtml(courier)} ${escapeHtml(reference)}</p>${p.tracking_url ? `<p><a href="${escapeHtml(p.tracking_url)}">Track with delivery provider</a></p>` : ""}<p>Order #${escapeHtml(order)} · ${escapeHtml(store)}</p>`,
+    };
+  }
   if (row.template_key === "new_order_merchant") return {
     subject: `New order #${order} — ${store}`,
     text: `You have received a new order #${order} for ${total}. Customer: ${p.customer_email ?? row.recipient}. Payment status: ${p.payment_status ?? "unpaid"}. Sign in to Ekhaya Hub to manage the order.`,
