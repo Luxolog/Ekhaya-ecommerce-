@@ -1,0 +1,5 @@
+import { NextRequest,NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+export async function POST(request:NextRequest){
+ try{const body=await request.json();const storeSlug=String(body.storeSlug??"").trim();const code=String(body.code??"").trim().toUpperCase();const subtotal=Number(body.subtotal);if(!storeSlug||!code||code.length>40||!Number.isFinite(subtotal)||subtotal<0)return NextResponse.json({error:"Enter a coupon and valid basket."},{status:400});const admin=createAdminClient();const {data,error}=await admin.rpc("validate_store_discount_code",{p_store_slug:storeSlug,p_code:code,p_subtotal:subtotal});if(error)return NextResponse.json({error:error.message||"Coupon could not be validated."},{status:400});const coupon=data?.[0];if(!coupon)return NextResponse.json({error:"Coupon is invalid."},{status:400});return NextResponse.json({code:coupon.code,discountType:coupon.discount_type,discountValue:Number(coupon.discount_value),discountAmount:Number(coupon.discount_amount)} ,{headers:{"Cache-Control":"no-store"}});}catch{return NextResponse.json({error:"Unable to validate coupon."},{status:400});}
+}
