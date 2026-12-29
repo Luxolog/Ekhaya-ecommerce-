@@ -62,7 +62,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  },[]);
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
  const shippingFee=shipping.enabled&&shipping.method==="flat_rate"&&!(shipping.free_threshold!==null&&subtotal>=shipping.free_threshold)?Number(shipping.fee||0):0;
- const estimatedTotal=Math.max(0,subtotal-couponDiscount)+shippingFee;\n async function applyCoupon(){setCouponMessage("");setCouponDiscount(0);try{const response=await fetch("/api/storefront/discount/validate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({storeSlug,code:coupon,subtotal})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Coupon could not be applied.");setCouponDiscount(Number(result.discountAmount)||0);setCouponMessage("Code "+result.code+" applied: "+formatStorePrice(Number(result.discountAmount)||0,currency)+" off.");}catch(e){setCouponMessage(e instanceof Error?e.message:"Coupon could not be applied.");}}
+ const estimatedTotal=Math.max(0,subtotal-couponDiscount)+shippingFee;
+ async function applyCoupon(){setCouponMessage("");setCouponDiscount(0);try{const response=await fetch("/api/storefront/discount/validate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({storeSlug,code:coupon,subtotal})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Coupon could not be applied.");setCouponDiscount(Number(result.discountAmount)||0);setCouponMessage("Code "+result.code+" applied: "+formatStorePrice(Number(result.discountAmount)||0,currency)+" off.");}catch(e){setCouponMessage(e instanceof Error?e.message:"Coupon could not be applied.");}}
  async function loadEftDetails(orderId:string,customerEmail:string){setBusy(true);setError("");try{const response=await fetch("/api/payments/eft/instructions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId,storeSlug,customerEmail})});const result=await response.json();if(!response.ok||!result.eft)throw new Error(result.error||"EFT instructions unavailable.");setEftDetails(result.eft as EftDetails);setPaymentNotice("EFT order saved. Please make payment using the details below; the merchant must verify receipt.");}catch(err){setError(err instanceof Error?err.message:"Unable to load EFT details.");}finally{setBusy(false);}}
  async function retryPayFast(orderId:string,customerEmail:string){
   setBusy(true);setError("");
@@ -86,7 +87,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     p_store_slug:storeSlug,
     p_customer:{first_name:firstName,last_name:lastName,email,phone},
     p_items:items.map(item=>({product_id:item.productId,quantity:item.quantity})),
-    p_customer_note:note||undefined,\n    p_discount_code:couponDiscount>0?coupon.trim().toUpperCase():null,
+    p_customer_note:note||undefined,
+    p_discount_code:couponDiscount>0?coupon.trim().toUpperCase():null,
     p_shipping_address:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
    });
    if(rpcError)throw rpcError;
