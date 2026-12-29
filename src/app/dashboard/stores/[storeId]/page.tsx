@@ -13,8 +13,11 @@ export default async function StoreOverviewPage({ params, searchParams }: { para
   const isDemoMerchant = user.app_metadata?.account_type === "demo_merchant";
   const { data: managedDemos } = isDemoMerchant ? { data: [] } : await supabase.rpc("list_demo_stores");
 
-  const { data: store } = await supabase.from("stores").select("*").eq("id", storeId).maybeSingle();
-  if (!store) notFound();
+  const [{ data: store }, { data: membership }] = await Promise.all([
+    supabase.from("stores").select("*").eq("id", storeId).maybeSingle(),
+    supabase.from("store_members").select("role").eq("store_id", storeId).eq("user_id", user.id).maybeSingle(),
+  ]);
+  if (!store || (store.owner_user_id !== user.id && !["owner", "admin", "manager"].includes(membership?.role ?? ""))) notFound();
   const canManageDemoPreview = !isDemoMerchant && (managedDemos ?? []).some(
     (item: { store_id: string; demo_status: string }) => item.store_id === store.id && item.demo_status === "active"
   );
