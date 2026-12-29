@@ -36,7 +36,9 @@ export default async function NavigationPage({params}:{params:Promise<{storeId:s
   const menu=Array.isArray(storefront.navigation)?storefront.navigation:[];
   const themeId=typeof storefront.themeId==="string"?storefront.themeId:"minimal";
   const selectedTheme=STORE_THEMES.find(t=>t.id===themeId);
-  const templateMenu=selectedTheme?.menu?.length?selectedTheme.menu:getTemplateMenu(selectedTheme);\n  const templateItems=templateMenu.map((item)=>{if(typeof item==="string")return {label:item,type:item.toLowerCase()==="home"?"home" as const:"collections" as const,value:item.toLowerCase()==="home"?"/":"/collections"};return {label:item.label,type:item.type,value:item.value};});\n  const editorItems=menu.length?menu:templateItems;
+  const templateMenu=selectedTheme?.menu?.length?selectedTheme.menu:getTemplateMenu(selectedTheme);
+  const templateItems=templateMenu.map((item)=>{if(typeof item==="string")return {label:item,type:item.toLowerCase()==="home"?"home" as const:"collections" as const,value:item.toLowerCase()==="home"?"/":"/collections"};return {label:item.label,type:item.type,value:item.value};});
+  const editorItems=menu.length?menu:templateItems;
   const {data:products}=await supabase.from("products").select("id,name,category,slug,status").eq("store_id",storeId).order("name");
   const categories=Array.from(new Set((products??[]).map(p=>p.category?.trim()).filter((x):x is string=>Boolean(x)))).sort((a,b)=>a.localeCompare(b));
   return <main className="dashboard-shell">
