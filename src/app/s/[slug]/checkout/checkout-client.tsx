@@ -28,7 +28,8 @@ export default function CheckoutClient({storeSlug,currency,shipping,paymentMetho
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
- const [retryOrderId,setRetryOrderId]=useState("");\n const [retryPaymentMethod,setRetryPaymentMethod]=useState<"payfast"|"eft">("payfast");
+ const [retryOrderId,setRetryOrderId]=useState("");
+ const [retryPaymentMethod,setRetryPaymentMethod]=useState<"payfast"|"eft">("payfast");
  const [paymentMethod,setPaymentMethod]=useState<"payfast"|"eft">(paymentMethods.payfast?"payfast":"eft");
  const [eftDetails,setEftDetails]=useState<EftDetails|null>(null);
  const [busy,setBusy]=useState(false);
