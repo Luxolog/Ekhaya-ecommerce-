@@ -22,13 +22,18 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
   const accent=appearance.accent&&validHex(appearance.accent)?appearance.accent:theme.preview.accent;
   const background=appearance.background&&validHex(appearance.background)?appearance.background:theme.preview.background;
   const ink=appearance.text&&validHex(appearance.text)?appearance.text:theme.preview.ink;
+  const headline=appearance.headline?.trim()||theme.heroHeadline||theme.name;
+  const heroDescription=appearance.heroDescription?.trim()||theme.heroDescription||theme.description;
+  const heroEyebrow=appearance.heroEyebrow?.trim()||theme.heroEyebrow||theme.category;
+  const heroCta=appearance.heroCta?.trim()||theme.heroCta||"Explore store";
 
+  function edit<K extends keyof Appearance>(key:K,value:Appearance[K]){setAppearance(current=>({...current,[key]:value}));setMessage("Unsaved design changes.");}
   async function upload(kind:"hero"|"logo"|"favicon",file?:File){
     if(!file)return;
     const types=kind==="favicon"?["image/png","image/x-icon","image/vnd.microsoft.icon","image/svg+xml"]:["image/png","image/jpeg","image/webp"];
     if(!types.includes(file.type)||file.size>5*1024*1024){setMessage("Choose a supported image smaller than 5 MB.");return;}
     setUploading(true);setMessage("");
-    try{const data=new FormData();data.append("file",file);data.append("kind",kind);const res=await fetch(`/api/stores/${storeId}/brand-assets`,{method:"POST",body:data});const result=await res.json();if(!res.ok)throw new Error(result.error??"Upload failed.");const key=kind==="hero"?"heroImageUrl":kind==="logo"?"logoUrl":"faviconUrl";setAppearance(current=>({...current,[key]:result.url}));setMessage("Image uploaded. Remember to save your changes.");}
+    try{const data=new FormData();data.append("file",file);data.append("kind",kind);const res=await fetch(`/api/stores/${storeId}/brand-assets`,{method:"POST",body:data});const result=await res.json();if(!res.ok)throw new Error(result.error??"Upload failed.");const key=kind==="hero"?"heroImageUrl":kind==="logo"?"logoUrl":"faviconUrl";edit(key,result.url);setMessage("Image uploaded. Remember to save your changes.");}
     catch(e){setMessage(e instanceof Error?e.message:"Upload failed.");}finally{setUploading(false);}
   }
   async function save(){
@@ -37,10 +42,28 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
     catch(e){setMessage(e instanceof Error?e.message:"Couldn't save changes.");}finally{setSaving(false);}
   }
   return <div className="theme-studio merchant-editor">
-    <header className="merchant-editor-header"><div><span className="merchant-editor-kicker">YOUR ONLINE STORE</span><h1>Design your store</h1><p>Choose a storefront theme, preview its layout and save your design.</p></div><Link href={`/dashboard/stores/${storeId}`} className="merchant-editor-back">← Dashboard</Link></header>
+    <header className="merchant-editor-header"><div><span className="merchant-editor-kicker">YOUR ONLINE STORE</span><h1>Design your store</h1><p>Choose a theme, customise your storefront message and preview changes before saving.</p></div><Link href={`/dashboard/stores/${storeId}`} className="merchant-editor-back">← Dashboard</Link></header>
     <main className="merchant-editor-card">
-      <section><div className="merchant-editor-sectionhead"><div><h2>Step 1 · Choose your store look</h2><p>Pick a design. You can change it anytime.</p></div><span className="merchant-editor-count">{themes.length} designs</span></div><input className="merchant-editor-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search designs…" aria-label="Search themes"/><div className="merchant-theme-grid">{filtered.map(t=>{const active=selected===t.id;const locked=!allowedThemes.includes(t.id);return <button type="button" key={t.id} disabled={locked} onClick={()=>{setSelected(t.id);setMessage(t.name+" selected. Save your changes to apply.");}} className={"merchant-theme-card "+(active?"chosen ":"")+(locked?"locked":"")}><div className={`merchant-theme-art theme-preview-${t.id}`} style={{background:t.preview.background,color:t.preview.ink}}><div className="merchant-theme-minihead"><b>{t.name}</b><span>STORE PREVIEW</span></div><div className="merchant-theme-hero"><div><small>{t.category}</small><strong>{t.heroHeadline??t.name}</strong><p>{t.description}</p><i>{t.heroCta??"Explore store"}</i></div><div className="merchant-theme-image" style={{background:t.preview.hero}} aria-hidden="true"/></div><div className="merchant-theme-products"><span><b>Featured</b><small>Product collection</small></span><span><b>New arrivals</b><small>Explore products</small></span><span><b>Shop online</b><small>Browse the store</small></span></div></div><div className="merchant-theme-meta"><span><b>{t.name}</b><small>{t.category}</small></span><span className="merchant-theme-choice">{active?"Selected":locked?"Upgrade":"Choose theme"}</span></div></button>;})}{!filtered.length&&<p>No designs found. Try another search.</p>}</div></section>
-      <footer className="merchant-editor-footer"><span role="status">{message}</span><button type="button" onClick={save} disabled={saving||uploading}>{saving?"Saving…":"Save and finish"}</button></footer>
+      <section><div className="merchant-editor-sectionhead"><div><h2>Step 1 · Choose your store look</h2><p>Pick a design. You can change it anytime.</p></div><span className="merchant-editor-count">{themes.length} designs</span></div><input className="merchant-editor-search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search designs…" aria-label="Search themes"/><div className="merchant-theme-grid">{filtered.map(t=>{const active=selected===t.id;const locked=!allowedThemes.includes(t.id);return <button type="button" key={t.id} disabled={locked} onClick={()=>{setSelected(t.id);setMessage(t.name+" selected. Preview it and save to apply.");}} className={"merchant-theme-card "+(active?"chosen ":"")+(locked?"locked":"")}><div className={`merchant-theme-art theme-preview-${t.id}`} style={{background:t.preview.background,color:t.preview.ink}}><div className="merchant-theme-minihead"><b>{t.name}</b><span>THEME PREVIEW</span></div><div className="merchant-theme-hero"><div><small>{t.category}</small><strong>{t.heroHeadline??t.name}</strong><p>{t.description}</p><i>{t.heroCta??"Explore store"}</i></div><div className="merchant-theme-image" style={{background:t.preview.hero}} aria-hidden="true"/></div><div className="merchant-theme-products"><span><b>Featured</b><small>Product collection</small></span><span><b>New arrivals</b><small>Explore products</small></span><span><b>Shop online</b><small>Browse the store</small></span></div></div><div className="merchant-theme-meta"><span><b>{t.name}</b><small>{t.category}</small></span><span className="merchant-theme-choice">{active?"Selected":locked?"Upgrade":"Choose theme"}</span></div></button>;})}{!filtered.length&&<p>No designs found. Try another search.</p>}</div></section>
+      <section className="merchant-studio-customizer"><div className="merchant-editor-sectionhead"><div><h2>Step 2 · Customise your storefront</h2><p>These changes update the preview immediately. Save when you're ready.</p></div></div>
+        <div className="merchant-studio-fields">
+          <label>Welcome headline<input maxLength={90} value={appearance.headline??theme.heroHeadline??theme.name} onChange={e=>edit("headline",e.target.value)} placeholder="Your store headline"/></label>
+          <label>Short description<textarea rows={3} maxLength={240} value={appearance.heroDescription??theme.heroDescription??theme.description} onChange={e=>edit("heroDescription",e.target.value)} placeholder="Describe your store"/></label>
+          <label>Small heading<input maxLength={60} value={appearance.heroEyebrow??theme.heroEyebrow??theme.category} onChange={e=>edit("heroEyebrow",e.target.value)} placeholder="e.g. Welcome to our store"/></label>
+          <label>Button label<input maxLength={40} value={appearance.heroCta??theme.heroCta??"Explore store"} onChange={e=>edit("heroCta",e.target.value)} placeholder="Shop now"/></label>
+          <label>Hero image <input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={e=>upload("hero",e.target.files?.[0])}/><small>PNG, JPG or WebP · max 5 MB</small></label>
+          <label>Brand accent<input type="color" value={accent} onChange={e=>edit("accent",e.target.value)}/></label>
+          {advancedCustomization&&<><label>Page background<input type="color" value={background} onChange={e=>edit("background",e.target.value)}/></label><label>Text colour<input type="color" value={ink} onChange={e=>edit("text",e.target.value)}/></label></>}
+        </div>
+      </section>
+      <section className="merchant-studio-live-preview"><div className="merchant-editor-sectionhead"><div><h2>Live design preview</h2><p>Illustrative preview of your selected theme and edited hero content.</p></div><span className="merchant-editor-count">Preview</span></div>
+        <div className="merchant-studio-preview" style={{background, color:ink}}>
+          <div className="merchant-studio-preview-nav"><strong>{appearance.logoUrl?<img src={appearance.logoUrl} alt="Store logo"/>:theme.name}</strong><span>Home&nbsp;&nbsp; Shop&nbsp;&nbsp; Collections&nbsp;&nbsp; Contact</span></div>
+          <div className="merchant-studio-preview-hero"><div><small style={{color:accent}}>{heroEyebrow}</small><h2>{headline}</h2><p>{heroDescription}</p><span style={{background:accent,color:"#fff"}}>{heroCta}</span></div>{appearance.heroImageUrl?<img src={appearance.heroImageUrl} alt="Store hero"/>:<div className="merchant-studio-preview-art" style={{background:theme.preview.hero}}/>}</div>
+          <div className="merchant-studio-preview-products"><article/><article/><article/></div>
+        </div>
+      </section>
+      <footer className="merchant-editor-footer"><span role="status">{message}</span><button type="button" onClick={save} disabled={saving||uploading}>{saving?"Saving…":"Save design"}</button></footer>
     </main><aside className="merchant-editor-help">Your products, prices and orders stay safe. You can edit your store anytime.</aside>
   </div>;
 }
