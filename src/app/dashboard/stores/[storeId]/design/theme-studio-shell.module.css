@@ -3,3 +3,24 @@
 .designActive{background:#fff1c7!important;color:#17243a!important;border:1px solid #e8c65c!important;font-weight:800!important}
 .designActive>span{color:#17243a!important}
 .nav>a.designActive b{margin-left:auto;color:#6c5416;font-size:15px}
+
+/* Theme preview refinements: clearer hierarchy and visual signatures. */
+.merchant-theme-art{position:relative;overflow:hidden;min-height:220px;padding:14px;display:flex;flex-direction:column;gap:12px;border-radius:10px}
+.merchant-theme-minihead{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid currentColor;padding-bottom:8px;font-size:10px;letter-spacing:.06em}
+.merchant-theme-minihead b{font-size:12px;letter-spacing:0;text-transform:none}
+.merchant-theme-minihead span{font-size:8px;opacity:.65}
+.merchant-theme-hero{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:10px;min-height:105px}
+.merchant-theme-hero small{display:block;font-size:8px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;margin-bottom:6px}
+.merchant-theme-hero strong{display:block;font-family:Georgia,serif;font-size:clamp(14px,2vw,22px);line-height:1.08;font-weight:500}
+.merchant-theme-hero p{font-size:9px;line-height:1.4;opacity:.72;margin:6px 0}
+.merchant-theme-hero i{display:inline-block;font-size:8px;font-style:normal;font-weight:700;border-bottom:1px solid currentColor;padding:4px 0}
+.merchant-theme-image{min-height:92px;border-radius:5px;position:relative;overflow:hidden}
+.merchant-theme-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.merchant-theme-products span{display:flex;flex-direction:column;gap:3px;padding:8px 6px;background:#fff;color:#242424;border-radius:4px;min-width:0}
+.merchant-theme-products b{font-size:8px;line-height:1.2}
+.merchant-theme-products small{font-size:7px;line-height:1.2;opacity:.65}
+.theme-preview-luxury .merchant-theme-minihead,.theme-preview-signature-collection .merchant-theme-minihead{letter-spacing:.16em}
+.theme-preview-driving .merchant-theme-hero strong{font-family:Arial,sans-serif;font-weight:800}
+.theme-preview-boutique .merchant-theme-hero strong,.theme-preview-fashion-classic .merchant-theme-hero strong{font-family:Georgia,serif;font-style:italic}
+.theme-preview-retail .merchant-theme-products span{border:1px solid #dbe2e9;border-radius:2px}
+@media(max-width:600px){.merchant-theme-art{min-height:190px;padding:10px}.merchant-theme-hero{min-height:90px}}
