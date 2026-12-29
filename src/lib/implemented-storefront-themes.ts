@@ -14,7 +14,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#222b36",
       "accent": "#496c9a",
       "hero": "#e4eaf2"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -30,7 +30,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#f6f0e5",
       "accent": "#c5a46a",
       "hero": "#39332a"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -46,7 +46,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#293b2c",
       "accent": "#71936c",
       "hero": "#d7e4d1"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -62,7 +62,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#fff0f3",
       "accent": "#bd6c86",
       "hero": "#623348"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -78,7 +78,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#f9f0df",
       "accent": "#d0ad63",
       "hero": "#51432a"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -94,7 +94,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#32291e",
       "accent": "#9b6b3d",
       "hero": "#e0c9a7"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -110,7 +110,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#26343a",
       "accent": "#6b9ba8",
       "hero": "#e3eff2"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -126,7 +126,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#3e2933",
       "accent": "#b96888",
       "hero": "#f0d9e4"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -142,7 +142,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#f4e8d7",
       "accent": "#b9844e",
       "hero": "#5a3b28"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -158,7 +158,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#f6efe3",
       "accent": "#c6a45f",
       "hero": "#453927"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Fragrances","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Our Story","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -174,7 +174,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#f6f0e5",
       "accent": "#c5a46a",
       "hero": "#39332a"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Beauty Advice","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -190,7 +190,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#28342c",
       "accent": "#67846c",
       "hero": "#e6ede2"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Beauty Advice","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -206,7 +206,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#fff7fb",
       "accent": "#d16b9a",
       "hero": "#4a3044"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Beauty Advice","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -222,7 +222,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#2e3028",
       "accent": "#8b9275",
       "hero": "#e5e1d4"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Beauty Advice","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -238,7 +238,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#302820",
       "accent": "#b28a68",
       "hero": "#eee1d3"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"Beauty Advice","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -254,7 +254,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#f8f8fa",
       "accent": "#e56a3b",
       "hero": "#34363d"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"New Arrivals","type":"collections","value":"/collections"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"About","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -270,7 +270,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#27251f",
       "accent": "#8c7556",
       "hero": "#e8dfd1"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"New Arrivals","type":"collections","value":"/collections"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"About","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -286,7 +286,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#20253a",
       "accent": "#555fc7",
       "hero": "#e8e9f5"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"New Arrivals","type":"collections","value":"/collections"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"About","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -302,7 +302,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#282823",
       "accent": "#8b8b80",
       "hero": "#efeee8"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"New Arrivals","type":"collections","value":"/collections"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"About","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -318,7 +318,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#f4f8fa",
       "accent": "#78c2a3",
       "hero": "#34464d"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"New Arrivals","type":"collections","value":"/collections"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Collections","type":"collections","value":"/collections"},{"label":"About","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -334,7 +334,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#38281e",
       "accent": "#a95d35",
       "hero": "#e8d6c2"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Menu","type":"collections","value":"/collections"},{"label":"Order","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -350,7 +350,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#493727",
       "accent": "#9a6c3f",
       "hero": "#e8d5bc"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Menu","type":"collections","value":"/collections"},{"label":"Order","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -366,7 +366,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#26392b",
       "accent": "#4d8a52",
       "hero": "#dcebd9"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Menu","type":"collections","value":"/collections"},{"label":"Order","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -382,7 +382,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#47291e",
       "accent": "#bc6745",
       "hero": "#f2ddce"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Menu","type":"collections","value":"/collections"},{"label":"Order","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -398,7 +398,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#33271e",
       "accent": "#d66b2b",
       "hero": "#f7dfc5"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Menu","type":"collections","value":"/collections"},{"label":"Order","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -414,7 +414,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#1e2c42",
       "accent": "#3e6aa8",
       "hero": "#dce7f6"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Courses","type":"collections","value":"/collections"},{"label":"Programmes","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -430,7 +430,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#172c3d",
       "accent": "#e2ad36",
       "hero": "#e2edf3"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Courses","type":"collections","value":"/collections"},{"label":"Programmes","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -446,7 +446,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#202d4a",
       "accent": "#5c70c8",
       "hero": "#e4e9f8"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Courses","type":"collections","value":"/collections"},{"label":"Programmes","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -462,7 +462,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#302441",
       "accent": "#8c63ba",
       "hero": "#e8ddf4"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Courses","type":"collections","value":"/collections"},{"label":"Programmes","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -478,7 +478,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#f5f2fb",
       "accent": "#b49ae5",
       "hero": "#39384b"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Courses","type":"collections","value":"/collections"},{"label":"Programmes","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -494,7 +494,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#1c2c3c",
       "accent": "#2479b9",
       "hero": "#dceaf5"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Categories","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -510,7 +510,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#352c24",
       "accent": "#9c7652",
       "hero": "#e7d9c8"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Categories","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -526,7 +526,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#38261b",
       "accent": "#cf4b28",
       "hero": "#f3d8c8"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Categories","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -542,7 +542,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#2a302b",
       "accent": "#6d846e",
       "hero": "#e4e8df"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Categories","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   },
@@ -558,7 +558,7 @@ export const IMPLEMENTED_STOREFRONT_THEMES: ImplementedTheme[] = [
       "ink": "#302a22",
       "accent": "#a96f42",
       "hero": "#eee3d5"
-    },,
+    },
     "menu": [{"label":"Home","type":"home","value":"/"},{"label":"Shop","type":"collections","value":"/collections"},{"label":"Categories","type":"collections","value":"/collections"},{"label":"About Us","type":"collections","value":"/collections"},{"label":"Contact","type":"page","value":"/pages/contact"}],
     "status": "implemented"
   }
