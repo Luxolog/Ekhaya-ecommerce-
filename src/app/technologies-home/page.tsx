@@ -4,7 +4,7 @@ import "./technologies-home.css";
 const products = [
   { number: "01", icon: "D", name: "Ekhaya Digital", label: "WEBSITE, E-COMMERCE & GROWTH", description: "Build your online presence, run your store and use Ekhaya Elevate marketing, content and business-growth features already integrated into the Digital platform.", href: "https://digital.ekhayatech.co.za/", action: "Explore Ekhaya Digital", status: "LIVE PLATFORM" },
   { number: "02", icon: "E", name: "Ekhaya Elevate", label: "MARKETING & BUSINESS GROWTH", description: "A distinct marketing and growth solution with campaign planning, content support, business insights and practical growth guidance. Its features are also available inside Ekhaya Digital.", href: "/elevate", action: "Explore Ekhaya Elevate", status: "PRODUCT" },
-  { number: "03", icon: "P", name: "Ekhaya POS", label: "POINT OF SALE & STOCK", description: "A point-of-sale and business operations system is in development. We are preparing it before opening it to customers.", href: "mailto:hello@ekhayatech.co.za?subject=Ekhaya%20POS%20updates", action: "Coming soon", status: "IN DEVELOPMENT" },
+  { number: "03", icon: "P", name: "Ekhaya POS", label: "POINT OF SALE & STOCK", description: "A point-of-sale and business operations system is in development. We are preparing it before opening it to customers.", href: "/pos", action: "Explore Ekhaya POS", status: "IN DEVELOPMENT" },
   { number: "04", icon: "₱", name: "Ekhaya Price Checker", label: "MARKETPLACE PRICE INTELLIGENCE", description: "Help sellers compare marketplace prices, estimate selling fees and make more informed pricing decisions.", href: "mailto:hello@ekhayatech.co.za?subject=Ekhaya%20Price%20Checker", action: "Learn about Price Checker", status: "PRODUCT" },
 ];
 
