@@ -21,7 +21,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  const [province,setProvince]=useState("");
  const [postalCode,setPostalCode]=useState("");
  const [country,setCountry]=useState("South Africa");
- const [note,setNote]=useState("");\n const [coupon,setCoupon]=useState("");\n const [couponMessage,setCouponMessage]=useState("");
+ const [note,setNote]=useState("");\n const [coupon,setCoupon]=useState("");\n const [couponMessage,setCouponMessage]=useState("");\n const [couponDiscount,setCouponDiscount]=useState(0);
  const [error,setError]=useState("");
  const [paymentNotice,setPaymentNotice]=useState("");
  const [paymentStartMessage,setPaymentStartMessage]=useState("");
@@ -59,7 +59,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
  },[]);
  const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
  const shippingFee=shipping.enabled&&shipping.method==="flat_rate"&&!(shipping.free_threshold!==null&&subtotal>=shipping.free_threshold)?Number(shipping.fee||0):0;
- const estimatedTotal=subtotal+shippingFee;
+ const estimatedTotal=Math.max(0,subtotal-couponDiscount)+shippingFee;\n async function applyCoupon(){setCouponMessage("");setCouponDiscount(0);try{const response=await fetch("/api/storefront/discount/validate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({storeSlug,code:coupon,subtotal})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Coupon could not be applied.");setCouponDiscount(Number(result.discountAmount)||0);setCouponMessage("Code "+result.code+" applied: "+formatStorePrice(Number(result.discountAmount)||0,currency)+" off.");}catch(e){setCouponMessage(e instanceof Error?e.message:"Coupon could not be applied.");}}
  async function loadEftDetails(orderId:string,customerEmail:string){setBusy(true);setError("");try{const response=await fetch("/api/payments/eft/instructions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId,storeSlug,customerEmail})});const result=await response.json();if(!response.ok||!result.eft)throw new Error(result.error||"EFT instructions unavailable.");setEftDetails(result.eft as EftDetails);setPaymentNotice("EFT order saved. Please make payment using the details below; the merchant must verify receipt.");}catch(err){setError(err instanceof Error?err.message:"Unable to load EFT details.");}finally{setBusy(false);}}
  async function retryPayFast(orderId:string,customerEmail:string){
   setBusy(true);setError("");
@@ -83,7 +83,7 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
     p_store_slug:storeSlug,
     p_customer:{first_name:firstName,last_name:lastName,email,phone},
     p_items:items.map(item=>({product_id:item.productId,quantity:item.quantity})),
-    p_customer_note:note||undefined,
+    p_customer_note:note||undefined,\n    p_discount_code:couponDiscount>0?coupon.trim().toUpperCase():null,
     p_shipping_address:{address_line1:addressLine1,address_line2:addressLine2,city,province,postal_code:postalCode,country}
    });
    if(rpcError)throw rpcError;
@@ -122,8 +122,8 @@ export default function CheckoutClient({storeSlug,currency,shipping}:{storeSlug:
    <label>Postal code<input required maxLength={16} autoComplete="postal-code" value={postalCode} onChange={e=>setPostalCode(e.target.value)}/></label>
    <label>Country<input required maxLength={80} autoComplete="country-name" value={country} onChange={e=>setCountry(e.target.value)}/></label>
   </div></section>
-  <div className="checkout-payment-note"><strong>Choose payment method</strong><label><input type="radio" name="payment-method" checked={paymentMethod==="payfast"} onChange={()=>setPaymentMethod("payfast")}/> Pay online with PayFast</label><label><input type="radio" name="payment-method" checked={paymentMethod==="eft"} onChange={()=>setPaymentMethod("eft")}/> EFT / bank transfer</label><p>{shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store delivery settings.":"Confirm fulfilment arrangements with the merchant."} EFT orders remain unpaid until the merchant confirms receipt.</p></div>
+  <div className="checkout-payment-note"><strong>Discount code</strong><div className="product-form-grid"><label>Coupon<input value={coupon} onChange={e=>setCoupon(e.target.value)} maxLength={40} placeholder="Enter code"/></label><button type="button" className="button button-secondary" onClick={applyCoupon}>Apply code</button></div>{couponMessage&&<p role="status">{couponMessage}</p>}<strong>Choose payment method</strong><label><input type="radio" name="payment-method" checked={paymentMethod==="payfast"} onChange={()=>setPaymentMethod("payfast")}/> Pay online with PayFast</label><label><input type="radio" name="payment-method" checked={paymentMethod==="eft"} onChange={()=>setPaymentMethod("eft")}/> EFT / bank transfer</label><p>{shipping.enabled&&shipping.method==="quote"?"The merchant will confirm the delivery fee before dispatch.":shipping.enabled?"Delivery is calculated using the store delivery settings.":"Confirm fulfilment arrangements with the merchant."} EFT orders remain unpaid until the merchant confirms receipt.</p></div>
   {error&&<div className="form-error" role="alert">{error}</div>}
   <button className="public-store-button" disabled={busy}>{busy?"Placing order…": "Place order · "+formatStorePrice(estimatedTotal,currency)}</button>
- </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}<div className="checkout-summary-item"><span>{shipping.delivery_name||"Delivery"}{shipping.enabled&&shipping.method==="quote"?" · fee to be confirmed":shipping.enabled&&shipping.method==="flat_rate"&&shipping.free_threshold!==null&&subtotal>=shipping.free_threshold?" · free":""}</span><strong>{shipping.enabled&&shipping.method==="quote"?"To be confirmed":formatStorePrice(shippingFee,currency)}</strong></div>{shipping.enabled&&shipping.notes&&<p className="public-cart-note">{shipping.notes}</p>}<div className="checkout-summary-total"><span>Estimated total</span><strong>{formatStorePrice(estimatedTotal,currency)}</strong></div></aside></div>;
+ </form><aside className="checkout-summary"><h2>Your order</h2>{items.map(item=><div className="checkout-summary-item" key={item.productId}><span>{item.name} × {item.quantity}</span><strong>{formatStorePrice(item.price*item.quantity,currency)}</strong></div>)}<div className="checkout-summary-item"><span>{shipping.delivery_name||"Delivery"}{shipping.enabled&&shipping.method==="quote"?" · fee to be confirmed":shipping.enabled&&shipping.method==="flat_rate"&&shipping.free_threshold!==null&&subtotal>=shipping.free_threshold?" · free":""}</span><strong>{shipping.enabled&&shipping.method==="quote"?"To be confirmed":formatStorePrice(shippingFee,currency)}</strong></div>{shipping.enabled&&shipping.notes&&<p className="public-cart-note">{shipping.notes}</p>}<div className="checkout-summary-item"><span>Coupon discount</span><strong>-{formatStorePrice(couponDiscount,currency)}</strong></div><div className="checkout-summary-total"><span>Estimated total</span><strong>{formatStorePrice(estimatedTotal,currency)}</strong></div></aside></div>;
 }
