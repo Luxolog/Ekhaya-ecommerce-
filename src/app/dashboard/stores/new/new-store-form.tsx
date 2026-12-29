@@ -15,7 +15,7 @@ export default function NewStoreForm({ isPlatformAdmin = false }: { isPlatformAd
   const [clientEmail, setClientEmail] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const suggestedSlug = useMemo(() => name.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), [name]);
+  const suggestedSlug = useMemo(() => name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), [name]);
   const finalSlug = slugEdited ? slug : suggestedSlug;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
