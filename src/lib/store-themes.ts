@@ -1,6 +1,6 @@
 export type ThemeId = string;
 
-export type StoreTheme = {
+export type StoreTheme = {\n  menu?: { label:string; type:"home"|"collections"|"category"|"page"|"url"; value:string }[];
   id: ThemeId;
   name: string;
   category: string;
@@ -111,7 +111,7 @@ const INDUSTRY_THEMES: StoreTheme[] = INDUSTRY_THEME_CONCEPTS.map((concept, inde
     heroCta: concept.industry.toLowerCase().includes("driving") ? "Explore lessons" : concept.industry.toLowerCase().includes("insurance") ? "Request a quote" : "Explore the collection",
     heroEyebrow: concept.industry.toUpperCase() } as StoreTheme;
 });
-const IMPLEMENTED_THEMES: StoreTheme[] = IMPLEMENTED_STOREFRONT_THEMES.map(theme => ({ id: theme.id, name: theme.name, category: theme.industry, description: theme.description, access: "business", layout: theme.layout, preview: theme.palette, heroHeadline: theme.name, heroDescription: theme.description, heroCta: theme.industry === "Education & Training" ? "Explore programmes" : theme.industry === "Food & Beverage" ? "Browse menu" : "Explore collection", heroEyebrow: theme.industry.toUpperCase() }));
+const IMPLEMENTED_THEMES: StoreTheme[] = IMPLEMENTED_STOREFRONT_THEMES.map(theme => ({ id: theme.id, name: theme.name, category: theme.industry, description: theme.description, access: "business", layout: theme.layout, menu: theme.menu, preview: theme.palette, heroHeadline: theme.name, heroDescription: theme.description, heroCta: theme.industry === "Education & Training" ? "Explore programmes" : theme.industry === "Food & Beverage" ? "Browse menu" : "Explore collection", heroEyebrow: theme.industry.toUpperCase() }));
 export const STORE_THEMES: StoreTheme[] = [...BASE_THEMES, ...INDUSTRY_THEMES, ...IMPLEMENTED_THEMES];
 export function getStoreTheme(id: string | undefined | null) {
   return STORE_THEMES.find((theme) => theme.id === id) ?? STORE_THEMES[0];
