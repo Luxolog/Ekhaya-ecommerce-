@@ -45,12 +45,12 @@ export default async function NavigationPage({params}:{params:Promise<{storeId:s
       <div className="eyebrow">{store.name.toUpperCase()} / NAVIGATION</div><h1>Store navigation</h1>
       <p className="dashboard-lead">Rename menu labels, add links, set destinations and arrange your storefront menu.</p>
       <section style={{padding:20,border:"1px solid #d7dce4",borderRadius:16,margin:"22px 0",background:"#fff"}}>
-        <div className="eyebrow">SELECTED TEMPLATE MENU</div>
+        <div className="eyebrow">STOREFRONT MENU PREVIEW</div>
         <h2 style={{margin:"8px 0"}}>{selectedTheme?.name??themeId}</h2>
-        <p style={{margin:"8px 0 16px"}}>This is the menu concept shown by your selected template, before merchant customisation.</p>
+        <p style={{margin:"8px 0 16px"}}>This preview shows the menu currently saved for your storefront. Edit the items below and save to update it.</p>
         <div style={{display:"flex",gap:0,alignItems:"center",flexWrap:"wrap",padding:"12px 18px",border:"1px solid #d7dce4",borderRadius:12,background:selectedTheme?.preview.background??"#f7f6f1",color:selectedTheme?.preview.ink??"#1d2923"}}>
           <strong style={{marginRight:24}}>{store.name}</strong>
-          {templateMenu.map((item,i)=>{const label=getMenuLabel(item);return label?<span key={label} style={{padding:"8px 14px",borderRight:i===templateMenu.length-1?"none":"1px solid #cbd5df",fontWeight:500}}>{label}</span>:null;})}
+          {(menu.length?menu:templateMenu).map((item,i)=>{const label=getMenuLabel(item);return label?<span key={`${label}-${i}`} style={{padding:"8px 14px",borderRight:i===(menu.length?menu:templateMenu).length-1?"none":"1px solid #cbd5df",fontWeight:500}}>{label}</span>:null;})}
         </div>
         <div style={{display:"flex",gap:8,marginTop:12}}><Link href={`/s/${store.slug}`} target="_blank" className="signout-button">Preview storefront ↗</Link><Link href={`/dashboard/stores/${storeId}/design`} className="signout-button">Change theme</Link></div>
       </section>
