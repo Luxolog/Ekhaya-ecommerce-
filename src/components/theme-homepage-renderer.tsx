@@ -987,5 +987,15 @@ export default function ThemeHomepageRenderer({store,products,collections,imageB
  const image=imageUrl?<img src={imageUrl} alt={store.name??"Featured store image"}/>:store.logo_url?<img src={store.logo_url} alt={store.name??"Store logo"}/>:<div className="theme-template-art" aria-label="Store feature artwork">{store.name}</div>;
  const collectionCards=collections.map((c,i)=><Link key={c.id} href={`/s/${slug}/collections/${c.slug??c.id}`} className="theme-template-collection"><small>{String(i+1).padStart(2,"0")}</small><h3>{c.name??"Explore collection"}</h3><p>{c.description??recipe.intro}</p><b>Explore ↗</b></Link>);
  const productsView=products.length?<div className="theme-template-products">{products.map(p=><ProductCard key={p.id} store={store} product={p} imageUrl={imageByProduct.get(p.id??"")}/>)}</div>:<div className="public-store-empty">Products are being prepared. Check back soon.</div>;
- const Template=TEMPLATE_BY_THEME[id] ?? ClassicStoreTemplate; return <Template store={store} headline={headline} intro={intro} eyebrow={recipe.eyebrow} url={`/s/${slug}/collections`} image={image} collections={collectionCards} products={productsView}/>;
+ const Template=TEMPLATE_BY_THEME[id] ?? ClassicStoreTemplate;
+ const sections=Array.isArray(design.sections)?design.sections as {id:string;visible:boolean}[]:[];
+ if(sections.length===3&&sections.every(section=>["hero","collections","products"].includes(section.id)&&typeof section.visible==="boolean")){
+  const content:Record<string,ReactNode>={
+   hero:<section className="theme-template-hero"><div><small>{recipe.eyebrow}</small><h1>{headline}</h1><p>{intro}</p><Link href={`/s/${slug}/collections`}>Shop now ↗</Link></div>{image}</section>,
+   collections:<section className="theme-template-edits"><h2>{recipe.collections}</h2><div className="theme-template-collection-grid">{collectionCards}</div></section>,
+   products:<section className="theme-template-featured"><h2>{recipe.products}</h2>{productsView}</section>
+  };
+  return <main className={`storefront-section-builder theme-${recipe.mode}`}>{sections.filter(section=>section.visible).map(section=><div key={section.id} data-storefront-section={section.id}>{content[section.id]}</div>)}</main>;
+ }
+ return <Template store={store} headline={headline} intro={intro} eyebrow={recipe.eyebrow} url={`/s/${slug}/collections`} image={image} collections={collectionCards} products={productsView}/>;
 }
