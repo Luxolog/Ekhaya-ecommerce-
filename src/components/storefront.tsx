@@ -35,6 +35,7 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
   const recipe = getThemeRecipe(store.storefront_theme_id ?? "");
   const themed = Boolean(store.storefront_theme_id && recipe);
   const journeyNav = recipe ? themeNavigation[recipe.journey] : [];
+  const templateNav = theme.menu ?? [];
   const driving = theme.id === "driving" || store.slug === "inganathi-driving-academy";
   const whatsapp = "https://wa.me/27713264047?text=Hi%20Inganathi%20Driving%20Academy%2C%20I%20would%20like%20to%20enquire%20about%20your%20services.";
   const sb = await createClient();
@@ -63,8 +64,10 @@ export async function StorefrontShell({ store, children }: { store: PublicStore;
                 const label = typeof item.label === "string" && item.label.trim() ? item.label.trim() : "Menu";
                 return <Link key={index} href={getStoreMenuHref(store.slug ?? "", item)} aria-label={label}>{label}</Link>;
               })
-            : themed
-              ? journeyNav.map((label, index) => <Link key={label} href={index === 0 ? `/s/${store.slug}` : label.toLowerCase() === "bag" || label.toLowerCase() === "basket" || label.toLowerCase() === "order" ? `/s/${store.slug}/cart` : `/s/${store.slug}/collections`} aria-label={label}>{label}</Link>)
+            : templateNav.length > 0
+              ? templateNav.map((item, index) => <Link key={`${item.label}-${index}`} href={getStoreMenuHref(store.slug ?? "", item)} aria-label={item.label}>{item.label}</Link>)
+              : themed
+                ? journeyNav.map((label, index) => <Link key={label} href={index === 0 ? `/s/${store.slug}` : label.toLowerCase() === "bag" || label.toLowerCase() === "basket" || label.toLowerCase() === "order" ? `/s/${store.slug}/cart` : `/s/${store.slug}/collections`} aria-label={label}>{label}</Link>)
               : <><Link href={`/s/${store.slug}`}>Home</Link><Link href={`/s/${store.slug}/collections`}>{driving ? "Packages" : "Collections"}</Link><Link href={`/s/${store.slug}/cart`}>Cart</Link></>}
           {driving ? <a href={whatsapp} target="_blank" rel="noopener noreferrer">Enquire</a> : null}
         </nav>
