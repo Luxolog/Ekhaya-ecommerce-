@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "./technologies-home.css";
 
 const products = [
   { number: "01", name: "Ekhaya Digital", label: "WEBSITES & ONLINE STORES", description: "Launch a professional website or online store. Manage products, orders and your brand from one place.", href: "https://ekhayatech.co.za" },
