@@ -13,7 +13,6 @@ export default function ThemeStudio({ storeId, initialTheme, initialAppearance, 
   const [selected,setSelected]=useState<ThemeId>(initialTheme);
   type StudioSection={id:"hero"|"collections"|"products"|"promo"|"testimonials";visible:boolean};
   const defaultSections:StudioSection[]=[{id:"hero",visible:true},{id:"collections",visible:true},{id:"products",visible:true},{id:"promo",visible:false},{id:"testimonials",visible:false}];
-  const defaultSections:StudioSection[]=[{id:"hero",visible:true},{id:"collections",visible:true},{id:"products",visible:true},{id:"promo",visible:false},{id:"testimonials",visible:false}];
   const [appearance,setAppearance]=useState<Appearance>({...initialAppearance,sections:initialAppearance.sections?.length?initialAppearance.sections as StudioSection[]:defaultSections});
   const [saving,setSaving]=useState(false);
   const [uploading,setUploading]=useState(false);
