@@ -7,7 +7,7 @@ import { formatStorePrice } from "@/lib/storefront";
 export default async function OrdersPage({params}:{params:Promise<{storeId:string}>}){
  const {storeId}=await params;const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
- const {data:store}=await supabase.from("stores").select("id,name,currency").eq("id",storeId).maybeSingle();if(!store)notFound();
+ const [{data:store},{data:member}]=await Promise.all([supabase.from("stores").select("id,name,currency,owner_user_id").eq("id",storeId).maybeSingle(),supabase.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()]);if(!store||(store.owner_user_id!==user.id&& !["owner","admin","manager"].includes(member?.role??"")))notFound();
  const {data:orders,error}=await supabase.from("orders").select("id,order_number,status,payment_status,customer_email,grand_total,currency,placed_at,customer_note,order_items(id,product_name,quantity,unit_price,line_total)").eq("store_id",storeId).order("placed_at",{ascending:false}).limit(100);
  if(error)throw new Error("Unable to load orders.");
  const rows=orders??[];
