@@ -97,7 +97,8 @@ export default function CheckoutClient({storeSlug,currency,shipping,paymentMetho
    if(!order)throw new Error("We could not confirm your order. Please try again.");
    localStorage.removeItem(key);
    setRetryOrderId(order.order_id);
-   const savedOrder={orderId:order.order_id,number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total),email,paymentMethod};\n   setRetryPaymentMethod(paymentMethod);
+   const savedOrder={orderId:order.order_id,number:order.order_number,total:Number(order.grand_total),shipping:Number(order.shipping_total),email,paymentMethod};
+   setRetryPaymentMethod(paymentMethod);
    localStorage.setItem(unpaidKey,JSON.stringify(savedOrder));
    setComplete({number:savedOrder.number,total:savedOrder.total,shipping:savedOrder.shipping});
    if(paymentMethod === "eft"){
