@@ -44,7 +44,7 @@ export default async function NavigationPage({params}:{params:Promise<{storeId:s
         <p style={{margin:"8px 0 16px"}}>This is the menu concept shown by your selected template, before merchant customisation.</p>
         <div style={{display:"flex",gap:0,alignItems:"center",flexWrap:"wrap",padding:"12px 18px",border:"1px solid #d7dce4",borderRadius:12,background:selectedTheme?.preview.background??"#f7f6f1",color:selectedTheme?.preview.ink??"#1d2923"}}>
           <strong style={{marginRight:24}}>{store.name}</strong>
-          {templateMenu.map((label,i)=><span key={label} style={{padding:"8px 14px",borderRight:i===templateMenu.length-1?"none":"1px solid #cbd5df",fontWeight:500}}>{label}</span>)}
+          {templateMenu.map((label,i)=><span key={typeof label === "string" ? label : label.label} style={{padding:"8px 14px",borderRight:i===templateMenu.length-1?"none":"1px solid #cbd5df",fontWeight:500}}>{label}</span>)}
         </div>
         <div style={{display:"flex",gap:8,marginTop:12}}><Link href={`/s/${typeof settings.slug==="string"?settings.slug:storeId}`} target="_blank" className="signout-button">Preview storefront ↗</Link><Link href={`/dashboard/stores/${storeId}/design`} className="signout-button">Change theme</Link></div>
       </section>
