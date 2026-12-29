@@ -9,7 +9,7 @@ import { formatStorePrice } from "@/lib/storefront";
 export default async function OrderDetailPage({params}:{params:Promise<{storeId:string;orderId:string}>}){
  const {storeId,orderId}=await params;const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
- const {data:store}=await supabase.from("stores").select("id,name,currency").eq("id",storeId).maybeSingle();if(!store)notFound();
+ const [{data:store},{data:member}]=await Promise.all([supabase.from("stores").select("id,name,currency,owner_user_id").eq("id",storeId).maybeSingle(),supabase.from("store_members").select("role").eq("store_id",storeId).eq("user_id",user.id).maybeSingle()]);if(!store||(store.owner_user_id!==user.id&& !["owner","admin","manager"].includes(member?.role??"")))notFound();
  const {data:order,error}=await supabase.from("orders").select("id,order_number,status,payment_status,customer_email,grand_total,currency,subtotal,discount_total,shipping_total,tax_total,placed_at,customer_note,shipping_address,billing_address,courier_name,tracking_number,tracking_url,dispatched_at,delivered_at,order_items(id,product_name,sku,quantity,unit_price,line_total,product_snapshot)").eq("id",orderId).eq("store_id",storeId).maybeSingle();
  if(error||!order)notFound();
  const address=order.shipping_address&&typeof order.shipping_address==="object"&&!Array.isArray(order.shipping_address)?order.shipping_address as Record<string,unknown>:null;
