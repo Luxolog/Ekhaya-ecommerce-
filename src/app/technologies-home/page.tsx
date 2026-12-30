@@ -2,65 +2,54 @@ import Link from "next/link";
 import "./technologies-home.css";
 
 const products = [
-  { number: "01", icon: "D", name: "Ekhaya Digital", label: "WEBSITE, E-COMMERCE & GROWTH", description: "Create and manage your online store for free, start with up to 5 products, then grow into more powerful business tools as you need them.", href: "https://ekhaya-digital-staging.onrender.com/", action: "Explore Ekhaya Digital", status: "LIVE PLATFORM" },
-  { number: "02", icon: "E", name: "Ekhaya Elevate", label: "MARKETING & BUSINESS GROWTH", description: "A distinct marketing and growth solution with campaign planning, content support, business insights and practical growth guidance. Its features are also available inside Ekhaya Digital.", href: "https://ekhayatech.co.za/elevate", action: "Explore Ekhaya Elevate", status: "PRODUCT" },
-  { number: "03", icon: "P", name: "Ekhaya POS", label: "POINT OF SALE & STOCK", description: "A point-of-sale and business operations system is in development. We are preparing it before opening it to customers.", href: "https://ekhayatech.co.za/pos", action: "Explore Ekhaya POS", status: "IN DEVELOPMENT" },
-  { number: "04", icon: "₱", name: "Ekhaya Price Checker", label: "MARKETPLACE PRICE INTELLIGENCE", description: "Help sellers compare marketplace prices, estimate selling fees and make more informed pricing decisions.", href: "https://ekhayatech.co.za/price-checker", action: "Learn about Price Checker", status: "PRODUCT" },\n  { number: "05", icon: "G", name: "Ekhaya Business Growth", label: "CONSULTING, TRAINING & ADVISORY", description: "Practical customer service training, business operations consulting and strategic growth support—backed by real-world sales, logistics, management and customer support experience.", href: "mailto:hello@ekhayatech.co.za?subject=Ekhaya%20Business%20Growth%20Consultancy", action: "Explore consultancy services", status: "NEW SERVICE" },
+  { number: "01", icon: "D", name: "Ekhaya Digital", label: "ONLINE STORE & BUSINESS SAAS", description: "Start with your own free online store and up to 5 products. Upgrade as your business grows.", href: "https://ekhaya-digital-staging.onrender.com/", action: "Start a free store", status: "FREE TO START" },
+  { number: "02", icon: "E", name: "Ekhaya Elevate", label: "MARKETING & BUSINESS GROWTH", description: "Practical marketing support, content planning and growth guidance to help your business reach more customers.", href: "https://ekhayatech.co.za/elevate", action: "Explore Elevate", status: "PRODUCT" },
+  { number: "03", icon: "P", name: "Ekhaya POS", label: "POINT OF SALE & STOCK", description: "Tools for sales, stock and everyday business operations. This product is in development.", href: "https://ekhayatech.co.za/pos", action: "Learn more", status: "IN DEVELOPMENT" },
+  { number: "04", icon: "₱", name: "Ekhaya Price Checker", label: "MARKETPLACE PRICE INTELLIGENCE", description: "Compare marketplace prices and estimate selling fees to make more informed pricing decisions.", href: "https://ekhayatech.co.za/price-checker", action: "Explore Price Checker", status: "PRODUCT" },
 ];
 
 export default function EkhayaTechnologiesCorporateHome() {
-  return (
-    <main className="et-home">
-      <header className="et-header">
-        <Link href="/technologies-home" className="et-brand" aria-label="Ekhaya Technologies home">
-          <span className="et-brand-symbol">E</span>
-          <span><strong>EKHAYA</strong><small>TECHNOLOGIES</small></span>
-        </Link>
-        <nav className="et-nav" aria-label="Main navigation">
-          <a href="#home">Home</a><a href="#platforms">Platforms</a><a href="#solutions">Consultancy</a><a href="#about">About</a>
-        </nav>
-        <a className="et-header-cta" href="mailto:hello@ekhayatech.co.za">Partner with us <span>↗</span></a>
-      </header>
+  return <main className="et-home">
+    <header className="et-header">
+      <Link href="/technologies-home" className="et-brand" aria-label="Ekhaya Technologies home"><span className="et-brand-symbol">E</span><span><strong>EKHAYA</strong><small>TECHNOLOGIES</small></span></Link>
+      <nav className="et-nav" aria-label="Main navigation"><a href="#home">Home</a><a href="#platforms">Platforms</a><a href="#consultancy">Consultancy</a><a href="#training">Training</a><a href="#about">About</a></nav>
+      <a className="et-header-cta" href="https://ekhaya-digital-staging.onrender.com/">Start Free ↗</a>
+    </header>
 
-      <section className="et-hero" id="home">
-        <div className="et-hero-copy">
-          <div className="et-kicker"><span/> TECHNOLOGY  |  CONSULTANCY  |  TRAINING  |  BUSINESS GROWTH</div>
-          <h1>Run, Grow and Sell Online<br/><em>with Ekhaya Technologies.</em></h1>
-          <p>We give entrepreneurs and businesses the technology, training and strategic support to operate efficiently, serve customers better and grow sustainably.</p>
-          <div className="et-actions"><a className="et-button et-button-dark" href="https://ekhaya-digital-staging.onrender.com/">Get Started for Free <span>→</span></a><a className="et-button et-button-outline" href="mailto:hello@ekhayatech.co.za?subject=Book%20a%20Consultation">Book a Consultation</a></div>
-          <div className="et-note">Free online store <i/> Simple setup <i/> Grow at your own pace</div>
+    <section className="et-hero et-hero-free" id="home">
+      <div className="et-hero-copy">
+        <div className="et-kicker"><span/> TECHNOLOGY | CONSULTANCY | TRAINING | BUSINESS GROWTH</div>
+        <h1>Start Your Online Store<br/>for <em>FREE.</em></h1>
+        <p>Get your business online in minutes. Build your store, showcase your products and grow with Ekhaya Technologies.</p>
+        <div className="et-free-benefits"><span>✓ No setup fees</span><span>✓ No credit card required</span><span>✓ Start with up to 5 products</span></div>
+        <div className="et-actions"><a className="et-button et-button-gold" href="https://ekhaya-digital-staging.onrender.com/">Get Started for Free <span>→</span></a><a className="et-button et-button-outline" href="mailto:hello@ekhayatech.co.za?subject=Book%20a%20Consultation">Book a Consultation</a></div>
+        <div className="et-note">Your own online store <i/> Simple setup <i/> Grow at your own pace</div>
+      </div>
+      <div className="et-hero-art et-store-hero" aria-label="Online store shown on laptop and mobile">
+        <div className="et-art-glow"/><div className="et-dashboard">
+          <div className="et-dashboard-top"><span className="et-dots">● ● ●</span><b>MY ONLINE STORE</b><span>EKHAYA DIGITAL</span></div>
+          <div className="et-store-showcase"><small>A STORE THAT IS YOURS</small><h3>Your Store<br/>Online.</h3><p>Showcase your latest products.</p><span className="et-mini-button">Shop Now ↗</span></div>
+          <div className="et-store-product-row"><span>FEATURED PRODUCT</span><span>NEW ARRIVAL</span><span>BEST SELLER</span></div>
         </div>
-        <div className="et-hero-art" aria-label="Illustration of a business dashboard on a laptop">
-          <div className="et-art-glow"/><div className="et-dashboard">
-            <div className="et-dashboard-top"><span className="et-dots">● ● ●</span><b>EKHAYA BUSINESS</b><span>•••</span></div>
-            <div className="et-dashboard-body"><aside><b>EKHAYA</b><span className="active">Overview</span><span>Products</span><span>Orders</span><span>Customers</span><span>Reports</span></aside>
-              <div className="et-dash-main"><small>YOUR BUSINESS AT A GLANCE</small><h3>Good things are growing.</h3><div className="et-stat-row"><div><small>ORDERS</small><strong>24</strong></div><div><small>SALES</small><strong>R18,450</strong></div><div><small>PRODUCTS</small><strong>48</strong></div></div><div className="et-chart"><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/><span/></div></div>
-            </div>
-          </div>
-          <div className="et-phone"><div className="et-phone-top"/><b>EKHAYA</b><span>Your business,<br/>online.</span><i>Explore store →</i></div>
-          <div className="et-float et-float-one"><span>✓</span><div><small>ONE CONNECTED SUITE</small><b>Work, made simpler</b></div></div>
-          <div className="et-float et-float-two"><span>↗</span><div><small>BUILT FOR BUSINESS</small><b>Room to grow</b></div></div>
-        </div>
-      </section>
+        <div className="et-phone"><div className="et-phone-top"/><b>MY STORE</b><span>Your Store<br/>Online.</span><i>Shop Now →</i></div>
+        <div className="et-float et-float-one"><span>✓</span><div><small>YOUR ONLINE STORE</small><b>Ready to grow</b></div></div>
+      </div>
+    </section>
 
-\n      <section className="et-free-store" id="free-store">\n        <div className="et-free-copy"><span className="et-free-label">✦ OWN AN ONLINE STORE</span><h2>Start Your Online Store<br/>for <em>FREE</em></h2><p>Get your own online store in minutes. No setup fees. No credit card required.</p><ul><li>✓ Add up to 5 products on the free plan</li><li>✓ Choose a professional design</li><li>✓ Start showcasing your products online</li></ul><a className="et-button et-button-gold" href="https://ekhaya-digital-staging.onrender.com/">Create Your Free Store <span>→</span></a></div>\n        <div className="et-free-visual"><div className="et-store-browser"><div className="et-browser-bar"><span>● ● ●</span><b>YOUR ONLINE STORE</b><span>EKHAYA DIGITAL</span></div><div className="et-store-banner"><small>A STORE THAT IS YOURS</small><h3>Made to make<br/>it yours.</h3><span>EXPLORE YOUR COLLECTION ↗</span></div><div className="et-store-products"><div><span className="et-product-shape et-shape-one"></span><small>FEATURED PRODUCT</small></div><div><span className="et-product-shape et-shape-two"></span><small>NEW ARRIVAL</small></div></div></div><div className="et-store-float">✓ <span><small>STORE STATUS</small><b>Ready to grow</b></span></div></div>\n      </section>\n      <section className="et-steps"><div className="et-steps-title">Get Your Online Store<br/>in <em>3 Simple Steps</em></div><div className="et-step"><span>1</span><div><b>Create Your Free Account</b><small>Sign up in minutes.</small></div></div><i>›</i><div className="et-step"><span>2</span><div><b>Set Up Your Store</b><small>Add your business details, choose a design and add products.</small></div></div><i>›</i><div className="et-step"><span>3</span><div><b>Start Selling Online</b><small>Share your store link and start receiving enquiries or orders.</small></div></div></section>\n\n      <div className="et-benefits"><div><span>01</span><p><b>Easy to get started</b><small>Clear tools. Practical setup.</small></p></div><div><span>02</span><p><b>One connected ecosystem</b><small>Solutions that work together.</small></p></div><div><span>03</span><p><b>Local perspective</b><small>Made with South African businesses in mind.</small></p></div></div>
+    <section className="et-steps" aria-label="Three simple steps to get online"><div className="et-steps-title">Get Online in<br/><em>3 Simple Steps</em></div><div className="et-step"><span>1</span><div><b>Create Your Free Account</b><small>Sign up in minutes.</small></div></div><i>›</i><div className="et-step"><span>2</span><div><b>Set Up Your Store</b><small>Add business details, choose a design and add products.</small></div></div><i>›</i><div className="et-step"><span>3</span><div><b>Share & Start Selling</b><small>Share your store link with customers.</small></div></div></section>
 
-      <section className="et-section" id="platforms">
-        <div className="et-section-head"><div><div className="et-kicker">THE EKHAYA ECOSYSTEM</div><h2>Everything you need.<br/><em>Nothing you don't.</em></h2></div><p>Start with a free online store, then explore the software, training and consultancy services that help your business keep growing.</p></div>
-        <div className="et-product-grid">{products.map((product, index)=><article className={`et-product et-product-${index+1}`} key={product.number}>
-          <div className="et-product-head"><span>{product.number} / {product.status}</span><span>{product.label}</span></div>
-          <div className="et-product-icon">{product.icon}</div><h3>{product.name}</h3><p>{product.description}</p><a href={product.href}>{product.action} <span>↗</span></a>
-        </article>)}</div>
-      </section>
+    <section className="et-section et-platforms" id="platforms"><div className="et-section-head"><div><div className="et-kicker">START FREE. GROW WITH EKHAYA.</div><h2>More tools for<br/><em>your next stage.</em></h2></div><p>Begin with a free online store, then add the business software and services that help you operate better and reach more customers.</p></div>
+      <div className="et-product-grid">{products.map((product,index)=><article className={`et-product et-product-${index+1}`} key={product.number}><div className="et-product-head"><span>{product.number} / {product.status}</span><span>{product.label}</span></div><div className="et-product-icon">{product.icon}</div><h3>{product.name}</h3><p>{product.description}</p><a href={product.href}>{product.action} <span>↗</span></a></article>)}</div>
+    </section>
 
-      <section className="et-solutions" id="solutions"><div className="et-solutions-copy"><div className="et-kicker">MORE THAN OFF-THE-SHELF SOFTWARE</div><h2>Technology, training and strategy<br/><em>for your next stage of growth.</em></h2><p>Ekhaya combines practical digital tools with hands-on business support. We help teams deliver better customer service, improve day-to-day operations and build realistic strategies for sustainable growth.</p><a href="mailto:hello@ekhayatech.co.za" className="et-inline-link">Discuss a custom solution ↗</a></div>
-        <div className="et-service-list"><div><span>01</span><p><b>Customer service training</b><small>Customer communication, complaint resolution, service quality and retention.</small></p><i>↗</i></div><div><span>02</span><p><b>Business operations consulting</b><small>Process improvement, staff accountability, logistics and operational efficiency.</small></p><i>↗</i></div><div><span>03</span><p><b>Strategic growth advisory</b><small>Sales development, customer acquisition, business planning and growth roadmaps.</small></p><i>↗</i></div><div><span>04</span><p><b>Digital systems & SaaS enablement</b><small>Business software setup, workflows and staff adoption support.</small></p><i>↗</i></div></div>
-      </section>
+    <section className="et-solutions" id="consultancy"><div className="et-solutions-copy"><div className="et-kicker">BUSINESS CONSULTANCY & ADVISORY</div><h2>Better service.<br/><em>Smarter operations. Stronger growth.</em></h2><p>Hands-on business support informed by real experience in customer support, sales, account management, logistics and operations leadership.</p><a href="mailto:hello@ekhayatech.co.za?subject=Business%20Consultancy" className="et-inline-link">Book a business consultation ↗</a></div>
+      <div className="et-service-list"><div><span>01</span><p><b>Customer service training</b><small>Customer communication, complaint handling, service quality and customer retention.</small></p><i>↗</i></div><div><span>02</span><p><b>Business operations consulting</b><small>Process improvement, team accountability, logistics and operational efficiency.</small></p><i>↗</i></div><div><span>03</span><p><b>Strategic business growth</b><small>Sales development, customer acquisition, business planning and practical growth roadmaps.</small></p><i>↗</i></div><div><span>04</span><p><b>SaaS & digital enablement</b><small>Business software setup, workflow improvements and staff adoption support.</small></p><i>↗</i></div></div>
+    </section>
 
-      <section className="et-about" id="about"><div className="et-kicker">A PRACTICAL TECHNOLOGY PARTNER</div><h2>Good technology should feel<br/><em>easy to use.</em></h2><p>We believe businesses need more than software. They need capable teams, strong customer relationships, effective systems and a clear strategy. Ekhaya combines practical technology with business experience and support to help organisations move forward with confidence.</p><div className="et-about-points"><span>Customer-first service</span><span>Practical business strategy</span><span>Technology that supports growth</span></div></section>
+    <section className="et-training" id="training"><div className="et-kicker">BUILD A CUSTOMER-FIRST TEAM</div><h2>Customer service is more than a department.<br/><em>It's your business reputation.</em></h2><p>Practical training for frontline staff, customer support teams, salespeople and business owners. Improve communication, confidence, complaint resolution and the customer experience.</p><a href="mailto:hello@ekhayatech.co.za?subject=Customer%20Service%20Training" className="et-button et-button-gold">Enquire About Training ↗</a></section>
 
-      <section className="et-cta"><div><div className="et-kicker">LET'S BUILD WHAT'S NEXT</div><h2>Serve better. Run smarter.<br/>Grow with Ekhaya.</h2><p>Tell us where your business is today and where you want it to go.</p></div><a href="mailto:hello@ekhayatech.co.za" className="et-button et-button-gold">Start a conversation <span>↗</span></a></section>
-      <footer className="et-footer"><Link href="/technologies-home" className="et-brand"><span className="et-brand-symbol">E</span><span><strong>EKHAYA</strong><small>TECHNOLOGIES</small></span></Link><p>Practical digital solutions for businesses ready to move forward.</p><small>© {new Date().getFullYear()} Ekhaya Technologies · South Africa</small></footer>
-    </main>
-  );
+    <section className="et-about" id="about"><div className="et-kicker">A PRACTICAL PARTNER FOR BUSINESS</div><h2>Technology built around<br/><em>real business needs.</em></h2><p>Ekhaya Technologies brings together digital products and practical consultancy to help small businesses build a stronger foundation, serve customers well and grow sustainably.</p><div className="et-about-points"><span>Customer-first service</span><span>Practical business strategy</span><span>Technology that supports growth</span></div></section>
+    <section className="et-cta"><div><div className="et-kicker">YOUR BUSINESS DESERVES A HOME ONLINE</div><h2>Start for free.<br/>Grow with Ekhaya.</h2><p>Get online today or talk to us about taking your business to the next level.</p></div><div className="et-actions"><a href="https://ekhaya-digital-staging.onrender.com/" className="et-button et-button-gold">Create Your Free Store ↗</a><a href="mailto:hello@ekhayatech.co.za" className="et-button et-button-outline">Talk to our team</a></div></section>
+    <footer className="et-footer"><Link href="/technologies-home" className="et-brand"><span className="et-brand-symbol">E</span><span><strong>EKHAYA</strong><small>TECHNOLOGIES</small></span></Link><p>Technology, training and strategic support for growing businesses.</p><small>© {new Date().getFullYear()} Ekhaya Technologies · South Africa</small></footer>
+  </main>;
 }
