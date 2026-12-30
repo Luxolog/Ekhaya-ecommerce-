@@ -4,7 +4,7 @@ import Link from "next/link";
 
 const divisions = [
   { name: "Ekhaya Digital", label: "DIGITAL COMMERCE & SAAS", tone: "mint", icon: "↗", description: "Affordable digital storefronts and business tools that help entrepreneurs take their business online, manage products and reach more customers.", points: ["Online stores and product catalogues", "Business tools and merchant workspace", "Digital growth and discoverability"], href: "https://digital.ekhayatech.co.za", action: "Explore Ekhaya Digital" },
-  { name: "Ekhaya K53", label: "DRIVING SCHOOL TECHNOLOGY", tone: "blue", icon: "◉", description: "A digital platform built for driving schools to manage learners, deliver K53 practice and tests, and track progress.", points: ["Driving school and learner accounts", "K53 practice and online tests", "Learner progress tracking"], href: "https://ekhaya-k53-live-pilot.onrender.com", action: "Explore Ekhaya K53" },
+  { name: "Ekhaya K53", label: "DRIVING SCHOOL TECHNOLOGY", tone: "blue", icon: "◉", description: "A digital platform built for driving schools to manage learners, deliver K53 practice and tests, and track progress.", points: ["Driving school and learner accounts", "K53 practice and online tests", "Learner progress tracking"], href: "https://ekhaya-k53-staging.onrender.com/", action: "Explore Ekhaya K53" },
   { name: "Ekhaya Business Consultancy", label: "BUSINESS SUPPORT & GROWTH", tone: "gold", icon: "↗", description: "Practical guidance and hands-on support for start-ups, entrepreneurs and small businesses ready to get organised and grow.", points: ["Business development and growth planning", "Marketing and customer acquisition", "Operations and process improvement"], href: "/consultancy", action: "Discover Consultancy" },
 ];
 
