@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 const services = [
 ["Business development & strategy","Business planning, growth roadmaps, opportunity identification and turning ideas into actionable next steps."],
