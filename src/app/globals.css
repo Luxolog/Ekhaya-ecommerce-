@@ -1436,3 +1436,12 @@ h1 em,h2 em{font-weight:500;color:#d6ad4e}
 .public-business-contact{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;font-size:14px}
 .public-business-contact a{text-decoration:underline;text-underline-offset:3px}
 .public-business-contact address{font-style:normal}
+
+/* Ekhaya Technologies family brand: navy, warm gold, cool light backgrounds */
+:root{--ink:#071629;--muted:#586678;--paper:#f7f9fc;--green:#071629;--lime:#e8c56d;--line:#dfe5ec;--white:#fff}
+.button-primary,.button-light{background:#e8c56d!important;color:#071629!important}
+h1 em,h2 em{color:#c59b3b!important}
+.eyebrow-dot,.trust-strip i{background:#c59b3b!important}
+.how-section{background:#eef1f5!important}
+.price-featured{border-color:#c59b3b!important}
+.feature-arrow,.step>span,.price-card li span{color:#b18b39!important}
