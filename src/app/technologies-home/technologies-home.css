@@ -72,3 +72,20 @@
 .et-cta{background:linear-gradient(110deg,#12263a,#0b1724);border:1px solid #3a4c5e;border-radius:18px;margin:35px auto;padding:35px max(28px,calc((100% - 1144px)/2));display:flex;justify-content:space-between;align-items:center;gap:25px;max-width:1200px}.et-cta h2{color:#fff}.et-cta p{color:#c6d0dc}.et-footer{background:#050e19;color:#aab9c8;border-top:1px solid #263443;padding:35px max(28px,calc((100% - 1200px)/2))}.et-footer .et-brand{color:#fff}
 @media(max-width:950px){.et-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.et-steps{grid-template-columns:1fr 1fr;gap:18px;margin:0 18px}.et-steps>i{display:none}.et-steps-title{grid-column:1/-1}.et-solutions{grid-template-columns:1fr;gap:30px}}
 @media(max-width:650px){.et-nav{display:none}.et-hero-free{padding:45px 20px}.et-hero-free h1{font-size:43px}.et-free-benefits{display:grid;gap:9px}.et-store-hero{min-height:280px;padding:18px}.et-store-hero .et-dashboard{height:225px;width:94%}.et-store-showcase{min-height:135px;padding:18px}.et-store-showcase h3{font-size:27px}.et-store-hero .et-phone{width:78px;height:160px;right:0;padding:19px 6px 8px}.et-phone span{font-size:11px}.et-steps{grid-template-columns:1fr;margin:0 12px;padding:22px}.et-steps-title{grid-column:auto}.et-product-grid{grid-template-columns:1fr}.et-section,.et-solutions,.et-training,.et-about{padding:48px 20px}.et-cta{margin:15px;padding:25px 20px;display:block}.et-cta .et-actions{margin-top:22px;display:flex;flex-wrap:wrap}.et-footer{padding:30px 20px}}
+
+/* Three clear corporate pillars: SaaS, Ekhaya K53, Consultancy */
+.et-nav a{white-space:nowrap}
+.et-k53-section{background:linear-gradient(110deg,#102b36,#0b1a29);border-top:1px solid #344958;border-bottom:1px solid #344958}
+.et-k53-section .et-solutions-copy h2{font-size:clamp(35px,4.5vw,54px);line-height:1.1}
+.et-k53-section .et-inline-link{display:inline-block;margin-top:16px}
+.et-consultancy-section{padding:75px max(28px,calc((100% - 1200px)/2));background:#07111d;border-top:1px solid #293a4b}
+.et-consultancy-section h2{font-size:clamp(34px,4.5vw,52px);line-height:1.12;color:#fff;margin:18px 0}
+.et-consultancy-section h2 em{font-style:normal;color:#f2b93f}
+.et-consultancy-section>p{color:#c6d0dc;max-width:760px;line-height:1.75;font-size:16px}
+.et-consultancy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:32px 0}
+.et-consultancy-grid article{padding:23px;border:1px solid #344557;background:#0b1b2b;border-radius:12px}
+.et-consultancy-grid article>span{color:#f2b93f;font-size:12px;font-weight:800}
+.et-consultancy-grid h3{color:#fff;font-size:17px;line-height:1.3;margin:15px 0 10px}
+.et-consultancy-grid p{color:#c3cfda;font-size:12px;line-height:1.65}
+@media(max-width:950px){.et-consultancy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.et-consultancy-section{padding:48px 20px}.et-consultancy-grid{grid-template-columns:1fr}.et-nav{gap:10px}}
