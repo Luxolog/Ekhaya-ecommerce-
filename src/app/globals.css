@@ -911,3 +911,46 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .inganathi-purpose-car img{width:100%;max-height:190px;object-fit:contain;object-position:center bottom}
 @media(max-width:1100px){.inganathi-hero-panels{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);}.inganathi-purpose-feature{grid-column:1/-1;order:-1}.inganathi-purpose-copy{max-width:850px}.inganathi-purpose-feature h2{font-size:clamp(25px,3vw,34px)}.inganathi-purpose-copy p{font-size:15px}}
 @media(max-width:800px){.inganathi-hero-panels{grid-template-columns:1fr}.inganathi-purpose-feature{grid-column:auto;padding:22px 20px 0!important}.inganathi-purpose-feature>.inganathi-purpose-kicker{font-size:10px}.inganathi-purpose-feature h2{font-size:clamp(24px,6vw,32px)}.inganathi-purpose-copy p{font-size:14px;line-height:1.55}.inganathi-purpose-car{width:calc(100% + 40px);margin-left:-20px;min-height:115px}}
+
+
+/* Inganathi reference homepage: polished three-panel first fold */
+.inganathi-homepage{background:#070a12;color:#fff}
+.inganathi-hero-panels{width:100%;max-width:1680px;margin:0 auto;grid-template-columns:minmax(0,.92fr) minmax(0,1.16fr) minmax(0,.92fr);gap:18px;padding:24px 26px 20px;align-items:stretch}
+.inganathi-hero-panels>article{min-width:0;min-height:570px;border:2px solid #dce0e7;border-radius:25px;overflow:hidden}
+.inganathi-welcome-panel{padding:30px 28px;background:linear-gradient(155deg,rgba(8,12,21,.98) 0%,rgba(13,19,30,.92) 48%,rgba(134,57,33,.78) 100%),url('/images/inganathi/road-sunset.jpg') center/cover;display:flex;flex-direction:column;justify-content:center}
+.inganathi-welcome-panel>small{font-size:15px;letter-spacing:1.1px;color:#fff}
+.inganathi-welcome-panel h1{font-size:clamp(34px,2.75vw,52px);line-height:1.04;margin:16px 0;color:#fff}
+.inganathi-welcome-panel h1 b{padding:5px 12px;background:#e10600;border-radius:9px}
+.inganathi-welcome-panel>strong{font-size:12px;line-height:1.35;letter-spacing:.7px;margin:14px 0 9px}
+.inganathi-welcome-panel p{font-size:15px;line-height:1.55;color:#f6f7fa;margin:8px 0 14px}
+.inganathi-welcome-panel blockquote{border-left:5px solid #e10600;margin:4px 0 18px;padding:3px 0 3px 16px;font-size:15px;font-weight:800;font-style:italic;line-height:1.45;color:#fff}
+.inganathi-welcome-panel>div{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.inganathi-welcome-panel>div a{padding:13px 16px;font-size:13px;border-radius:12px}
+.inganathi-purpose-panel{background:#fff;color:#111;padding:24px 26px 0;border-radius:25px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.inganathi-purpose-brand{display:flex;flex-direction:column;align-items:center;gap:7px;margin-bottom:15px}
+.inganathi-purpose-brand img{width:105px;height:62px;object-fit:contain}
+.inganathi-purpose-brand span{font-size:13px;font-weight:900;letter-spacing:3px;color:#e10600}
+.inganathi-purpose-panel>.inganathi-purpose-kicker{font-size:12px;letter-spacing:1.5px;font-weight:900;margin:0 0 14px}
+.inganathi-purpose-panel h2{font-size:clamp(23px,1.85vw,32px);line-height:1.15;margin:0 0 18px;font-style:italic}
+.inganathi-purpose-panel h2 em{font-style:normal;color:#e10600}
+.inganathi-purpose-copy{width:100%;max-width:720px}
+.inganathi-purpose-copy p{font-size:clamp(13px,1vw,16px);line-height:1.5;font-weight:650;color:#20232a;margin:0 0 15px;text-align:left}
+.inganathi-purpose-car{margin-top:auto;width:calc(100% + 52px);margin-left:-26px;min-height:165px;padding:10px 12px 0;background:linear-gradient(180deg,#fff 0%,#fff5f5 75%,#f3caca 100%);border-top:1px solid #f1dddd;overflow:hidden}
+.inganathi-purpose-car img{width:100%;max-height:205px;object-fit:contain;object-position:center bottom}
+.inganathi-services-panel{padding:28px 22px;background:linear-gradient(155deg,#070a11,#111722 70%,#30221e);display:flex;flex-direction:column;justify-content:flex-start}
+.inganathi-services-title{display:flex;align-items:center;justify-content:center;gap:14px;margin:5px 0 24px}
+.inganathi-services-title>span{font-size:36px}
+.inganathi-services-title h2{font-size:clamp(24px,2vw,34px);line-height:1;margin:0;font-weight:950;letter-spacing:-.5px}
+.inganathi-services-list{display:grid;gap:12px}
+.inganathi-services-list>a{display:grid;grid-template-columns:62px minmax(0,1fr) 20px;align-items:center;gap:12px;padding:11px 12px;border:1px solid #68707c;border-radius:15px;color:#fff;text-decoration:none;background:rgba(0,0,0,.28);min-height:66px;transition:transform .18s,border-color .18s,background .18s}
+.inganathi-services-list>a:hover{transform:translateY(-2px);border-color:#e10600;background:rgba(225,6,0,.1)}
+.inganathi-services-list>a>span{display:grid;place-items:center;background:#e10600;border-radius:12px;width:58px;height:48px;font-size:25px;color:#fff}
+.inganathi-services-list>a>b{font-size:14px;line-height:1.25;font-weight:850}
+.inganathi-services-list>a>b small{display:block;font-size:12px;line-height:1.3;font-weight:600;color:#d7dbe2;margin-top:3px}
+.inganathi-services-list>a>i{font-size:28px;font-style:normal;font-weight:900;color:#e10600}
+.inganathi-services-bottom{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:9px;align-items:center;text-align:center}
+.inganathi-services-bottom span{font-size:10px;letter-spacing:2px;color:#bfc6d1;font-weight:800}
+.inganathi-services-bottom a{color:#fff;background:#e10600;border-radius:11px;padding:12px 16px;font-size:13px;font-weight:850;text-decoration:none}
+.inganathi-benefit-strip{margin:0 26px 22px;padding:15px 20px;border-radius:18px;max-width:1628px}
+@media(max-width:1200px){.inganathi-hero-panels{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);}.inganathi-purpose-feature{grid-column:1/-1;order:-1}.inganathi-purpose-panel{min-height:500px!important}.inganathi-services-panel{min-height:500px!important}}
+@media(max-width:800px){.inganathi-hero-panels{grid-template-columns:1fr;padding:14px;gap:14px}.inganathi-purpose-feature{grid-column:auto;order:0}.inganathi-hero-panels>article{min-height:auto}.inganathi-welcome-panel{padding:27px 23px;min-height:450px!important}.inganathi-purpose-panel{padding:22px 20px 0;min-height:520px!important}.inganathi-purpose-brand img{width:90px;height:54px}.inganathi-purpose-panel>.inganathi-purpose-kicker{font-size:10px;letter-spacing:1px}.inganathi-purpose-panel h2{font-size:clamp(23px,6vw,31px)}.inganathi-purpose-copy p{font-size:14px;line-height:1.55}.inganathi-purpose-car{width:calc(100% + 40px);margin-left:-20px;min-height:130px}.inganathi-services-panel{padding:24px 18px;min-height:470px!important}.inganathi-services-title h2{font-size:28px}.inganathi-services-list>a{grid-template-columns:54px minmax(0,1fr) 18px;padding:10px}.inganathi-services-list>a>span{width:50px;height:44px;font-size:22px}.inganathi-services-list>a>b{font-size:13px}.inganathi-benefit-strip{margin:0 14px 16px}}
