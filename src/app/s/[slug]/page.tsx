@@ -38,17 +38,16 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
       {theme.id === "driving" ? <section className="inganathi-homepage">
         <div className="inganathi-new-top">
         <header className="inganathi-top-nav"><img src="/inganathi-logo.svg" alt="Inganathi Driving Academy"/><span>Driving Lessons &amp; Learner Support</span><nav aria-label="Inganathi main navigation"><a href="/">Home</a><a href="#inganathi-why">Why Inganathi</a><a href="#driving-school-options">Our Services</a><a href="#driving-school-options">Packages</a><a href="#booking-enquiry-form">Contact</a><a className="inganathi-top-phone" href="tel:+27471109117">☎ 047 110 9117</a><a className="inganathi-top-enquire" href="#booking-enquiry-form">▦ Enquire Now</a></nav></header>
-        <section className="inganathi-purpose-top" id="inganathi-why">
-          <div className="inganathi-purpose-copy">
-            <span>WHY INGANATHI WAS ESTABLISHED</span>
-            <h2>DRIVING OPENS DOORS.<br/><em>ROAD SAFETY PROTECTS LIVES.</em></h2>
-            <p>We equip our learners with the relevant knowledge, essential driving skills and road safety awareness to confidently navigate South Africa’s challenging road environment.</p>
-            <blockquote>We don’t just produce drivers; we develop responsible drivers who value and protect lives.</blockquote>
-          </div>
-          <div className="inganathi-purpose-image"><img src="/images/inganathi/Code 8 Automatic.png" alt="Inganathi Driving Academy training vehicle"/></div>
-        </section>
         <div className="inganathi-hero-panels">
           <article className="inganathi-welcome-panel"><small>— &nbsp; WELCOME TO</small><h1>INGANATHI<br/>DRIVING<br/><b>ACADEMY</b></h1><strong>LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</strong><p>Start building the knowledge and confidence to take your next step on the road.</p><div><a href="#driving-school-options">Explore Packages&nbsp; →</a><a href="#booking-enquiry-form">▦ &nbsp;Enquire Now</a></div></article>
+                  <article className="inganathi-purpose-panel" id="inganathi-why">
+          <img className="inganathi-purpose-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy"/>
+          <span>WHY INGANATHI WAS ESTABLISHED</span>
+          <h2>DRIVING OPENS DOORS.<br/><em>ROAD SAFETY PROTECTS LIVES.</em></h2>
+          <p>We equip our learners with the relevant knowledge, essential driving skills and road safety awareness to confidently navigate South Africa’s challenging road environment.</p>
+          <blockquote>We don’t just produce drivers; we develop responsible drivers who value and protect lives.</blockquote>
+          <div className="inganathi-purpose-car"><img src="/images/inganathi/Code 8 Automatic.png" alt="White Inganathi Driving Academy training car"/></div>
+        </article>
           <article className="inganathi-services-panel"><h2>🚘 &nbsp; OUR SERVICES</h2><ul><li>▣ &nbsp; Learners Licence Lessons using computer gadgets <b>›</b></li><li>◉ &nbsp; Code 8 &amp; Code 10 Driver Training Lessons <b>›</b></li><li>🚘 &nbsp; Automatic Vehicle Driving Lessons <b>›</b></li><li>♟ &nbsp; Students (Special) Package, Retail Employees Package, etc. <b>›</b></li><li>🤝 &nbsp; Professional and Friendly Services <b>›</b></li></ul></article>
         </div>
         <div className="inganathi-benefit-strip"><div>♡ <b>Trusted &amp; Professional<small>Safe, friendly and reliable service</small></b></div><div>🎓 <b>Learner Support<small>Guidance from start to licence</small></b></div><div>🚘 <b>Driving Lessons<small>Practical, hands-on training</small></b></div><div>♟ <b>Flexible Packages<small>For students, employees and individuals</small></b></div></div>
