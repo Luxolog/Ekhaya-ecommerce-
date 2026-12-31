@@ -954,3 +954,32 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .inganathi-benefit-strip{margin:0 26px 22px;padding:15px 20px;border-radius:18px;max-width:1628px}
 @media(max-width:1200px){.inganathi-hero-panels{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);}.inganathi-purpose-feature{grid-column:1/-1;order:-1}.inganathi-purpose-panel{min-height:500px!important}.inganathi-services-panel{min-height:500px!important}}
 @media(max-width:800px){.inganathi-hero-panels{grid-template-columns:1fr;padding:14px;gap:14px}.inganathi-purpose-feature{grid-column:auto;order:0}.inganathi-hero-panels>article{min-height:auto}.inganathi-welcome-panel{padding:27px 23px;min-height:450px!important}.inganathi-purpose-panel{padding:22px 20px 0;min-height:520px!important}.inganathi-purpose-brand img{width:90px;height:54px}.inganathi-purpose-panel>.inganathi-purpose-kicker{font-size:10px;letter-spacing:1px}.inganathi-purpose-panel h2{font-size:clamp(23px,6vw,31px)}.inganathi-purpose-copy p{font-size:14px;line-height:1.55}.inganathi-purpose-car{width:calc(100% + 40px);margin-left:-20px;min-height:130px}.inganathi-services-panel{padding:24px 18px;min-height:470px!important}.inganathi-services-title h2{font-size:28px}.inganathi-services-list>a{grid-template-columns:54px minmax(0,1fr) 18px;padding:10px}.inganathi-services-list>a>span{width:50px;height:44px;font-size:22px}.inganathi-services-list>a>b{font-size:13px}.inganathi-benefit-strip{margin:0 14px 16px}}
+
+
+/* Inganathi booking enquiry: contained, premium form layout */
+.public-store-section#booking-enquiry-form{
+  width:min(100% - 32px,1080px);margin:48px auto;padding:clamp(22px,4vw,42px);
+  background:#fff;color:#151923;border:1px solid #e5e7eb;border-radius:22px;
+  box-shadow:0 18px 48px rgba(8,12,24,.10);box-sizing:border-box
+}
+.public-store-section#booking-enquiry-form .public-store-section-heading{margin:0 0 12px}
+.public-store-section#booking-enquiry-form .public-store-eyebrow{display:inline-block;color:#d20a13;font-size:11px;font-weight:900;letter-spacing:2px;margin-bottom:8px}
+.public-store-section#booking-enquiry-form h2{font-size:clamp(25px,3vw,36px);line-height:1.15;margin:0;color:#10131b}
+.public-store-section#booking-enquiry-form>p{max-width:760px;font-size:15px;line-height:1.65;color:#596171;margin:12px 0 28px}
+.public-store-section#booking-enquiry-form .checkout-form{width:100%;max-width:100%;margin:0}
+.public-store-section#booking-enquiry-form .product-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;width:100%;align-items:start}
+.public-store-section#booking-enquiry-form .product-form-grid>label{display:flex;flex-direction:column;gap:9px;min-width:0;width:100%;font-size:13px;font-weight:750;color:#303746}
+.public-store-section#booking-enquiry-form .product-form-grid input:not([type=checkbox]),
+.public-store-section#booking-enquiry-form .product-form-grid select,
+.public-store-section#booking-enquiry-form .product-form-grid textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:49px;padding:12px 14px;border:1px solid #d8dce4;border-radius:10px;background:#f9fafc;color:#151923;font:400 15px/1.4 inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+.public-store-section#booking-enquiry-form .product-form-grid textarea{min-height:125px;resize:vertical}
+.public-store-section#booking-enquiry-form .product-form-grid input:focus,
+.public-store-section#booking-enquiry-form .product-form-grid select:focus,
+.public-store-section#booking-enquiry-form .product-form-grid textarea:focus{border-color:#d20a13;box-shadow:0 0 0 3px rgba(210,10,19,.10)}
+.public-store-section#booking-enquiry-form .product-form-grid .field-wide{grid-column:1/-1}
+.public-store-section#booking-enquiry-form .product-form-grid>label:has(input[type=checkbox]){display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-size:13px;font-weight:550;line-height:1.5}
+.public-store-section#booking-enquiry-form input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;accent-color:#d20a13;margin:1px 0 0}
+.public-store-section#booking-enquiry-form .public-store-button{margin-top:24px;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:14px 24px;border:0;border-radius:11px;background:#d20a13;color:#fff;font-size:15px;font-weight:850;cursor:pointer}
+.public-store-section#booking-enquiry-form .public-store-button:disabled{opacity:.65;cursor:wait}
+.public-store-section#booking-enquiry-form .form-error{padding:13px 15px;border-radius:10px;background:#fff1f1;color:#a20b13;font-size:14px}
+@media(max-width:640px){.public-store-section#booking-enquiry-form{width:calc(100% - 24px);margin:28px auto;padding:22px 16px;border-radius:16px}.public-store-section#booking-enquiry-form .product-form-grid{grid-template-columns:minmax(0,1fr);gap:16px}.public-store-section#booking-enquiry-form .product-form-grid .field-wide{grid-column:auto}.public-store-section#booking-enquiry-form .public-store-button{width:100%}}
