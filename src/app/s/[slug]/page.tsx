@@ -40,12 +40,14 @@ export default async function PublicStorePage({ params }: { params: Promise<{ sl
         <header className="inganathi-top-nav"><img src="/inganathi-logo.svg" alt="Inganathi Driving Academy"/><span>Driving Lessons &amp; Learner Support</span><nav aria-label="Inganathi main navigation"><a href="/">Home</a><a href="#inganathi-why">Why Inganathi</a><a href="#driving-school-options">Our Services</a><a href="#driving-school-options">Packages</a><a href="#booking-enquiry-form">Contact</a><a className="inganathi-top-phone" href="tel:+27471109117">☎ 047 110 9117</a><a className="inganathi-top-enquire" href="#booking-enquiry-form">▦ Enquire Now</a></nav></header>
         <div className="inganathi-hero-panels">
           <article className="inganathi-welcome-panel"><small>— &nbsp; WELCOME TO</small><h1>INGANATHI<br/>DRIVING<br/><b>ACADEMY</b></h1><strong>LEARNER’S LICENCE &amp; DRIVING LESSONS SUPPORT</strong><p>We equip our learners with the relevant knowledge, essential driving skills and road safety awareness to confidently navigate South Africa’s challenging road environment.</p><div><a href="#driving-school-options">Explore Packages&nbsp; →</a><a href="#booking-enquiry-form">▦ &nbsp;Enquire Now</a></div></article>
-                  <article className="inganathi-purpose-panel" id="inganathi-why">
-          <img className="inganathi-purpose-logo" src="/inganathi-logo.svg" alt="Inganathi Driving Academy"/>
-          <span>WHY INGANATHI WAS ESTABLISHED</span>
-          <h2>DRIVING OPENS DOORS.<br/><em>ROAD SAFETY PROTECTS LIVES.</em></h2>
-          <p>We equip our learners with the relevant knowledge, essential driving skills and road safety awareness to confidently navigate South Africa’s challenging road environment.</p>
-          <blockquote>We don’t just produce drivers; we develop responsible drivers who value and protect lives.</blockquote>
+                  <article className="inganathi-purpose-panel inganathi-purpose-feature" id="inganathi-why">
+          <div className="inganathi-purpose-brand"><img src="/inganathi-logo.svg" alt="Inganathi Driving Academy"/><span>OUR PURPOSE</span></div>
+          <span className="inganathi-purpose-kicker">━━　WHY INGANATHI WAS ESTABLISHED　━━</span>
+          <h2><strong>DRIVING OPENS DOORS.</strong><br/><em>ROAD SAFETY PROTECTS LIVES.</em></h2>
+          <div className="inganathi-purpose-copy">
+            <p><strong>In South Africa, a driver’s licence is an essential requirement for many jobs and a pathway to independence and opportunity. Yet the toll of road crashes remains painfully high—and few people can say they have never been affected, directly or indirectly, by a road tragedy.</strong></p>
+            <p><strong>That is why Inganathi was established: to invest in road-safety education and driving preparation that empower South Africans with the knowledge, practical skills and confidence they need to make safer decisions, protect themselves and others, and move forward in life.</strong></p>
+          </div>
           <div className="inganathi-purpose-car"><img src="/images/inganathi/Code 8 Automatic.png" alt="White Inganathi Driving Academy training car"/></div>
         </article>
           
