@@ -9,9 +9,10 @@ type ProductCardProps = { store: PublicStore; product: PublicProduct; imageUrl?:
 export function StorefrontShell({ store, children }: { store: PublicStore; children: ReactNode }) {
   const theme = getStoreTheme(store.storefront_theme_id);
   const robogirls = theme.id === "robogirls";
+  const driving = store.storefront_theme_id === "driving";
   return (
     <main className="public-storefront" data-theme={theme.id} style={getStorefrontStyle(store)}>
-      {theme.id !== "driving" ? <header className="public-store-header">
+      {!driving ? <header className="public-store-header">
         <Link href={`/s/${store.slug}`} className="public-store-brand">
           {store.logo_url ? <img src={store.logo_url} alt="" /> : <span className="public-store-mark">{store.name.slice(0,1).toUpperCase()}</span>}
           <strong>{store.name}</strong>
