@@ -781,7 +781,7 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .inganathi-top-nav nav>a:first-child{background:#e10600;color:#fff;border-radius:10px;padding:10px 14px}
 .inganathi-top-phone,.inganathi-top-enquire{border:1px solid #aab2bd;border-radius:22px;padding:9px 12px}
 .inganathi-top-enquire{background:#e10600;color:#fff;border-color:#e10600;border-radius:10px}
-.inganathi-hero-panels{display:grid;grid-template-columns:1fr 1.04fr 1fr;gap:10px;padding:16px 16px 12px;align-items:stretch;max-width:1600px;margin:0 auto}
+.inganathi-hero-panels{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:stretch;max-width:1350px;gap:20px;padding:24px 22px}
 .inganathi-hero-panels>article{min-width:0;border:3px solid #e4e6ea;border-radius:22px;min-height:420px}
 .inganathi-welcome-panel{padding:22px 24px;background:linear-gradient(155deg,#080b12 0%,#121621 48%,#d36a3d 100%);display:flex;flex-direction:column;justify-content:center}
 .inganathi-welcome-panel>small{font-size:14px;font-weight:900;letter-spacing:.5px}
@@ -876,3 +876,19 @@ h1 em,h2 em{font-weight:500;color:#007fb8}
 .inganathi-purpose-car{width:100%;margin-top:auto;display:flex;align-items:flex-end;justify-content:center;min-height:130px;background:linear-gradient(180deg,#fff 65%,#fbe0e0)}
 .inganathi-purpose-car img{display:block;width:100%;max-height:175px;object-fit:contain;object-position:center bottom}
 @media(max-width:800px){.inganathi-hero-panels{grid-template-columns:1fr;padding:12px}.inganathi-purpose-panel{order:0;padding:22px 18px 10px}.inganathi-purpose-panel h2{font-size:clamp(24px,6vw,32px)}.inganathi-purpose-car{min-height:100px}.inganathi-purpose-car img{max-height:145px}.inganathi-welcome-panel,.inganathi-services-panel{min-height:auto!important}}
+
+.inganathi-purpose-panel{padding:24px 28px 10px}
+.inganathi-purpose-panel p{font-size:clamp(15px,1.12vw,17px);line-height:1.5}
+.inganathi-purpose-panel blockquote{font-size:clamp(15px,1.12vw,17px);line-height:1.45}
+.inganathi-compact-services{max-width:1300px;margin:26px auto 36px;padding:0 22px}
+.inganathi-compact-services-heading{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.inganathi-compact-services-heading>span{font-size:12px;font-weight:900;letter-spacing:1.7px;color:#e10600}
+.inganathi-compact-services-heading h2{font-size:clamp(19px,2vw,26px);margin:0;flex:1;color:#101116}
+.inganathi-compact-services-heading>a{font-weight:800;color:#e10600;text-decoration:none}
+.inganathi-compact-services-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.inganathi-compact-services-list a{display:flex;align-items:center;gap:10px;background:#101116;color:#fff;border:1px solid #343640;border-radius:12px;padding:14px;text-decoration:none;min-height:65px}
+.inganathi-compact-services-list b{color:#e10600;font-size:12px}
+.inganathi-compact-services-list span{font-weight:700;font-size:13px;line-height:1.3;flex:1}
+.inganathi-compact-services-list i{font-style:normal;color:#e10600;font-weight:900}
+@media(max-width:800px){.inganathi-hero-panels{grid-template-columns:1fr;padding:12px}.inganathi-purpose-panel{padding:22px 18px 10px}.inganathi-compact-services-list{grid-template-columns:repeat(2,minmax(0,1fr))}.inganathi-compact-services-heading{align-items:flex-start;flex-direction:column;gap:8px}}
+@media(max-width:480px){.inganathi-compact-services-list{grid-template-columns:1fr}}
