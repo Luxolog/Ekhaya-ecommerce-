@@ -4,7 +4,7 @@ import nodemailer from "nodemailer";
 export const runtime = "nodejs";
 
 const STORE_SLUG = "inganathi-driving-academy";
-const SERVICES = ["Learner's Licence Certificate", "Driving Lessons", "Car Hire", "Truck Hire", "General Enquiry"];
+const SERVICES = ["Learner's Licence Lessons", "Driving Lessons", "Car Hire", "Truck Hire", "General Enquiry"];
 
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
