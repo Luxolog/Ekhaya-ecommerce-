@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
-
 export const runtime = "nodejs";
 
 const STORE_SLUG = "inganathi-driving-academy";
-const SERVICES = ["Learner's Licence Certificate", "Driving Lessons", "Car Hire", "Truck Hire", "General Enquiry"];
+const SERVICES = ["Learner's Licence Lessons", "Driving Lessons", "Car Hire", "Truck Hire", "General Enquiry"];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>;
@@ -27,7 +26,7 @@ export async function POST(request: NextRequest) {
 
   if (slug !== STORE_SLUG || body.consent !== "yes" ||
       name.length < 2 || name.length > 100 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
+      !EMAIL_PATTERN.test(email) || email.length > 254 ||
       phone.length < 5 || phone.length > 40 ||
       !SERVICES.includes(service) ||
       licenceCode.length > 30 || transmission.length > 20 || product.length > 120 ||
@@ -35,33 +34,38 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Please check the required fields and try again." }, { status: 400 });
   }
 
-  const host = process.env.CONTACT_SMTP_HOST || process.env.DEPLOYMENT_SMTP_HOST;
-  const user = process.env.CONTACT_SMTP_USER || process.env.DEPLOYMENT_SMTP_USER;
-  const pass = process.env.CONTACT_SMTP_PASS || process.env.DEPLOYMENT_SMTP_PASSWORD;
-  const port = Number(process.env.CONTACT_SMTP_PORT || process.env.DEPLOYMENT_SMTP_PORT || 465);
-  const from = process.env.CONTACT_FROM_EMAIL || user;
-  const recipients = (process.env.INGANATHI_ENQUIRY_EMAILS || "").split(",").map(value => value.trim()).filter(Boolean);
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL || "Inganathi Website <website@inganathi.co.za>";
+  const recipients = (process.env.INGANATHI_ENQUIRY_EMAILS || "enquiries@inganathi.co.za").split(",").map(value => value.trim()).filter(Boolean);
 
-  if (!host || !user || !pass || !from || !Number.isInteger(port) || recipients.length === 0 ||
-      recipients.some(address => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))) {
+  if (!apiKey || !from || recipients.length === 0 ||
+      recipients.some(address => !EMAIL_PATTERN.test(address))) {
     return NextResponse.json({ error: "Inganathi enquiry email is not configured yet. Please contact the academy directly." }, { status: 503 });
   }
 
   try {
-    const transporter = nodemailer.createTransport({ host, port, secure: port === 465, requireTLS: port !== 465,
-      auth: { user, pass }, connectionTimeout: 12000, greetingTimeout: 12000, socketTimeout: 20000 });
-    await transporter.sendMail({
-      from: { name: "Inganathi Driving Academy Website", address: from },
-      to: recipients,
-      replyTo: { name, address: email },
-      subject: `Website booking enquiry: ${service} — ${name}`,
-      text: [`Customer: ${name}`, `Email: ${email}`, `Phone: ${phone}`, `Interested in: ${service}`, `Specific service/package: ${product || "Not specified"}`,
-        `Licence code: ${licenceCode || "Not specified"}`, `Transmission: ${transmission || "Not specified"}`,
-        "", "Message / preferred contact details:", message || "No additional message provided.",
-        "", "Office follow-up required: contact the customer directly to arrange dates, lesson times and next steps."].join("\n"),
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: recipients,
+        reply_to: email,
+        subject: `Website booking enquiry: ${service} — ${name}`,
+        text: [`Customer: ${name}`, `Email: ${email}`, `Phone: ${phone}`, `Interested in: ${service}`, `Specific service/package: ${product || "Not specified"}`,
+          `Licence code: ${licenceCode || "Not specified"}`, `Transmission: ${transmission || "Not specified"}`,
+          "", "Message / preferred contact details:", message || "No additional message provided.",
+          "", "Office follow-up required: contact the customer directly to arrange dates, lesson times and next steps."].join("\n"),
+      }),
+      signal: AbortSignal.timeout(15000),
     });
+    if (!response.ok) {
+      console.error("Resend email API returned status", response.status);
+      return NextResponse.json({ error: "We could not send your enquiry. Please try again or contact the academy directly." }, { status: 502 });
+    }
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (error) {
+    console.error("Resend enquiry delivery failed:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "We could not send your enquiry. Please try again or contact the academy directly." }, { status: 502 });
   }
 }

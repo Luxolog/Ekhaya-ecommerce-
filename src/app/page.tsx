@@ -19,7 +19,7 @@ export default async function DigitalEntryPage(){
  const requestHeaders = await headers();
  const rawHost = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host") || "";
  const hostHeader = rawHost.split(",")[0].trim().toLowerCase().split(":")[0].replace(/\\.$/, "");
- if (hostHeader === "inganathi.co.za" || hostHeader === "www.inganathi.co.za") {
+ if (hostHeader === "inganathi.co.za" || hostHeader === "www.inganathi.co.za" || hostHeader === "inganathi-new-ui-staging.onrender.com") {
   return <PublicStorePage params={Promise.resolve({ slug: "inganathi-driving-academy" })} />;
  }
 
